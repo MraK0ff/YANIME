@@ -9,10 +9,13 @@ import androidx.appfunctions.AppFunctionInvalidArgumentException
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
 import androidx.core.net.toUri
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import su.afk.yummy.tv.android.InterfaceRouterActivity
 import su.afk.yummy.tv.android.appfunctions.model.AnimeDetailsResult
 import su.afk.yummy.tv.android.appfunctions.model.AnimeMatch
@@ -23,27 +26,36 @@ import su.afk.yummy.tv.domain.catalog.usecase.SearchUseCase
 import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
-import javax.inject.Inject
+
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface YummyTvAppFunctionDependencies {
+    fun searchUseCase(): SearchUseCase
+    fun getAnimeDetailsUseCase(): GetAnimeDetailsUseCase
+    fun getAnimeScheduleUseCase(): GetAnimeScheduleUseCase
+    fun observeContinueWatchingUseCase(): ObserveContinueWatchingUseCase
+}
 
 @RequiresApi(36)
-@AndroidEntryPoint(AppFunctionService::class)
 @AppFunctionServiceEntryPoint(
     serviceName = "YummyTvAppFunctionService",
     appFunctionXmlFileName = "yummy_tv_app_functions",
 )
-abstract class BaseYummyTvAppFunctionService : Hilt_BaseYummyTvAppFunctionService() {
+abstract class BaseYummyTvAppFunctionService : AppFunctionService() {
 
-    @Inject
-    internal lateinit var search: SearchUseCase
+    private val dependencies by lazy(LazyThreadSafetyMode.NONE) {
+        EntryPointAccessors.fromApplication(
+            applicationContext,
+            YummyTvAppFunctionDependencies::class.java,
+        )
+    }
 
-    @Inject
-    internal lateinit var getDetails: GetAnimeDetailsUseCase
-
-    @Inject
-    internal lateinit var getSchedule: GetAnimeScheduleUseCase
-
-    @Inject
-    internal lateinit var observeContinueWatching: ObserveContinueWatchingUseCase
+    private val search: SearchUseCase get() = dependencies.searchUseCase()
+    private val getDetails: GetAnimeDetailsUseCase get() = dependencies.getAnimeDetailsUseCase()
+    private val getSchedule: GetAnimeScheduleUseCase get() = dependencies.getAnimeScheduleUseCase()
+    private val observeContinueWatching: ObserveContinueWatchingUseCase
+        get() = dependencies.observeContinueWatchingUseCase()
 
     /**
      * Find anime in the YummyTV catalog by title.

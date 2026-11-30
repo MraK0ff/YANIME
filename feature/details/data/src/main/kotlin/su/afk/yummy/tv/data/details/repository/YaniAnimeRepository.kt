@@ -406,7 +406,7 @@ class YaniAnimeRepository(
                 tmdbStillUrls = it.firstEpisodeStillUrls,
                 tmdbStillMirrorUrls = it.firstEpisodeStillMirrorUrls,
             )
-        }
+        } ?: AnimeEpisodeFrames()
 
     /**
      * Один документ YummyTV API на тайтл: из него берутся и названия серий, и картинки TMDB. Смещение серий франшизы,

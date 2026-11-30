@@ -287,6 +287,25 @@ class ScheduleTimelineMapperTest {
         assertEquals("1:3:true", release.focusKey)
     }
 
+    @Test
+    fun `timeline exposes only the first seven chronological days`() {
+        val timeline = (0..7).map { offset ->
+            day(
+                item(
+                    animeId = offset + 1,
+                    nextDate = nowSeconds + (offset + 1) * DAY,
+                    airedEpisodes = 0,
+                ),
+            )
+        }.toTimelineUi(zone, now)
+
+        assertEquals(7, timeline.dayGroups.size)
+        assertEquals(
+            (1L..7L).map { now.toLocalDate().plusDays(it) },
+            timeline.dayGroups.map { it.date },
+        )
+    }
+
     private fun day(item: AnimeScheduleItem) = AnimeScheduleDay("day", listOf(item))
 
     private fun item(

@@ -10,10 +10,10 @@ on:
 permissions:
   contents: read
 
-# Keep only the newest run for each branch/PR. A newer commit cancels stale work,
-# including APK builds, so runner time is spent on the latest source state.
+# New commits supersede older runs for the same branch or pull request.
+# Separate branch and PR groups so unrelated validations never cancel each other.
 concurrency:
-  group: yanime-ci-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,28 +27,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Check changed paths
         id: filter
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
 
-          # Manual runs and initial pushes always build.
+          # Manual runs, first pushes and unknown event bases must always build.
           if [[ "$EVENT_NAME" == "workflow_dispatch" || -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             echo "run_build=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # If Git cannot resolve the comparison safely, prefer a build over a false skip.
-          if ! git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
-            echo "::warning::Could not fetch base commit; running the Android build."
-            echo "run_build=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          # A missing base object must never result in a false green / skipped build.
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if ! git fetch --no-tags origin "$BASE_SHA"; then
+              echo "::warning::Could not fetch base commit; running the Android build."
+              echo "run_build=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
 
           if ! git diff --no-renames --name-only -z "$BASE_SHA" "$GITHUB_SHA" > "$RUNNER_TEMP/changed-paths"; then
@@ -75,15 +78,10 @@ jobs:
               "settings.gradle", "settings.gradle.kts",
               "build.gradle", "build.gradle.kts", ".gitmodules", ".gitattributes",
           }
-          docs_only_roots = (
-              "docs/", ".github/ISSUE_TEMPLATE/", ".circleci/",
-          )
-          docs_only_files = {
-              ".github/FUNDING.yml", ".github/CODEOWNERS",
-          }
+          docs_only_roots = ("docs/", ".github/ISSUE_TEMPLATE/", ".circleci/")
+          docs_only_files = {".github/FUNDING.yml", ".github/CODEOWNERS"}
 
-          # A zero-file diff can happen after a no-op/API-generated commit. A prior run may
-          # have been cancelled before finishing, so do not silently skip the only validation.
+          # Empty or unrecognized diffs fail safe: build rather than silently skip.
           run_build = not paths
           if not paths:
               print("No changed paths detected; running the build as a safety check.")
@@ -101,7 +99,6 @@ jobs:
               if name.startswith(("README", "LICENSE", "NOTICE", "CONTRIBUTING")):
                   continue
 
-              # Unknown files are build-relevant by default (fail-safe).
               print(f"Unknown changed path; keeping build enabled: {path}")
               run_build = True
               break
@@ -115,18 +112,17 @@ jobs:
   build:
     name: Build optimized APK
     needs: changes
-    if: >-
-      needs.changes.outputs.run_build == 'true' &&
-      (github.event_name != 'pull_request' ||
-       github.event.pull_request.head.repo.full_name != github.repository)
+    if: needs.changes.outputs.run_build == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     outputs:
       version_name: ${{ steps.app_version.outputs.version_name }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -138,8 +134,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # Fork PRs may restore the cache but cannot write to it.
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          # Fork PRs can read the cache but cannot write to the trusted cache.
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork }}
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -148,15 +144,61 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          compile_sdk=$(grep -m1 '^android-compileSdk' gradle/libs.versions.toml | cut -d'"' -f2)
-          minor_sdk=$(grep -m1 '^android-compileSdkMinor' gradle/libs.versions.toml | cut -d'"' -f2 || true)
-          platform_version="$compile_sdk"
-          if [[ -n "$minor_sdk" && "$minor_sdk" != "0" ]]; then
-            platform_version="$compile_sdk.$minor_sdk"
+
+          compile_sdk="$(awk -F'"' '$0 ~ /^android-compileSdk[[:space:]]*=/ { print $2; exit }' gradle/libs.versions.toml)"
+          minor_sdk="$(awk -F'"' '$0 ~ /^android-compileSdkMinor[[:space:]]*=/ { print $2; exit }' gradle/libs.versions.toml || true)"
+          if [[ ! "$compile_sdk" =~ ^[0-9]+$ ]]; then
+            echo "::error::Could not read a valid android-compileSdk from gradle/libs.versions.toml"
+            exit 1
           fi
-          echo "compileSdk=$compile_sdk.$minor_sdk -> platforms;android-$platform_version"
+          if [[ -n "$minor_sdk" && ! "$minor_sdk" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid android-compileSdkMinor: $minor_sdk"
+            exit 1
+          fi
+
           (yes || true) | sdkmanager --licenses >/dev/null
-          sdkmanager --install "platforms;android-$platform_version"
+          mapfile -t available_platforms < <(
+            sdkmanager --list 2>&1 |
+              sed -nE 's/^[[:space:]]*(platforms;android-[0-9]+([.][0-9]+)?)[[:space:]]*\|.*/\1/p' |
+              sort -u
+          )
+
+          candidates=()
+          if [[ -n "$minor_sdk" ]]; then
+            candidates+=("platforms;android-$compile_sdk.$minor_sdk")
+          fi
+          candidates+=("platforms;android-$compile_sdk.0" "platforms;android-$compile_sdk")
+
+          platform_package=""
+          for candidate in "${candidates[@]}"; do
+            for available in "${available_platforms[@]}"; do
+              if [[ "$available" == "$candidate" ]]; then
+                platform_package="$candidate"
+                break 2
+              fi
+            done
+          done
+
+          if [[ -z "$platform_package" ]]; then
+            echo "::error::No Android SDK platform package found for compileSdk $compile_sdk."
+            printf 'Available platform packages:\n%s\n' "${available_platforms[@]}"
+            exit 1
+          fi
+
+          echo "Installing $platform_package"
+          sdkmanager --install "$platform_package"
+
+          # AGP resolves compileSdk as android-N; SDK Manager may install N.0/N.x.
+          platform_version="${platform_package#platforms;android-}"
+          platform_dir="$ANDROID_HOME/platforms/android-$compile_sdk"
+          selected_dir="$ANDROID_HOME/platforms/android-$platform_version"
+          if [[ ! -d "$platform_dir" && -d "$selected_dir" ]]; then
+            ln -s "android-$platform_version" "$platform_dir"
+          fi
+          if [[ ! -d "$platform_dir" ]]; then
+            echo "::error::Android SDK platform directory was not created: $platform_dir"
+            exit 1
+          fi
 
       - name: Configure YummyTV API base URL
         env:
@@ -164,15 +206,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! "$API_BASE_URL" =~ ^https:// ]]; then
-            echo "::error::YUMMY_TV_API_BASE_URL must be an HTTPS URL"
+          if [[ ! "$API_BASE_URL" =~ ^https://[^[:space:]]+$ ]]; then
+            echo "::error::YUMMY_TV_API_BASE_URL must be a valid HTTPS URL"
             exit 1
           fi
           printf 'yummytv.apiBaseUrl=%s\n' "$API_BASE_URL" >> local.properties
-          echo "Configured YummyTV API base URL."
 
-      # assembleReleaseDebug already compiles Kotlin; a separate compile task
-      # only starts Gradle twice without providing additional build coverage.
+      # assembleReleaseDebug compiles Kotlin and runs the required code generation.
       - name: Build debug APK
         shell: bash
         run: |
@@ -214,10 +254,10 @@ jobs:
           key_dir="$RUNNER_TEMP/android-testkey"
           mkdir -p "$key_dir"
 
-          curl -fsSL --retry 3 'https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/testkey.pk8?format=TEXT' \
-            | base64 --decode > "$key_dir/testkey.pk8"
-          curl -fsSL --retry 3 'https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/testkey.x509.pem?format=TEXT' \
-            | base64 --decode > "$key_dir/testkey.x509.pem"
+          curl -fsSL --retry 3 --retry-all-errors 'https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/testkey.pk8?format=TEXT' |
+            base64 --decode > "$key_dir/testkey.pk8"
+          curl -fsSL --retry 3 --retry-all-errors 'https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/testkey.x509.pem?format=TEXT' |
+            base64 --decode > "$key_dir/testkey.x509.pem"
 
           openssl pkcs8 -inform DER -nocrypt -in "$key_dir/testkey.pk8" -out /dev/null
           openssl pkey -inform DER -in "$key_dir/testkey.pk8" -pubout -out "$key_dir/key-public.pem"
@@ -242,14 +282,17 @@ jobs:
         run: |
           set -euo pipefail
           version_name="$(jq -er '.elements[0].versionName | select(type == "string" and length > 0)' app/build/outputs/apk/releaseDebug/output-metadata.json)"
-          [[ "$version_name" =~ ^[0-9A-Za-z._+-]+$ ]]
+          if [[ ! "$version_name" =~ ^[0-9A-Za-z._+-]+$ ]]; then
+            echo "::error::Invalid app version in APK metadata: $version_name"
+            exit 1
+          fi
           echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
 
       - name: Verify static APK filename
         shell: bash
         run: |
           set -euo pipefail
-          test -f app/build/outputs/apk/releaseDebug/YANIME.apk
+          test -s app/build/outputs/apk/releaseDebug/YANIME.apk
 
       - name: Upload optimized APK
         uses: actions/upload-artifact@v7
@@ -282,19 +325,6 @@ jobs:
         with:
           name: yanime-apk
           path: release-apk
-
-      - name: Remove legacy release tags
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          for legacy_tag in latest v; do
-            if gh release view "$legacy_tag" >/dev/null 2>&1; then
-              gh release delete "$legacy_tag" --yes
-            fi
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$legacy_tag" >/dev/null 2>&1 || true
-          done
 
       - name: Publish versioned YANIME release
         uses: softprops/action-gh-release@v2

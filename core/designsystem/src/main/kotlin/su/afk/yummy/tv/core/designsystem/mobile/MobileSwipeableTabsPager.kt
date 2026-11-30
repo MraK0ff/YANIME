@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.designsystem.mobile
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +22,7 @@ fun MobileSwipeableTabsPager(
     pageSpacing: Dp = 0.dp,
     /** Сколько соседних страниц держать в композиции заранее (во время свайпа они уже с контентом). */
     beyondViewportPageCount: Int = 0,
+    snapPositionalThreshold: Float = 0.5f,
     pageContent: @Composable (page: Int) -> Unit,
 ) {
     HorizontalPager(
@@ -31,6 +33,10 @@ fun MobileSwipeableTabsPager(
         contentPadding = contentPadding,
         pageSpacing = pageSpacing,
         beyondViewportPageCount = beyondViewportPageCount,
+        flingBehavior = PagerDefaults.flingBehavior(
+            state = state.pagerState,
+            snapPositionalThreshold = snapPositionalThreshold.coerceIn(0.1f, 0.9f),
+        ),
     ) { page ->
         pageContent(page)
     }

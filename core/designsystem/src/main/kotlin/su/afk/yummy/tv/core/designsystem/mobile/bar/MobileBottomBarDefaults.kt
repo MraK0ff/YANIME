@@ -16,8 +16,16 @@ object MobileBottomBarDefaults {
 
     val contentBottomPadding: Dp
         @Composable get() = navigationBarsInset() +
-            (if (LocalMobileNavigationLayout.current == MobileNavigationLayout.BottomBar) BarHeight else 0.dp) +
-            ExtraContentBottomPadding
+            (
+                if (
+                    LocalMobileNavigationLayout.current == MobileNavigationLayout.BottomBar ||
+                    LocalMobileNavigationLayout.current == MobileNavigationLayout.FloatingBottomBar
+                ) {
+                    BarHeight
+                } else {
+                    0.dp
+                }
+            ) + ExtraContentBottomPadding
 
     /**
      * То же, но для корня таба, который остаётся в композиции под экраном поверх него (рецензии
@@ -30,6 +38,7 @@ object MobileBottomBarDefaults {
         @Composable get() = when (LocalMobileNavigationLayout.current) {
             MobileNavigationLayout.BottomBar -> ExtraContentBottomPadding
             MobileNavigationLayout.Rail -> navigationBarsInset() + ExtraContentBottomPadding
+            MobileNavigationLayout.FloatingBottomBar,
             MobileNavigationLayout.Hidden -> navigationBarsInset() + BarHeight + ExtraContentBottomPadding
         }
 

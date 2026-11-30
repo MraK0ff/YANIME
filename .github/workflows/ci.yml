@@ -62,7 +62,7 @@ jobs:
           from pathlib import PurePosixPath
 
           with open(os.environ["RUNNER_TEMP"] + "/changed-paths", "rb") as stream:
-              paths = [item.decode("utf-8", "surrogateescape") for item in stream.read().split(b"\0") if item]
+              paths = [item.decode("utf-8", "surrogateescape") for item in stream.read().split(b"\\0") if item]
 
           build_roots = (
               "app/", "core/", "feature/", "source/", "external/",
@@ -104,7 +104,7 @@ jobs:
           print(f"Changed files: {len(paths)}")
           print(f"Android build required: {run_build}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"run_build={'true' if run_build else 'false'}\n")
+              output.write(f"run_build={'true' if run_build else 'false'}\\n")
           PY
 
   build:
@@ -131,10 +131,10 @@ jobs:
           cache: ''
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
         with:
-          # Fork PRs may restore the cache but cannot write to it.
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          # Fork PRs can restore trusted caches but cannot populate or modify them.
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -144,13 +144,13 @@ jobs:
         run: |
           set -euo pipefail
           compile_sdk=$(grep -m1 '^android-compileSdk' gradle/libs.versions.toml | cut -d'"' -f2)
-          case "$compile_sdk" in
-            *.*) platform_version="$compile_sdk" ;;
-            *)   platform_version="$compile_sdk.0" ;;
-          esac
-          echo "compileSdk=$compile_sdk -> platforms;android-$platform_version"
+          if [[ ! "$compile_sdk" =~ ^[0-9]+$ ]]; then
+            echo "::error::Unsupported compileSdk value: $compile_sdk"
+            exit 1
+          fi
+          echo "Installing Android SDK platform API $compile_sdk"
           (yes || true) | sdkmanager --licenses >/dev/null
-          sdkmanager --install "platforms;android-$platform_version"
+          sdkmanager --install "platforms;android-$compile_sdk"
 
       - name: Configure YummyTV API base URL
         env:
@@ -162,18 +162,23 @@ jobs:
             echo "::error::YUMMY_TV_API_BASE_URL must be an HTTPS URL"
             exit 1
           fi
-          printf 'yummytv.apiBaseUrl=%s\n' "$API_BASE_URL" >> local.properties
+          printf 'yummytv.apiBaseUrl=%s\\n' "$API_BASE_URL" >> local.properties
           echo "Configured YummyTV API base URL."
 
-      # assembleReleaseDebug already compiles Kotlin; a separate compile task
-      # only starts Gradle twice without providing additional build coverage.
+      # assembleReleaseDebug compiles Kotlin as part of the normal variant task graph.
+      # Keep it as one Gradle invocation so configuration cache and daemon state are reused.
       - name: Build debug APK
         shell: bash
         run: |
           set -euo pipefail
-          echo "Runner memory before Gradle:"
+          echo "Runner resources:"
+          nproc
           free -h
-          ./gradlew :app:assembleReleaseDebug --stacktrace --profile --build-cache
+          ./gradlew :app:assembleReleaseDebug \
+            --stacktrace \
+            --build-cache \
+            --configuration-cache \
+            --parallel
 
       - name: Upload R8 mapping
         uses: actions/upload-artifact@v7
@@ -182,15 +187,6 @@ jobs:
           path: app/mappings/**/releaseDebug/mapping.txt
           if-no-files-found: error
           retention-days: 90
-
-      - name: Upload Gradle build profile
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: gradle-build-profile
-          path: build/reports/profile/*.html
-          if-no-files-found: ignore
-          retention-days: 7
 
       - name: Upload generated Room schema
         uses: actions/upload-artifact@v7

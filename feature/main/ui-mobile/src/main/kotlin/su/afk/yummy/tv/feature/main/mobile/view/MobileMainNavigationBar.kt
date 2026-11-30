@@ -2,6 +2,8 @@ package su.afk.yummy.tv.feature.main.mobile.view
 
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalNavigationBarItemColors
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -246,7 +248,7 @@ internal fun <T> MobileMainNavigationBar(
                                     .focusProperties {
                                         upFocusRequester?.takeIf { selected }?.let { up = it }
                                     }
-                                    .animateContentSize(),
+                                    .animateContentSize(animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Row(
@@ -256,8 +258,8 @@ internal fun <T> MobileMainNavigationBar(
                                     MobileMainNavigationIcon(item, selected)
                                     AnimatedVisibility(
                                         visible = selected,
-                                        enter = fadeIn(),
-                                        exit = fadeOut(),
+                                        enter = fadeIn(animationSpec = tween(160)),
+                                        exit = fadeOut(animationSpec = tween(120)),
                                     ) {
                                         Text(
                                             text = item.label,

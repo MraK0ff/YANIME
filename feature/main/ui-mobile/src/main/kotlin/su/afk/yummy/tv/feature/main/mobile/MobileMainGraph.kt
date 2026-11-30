@@ -163,7 +163,7 @@ class MobileMainGraph @Inject internal constructor(
                             navManager.currentRoot == RootTab.CATALOG ||
                             navManager.currentRoot == RootTab.LIBRARY ||
                             navManager.currentRoot == RootTab.SCHEDULE,
-                        classicBottomBar = state.mobileClassicBottomBar,
+                        classicBottomBar = state.mobileNavigationBarStyle == su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle.STANDARD,
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,
                         overlayHeader = false,

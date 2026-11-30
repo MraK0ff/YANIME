@@ -13,7 +13,7 @@ permissions:
 # Keep only the newest run for each branch/PR. A newer commit cancels stale work,
 # including APK builds, so runner time is spent on the latest source state.
 concurrency:
-  group: yanime-ci-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: yanime-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -110,7 +110,10 @@ jobs:
   build:
     name: Build optimized APK
     needs: changes
-    if: needs.changes.outputs.run_build == 'true'
+    if: >-
+      needs.changes.outputs.run_build == 'true' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs:

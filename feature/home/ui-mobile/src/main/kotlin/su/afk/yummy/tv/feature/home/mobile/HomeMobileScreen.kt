@@ -64,8 +64,6 @@ import su.afk.yummy.tv.feature.home.HomeState
 import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
 import su.afk.yummy.tv.feature.home.mobile.view.ContinueWatchingSection
 import su.afk.yummy.tv.feature.home.mobile.view.HomeAnnouncementDialog
-import su.afk.yummy.tv.feature.home.mobile.view.HomeBoostyPromptDialog
-import su.afk.yummy.tv.feature.home.mobile.view.HomeCommunityPromptDialog
 import su.afk.yummy.tv.feature.home.mobile.view.HomeContinueWatchingActionsSheet
 import su.afk.yummy.tv.feature.home.mobile.view.HomeFeedSectionRow
 import su.afk.yummy.tv.feature.home.mobile.view.HomeHeroCarousel
@@ -73,7 +71,6 @@ import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSearchBar
 import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSkeleton
 import su.afk.yummy.tv.feature.home.mobile.view.HomeQuickActionsSection
 import su.afk.yummy.tv.feature.home.mobile.view.HomeRecommendationActionsSheet
-import su.afk.yummy.tv.feature.home.mobile.view.HomeSupportPromptDialog
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.feature.home.utils.hasInitialContent
 import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
@@ -371,26 +368,6 @@ fun HomeMobileScreen(
                 onEvent(HomeState.Event.ContinueWatchingRemoveRequested(entry))
             },
             onDismiss = { continueWatchingActionEntry = null },
-        )
-    }
-
-    if (state.supportPromptVisible) {
-        HomeSupportPromptDialog(
-            onDismiss = { onEvent(HomeState.Event.SupportPromptDismissed) },
-        )
-    }
-
-    if (state.communityPromptVisible) {
-        HomeCommunityPromptDialog(
-            onLater = { onEvent(HomeState.Event.CommunityPromptDismissed) },
-            onJoin = { onEvent(HomeState.Event.CommunityPromptJoinClicked) },
-        )
-    }
-
-    if (state.boostyPromptVisible) {
-        HomeBoostyPromptDialog(
-            onLater = { onEvent(HomeState.Event.BoostyPromptDismissed) },
-            onSupport = { onEvent(HomeState.Event.BoostyPromptSupportClicked) },
         )
     }
 

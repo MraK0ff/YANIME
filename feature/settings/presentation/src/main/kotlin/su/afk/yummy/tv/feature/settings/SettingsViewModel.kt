@@ -19,6 +19,7 @@ import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
+import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -306,6 +307,9 @@ class SettingsViewModel @Inject internal constructor(
             }
             is SettingsState.Event.MobileNavigationBarStyleSelected -> viewModelScope.launch {
                 settingsStore.setMobileClassicBottomBar(event.style == MobileNavigationBarStyle.STANDARD)
+            }
+            SettingsState.Event.MobileClassicBottomBarToggled -> viewModelScope.launch {
+                settingsStore.setMobileClassicBottomBar(!currentState.mobileClassicBottomBar)
             }
             is SettingsState.Event.MobileMainTabsOrderChanged -> viewModelScope.launch {
                 settingsStore.setMobileMainTabsOrder(event.order)

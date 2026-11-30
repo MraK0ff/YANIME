@@ -220,6 +220,7 @@ dependencies {
     implementation(project(":feature:player:data"))
     implementation(project(":feature:player:extractor"))
     implementation(project(":feature:schedule:api"))
+    implementation(project(":feature:schedule:domain"))
     implementation(project(":feature:schedule:ui-mobile"))
     implementation(project(":feature:schedule:ui-tv"))
     implementation(project(":feature:schedule:data"))

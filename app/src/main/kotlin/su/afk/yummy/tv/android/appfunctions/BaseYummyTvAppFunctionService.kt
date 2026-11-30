@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.components.ServiceComponent
 import su.afk.yummy.tv.android.InterfaceRouterActivity
 import su.afk.yummy.tv.android.appfunctions.model.AnimeDetailsResult
 import su.afk.yummy.tv.android.appfunctions.model.AnimeMatch
@@ -29,7 +29,7 @@ import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 
 
 @EntryPoint
-@InstallIn(SingletonComponent::class)
+@InstallIn(ServiceComponent::class)
 interface YummyTvAppFunctionDependencies {
     fun searchUseCase(): SearchUseCase
     fun getAnimeDetailsUseCase(): GetAnimeDetailsUseCase
@@ -45,8 +45,8 @@ interface YummyTvAppFunctionDependencies {
 abstract class BaseYummyTvAppFunctionService : AppFunctionService() {
 
     private val dependencies by lazy(LazyThreadSafetyMode.NONE) {
-        EntryPointAccessors.fromApplication(
-            applicationContext,
+        EntryPointAccessors.fromService(
+            this,
             YummyTvAppFunctionDependencies::class.java,
         )
     }

@@ -148,9 +148,31 @@ jobs:
             echo "::error::Unsupported compileSdk value: $compile_sdk"
             exit 1
           fi
-          echo "Installing Android SDK platform API $compile_sdk"
+
           (yes || true) | sdkmanager --licenses >/dev/null
-          sdkmanager --install "platforms;android-$compile_sdk"
+          package_list="$(sdkmanager --list 2>&1)"
+          if grep -Eq "platforms;android-${compile_sdk}[[:space:]]" <<< "$package_list"; then
+            platform_package="platforms;android-${compile_sdk}"
+          elif grep -Eq "platforms;android-${compile_sdk}\\.0[[:space:]]" <<< "$package_list"; then
+            # API 37 is currently published as android-37.0, not android-37.
+            platform_package="platforms;android-${compile_sdk}.0"
+          else
+            echo "::error::Android SDK platform for compileSdk $compile_sdk is not available."
+            sdkmanager --list | grep -E "platforms;android-${compile_sdk}" || true
+            exit 1
+          fi
+
+          echo "Installing $platform_package"
+          sdkmanager --install "$platform_package"
+
+          # AGP resolves compileSdk 37 to platforms/android-37, while Google's
+          # SDK Manager installs the platform into platforms/android-37.0.
+          platform_dir="$ANDROID_HOME/platforms/android-${compile_sdk}"
+          versioned_platform_dir="${platform_dir}.0"
+          if [[ ! -e "$platform_dir" && -d "$versioned_platform_dir" ]]; then
+            ln -s "$(basename "$versioned_platform_dir")" "$platform_dir"
+          fi
+          test -d "$platform_dir"
 
       - name: Configure YummyTV API base URL
         env:

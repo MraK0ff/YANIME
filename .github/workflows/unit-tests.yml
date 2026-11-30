@@ -1,6 +1,6 @@
 name: Unit Tests
 
-# main/master и PR уже покрывает android-build.yml (там же lint и сборки) — без дубля прогона.
+# Unit tests run on every push to development and integration branches.
 on:
     push:
         branches-ignore:
@@ -31,22 +31,22 @@ jobs:
                     java-version: 21
 
             -   name: Set up Gradle
-                uses: gradle/actions/setup-gradle@v5
+                uses: gradle/actions/setup-gradle@v6
 
             -   name: Set up Android SDK
                 uses: android-actions/setup-android@v4
 
             -   name: Install Android SDK platform
                 run: |
-                    # версия берётся из каталога, чтобы CI не разъезжался с compileSdk
+                    set -euo pipefail
                     compile_sdk=$(grep -m1 '^android-compileSdk' gradle/libs.versions.toml | cut -d'"' -f2)
-                    # начиная с API 36 платформы публикуются с минорной версией: android-37 нет, есть android-37.0
-                    case "$compile_sdk" in
-                      *.*) platform_version="$compile_sdk" ;;
-                      *)   platform_version="$compile_sdk.0" ;;
-                    esac
+                    minor_sdk=$(grep -m1 '^android-compileSdkMinor' gradle/libs.versions.toml | cut -d'"' -f2 || true)
+                    platform_version="$compile_sdk"
+                    if [[ -n "$minor_sdk" && "$minor_sdk" != "0" ]]; then
+                      platform_version="$compile_sdk.$minor_sdk"
+                    fi
                     (yes || true) | sdkmanager --licenses >/dev/null
-                    sdkmanager --install "platforms;android-$platform_version" "build-tools;$platform_version.0"
+                    sdkmanager --install "platforms;android-$platform_version"
 
             -   name: Run unit tests
                 run: ./gradlew testDebugUnitTest --stacktrace

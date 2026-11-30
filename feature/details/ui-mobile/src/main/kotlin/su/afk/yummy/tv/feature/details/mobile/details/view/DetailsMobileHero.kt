@@ -16,10 +16,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,7 +113,7 @@ internal fun DetailsMobileHero(
                     modifier = Modifier.padding(end = YummySpacing.XSmall),
                 )
             }
-            FilledTonalIconButton(
+            IconButton(
                 onClick = onNewSearch,
                 modifier = Modifier.size(YummySpacing.TouchTarget + YummySpacing.XSmall),
             ) {
@@ -185,31 +185,32 @@ internal fun DetailsMobileHero(
                 overflow = TextOverflow.Ellipsis,
             )
             val originalTitle = details.otherTitles.firstOrNull { it.isNotBlank() }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally),
-            ) {
-                originalTitle?.let {
+            originalTitle?.let { title ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(YummySpacing.XSmall, Alignment.CenterHorizontally),
+                ) {
                     Text(
-                        text = it,
+                        text = title,
                         modifier = Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    IconButton(
+                        onClick = onInfoClick,
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = stringResource(DetailsR.string.details_full_details),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(DetailsR.string.details_full_details),
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                    modifier = Modifier
-                        .size(20.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onInfoClick),
-                )
             }
             DetailsMetaChips(details)
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->

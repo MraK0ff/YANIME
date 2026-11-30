@@ -95,7 +95,14 @@ class SettingsViewModel @Inject internal constructor(
         analytics.eventScreenOpened()
         settingsStore.mobileHeaderEnabled.onEach { setState { copy(mobileHeaderEnabled = it) } }.launchIn(viewModelScope)
         settingsStore.mobileSearchFabEnabled.onEach { setState { copy(mobileSearchFabEnabled = it) } }.launchIn(viewModelScope)
-        settingsStore.mobileClassicBottomBar.onEach { setState { copy(mobileClassicBottomBar = it) } }.launchIn(viewModelScope)
+        settingsStore.mobileClassicBottomBar.onEach { enabled ->
+            setState {
+                copy(
+                    mobileClassicBottomBar = enabled,
+                    mobileNavigationBarStyle = if (enabled) MobileNavigationBarStyle.STANDARD else MobileNavigationBarStyle.FLOATING,
+                )
+            }
+        }.launchIn(viewModelScope)
         settingsStore.mobileMainTabsOrder.onEach { setState { copy(mobileMainTabsOrder = it) } }.launchIn(viewModelScope)
         settingsStore.mobileMainTabsEnabled.onEach { setState { copy(mobileMainTabsEnabled = it) } }.launchIn(viewModelScope)
         settingsStore.settingsSnapshot
@@ -297,8 +304,8 @@ class SettingsViewModel @Inject internal constructor(
             SettingsState.Event.MobileSearchFabToggled -> viewModelScope.launch {
                 settingsStore.setMobileSearchFabEnabled(!currentState.mobileSearchFabEnabled)
             }
-            SettingsState.Event.MobileClassicBottomBarToggled -> viewModelScope.launch {
-                settingsStore.setMobileClassicBottomBar(!currentState.mobileClassicBottomBar)
+            is SettingsState.Event.MobileNavigationBarStyleSelected -> viewModelScope.launch {
+                settingsStore.setMobileClassicBottomBar(event.style == MobileNavigationBarStyle.STANDARD)
             }
             is SettingsState.Event.MobileMainTabsOrderChanged -> viewModelScope.launch {
                 settingsStore.setMobileMainTabsOrder(event.order)

@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.feature.main.mobile.view
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -97,7 +97,7 @@ internal fun <T> MobileFloatingNavigationBar(
                             selected -> widths.selected
                             else -> widths.unselected
                         },
-                        animationSpec = tween(220),
+                        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
                         label = "navigation item width",
                     )
                     val availableLabel = (widths.selected - FloatingItemContentWidth).coerceAtLeast(0.dp)
@@ -107,11 +107,7 @@ internal fun <T> MobileFloatingNavigationBar(
                     } else {
                         1f
                     }
-                    val indicator by animateColorAsState(
-                        targetValue = if (selected) colors.selectedIndicatorColor else Color.Transparent,
-                        animationSpec = tween(220),
-                        label = "navigation indicator",
-                    )
+                    val indicator = if (selected) colors.selectedIndicatorColor else Color.Transparent
                     Box(
                         modifier = Modifier
                             .width(width)

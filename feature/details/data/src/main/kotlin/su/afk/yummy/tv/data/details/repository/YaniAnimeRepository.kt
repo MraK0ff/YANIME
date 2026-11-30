@@ -401,7 +401,7 @@ class YaniAnimeRepository(
         }
 
     override suspend fun getAnimeEpisodeFrames(animeId: Int, forceRefresh: Boolean): AnimeEpisodeFrames =
-        loadYummyEpisodes(forceRefresh)?.toAnimeTmdbImages()?.let {
+        loadYummyEpisodes(animeId, forceRefresh)?.toAnimeTmdbImages()?.let {
             AnimeEpisodeFrames(
                 tmdbStillUrls = it.firstEpisodeStillUrls,
                 tmdbStillMirrorUrls = it.firstEpisodeStillMirrorUrls,
@@ -413,7 +413,7 @@ class YaniAnimeRepository(
      * которую TMDB хранит сквозной нумерацией (3-й сезон «Монолога фармацевта» начинается с 37-й серии), сервер
      * считает сам, клиент его не присылает.
      */
-    private suspend fun loadYummyEpisodes(forceRefresh: Boolean = false): YummyEpisodesDto? {
+    private suspend fun loadYummyEpisodes(animeId: Int, forceRefresh: Boolean = false): YummyEpisodesDto? {
         val details = getAnimeDetails(animeId)
         val malId = details.malId ?: return null
         val language = settingsStore.currentLanguageCode()

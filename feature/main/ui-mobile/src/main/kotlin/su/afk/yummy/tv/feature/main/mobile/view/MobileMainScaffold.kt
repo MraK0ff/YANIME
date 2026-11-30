@@ -152,12 +152,7 @@ internal fun <T> MobileMainScaffold(
                                     bottom = MobileBottomBarDefaults.contentBottomPadding,
                                 ),
                             )
-                            AnimatedVisibility(
-                                visible = showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested),
-                                modifier = Modifier.align(Alignment.TopCenter),
-                                enter = fadeIn() + slideInVertically { -it / 2 },
-                                exit = fadeOut() + slideOutVertically { -it / 2 },
-                            ) {
+                            if (showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested)) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
                                     containerColor = Color.Transparent,
@@ -186,11 +181,7 @@ internal fun <T> MobileMainScaffold(
                                 .consumeWindowInsets(barInsets)
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
-                            AnimatedVisibility(
-                                visible = showHeader && (keepHeaderVisible || headerVisible.value),
-                                enter = fadeIn() + slideInVertically { -it / 2 },
-                                exit = fadeOut() + slideOutVertically { -it / 2 },
-                            ) {
+                            if (showHeader && (keepHeaderVisible || headerVisible.value)) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
                                     containerColor = Color.Transparent,

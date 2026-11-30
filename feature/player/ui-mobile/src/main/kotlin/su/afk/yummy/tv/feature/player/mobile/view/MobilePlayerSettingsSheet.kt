@@ -37,7 +37,6 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheetCustom
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
-import su.afk.yummy.tv.core.designsystem.mobile.tabs.asMobileTabTransition
 import su.afk.yummy.tv.core.designsystem.utils.balancerFallbackIcon
 import su.afk.yummy.tv.core.designsystem.utils.balancerLogoRes
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
@@ -112,7 +111,6 @@ internal fun MobilePlayerSettingsSheet(
                         }
                     },
                     compact = isLandscape,
-                    transition = trackPagerState::asMobileTabTransition,
                     modifier = tabsModifier,
                 )
             }

@@ -140,6 +140,7 @@ fun ScheduleMobileScreen(
             MobileSwipeableTabsPager(
                 state = tabsState,
                 modifier = Modifier.weight(1f),
+                snapPositionalThreshold = 0.28f,
                 key = { page -> dayGroups.getOrNull(page)?.date?.toEpochDay() ?: page },
             ) { page ->
                 // Pager can briefly emit its previous page index while the filtered page count

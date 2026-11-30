@@ -82,7 +82,12 @@ jobs:
               ".github/FUNDING.yml", ".github/CODEOWNERS",
           }
 
-          run_build = False
+          # A zero-file diff can happen after a no-op/API-generated commit. A prior run may
+          # have been cancelled before finishing, so do not silently skip the only validation.
+          run_build = not paths
+          if not paths:
+              print("No changed paths detected; running the build as a safety check.")
+
           for path in paths:
               name = PurePosixPath(path).name
               if path in docs_only_files or path.startswith(docs_only_roots):

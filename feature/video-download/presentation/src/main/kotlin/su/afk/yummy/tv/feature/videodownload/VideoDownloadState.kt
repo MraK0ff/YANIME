@@ -23,6 +23,8 @@ class VideoDownloadState {
         val items: ImmutableList<VideoDownloadItem> = persistentListOf(),
         /** Те же серии, собранные по сериалам для списка. */
         val groups: ImmutableList<VideoDownloadGroup> = persistentListOf(),
+        /** Количество серий в списке «Смотреть позже». */
+        val watchLaterCount: Int = 0,
         /** Прогресс просмотра скачанных серий по id загрузки. */
         val watchProgress: ImmutableMap<Long, VideoDownloadWatchProgress> = persistentMapOf(),
         /** Пометки «филлер»/«рекап»: animeId → номер серии ([episodeGroupKey]) → флаги. */

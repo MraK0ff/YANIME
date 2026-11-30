@@ -26,12 +26,12 @@ import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 import javax.inject.Inject
 
 @RequiresApi(36)
-@AndroidEntryPoint
+@AndroidEntryPoint(AppFunctionService::class)
 @AppFunctionServiceEntryPoint(
     serviceName = "YummyTvAppFunctionService",
     appFunctionXmlFileName = "yummy_tv_app_functions",
 )
-abstract class BaseYummyTvAppFunctionService : AppFunctionService() {
+abstract class BaseYummyTvAppFunctionService : Hilt_BaseYummyTvAppFunctionService() {
 
     @Inject
     internal lateinit var search: SearchUseCase

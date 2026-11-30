@@ -10,11 +10,11 @@ on:
 permissions:
   contents: read
 
-# Keep only the newest non-main run for each branch/PR.
-# Main runs are not cancelled: release publishing must finish atomically.
+# Keep only the newest run for each branch/PR. A newer commit cancels stale work,
+# including APK builds, so runner time is spent on the latest source state.
 concurrency:
   group: yanime-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   changes:

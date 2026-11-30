@@ -453,4 +453,7 @@
     <string name="settings_mobile_main_tabs_cancel">Отмена</string>
     <string name="settings_mobile_main_tabs_reset">Сбросить</string>
     <string name="settings_mobile_main_tab_community">Сообщество</string>
+    <string name="settings_mobile_navigation_bar_title">Стиль нижнего меню</string>
+    <string name="settings_mobile_navigation_bar_standard">Стандартное</string>
+    <string name="settings_mobile_navigation_bar_floating">Плавающее</string>
 </resources>

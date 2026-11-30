@@ -12,6 +12,7 @@ import su.afk.yummy.tv.core.preferences.interface_language.SharedPreferencesAppI
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.SharedPreferencesAppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.CacheSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.DataStoreTorrentSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
@@ -23,6 +24,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoExportSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.DataStoreAppLifecycleSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.datastore.DataStoreCacheSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.DataStoreAppLogRecordingSettings
 import su.afk.yummy.tv.core.preferences.settings.datastore.DataStoreAppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.DataStoreBrowserUserAgentProvider
@@ -85,6 +87,10 @@ internal interface PreferencesModule {
     @Binds
     @Singleton
     fun bindTorrentSettingsStore(impl: DataStoreTorrentSettingsStore): TorrentSettingsStore
+
+    @Binds
+    @Singleton
+    fun bindCacheSettingsStore(impl: DataStoreCacheSettingsStore): CacheSettingsStore
 
     @Binds
     @Singleton

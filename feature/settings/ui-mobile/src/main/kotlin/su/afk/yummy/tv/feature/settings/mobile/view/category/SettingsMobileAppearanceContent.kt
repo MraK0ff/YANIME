@@ -105,11 +105,10 @@ internal fun SettingsMobileAppearanceContent(
                 enabled = state.mobileSearchFabEnabled,
                 onClick = { onEvent(SettingsState.Event.MobileSearchFabToggled) },
             )
-            SettingsMobileToggleRow(
-                label = stringResource(R.string.settings_mobile_classic_bottom_bar),
-                hint = stringResource(R.string.settings_mobile_classic_bottom_bar_hint),
-                enabled = state.mobileClassicBottomBar,
-                onClick = { onEvent(SettingsState.Event.MobileClassicBottomBarToggled) },
+            SettingsMobileOptionRow(
+                label = stringResource(R.string.settings_mobile_navigation_bar_title),
+                value = state.mobileNavigationBarStyle.label(),
+                onClick = { onPickerRequested(SettingsMobilePicker.MOBILE_NAVIGATION_BAR) },
             )
             SettingsMobileNavigationRow(
                 label = stringResource(R.string.settings_mobile_main_tabs_customize),

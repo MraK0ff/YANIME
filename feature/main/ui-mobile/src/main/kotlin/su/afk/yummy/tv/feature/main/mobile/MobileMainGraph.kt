@@ -151,6 +151,8 @@ class MobileMainGraph @Inject internal constructor(
                         showRail = showRail,
                         showHeader = state.mobileHeaderEnabled && atTabRoot && !isProfileRoot &&
                             !isRequiredUpdateDestination && !isFullscreenDestination,
+                        showHeaderSearchBar = navManager.currentRoot != RootTab.HOME &&
+                            navManager.currentRoot != RootTab.CATALOG,
                         headerExpandedByDefault = navManager.currentRoot == RootTab.HOME ||
                             navManager.currentRoot == RootTab.CATALOG ||
                             navManager.currentRoot == RootTab.LIBRARY ||

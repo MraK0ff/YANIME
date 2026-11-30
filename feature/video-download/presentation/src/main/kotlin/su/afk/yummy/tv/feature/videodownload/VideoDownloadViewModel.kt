@@ -33,6 +33,7 @@ import su.afk.yummy.tv.domain.videodownload.usecase.PauseVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.RestartVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ResumeAllVideoDownloadsUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
+import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.watchlater.IWatchLaterNavigator
@@ -65,6 +66,7 @@ class VideoDownloadViewModel @Inject constructor(
     private val playerNavigator: IPlayerNavigator,
     private val detailsNavigator: IDetailsNavigator,
     private val watchLaterNavigator: IWatchLaterNavigator,
+    private val observeWatchLater: ObserveWatchLaterUseCase,
     private val episodeFlagsHandler: VideoDownloadEpisodeFlagsHandler,
 ) : BaseViewModel<VideoDownloadState.State, VideoDownloadState.Event, VideoDownloadState.Effect>() {
     private var pendingExportIds: List<Long> = emptyList()
@@ -103,6 +105,9 @@ class VideoDownloadViewModel @Inject constructor(
             .launchIn(viewModelScope)
         observeExportDestination()
             .onEach { destination -> setState { copy(exportDestination = destination) } }
+            .launchIn(viewModelScope)
+        observeWatchLater()
+            .onEach { items -> setState { copy(watchLaterCount = items.size) } }
             .launchIn(viewModelScope)
     }
 

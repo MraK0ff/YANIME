@@ -185,6 +185,11 @@ internal class DataStoreSettingsStore @Inject constructor(
             appTheme = prefs.enum(appThemeKey, AppTheme.GRAPHITE),
             backgroundStyle = prefs.enum(backgroundStyleKey, BackgroundStyle.AMOLED),
             navTransitionStyle = prefs.enum(navTransitionStyleKey, NavTransitionStyle.FADE_SCALE),
+            mobileNavigationBarStyle = if (prefs[mobileClassicBottomBarKey] == true) {
+                MobileNavigationBarStyle.STANDARD
+            } else {
+                MobileNavigationBarStyle.FLOATING
+            },
             posterCardSize = prefs.enum(posterCardSizeKey, PosterCardSize.STANDARD),
             yaniNickname = prefs[yaniNicknameKey].orEmpty(),
             yaniAvatarUrl = prefs[yaniAvatarUrlKey].orEmpty(),

@@ -2,7 +2,6 @@ name: YANIME CI
 
 on:
   workflow_dispatch:
-  pull_request:
   push:
     branches:
       - '**'
@@ -10,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# New commits supersede older runs for the same branch or pull request.
-# Separate branch and PR groups so unrelated validations never cancel each other.
+# Only the newest workflow run in this workflow may remain active, across all branches.
+# A new push or manual run cancels every older in-progress run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
@@ -134,8 +133,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # Fork PRs can read the cache but cannot write to the trusted cache.
-          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork }}
+          cache-read-only: false
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4

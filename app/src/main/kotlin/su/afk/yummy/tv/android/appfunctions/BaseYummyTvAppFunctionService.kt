@@ -136,11 +136,11 @@ abstract class BaseYummyTvAppFunctionService : AppFunctionService() {
             it.animeId > 0 && (animeId == null || it.animeId == animeId) && it.hasPlayableTarget()
         } ?: throw AppFunctionElementNotFoundException("No matching entry in Continue Watching.")
 
-        val intent = Intent(this@BaseYummyTvAppFunctionService, InterfaceRouterActivity::class.java).apply {
+        val intent = Intent(applicationContext, InterfaceRouterActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = "yummytv://continue/${entry.animeId}".toUri()
         }
-        PendingIntent.getActivity(this@BaseYummyTvAppFunctionService, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        PendingIntent.getActivity(applicationContext, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun requireCatalogId(animeId: Int) {

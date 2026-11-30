@@ -266,6 +266,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.glance.appwidget)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.appfunctions)
+    ksp(libs.androidx.appfunctions.compiler)
     // APK ставится мимо Play (самообновление) — без profileinstaller профиль не применится
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.tracing.ktx)

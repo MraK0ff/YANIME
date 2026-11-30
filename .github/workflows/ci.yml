@@ -62,7 +62,7 @@ jobs:
           from pathlib import PurePosixPath
 
           with open(os.environ["RUNNER_TEMP"] + "/changed-paths", "rb") as stream:
-              paths = [item.decode("utf-8", "surrogateescape") for item in stream.read().split(b"\\0") if item]
+              paths = [item.decode("utf-8", "surrogateescape") for item in stream.read().split(b"\0") if item]
 
           build_roots = (
               "app/", "core/", "feature/", "source/", "external/",
@@ -104,7 +104,7 @@ jobs:
           print(f"Changed files: {len(paths)}")
           print(f"Android build required: {run_build}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"run_build={'true' if run_build else 'false'}\\n")
+              output.write(f"run_build={'true' if run_build else 'false'}\n")
           PY
 
   build:
@@ -162,7 +162,7 @@ jobs:
             echo "::error::YUMMY_TV_API_BASE_URL must be an HTTPS URL"
             exit 1
           fi
-          printf 'yummytv.apiBaseUrl=%s\\n' "$API_BASE_URL" >> local.properties
+          printf 'yummytv.apiBaseUrl=%s\n' "$API_BASE_URL" >> local.properties
           echo "Configured YummyTV API base URL."
 
       # assembleReleaseDebug compiles Kotlin as part of the normal variant task graph.

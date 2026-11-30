@@ -70,7 +70,7 @@ internal fun TvPlayerTimeOverlay(
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 112.dp, end = 40.dp),
+                .padding(top = 24.dp, end = 40.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {

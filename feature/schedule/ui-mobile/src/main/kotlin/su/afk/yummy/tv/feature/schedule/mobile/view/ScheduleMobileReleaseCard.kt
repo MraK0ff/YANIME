@@ -110,12 +110,13 @@ internal fun ScheduleMobileReleaseCard(
                     text = if (aired) {
                         stringResource(R.string.schedule_episode_aired, release.episode)
                     } else {
-                        stringResource(R.string.schedule_episode_future, release.episode) + "\n" + releaseAt.remainingText(now, remainingLabels)
+                        stringResource(R.string.schedule_episode_future, release.episode) +
+                            " " + releaseAt.remainingText(now, remainingLabels)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = accentColor,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

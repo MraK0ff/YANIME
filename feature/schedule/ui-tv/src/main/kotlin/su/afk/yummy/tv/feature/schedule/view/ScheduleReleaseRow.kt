@@ -171,9 +171,6 @@ internal fun ScheduleReleaseRow(
                 )
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (release.isFavorite) {
-                    Text(text = "♥", color = su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors.StatusFavorite, style = MaterialTheme.typography.titleMedium)
-                }
                 Text(
                     text = releaseAt.timeLabel(),
                     modifier = Modifier.widthIn(min = 82.dp),

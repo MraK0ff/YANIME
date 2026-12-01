@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Card
@@ -103,14 +104,22 @@ fun MobilePosterCard(
                 if (!badge.isNullOrBlank()) {
                     Text(
                         text = badge,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize * ratingBadgeScale,
+                        ),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(YummySpacing.Small)
-                            .background(MaterialTheme.colorScheme.primary, YummyShapeTokens.Control)
-                            .padding(horizontal = YummySpacing.Small, vertical = YummySpacing.XSmall),
+                            .padding(YummySpacing.Small * ratingBadgeScale)
+                            .background(
+                                MaterialTheme.colorScheme.primary,
+                                RoundedCornerShape(6.dp * ratingBadgeScale),
+                            )
+                            .padding(
+                                horizontal = YummySpacing.Small * ratingBadgeScale,
+                                vertical = YummySpacing.XSmall * ratingBadgeScale,
+                            ),
                     )
                 }
                 rating?.takeIf { it > 0.0 }?.let { value ->
@@ -119,7 +128,7 @@ fun MobilePosterCard(
                         scale = ratingBadgeScale,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(4.dp),
+                            .padding(4.dp * ratingBadgeScale),
                     )
                 }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }

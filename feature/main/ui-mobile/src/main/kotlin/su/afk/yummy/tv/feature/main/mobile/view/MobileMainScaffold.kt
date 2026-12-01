@@ -87,15 +87,27 @@ internal fun <T> MobileMainScaffold(
     val headerVisible = remember { mutableStateOf(true) }
     val headerScrollConnection = remember(keepHeaderVisible) {
         object : NestedScrollConnection {
+            // Скрываем шапку в pre-scroll: дочерний LazyColumn может полностью поглотить
+            // жест, и полагаться на consumed в post-scroll недостаточно надёжно.
+            override fun onPreScroll(
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (!keepHeaderVisible && available.y < -1f) {
+                    headerVisible.value = false
+                }
+                return Offset.Zero
+            }
+
+            // Возвращаем шапку только когда список уже дошёл до верхней границы
+            // и жест вниз остался непринятым дочерним скроллером.
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                when {
-                    keepHeaderVisible -> Unit
-                    consumed.y < -1f -> headerVisible.value = false
-                    consumed.y > 1f -> headerVisible.value = true
+                if (!keepHeaderVisible && available.y > 1f) {
+                    headerVisible.value = true
                 }
                 return Offset.Zero
             }

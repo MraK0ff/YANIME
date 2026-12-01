@@ -121,6 +121,7 @@ internal fun TvPlayerProgressRow(
             )
         }
         PlayerBufferedSlider(
+            isPlaying = wantsPlay,
             value = when {
                 isSeeking -> seekProgress
                 duration > 0 -> currentPosition.toFloat() / duration
@@ -199,6 +200,7 @@ internal fun TvPlayerProgressRow(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun PlayerBufferedSlider(
+    isPlaying: Boolean,
     value: Float,
     bufferedProgress: Float,
     openingRange: ClosedFloatingPointRange<Float>?,
@@ -210,12 +212,16 @@ private fun PlayerBufferedSlider(
     val activeProgress = value.coerceIn(0f, 1f)
     val buffered = bufferedProgress.coerceIn(activeProgress, 1f)
     val waveTransition = rememberInfiniteTransition(label = "tvTimelineWave")
-    val wavePhase = waveTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2200, easing = LinearEasing)),
-        label = "tvTimelineWavePhase",
-    ).value
+    val wavePhase = if (isPlaying) {
+        waveTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 2200, easing = LinearEasing)),
+            label = "tvTimelineWavePhase",
+        ).value
+    } else {
+        0f
+    }
     val focusedColor = MaterialTheme.colorScheme.primary
     val sliderColor by animateColorAsState(
         targetValue = focusedColor,

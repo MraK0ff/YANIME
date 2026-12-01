@@ -59,18 +59,19 @@ class AnistarApiTest : BaseUnitTest() {
     @Test
     fun `unavailable mirror endpoint falls back to parser host`() = runTest {
         val mirror = api(HttpStatusCode.BadGateway).getMirrorUrl()
-        assertEquals("https://v1.astar.pw", mirror)
+        assertEquals("https://v31.astar.bz", mirror)
     }
 
     @Test
     fun `search uses encoded query and configured page`() = runTest {
-        val html = api(body = "<html>search</html>").search("https://v1.astar.pw", "Фрирен", 2)
+        val html = api(body = "<html>search</html>").search("https://v31.astar.bz", "Фрирен", 2)
 
         assertEquals("<html>search</html>", html)
         assertEquals("/index.php", requests.single().url.encodedPath)
         assertEquals("2", requests.single().url.parameters["search_start"])
         assertEquals("Фрирен", requests.single().url.parameters["story"])
         assertEquals("0", requests.single().url.parameters["full_search"])
+        assertEquals("3d3b81c3810f50abfa556d8a468c805b=1", requests.single().headers[HttpHeaders.Cookie])
     }
 
     @Test
@@ -79,6 +80,8 @@ class AnistarApiTest : BaseUnitTest() {
 
         assertEquals("https://v31.astar.bz/test/player2/videoas_p2p_new.php?id=2658", requests.single().url.toString())
         assertEquals("<html>pl</html>", html)
+        assertEquals("https://v31.astar.bz/", requests.single().headers["Referer"])
+        assertEquals("3d3b81c3810f50abfa556d8a468c805b=1", requests.single().headers[HttpHeaders.Cookie])
     }
 
     @Test
@@ -87,5 +90,6 @@ class AnistarApiTest : BaseUnitTest() {
 
         assertTrue(requests.single().headers[HttpHeaders.UserAgent].orEmpty().contains("Chrome"))
         assertTrue(requests.single().headers[HttpHeaders.Accept].orEmpty().contains("text/html"))
+        assertEquals("3d3b81c3810f50abfa556d8a468c805b=1", requests.single().headers[HttpHeaders.Cookie])
     }
 }

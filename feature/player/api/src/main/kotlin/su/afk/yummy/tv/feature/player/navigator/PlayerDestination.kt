@@ -28,6 +28,8 @@ data class PlayerDestination(
     val resumeFromMs: Long = 0L,
     val downloadId: Long = 0L,
     val localFileUri: String = "",
+    /** HTTP headers supplied by the originating app for an externally opened network stream. */
+    val externalStreamHeaders: Map<String, String> = emptyMap(),
     val episodeTitle: String = "",
     val episodeTitles: Map<String, String> = emptyMap(),
 ) : NavKey, FullscreenDestination

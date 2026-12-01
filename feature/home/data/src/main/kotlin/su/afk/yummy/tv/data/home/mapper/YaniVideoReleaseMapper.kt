@@ -50,3 +50,46 @@ fun List<YaniVideoDto>.toAnimeEpisodeReleases(): List<AnimeEpisodeRelease> =
                 )?.toHttpsUrl(),
         )
     }
+
+
+/**
+ * Maps individual YummyAnime feed uploads into the cross-device release ledger.
+ * The dub and player are kept as separate dimensions: one episode can legitimately have
+ * several independent voiceovers and video sources.
+ */
+fun List<YaniVideoDto>.toReleaseHistoryEvents(observedAtEpochMs: Long): List<su.afk.yummy.tv.data.home.release.ReleaseEvent> =
+    mapNotNull { video ->
+        val animeId = video.animeId?.takeIf { it > 0 }?.toString()
+            ?: return@mapNotNull null
+        val videoId = video.videoId?.takeIf { it > 0 }?.toString()
+            ?: return@mapNotNull null
+        val episode = video.episodeTitle
+            ?.episodeNumberOrNull()
+            ?.takeIf { it > 0.0 && it % 1.0 == 0.0 }
+            ?.toInt()
+            ?.toString()
+            ?: return@mapNotNull null
+        val rawDate = (video.date as? JsonPrimitive)?.contentOrNull
+        val publishedAtMs = rawDate?.let { value ->
+            value.toLongOrNull()?.let { timestamp ->
+                when {
+                    timestamp > 10_000_000_000L -> timestamp
+                    timestamp > 0L -> timestamp * 1_000L
+                    else -> null
+                }
+            } ?: parseIsoPublicationDate(value)?.let { it * 1_000L }
+        }
+        val player = video.playerTitle?.trim()?.takeIf(String::isNotEmpty) ?: "yummyanime"
+        val dub = video.dubTitle?.trim()?.takeIf(String::isNotEmpty) ?: "unknown"
+        su.afk.yummy.tv.data.home.release.ReleaseEvent.create(
+            animeId = animeId,
+            episodeNumber = episode,
+            voiceoverId = dub.lowercase(),
+            voiceoverName = dub,
+            videoSourceId = player.lowercase(),
+            videoSourceName = player,
+            sourceItemId = videoId,
+            publishedAtEpochMs = publishedAtMs,
+            observedAtEpochMs = observedAtEpochMs,
+        )
+    }

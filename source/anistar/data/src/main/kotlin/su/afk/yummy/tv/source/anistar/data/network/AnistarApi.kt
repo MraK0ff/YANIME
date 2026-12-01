@@ -9,7 +9,6 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
-import su.afk.yummy.tv.source.anistar.data.dto.AnistarMirrorResponseDto
 import java.io.IOException
 import java.net.URLEncoder
 import java.nio.charset.Charset
@@ -23,27 +22,11 @@ internal class AnistarApi @Inject constructor(
     @param:UnauthenticatedJsonClient private val client: HttpClient,
     private val siteApiConfig: SiteApiConfig,
 ) {
-    suspend fun getMirrorUrl(): String {
-        val configured = try {
-            val response = client.get("${siteApiConfig.baseUrl.trimEnd('/')}/anistar/mirror")
-            if (response.status.isSuccess()) response.body<AnistarMirrorResponseDto>().mirror else null
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            null
-        }
-
-        return configured
-            ?.trim()
-            ?.trimEnd('/')
-            ?.takeIf {
-                val host = it.substringAfter("https://").substringBefore('/').lowercase()
-                it.startsWith("https://") &&
-                    (host == "astar.pw" || host.endsWith(".astar.pw") ||
-                        host == "astar.bz" || host.endsWith(".astar.bz"))
-            }
-            ?: DEFAULT_HOST
-    }
+    /**
+     * Зеркало выбирается локально. Клиент не обращается к API YummyTV и не требует серверного
+     * определения зеркала: все запросы каталога и плеера идут непосредственно на AniStar.
+     */
+    suspend fun getMirrorUrl(): String = DEFAULT_HOST
 
     suspend fun search(mirror: String, query: String, page: Int): String {
         val encodedQuery = URLEncoder.encode(query, Charsets.UTF_8.name())

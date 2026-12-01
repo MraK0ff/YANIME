@@ -37,9 +37,10 @@ internal class AnistarApi @Inject constructor(
             ?.trim()
             ?.trimEnd('/')
             ?.takeIf {
+                val host = it.substringAfter("https://").substringBefore('/').lowercase()
                 it.startsWith("https://") &&
-                    (it.substringAfter("https://").substringBefore('/').endsWith("astar.pw") ||
-                        it.substringAfter("https://").substringBefore('/').endsWith("astar.bz"))
+                    (host == "astar.pw" || host.endsWith(".astar.pw") ||
+                        host == "astar.bz" || host.endsWith(".astar.bz"))
             }
             ?: DEFAULT_HOST
     }

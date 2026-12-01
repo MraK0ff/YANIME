@@ -29,6 +29,7 @@ data class AnixartPlaybackSnapshot(
     enum class DetectionMethod {
         NOTIFICATION,
         MEDIA_SESSION,
+        ACCESSIBILITY,
     }
 
     companion object {
@@ -119,8 +120,25 @@ object AnixartPlaybackAccess {
             .any { it == expected }
     }
 
+    fun isAccessibilityEnabled(context: Context): Boolean {
+        val expected = ComponentName(context, AnixartAccessibilityService::class.java)
+        val enabled = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+        ).orEmpty()
+        return enabled.split(':')
+            .mapNotNull(ComponentName::unflattenFromString)
+            .any { it == expected }
+    }
+
     fun openNotificationAccessSettings(context: Context) {
         val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
+    fun openAccessibilitySettings(context: Context) {
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }

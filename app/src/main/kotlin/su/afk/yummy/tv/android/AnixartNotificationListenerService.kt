@@ -87,7 +87,6 @@ class AnixartNotificationListenerService : NotificationListenerService() {
         val mediaTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).clean()
         val displayTitle = metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE).clean()
         val album = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM).clean()
-        val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).clean()
 
         val titleCandidates = listOfNotNull(
             displayTitle,

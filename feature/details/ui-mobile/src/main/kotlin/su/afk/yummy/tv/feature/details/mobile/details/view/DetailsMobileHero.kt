@@ -221,7 +221,7 @@ internal fun DetailsMobileHero(
                     horizontalArrangement = Arrangement.spacedBy(YummySpacing.XSmall, Alignment.CenterHorizontally),
                 ) {
                     Text(
-                        text = stringResource(DetailsR.string.details_original_title, title),
+                        text = title,
                         modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.primary,

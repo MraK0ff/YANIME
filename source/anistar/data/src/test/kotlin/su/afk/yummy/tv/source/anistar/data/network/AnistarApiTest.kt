@@ -47,11 +47,15 @@ class AnistarApiTest : BaseUnitTest() {
     }
 
     @Test
-    fun `mirror is selected locally without calling a backend`() = runTest {
-        val mirror = api().getMirrorUrl()
+    fun `mirror is resolved from the official bootstrap response`() = runTest {
+        val bootstrap = """
+            <div>Актуальный адрес сайта AniStar</div>
+            <a href="https://mirror.astar.pw/">V1.ASTAR.PW</a>
+        """.trimIndent()
+        val resolved = api(body = bootstrap).getMirrorUrl()
 
-        assertEquals("https://v31.astar.bz", mirror)
-        assertTrue(requests.isEmpty())
+        assertEquals("https://mirror.astar.pw", resolved)
+        assertEquals("https://v1.astar.pw/as_act.php", requests.single().url.toString())
     }
 
     @Test
@@ -59,7 +63,7 @@ class AnistarApiTest : BaseUnitTest() {
         val html = api(body = "<html>search</html>").search("https://v31.astar.bz", "Фрирен", 2)
 
         assertEquals("<html>search</html>", html)
-        assertEquals("/index.php", requests.single().url.encodedPath)
+        assertEquals("/", requests.single().url.encodedPath)
         assertEquals("2", requests.single().url.parameters["search_start"])
         assertEquals("Фрирен", requests.single().url.parameters["story"])
         assertEquals("0", requests.single().url.parameters["full_search"])

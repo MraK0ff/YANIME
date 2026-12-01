@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.AndroidEntryPoint
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.designsystem.locals.LocalStaticBaseUrl
 import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
@@ -45,6 +46,9 @@ class TvActivity : ComponentActivity() {
 
     @Inject
     lateinit var tvIntegration: ITvIntegration
+
+    @Inject
+    lateinit var navigationManager: INavigationManager
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))
@@ -86,6 +90,7 @@ class TvActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(intent: Intent) {
         intent.cancelEpisodePushNotification(this)
+        if (ExternalPlaybackIntentHandler.handle(this, intent, navigationManager)) return
         if (!searchIntentHandler.handle(intent)) {
             deepLinkHandler.handle(intent)
         }

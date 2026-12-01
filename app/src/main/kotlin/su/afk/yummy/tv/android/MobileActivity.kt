@@ -24,6 +24,7 @@ import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.android.shortcuts.AppShortcutsPublisher
 import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.designsystem.locals.LocalStaticBaseUrl
 import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
@@ -46,6 +47,9 @@ class MobileActivity : ComponentActivity() {
 
     @Inject
     lateinit var searchIntentHandler: SystemSearchIntentHandler
+
+    @Inject
+    lateinit var navigationManager: INavigationManager
 
     @Inject
     lateinit var keyboardShortcuts: MobileKeyboardShortcuts
@@ -93,6 +97,7 @@ class MobileActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(intent: Intent) {
         intent.cancelEpisodePushNotification(this)
+        if (ExternalPlaybackIntentHandler.handle(this, intent, navigationManager)) return
         if (!searchIntentHandler.handle(intent)) {
             deepLinkHandler.handle(intent)
         }

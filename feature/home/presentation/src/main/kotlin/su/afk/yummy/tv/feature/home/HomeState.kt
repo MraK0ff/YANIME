@@ -25,7 +25,7 @@ class HomeState {
         val isRefreshing: Boolean = false,
         val feed: HomeFeed? = null,
         /** Включённые блоки главной в порядке, выбранном в настройках. */
-        val blocks: ImmutableList<HomeBlockKind> = HomeBlockConfig.default.map { it.kind }.toImmutableList(),
+        val blocks: ImmutableList<HomeBlockKind> = HomeBlockConfig.default.filter { it.enabled }.map { it.kind }.toImmutableList(),
         /** Есть ли секция расписания в исходной ленте (до фильтрации из [feed]). */
         val error: UiText? = null,
         val continueWatching: ImmutableList<HomeContinueWatchingItem> = persistentListOf(),

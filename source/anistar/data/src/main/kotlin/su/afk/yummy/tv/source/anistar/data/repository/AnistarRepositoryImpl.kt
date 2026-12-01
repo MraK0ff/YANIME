@@ -39,7 +39,7 @@ internal class AnistarRepositoryImpl @Inject constructor(
     private suspend fun currentMirror(refresh: Boolean): String {
         val now = System.currentTimeMillis()
         mirror?.takeIf { !refresh && now - it.fetchedAtMs < MIRROR_TTL_MS }?.let { return it.mirror }
-        val fresh = api.getMirrorUrl()
+        val fresh = api.refreshMirrorUrl()
         mirror = CachedMirror(fresh, now)
         return fresh
     }

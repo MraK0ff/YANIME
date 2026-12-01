@@ -15,6 +15,7 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -30,8 +31,8 @@ internal fun DetailsMetaChips(details: AnimeDetails) {
     val metadata = buildList {
         if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
         else details.year?.let { add(it.toString()) }
-        details.type?.takeIf { it.isNotBlank() }?.let(::add)
-        status?.let(::add)
+        details.type?.takeIf { it.isNotBlank() }?.lowercase(Locale.getDefault())?.let(::add)
+        status?.lowercase(Locale.getDefault())?.let(::add)
     }.joinToString(" · ")
     if (metadata.isBlank() && details.views == null) return
 

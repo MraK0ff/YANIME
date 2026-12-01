@@ -2,6 +2,7 @@ package su.afk.yummy.tv.source.anistar.data.source
 
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -12,51 +13,45 @@ import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
 import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.source.anistar.data.repository.AnistarCatalogRepository
+import su.afk.yummy.tv.source.anistar.domain.model.AnistarEpisode
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarStreams
+import su.afk.yummy.tv.source.anistar.domain.model.AnistarTitle
 import su.afk.yummy.tv.source.anistar.domain.repository.AnistarRepository
 import su.afk.yummy.tv.source.anistar.domain.usecase.GetAnistarEpisodesUseCase
 import su.afk.yummy.tv.source.anistar.domain.usecase.ResolveAnistarStreamsUseCase
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityAnswer
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
-import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
-import su.afk.yummy.tv.source.availability.domain.model.SourceEpisode
-import su.afk.yummy.tv.source.availability.domain.model.SourceVariant
-import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
-import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import java.io.IOException
 
 class AnistarExtraSourceTest : BaseUnitTest() {
 
     private val repository: AnistarRepository = mockk()
-    private val availability: AvailabilityRepository = mockk()
+    private val catalog: AnistarCatalogRepository = mockk()
     private val messages = object : AnistarMessages {
         override val notFound = "nf-text"
     }
 
-    private fun details(malId: Int?) = AnimeDetails(
+    private fun details(malId: Int? = 52991) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
         views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
         creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
     )
 
-    private val anistar = SourceAvailability(
-        sourceId = "anistar", key = "2658", url = "https://v31.astar.bz/test/player2/videoas_p2p_new.php?id=2658",
-        episodesAvailable = 2, episodesTotal = 12, ongoing = true, qualities = emptyList(),
-        variants = listOf(SourceVariant("2658", isDubbing = false, episodes = listOf(2, 1).map { SourceEpisode(it, null, null, null) })),
+    private val title = AnistarTitle(
+        newsId = 2658,
+        mirror = "https://v31.astar.bz",
+        episodes = listOf(AnistarEpisode(2), AnistarEpisode(1), AnistarEpisode(1)),
     )
 
-    private fun answer(sources: List<SourceAvailability> = emptyList(), failed: Set<String> = emptySet()) = AvailabilityAnswer(sources, failed)
-
-    private fun videoRepository() = AnistarExtraVideoRepository(FindSourceAvailabilityUseCase(availability), GetAnistarEpisodesUseCase())
+    private fun videoRepository() = AnistarExtraVideoRepository(catalog, GetAnistarEpisodesUseCase())
 
     private fun streamRepository() = AnistarExtraStreamRepository(ResolveAnistarStreamsUseCase(repository), messages)
 
     @Test
-    fun `videos are built per episode and lookup carries the app data`() = runTest {
-        coEvery { availability.find(AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns answer(listOf(anistar))
+    fun `videos are built from the live AniStar episode list without requiring MAL id`() = runTest {
+        coEvery { catalog.findTitle(any()) } returns title
 
-        val videos = videoRepository().videos(details(52991))
+        val videos = videoRepository().videos(details(malId = null))
 
         assertEquals(listOf("1", "2"), videos.map { it.episode })
         assertEquals("source://anistar/2658/1", videos[0].iframeUrl)
@@ -65,21 +60,22 @@ class AnistarExtraSourceTest : BaseUnitTest() {
     }
 
     @Test
-    fun `no mal id or no title gives no videos`() = runTest {
-        assertTrue(videoRepository().videos(details(null)).isEmpty())
-        coEvery { availability.find(any()) } returns answer()
-        assertTrue(videoRepository().videos(details(1)).isEmpty())
+    fun `missing AniStar title gives no extra videos`() = runTest {
+        coEvery { catalog.findTitle(any()) } returns null
+        assertTrue(videoRepository().videos(details()).isEmpty())
     }
 
     @Test
-    fun `source that failed to answer is an error and not an empty list`() = runTest {
-        coEvery { availability.find(any()) } returns answer(failed = setOf("anistar"))
+    fun `source lookup failures do not masquerade as an empty catalog`() = runTest {
+        coEvery { catalog.findTitle(any()) } throws IOException("AniStar unavailable")
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { videoRepository().videos(details(1)) } }
+        assertThrows(IOException::class.java) {
+            runBlocking { videoRepository().videos(details()) }
+        }
     }
 
     @Test
-    fun `stream carries ascending qualities, the best one and the referer`() = runTest {
+    fun `stream carries ascending qualities the best one and the referer`() = runTest {
         coEvery { repository.getStreams(any()) } returns AnistarStreams(
             hlsByQuality = mapOf(720 to "https://cdn/720.m3u8", 360 to "https://cdn/360.m3u8"),
             referer = "https://v31.astar.bz/",
@@ -93,7 +89,7 @@ class AnistarExtraSourceTest : BaseUnitTest() {
     }
 
     @Test
-    fun `missing episode is unavailable, network error and bad url fail`() = runTest {
+    fun `missing episode is unavailable network error and bad url fail`() = runTest {
         coEvery { repository.getStreams(any()) } returns null
         val unavailable = streamRepository().resolve("source://anistar/2658/9")
         assertEquals("nf-text", (unavailable as PlayerStreamResolveResult.Unavailable).message)

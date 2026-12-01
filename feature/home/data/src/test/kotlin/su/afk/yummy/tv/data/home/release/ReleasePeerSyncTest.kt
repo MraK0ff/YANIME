@@ -43,6 +43,22 @@ class ReleasePeerSyncTest {
     }
 
     @Test
+    fun `tampered publication time invalidates packet fingerprint`() {
+        val encoded = ReleaseSyncCodec.encode(listOf(event(1, "main")), 100_000_000L)!!
+        val json = encoded.decodeToString()
+        val tampered = json.replace(
+            "\"publishedAtEpochMs\":86400000",
+            "\"publishedAtEpochMs\":86400001",
+        )
+        assertTrue(tampered != json)
+        assertEquals(
+            ReleasePacketDecodeResult.Reason.INVALID_PACKET_ID,
+            (ReleaseSyncCodec.decode(tampered.encodeToByteArray())
+                as ReleasePacketDecodeResult.Invalid).reason,
+        )
+    }
+
+    @Test
     fun `predictor counts an episode once across alternate mirrors`() {
         val day = 24L * 60L * 60L * 1000L
         val events = listOf(

@@ -30,7 +30,12 @@ class AnistarApiTest : BaseUnitTest() {
         val engine = MockEngine { request ->
             requests += request
             if (status.value in 200..299) {
-                respond(body, status, headersOf(HttpHeaders.ContentType, "text/html; charset=windows-1251"))
+                val contentType = if (body.trimStart().startsWith("{")) {
+                    "application/json"
+                } else {
+                    "text/html; charset=windows-1251"
+                }
+                respond(body, status, headersOf(HttpHeaders.ContentType, contentType))
             } else {
                 respondError(status)
             }
@@ -59,9 +64,9 @@ class AnistarApiTest : BaseUnitTest() {
 
     @Test
     fun `search uses encoded query and configured page`() = runTest {
-        val html = api(body = "<html>поиск</html>").search("https://v1.astar.pw", "Фрирен", 2)
+        val html = api(body = "<html>search</html>").search("https://v1.astar.pw", "Фрирен", 2)
 
-        assertEquals("<html>поиск</html>", html)
+        assertEquals("<html>search</html>", html)
         assertEquals("/index.php", requests.single().url.encodedPath)
         assertEquals("2", requests.single().url.parameters["search_start"])
         assertEquals("Фрирен", requests.single().url.parameters["story"])

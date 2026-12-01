@@ -71,9 +71,9 @@ internal class AnistarCatalogRepository @Inject constructor(
         val mirror = api.getMirrorUrl()
         trace.info("catalog", "using mirror=$mirror")
         val names = (listOf(details.title) + details.otherTitles)
-            .map(String::trim)
-            .filter(String::isNotBlank)
-            .distinctBy(::normalizeTitle)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { normalizeTitle(it) }
             .take(MAX_SEARCH_ALIASES)
         if (names.isEmpty()) {
             trace.warning("search", "aborted: AnimeDetails has no usable title aliases")

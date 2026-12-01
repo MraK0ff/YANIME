@@ -235,17 +235,25 @@ object ReleasePredictor {
                 null, null, null, PredictionConfidence.INSUFFICIENT, 0, null,
             )
         // Never mix another anime, season or voiceover into this stream.
-        val timestamps = events.asSequence()
+        val episodeReleases = events.asSequence()
             .filter {
                 it.animeId == stream.animeId &&
                     it.seasonId == stream.seasonId &&
                     it.voiceoverId == stream.voiceoverId
             }
-            .distinctBy { it.episodeNumber }
-            .map { it.publishedAtEpochMs ?: it.firstObservedAtEpochMs }
-            .filter { it > 0L }
-            .sorted()
+            // One episode may have several mirrors/players. Count its earliest known
+            // publication once, rather than allowing duplicate uploads to shrink intervals.
+            .groupBy { it.episodeNumber.trim() }
+            .mapNotNull { (episode, mirrors) ->
+                val number = episode.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return@mapNotNull null
+                val publishedAt = mirrors.mapNotNull {
+                    it.publishedAtEpochMs ?: it.firstObservedAtEpochMs
+                }.filter { it > 0L }.minOrNull() ?: return@mapNotNull null
+                number to publishedAt
+            }
+            .sortedBy { it.first }
             .toList()
+        val timestamps = episodeReleases.map { it.second }
         val intervals = timestamps.zipWithNext { first, second -> second - first }
             .filter { it in MIN_INTERVAL_MS..MAX_INTERVAL_MS }
         if (intervals.size < 2) {

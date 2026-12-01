@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#0C0D0E" android:centerColor="#242426" android:endColor="#0C0D0E" android:type="linear" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/yanime_banner_mark"
+        android:width="112dp"
+        android:height="112dp"
+        android:gravity="center_vertical|left"
+        android:left="24dp" />
+    <item
+        android:drawable="@drawable/yanime_banner_wordmark"
+        android:width="180dp"
+        android:height="48dp"
+        android:gravity="center_vertical|right"
+        android:right="20dp" />
+</layer-list>

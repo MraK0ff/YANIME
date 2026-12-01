@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.details.details.view
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -221,6 +222,7 @@ internal fun DetailsMinimalBody(
             MinimalHero(
                 details = details,
                 videosState = videosState,
+                onInfoSelected = { onEvent(DetailsState.Event.InfoSelected) },
                 modifier = Modifier
                     .padding(horizontal = HorizontalPadding)
                     .onSizeChanged { heroHeightPx = it.height },
@@ -315,6 +317,7 @@ internal fun DetailsMinimalBody(
 private fun MinimalHero(
     details: AnimeDetails,
     videosState: VideosUiState,
+    onInfoSelected: () -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit,
 ) {
@@ -344,12 +347,48 @@ private fun MinimalHero(
         ) {
             Text(
                 text = details.title,
+                modifier = Modifier.clickable(onClick = onInfoSelected),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val originalTitle = details.otherTitles.firstOrNull {
+                it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true)
+            }
+            if (originalTitle != null || !details.ageRating.isNullOrBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    originalTitle?.let {
+                        Text(
+                            text = it,
+                            modifier = Modifier.clickable(onClick = onInfoSelected),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    details.ageRating?.takeIf { it.isNotBlank() }?.let { rating ->
+                        val normalizedRating = when (rating.trim().uppercase()) {
+                            "G", "ALL" -> "0+"
+                            "PG" -> "6+"
+                            "PG-13", "TV-14" -> "13+"
+                            "R", "R+" -> "17+"
+                            "RX", "NC-17", "TV-MA" -> "18+"
+                            else -> Regex("\\d+").find(rating)?.value?.let { "$it+" } ?: rating
+                        }
+                        Text(
+                            text = normalizedRating,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             HeroMetaRow(details)
             HeroEpisodesRow(details, videosState)
             val description = details.description.trim()

@@ -171,7 +171,7 @@ internal class AnistarApi @Inject constructor(
         val WINDOWS_1251: Charset = Charset.forName("windows-1251")
         val ALLOWED_HOSTS = setOf("anistar.org", "astar.pw", "astar.bz")
         val CURRENT_ADDRESS_LINK = Regex(
-            """(?is)Актуальный\\s+адрес\\s+сайта\\s+AniStar.{0,500}?href\\s*=\\s*["']([^"']+)["']""",
+            """(?is)Актуальный\s+адрес\s+сайта\s+AniStar.{0,500}?href\s*=\s*["']([^"']+)["']""",
         )
     }
 }

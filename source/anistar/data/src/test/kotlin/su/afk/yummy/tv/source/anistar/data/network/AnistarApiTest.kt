@@ -47,19 +47,11 @@ class AnistarApiTest : BaseUnitTest() {
     }
 
     @Test
-    fun `mirror request is a plain get and validates the returned host`() = runTest {
-        val mirror = api(body = """{"mirror":"https://v31.astar.bz"}""").getMirrorUrl()
+    fun `mirror is selected locally without calling a backend`() = runTest {
+        val mirror = api().getMirrorUrl()
 
-        assertEquals(HttpMethod.Get, requests.single().method)
-        assertEquals("/api/anistar/mirror", requests.single().url.encodedPath)
-        assertEquals(null, requests.single().headers["X-Sig"])
         assertEquals("https://v31.astar.bz", mirror)
-    }
-
-    @Test
-    fun `unavailable mirror endpoint falls back to parser host`() = runTest {
-        val mirror = api(HttpStatusCode.BadGateway).getMirrorUrl()
-        assertEquals("https://v31.astar.bz", mirror)
+        assertTrue(requests.isEmpty())
     }
 
     @Test

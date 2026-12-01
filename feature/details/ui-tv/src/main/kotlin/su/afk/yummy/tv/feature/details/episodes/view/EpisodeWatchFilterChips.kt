@@ -7,6 +7,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -52,9 +53,9 @@ internal fun EpisodeWatchFilterChips(
                 label = "episodeWatchFilter",
             )
             val shape = RoundedCornerShape(50)
-            Text(
-                text = stringResource(filter.tvChipLabelRes()),
+            Box(
                 modifier = Modifier
+                    .heightIn(min = 36.dp)
                     .background(container, shape)
                     .tvFocusableClick(
                         onClick = { onSelected(filter) },
@@ -63,14 +64,18 @@ internal fun EpisodeWatchFilterChips(
                         focusedScale = 1.035f,
                         selectedState = filter == selected,
                     )
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                    .heightIn(min = 36.dp),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (filter == selected) FontWeight.SemiBold else FontWeight.Medium,
-                ),
-                color = if (filter == selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-            )
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(filter.tvChipLabelRes()),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = if (filter == selected) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
+                    color = if (filter == selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

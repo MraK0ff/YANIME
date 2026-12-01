@@ -251,7 +251,6 @@ internal class AnistarCatalogRepository @Inject constructor(
         const val FIRST_SEARCH_PAGE = 1
         const val LAST_SEARCH_PAGE = 3
         const val MAX_SEARCH_ALIASES = 5
-        const val MAX_DIAGNOSTIC_CANDIDATES = 8
         const val MAX_DIAGNOSTIC_EPISODES = 30
         const val YEAR_TOLERANCE = 1
         const val CACHE_TTL_MS = 5 * 60 * 1000L

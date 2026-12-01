@@ -254,8 +254,10 @@ private fun PlayerBufferedSlider(
             ) {
                 Canvas(Modifier.matchParentSize()) {
                     val centerY = size.height / 2f
-                    // Просмотренная дорожка расположена выше будущей/буферизованной.
-                    val futureTrackY = centerY + 5.dp.toPx()
+                    // Просмотренная волна и непросмотренная дорожка должны иметь одну ось.
+                    // LinearWavyProgressIndicator смещён на -5.dp ниже, поэтому rail тоже
+                    // располагаем на этой же высоте, а не поднимаем волну отдельно.
+                    val futureTrackY = centerY - 5.dp.toPx()
                     val playedX = size.width * state.value.coerceIn(0f, 1f)
                     val bufferedX = size.width * buffered
                     drawLine(

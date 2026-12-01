@@ -276,14 +276,39 @@ internal fun DetailsHero(
                         }
                     }
 
-                    details.otherTitles.firstOrNull { it.isNotBlank() }?.let { originalTitle ->
-                        androidx.compose.material3.Text(
-                            text = originalTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
+                    val originalTitle = details.otherTitles
+                        .firstOrNull { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
+                    if (originalTitle != null || !details.ageRating.isNullOrBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            if (originalTitle != null) {
+                                androidx.compose.material3.Text(
+                                    text = originalTitle,
+                                    modifier = Modifier.clickable(onClick = onInfoSelected),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                )
+                            }
+                            details.ageRating?.takeIf { it.isNotBlank() }?.let { rating ->
+                                val normalizedRating = when (rating.trim().uppercase()) {
+                                    "G", "ALL" -> "0+"
+                                    "PG" -> "6+"
+                                    "PG-13", "TV-14" -> "13+"
+                                    "R", "R+" -> "17+"
+                                    "RX", "NC-17", "TV-MA" -> "18+"
+                                    else -> Regex("\\d+").find(rating)?.value?.let { "$it+" } ?: rating
+                                }
+                                androidx.compose.material3.Text(
+                                    text = normalizedRating,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                     HeroRatingRow(details)
                     HeroEpisodesRow(details, videosState)

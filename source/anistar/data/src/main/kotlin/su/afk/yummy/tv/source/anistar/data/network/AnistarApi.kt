@@ -67,7 +67,7 @@ internal class AnistarApi @Inject constructor(
             throw IOException("AniStar bootstrap: HTTP ${response.status.value}")
         }
 
-        val finalUrl = response.request.url.toString()
+        val finalUrl = response.call.request.url.toString()
         val finalOrigin = finalUrl.toOriginOrNull()
         if (finalOrigin != null && !finalUrl.substringBefore('?').endsWith("/as_act.php")) {
             return finalOrigin

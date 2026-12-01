@@ -39,8 +39,7 @@ internal class AnistarRepositoryImpl @Inject constructor(
     private suspend fun currentMirror(refresh: Boolean): String {
         val now = System.currentTimeMillis()
         mirror?.takeIf { !refresh && now - it.fetchedAtMs < MIRROR_TTL_MS }?.let { return it.mirror }
-        val fresh = api.getMirror().mirror?.trim()?.trimEnd('/')?.takeIf { it.startsWith("https://") }
-            ?: throw IOException("AniStar: сервер не вернул зеркало")
+        val fresh = api.getMirrorUrl()
         mirror = CachedMirror(fresh, now)
         return fresh
     }

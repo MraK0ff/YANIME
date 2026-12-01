@@ -39,6 +39,8 @@ import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
 import su.afk.yummy.tv.data.home.mapper.toAnimeEpisodeReleases
+import su.afk.yummy.tv.data.home.mapper.toReleaseHistoryEvents
+import su.afk.yummy.tv.data.home.release.ReleaseHistoryStore
 import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 import su.afk.yummy.tv.data.home.storage.mapper.toHomeFeed as toStoredHomeFeed
 
@@ -104,6 +106,7 @@ class YaniHomeFeedRepository(
     private val animeStorage: AnimeStorage,
     private val analyticsTracker: AnalyticsTracker,
     private val scheduleRepository: AnimeScheduleRepository,
+    private val releaseHistoryStore: ReleaseHistoryStore,
 ) : HomeFeedRepository {
 
     /** Параллельные загрузки ленты (экран и канал ТВ) ждут друг друга, а не качают её дважды. */
@@ -223,7 +226,15 @@ class YaniHomeFeedRepository(
     ): HomeFeedCache {
         analyticsTracker.log(TAG) { "Fetch feed language=$languageCode watchSignature=$watchSignature" }
         val dto = api.getFeed()
+        val observedAt = System.currentTimeMillis()
         analyticsTracker.log(TAG) { "Feed dto ${dto.summaryForLog()}" }
+        try {
+            releaseHistoryStore.merge(dto.response.newVideos.toReleaseHistoryEvents(observedAt))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            analyticsTracker.log(TAG) { "Could not persist cross-source release ledger: ${error.message}" }
+        }
         try {
             // Even an empty feed is a successful poll: the schedule repository can avoid a duplicate request.
             scheduleRepository.saveEpisodeReleases(dto.response.newVideos.toAnimeEpisodeReleases())
@@ -249,7 +260,7 @@ class YaniHomeFeedRepository(
             analyticsTracker.log(TAG) { "Could not read known episode counts: ${error.message}" }
             emptyMap()
         }
-        val now = System.currentTimeMillis()
+        val now = observedAt
         val previousCache = homeFeedStore.getFeed(languageCode, watchSignature)
         val storedHistory = homeFeedStore.getNewReleaseHistory()
         // Upgrade old installs: previous feed cards did not store their episode number. Keep them

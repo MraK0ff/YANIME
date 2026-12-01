@@ -17,6 +17,7 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.tv.api.TvChannelContentProvider
 import su.afk.yummy.tv.data.home.network.YaniHomeApi
 import su.afk.yummy.tv.data.home.repository.YaniHomeFeedRepository
+import su.afk.yummy.tv.data.home.release.ReleaseHistoryStore
 import su.afk.yummy.tv.data.home.repository.YaniRemoteContinueWatchingRepository
 import su.afk.yummy.tv.data.home.tv.HomeTvChannelContentProvider
 import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
@@ -56,6 +57,7 @@ object HomeDataModule {
         animeStorage: AnimeStorage,
         analyticsTracker: AnalyticsTracker,
         scheduleRepository: AnimeScheduleRepository,
+        releaseHistoryStore: ReleaseHistoryStore,
     ): HomeFeedRepository =
         YaniHomeFeedRepository(
             api,
@@ -67,6 +69,7 @@ object HomeDataModule {
             animeStorage,
             analyticsTracker,
             scheduleRepository,
+            releaseHistoryStore,
         )
 
     @Provides

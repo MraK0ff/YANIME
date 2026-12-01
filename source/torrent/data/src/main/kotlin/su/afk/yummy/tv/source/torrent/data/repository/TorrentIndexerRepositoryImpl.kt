@@ -32,12 +32,13 @@ import su.afk.yummy.tv.source.torrent.domain.repository.TorrentSearchProvider
 import java.io.IOException
 import javax.inject.Inject
 
+import kotlin.jvm.JvmSuppressWildcards
 /** Объединяет настроенные JacRed/Jackett и дополнительные native providers (например, AniStar). */
 internal class TorrentIndexerRepositoryImpl @Inject constructor(
     @TorrentHttpClient private val client: HttpClient,
     private val settingsStore: TorrentSettingsStore,
     private val analyticsTracker: AnalyticsTracker,
-    private val externalProviders: Set<TorrentSearchProvider>,
+    private val externalProviders: Set<@JvmSuppressWildcards TorrentSearchProvider>,
 ) : TorrentIndexerRepository {
 
     override suspend fun search(query: String, episode: String?): List<TorrentResult> {

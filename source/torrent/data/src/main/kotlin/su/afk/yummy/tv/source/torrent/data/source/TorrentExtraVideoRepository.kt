@@ -21,6 +21,7 @@ import su.afk.yummy.tv.source.torrent.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrentSearchProvider
 import javax.inject.Inject
 
+import kotlin.jvm.JvmSuppressWildcards
 /**
  * Добавляет озвучку «Поиск торрента» для каждой серии, если торренты включены и настроены. Ссылки на файл здесь
  * нет: пользователь выбирает раздачу в [confirmOpen] (до перехода в плеер), поток строит `TorrentExtraStreamRepository`.
@@ -31,7 +32,7 @@ internal class TorrentExtraVideoRepository @Inject constructor(
     private val selections: TorrentSelectionHolder,
     private val messages: TorrentMessages,
     private val analyticsTracker: AnalyticsTracker,
-    private val searchProviders: Set<TorrentSearchProvider>,
+    private val searchProviders: Set<@JvmSuppressWildcards TorrentSearchProvider>,
 ) : ExtraVideoRepository {
 
     override val sourceId: String = "torrent"

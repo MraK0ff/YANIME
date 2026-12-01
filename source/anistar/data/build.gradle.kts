@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":source:anistar:domain"))
     implementation(project(":core:model"))
     implementation(project(":core:network"))
+    implementation(project(":core:storage"))
     implementation(project(":feature:details:domain"))
     implementation(project(":feature:player:domain"))
 

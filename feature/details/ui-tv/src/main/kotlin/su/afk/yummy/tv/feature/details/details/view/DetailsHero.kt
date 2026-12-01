@@ -277,6 +277,14 @@ internal fun DetailsHero(
                                 modifier = Modifier.alignByBaseline(),
                             )
                         }
+                        details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()?.let { age ->
+                            androidx.compose.material3.Text(
+                                text = age,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
                     }
 
                     val otherTitles = details.otherTitles
@@ -285,14 +293,8 @@ internal fun DetailsHero(
                     val groupedTitles = otherTitles.groupTitlesByScript()
                     val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
                         ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
-                    val originalTitleText = originalTitle?.let {
-                        androidx.compose.ui.res.stringResource(
-                            su.afk.yummy.tv.feature.details.presentation.R.string.details_original_title,
-                            it,
-                        )
-                    }
-                    val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
-                    if (originalTitleText != null || ageRatingText != null) {
+                    val originalTitleText = originalTitle
+                    if (originalTitleText != null) {
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable(onClick = onInfoSelected),
                             verticalAlignment = Alignment.CenterVertically,
@@ -306,14 +308,6 @@ internal fun DetailsHero(
                                     color = MaterialTheme.colorScheme.primary,
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                )
-                            }
-                            ageRatingText?.let { age ->
-                                androidx.compose.material3.Text(
-                                    text = if (originalTitleText != null) "· $age" else age,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
                                 )
                             }
                         }

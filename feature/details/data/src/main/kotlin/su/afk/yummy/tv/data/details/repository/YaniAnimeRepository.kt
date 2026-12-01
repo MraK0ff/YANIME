@@ -275,9 +275,13 @@ class YaniAnimeRepository(
             extraVideoRepositories.map { repository ->
                 async {
                     val startedAt = System.nanoTime()
+                    var timedOut = false
                     val videos = try {
                         withTimeoutOrNull(EXTRA_VIDEOS_TIMEOUT_MS) {
                             cachedExtraVideos(animeId, repository, details, forceRefresh = forceExtras)
+                        } ?: run {
+                            timedOut = true
+                            emptyList()
                         }
                     } catch (error: CancellationException) {
                         // Cancellation of this caller is real structured cancellation. The shared
@@ -289,14 +293,14 @@ class YaniAnimeRepository(
                             "source=${repository.sourceId} animeId=$animeId failed",
                             error,
                         )
-                        null
+                        emptyList()
                     }
                     val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
-                    if (videos == null) {
+                    if (timedOut) {
                         android.util.Log.w(
                             EXTRA_VIDEOS_LOG_TAG,
-                            "source=${repository.sourceId} animeId=$animeId timed out after " +
-                                "${EXTRA_VIDEOS_TIMEOUT_MS}ms; shared request may still be running",
+                            "source=${repository.sourceId} animeId=$animeId wait timed out after " +
+                                "${EXTRA_VIDEOS_TIMEOUT_MS}ms; shared request remains active",
                         )
                     } else {
                         android.util.Log.i(
@@ -305,7 +309,7 @@ class YaniAnimeRepository(
                                 "videos=${videos.size} elapsedMs=$elapsedMs",
                         )
                     }
-                    repository to videos.orEmpty()
+                    repository to videos
                 }
             }.awaitAll()
         }

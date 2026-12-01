@@ -7,30 +7,82 @@ import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
 import su.afk.yummy.tv.source.anistar.data.utils.AnistarDiagnosticTrace
 import java.io.IOException
+import java.net.URI
 import java.net.URLEncoder
 import java.nio.charset.Charset
 import javax.inject.Inject
 
 /**
- * HTTP-клиент AniStar. Запросы выполняются непосредственно к сайту, без backend-зависимостей.
+ * HTTP-клиент AniStar.
+ *
+ * Домен не зашит в список зеркал: он определяется через официальный bootstrap endpoint.
+ * Последующие URL строятся относительно обнаруженного origin.
  */
 internal class AnistarApi @Inject constructor(
     @param:UnauthenticatedJsonClient private val client: HttpClient,
-    private val siteApiConfig: SiteApiConfig,
+    @Suppress("unused") private val siteApiConfig: SiteApiConfig,
 ) {
-    /**
-     * Актуальные публичные зеркала AniStar. Сайт указывает anistar.org для пользователей
-     * вне России и v1.astar.pw как альтернативный адрес. Порядок задаёт основной и резервный хост.
-     * Список хранится в приложении: никакой внешний backend для выбора зеркала не нужен.
-     */
-    suspend fun getMirrorUrls(): List<String> = MIRRORS
+    @Volatile
+    private var cachedOrigin: CachedOrigin? = null
+    private val originMutex = Mutex()
 
-    /** Совместимость с вызывающим кодом, которому требуется одно зеркало. */
-    suspend fun getMirrorUrl(): String = getMirrorUrls().first()
+    suspend fun getMirrorUrls(): List<String> = listOf(resolveOrigin())
+
+    suspend fun getMirrorUrl(): String = resolveOrigin()
+
+    /** Принудительно перечитывает bootstrap после сетевой ошибки на текущем origin. */
+    suspend fun refreshMirrorUrl(): String = originMutex.withLock {
+        val fresh = discoverOrigin()
+        cachedOrigin = CachedOrigin(fresh, System.currentTimeMillis())
+        fresh
+    }
+
+    private suspend fun resolveOrigin(): String {
+        val now = System.currentTimeMillis()
+        cachedOrigin?.takeIf { now - it.fetchedAtMs < ORIGIN_TTL_MS }?.let { return it.origin }
+        return originMutex.withLock {
+            val checkedAt = System.currentTimeMillis()
+            cachedOrigin?.takeIf { checkedAt - it.fetchedAtMs < ORIGIN_TTL_MS }?.let { return@withLock it.origin }
+            discoverOrigin().also { cachedOrigin = CachedOrigin(it, System.currentTimeMillis()) }
+        }
+    }
+
+    /**
+     * as_act.php является единственной bootstrap-точкой.
+     * При HTTP redirect используем конечный URL ответа; если endpoint отдаёт страницу без
+     * redirect, извлекаем ссылку из блока «Актуальный адрес сайта AniStar».
+     */
+    private suspend fun discoverOrigin(): String {
+        val response = client.get(BOOTSTRAP_URL) {
+            header(HttpHeaders.UserAgent, USER_AGENT)
+            header(HttpHeaders.Accept, "text/html,application/xhtml+xml")
+        }
+        if (!response.status.isSuccess()) {
+            throw IOException("AniStar bootstrap: HTTP ${response.status.value}")
+        }
+
+        val finalUrl = response.request.url.toString()
+        val finalOrigin = finalUrl.toOriginOrNull()
+        if (finalOrigin != null && !finalUrl.substringBefore('?').endsWith("/as_act.php")) {
+            return finalOrigin
+        }
+
+        val html = response.body<ByteArray>().toString(WINDOWS_1251)
+        val linkedOrigin = CURRENT_ADDRESS_LINK.find(html)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.let { runCatching { URI(BOOTSTRAP_URL).resolve(it).toString() }.getOrNull() }
+            ?.toOriginOrNull()
+
+        return linkedOrigin ?: finalOrigin
+            ?: throw IOException("AniStar bootstrap did not provide a valid current origin")
+    }
 
     suspend fun search(
         mirror: String,
@@ -41,7 +93,7 @@ internal class AnistarApi @Inject constructor(
         val encodedQuery = URLEncoder.encode(query, Charsets.UTF_8.name())
         val url = buildString {
             append(mirror.trimEnd('/'))
-            append("/index.php?do=search&subaction=search")
+            append("/?do=search&subaction=search")
             append("&search_start=").append(page.coerceAtLeast(1))
             append("&full_search=0&result_from=1&story=").append(encodedQuery)
         }
@@ -53,7 +105,7 @@ internal class AnistarApi @Inject constructor(
         trace: AnistarDiagnosticTrace? = null,
     ): String = getPage(url, trace = trace)
 
-    /** HTML плеер-страницы с JS-массивом серий и ссылками на потоки. */
+    /** HTML страницы плеера с JS-массивом серий и ссылками на потоки. */
     suspend fun getPlayerPage(
         mirror: String,
         newsId: Long,
@@ -87,7 +139,6 @@ internal class AnistarApi @Inject constructor(
             if (!response.status.isSuccess()) {
                 throw IOException("AniStar: HTTP ${response.status.value}")
             }
-            // Сайт отдаёт Windows-1251; декодируем явно, чтобы сохранить кириллицу.
             val html = response.body<ByteArray>().toString(WINDOWS_1251)
             trace?.info("http", "GET $safeUrl bodyBytes=${html.toByteArray(WINDOWS_1251).size}")
             return html
@@ -101,14 +152,26 @@ internal class AnistarApi @Inject constructor(
         }
     }
 
+    private data class CachedOrigin(val origin: String, val fetchedAtMs: Long)
+
+    private fun String.toOriginOrNull(): String? {
+        val uri = runCatching { URI(this) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("https", ignoreCase = true)) return null
+        val host = uri.host?.lowercase() ?: return null
+        if (!ALLOWED_HOSTS.any { host == it || host.endsWith(".$it") }) return null
+        return "https://$host" + (uri.port.takeIf { it != -1 && it != 443 }?.let { ":$it" } ?: "")
+    }
+
     private companion object {
-        val MIRRORS = listOf(
-            "https://anistar.org",
-            "https://v1.astar.pw",
-        )
+        const val BOOTSTRAP_URL = "https://v1.astar.pw/as_act.php"
+        const val ORIGIN_TTL_MS = 10 * 60 * 1000L
         const val SITE_COOKIE = "3d3b81c3810f50abfa556d8a468c805b=1"
         const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"
         val WINDOWS_1251: Charset = Charset.forName("windows-1251")
+        val ALLOWED_HOSTS = setOf("anistar.org", "astar.pw", "astar.bz")
+        val CURRENT_ADDRESS_LINK = Regex(
+            """(?is)Актуальный\\s+адрес\\s+сайта\\s+AniStar.{0,500}?href\\s*=\\s*["']([^"']+)["']""",
+        )
     }
 }

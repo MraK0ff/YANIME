@@ -1,77 +1,85 @@
 package su.afk.yummy.tv.source.anistar.data.repository
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
+import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
+import su.afk.yummy.tv.core.storage.document.getOrFetchJson
 import su.afk.yummy.tv.source.anistar.data.network.AnistarApi
 import su.afk.yummy.tv.source.anistar.data.utils.AnistarCatalogParser
 import su.afk.yummy.tv.source.anistar.data.utils.parseAnistarPlaylist
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarEpisode
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarTitle
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
 
 /**
- * Находит тайтл и актуальные серии непосредственно на AniStar.
+ * Клиентский поиск и сопоставление AniStar.
  *
- * Это снимает зависимость появления озвучки от периодичности обновления общей availability-базы:
- * при открытии карточки приложение выполняет поиск по основному и альтернативным названиям,
- * проверяет страницу тайтла и читает текущий плейлист сайта.
+ * Результат сохраняется в локальном DocumentCacheStorage (Room), поэтому для повторного открытия
+ * карточки не требуется повторно обходить сайт. Источником истины остаётся сам AniStar: после TTL
+ * запись обновляется прямыми запросами к сайту.
  */
 @Singleton
 internal class AnistarCatalogRepository @Inject constructor(
     private val api: AnistarApi,
+    private val documentCache: DocumentCacheStorage,
 ) {
-    private data class CacheEntry(
-        val title: AnistarTitle?,
-        val savedAtMs: Long,
-    )
-
-    private val cache = ConcurrentHashMap<Int, CacheEntry>()
-
     suspend fun findTitle(details: AnimeDetails): AnistarTitle? {
-        val now = System.currentTimeMillis()
-        cache[details.id]?.takeIf { entry ->
-            val ttl = if (entry.title == null) EMPTY_CACHE_TTL_MS else CACHE_TTL_MS
-            now - entry.savedAtMs < ttl
+        val key = CACHE_PREFIX + details.id
+        val cached = documentCache.getOrFetchJson<AnistarCachedTitle?>(
+            cacheKey = key,
+            ttlMs = CACHE_TTL_MS,
+        ) {
+            resolveTitle(details)?.toCache()
         }
-            ?.let { return it.title }
-
-        val resolved = resolveTitle(details)
-        cache[details.id] = CacheEntry(resolved, System.currentTimeMillis())
-        return resolved
+        return cached?.toDomain()
     }
 
     private suspend fun resolveTitle(details: AnimeDetails): AnistarTitle? {
         val mirror = api.getMirrorUrl()
         val names = (listOf(details.title) + details.otherTitles)
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .distinctBy { normalizeTitle(it) }
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .distinctBy(::normalizeTitle)
             .take(MAX_SEARCH_ALIASES)
         if (names.isEmpty()) return null
 
-        val expectedNames = names.map { normalizeTitle(it) }.filter { it.isNotBlank() }.toSet()
+        val expectedNames = names.map(::normalizeTitle).filter(String::isNotBlank).toSet()
         val candidates = linkedMapOf<String, su.afk.yummy.tv.source.anistar.data.utils.AnistarCatalogEntry>()
 
         for (query in names) {
             for (page in FIRST_SEARCH_PAGE..LAST_SEARCH_PAGE) {
-                val html = api.search(mirror, query, page)
+                val html = try {
+                    api.search(mirror, query, page)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    // Если AniStar временно не отвечает, локальный кэш останется доступен.
+                    break
+                }
                 AnistarCatalogParser.parseSearchPage(html, mirror)
                     .filter { entry ->
                         normalizeTitle(entry.title) in expectedNames ||
                             normalizeTitle(entry.alternativeTitle.orEmpty()) in expectedNames
                     }
-                    .forEach { entry -> candidates.putIfAbsent(entry.url, entry) }
+                    .forEach { candidates.putIfAbsent(it.url, it) }
             }
             if (candidates.isNotEmpty()) break
         }
 
         val expectedYear = details.year
         for (candidate in candidates.values) {
-            val pageHtml = api.getAnimePage(candidate.url)
-            val page = AnistarCatalogParser.parseAnimePage(pageHtml, candidate.url) ?: continue
+            val page = try {
+                AnistarCatalogParser.parseAnimePage(api.getAnimePage(candidate.url), candidate.url)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            } ?: continue
+
             val pageNames = listOfNotNull(page.title, page.alternativeTitle).map(::normalizeTitle)
             if (pageNames.none { it in expectedNames }) continue
             val candidateYear = page.year
@@ -79,9 +87,13 @@ internal class AnistarCatalogRepository @Inject constructor(
                 abs(expectedYear - candidateYear) > YEAR_TOLERANCE
             ) continue
 
-            // Проверка категории выполняется до обращения к плееру: в каталог источника попадают
-            // только страницы, которые сам сайт помечает как «Аниме».
-            val playlist = api.getPlayerPage(mirror, page.newsId)
+            val playlist = try {
+                api.getPlayerPage(mirror, page.newsId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                continue
+            }
             val episodes = parseAnistarPlaylist(playlist)
                 .distinctBy { it.number }
                 .sortedBy { it.number }
@@ -98,14 +110,33 @@ internal class AnistarCatalogRepository @Inject constructor(
 
     private fun normalizeTitle(value: String): String = value
         .lowercase(Locale.ROOT)
-        .filter { it.isLetterOrDigit() }
+        .filter(Char::isLetterOrDigit)
+
+    private fun AnistarTitle.toCache() = AnistarCachedTitle(
+        newsId = newsId,
+        mirror = mirror,
+        episodes = episodes.map(AnistarEpisode::number),
+    )
+
+    private fun AnistarCachedTitle.toDomain() = AnistarTitle(
+        newsId = newsId,
+        mirror = mirror,
+        episodes = episodes.map(::AnistarEpisode),
+    )
+
+    @Serializable
+    private data class AnistarCachedTitle(
+        val newsId: Long,
+        val mirror: String,
+        val episodes: List<Int>,
+    )
 
     private companion object {
+        const val CACHE_PREFIX = "anistar-title-v2:"
         const val FIRST_SEARCH_PAGE = 1
-        const val LAST_SEARCH_PAGE = 2
+        const val LAST_SEARCH_PAGE = 3
         const val MAX_SEARCH_ALIASES = 5
         const val YEAR_TOLERANCE = 1
         const val CACHE_TTL_MS = 5 * 60 * 1000L
-        const val EMPTY_CACHE_TTL_MS = 60 * 1000L
     }
 }

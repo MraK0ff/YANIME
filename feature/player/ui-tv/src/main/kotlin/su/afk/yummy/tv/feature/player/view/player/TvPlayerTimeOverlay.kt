@@ -75,13 +75,13 @@ internal fun TvPlayerTimeOverlay(
                 TvTimeChip(values = listOf(clock, finishAt))
             } else {
                 if (showClock) TvTimeChip(values = listOf(clock))
-                if (showFinish) TvTimeChip(values = listOf(finishAt), finishOnly = true)
+                if (showFinish) TvTimeChip(values = listOf(finishAt))
             }
             if (showCombinedIdle) {
                 TvTimeChip(values = listOf("${displayTimeMs.millisToClockTime()} / ${durationMs.millisToClockTime()}"))
             } else {
                 if (showElapsedIdle) TvTimeChip(values = listOf(displayTimeMs.millisToClockTime()))
-                if (showDurationIdle) TvTimeChip(values = listOf(durationMs.millisToClockTime()), finishOnly = true)
+                if (showDurationIdle) TvTimeChip(values = listOf(durationMs.millisToClockTime()))
             }
         }
     }
@@ -91,7 +91,6 @@ internal fun TvPlayerTimeOverlay(
 private fun TvTimeChip(
     values: List<String>,
     modifier: Modifier = Modifier,
-    finishOnly: Boolean = false,
 ) {
     val shape = RoundedCornerShape(8.dp)
     Row(
@@ -101,7 +100,7 @@ private fun TvTimeChip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        values.forEachIndexed { index, value ->
+        values.forEach { value ->
             if (values.size > 1) {
                 Icon(
                     imageVector = Icons.Filled.AccessTime,

@@ -36,7 +36,7 @@ fun RatingBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp * scale),
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.62f), RoundedCornerShape(4.dp))
+            .background(Color.Black.copy(alpha = 0.62f), RoundedCornerShape(4.dp * scale))
             .padding(horizontal = 5.dp * scale, vertical = 2.dp * scale),
     ) {
         if (showStar) {

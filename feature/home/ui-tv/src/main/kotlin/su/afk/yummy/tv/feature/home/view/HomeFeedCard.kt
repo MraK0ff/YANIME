@@ -90,7 +90,11 @@ internal fun HomeFeedCard(
                 focusedScale = focusedScale,
             )
             .border(
-                width = 2.dp,
+                width = when {
+                    active -> 3.dp
+                    item.isFromSelectedList -> 1.dp
+                    else -> 0.dp
+                },
                 color = when {
                     active -> MaterialTheme.colorScheme.primary
                     item.isFromSelectedList -> MaterialTheme.colorScheme.tertiary

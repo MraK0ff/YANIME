@@ -367,16 +367,31 @@ private fun MinimalHero(
                 stringResource(R.string.details_original_title, it)
             }
             val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
-            val titleMetaText = listOfNotNull(originalTitleText, ageRatingText).joinToString(" · ")
-            if (titleMetaText.isNotBlank()) {
-                Text(
-                    text = titleMetaText,
-                    modifier = Modifier.clickable(onClick = onInfoSelected),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            if (originalTitleText != null || ageRatingText != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onInfoSelected),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    originalTitleText?.let { original ->
+                        Text(
+                            text = original,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    ageRatingText?.let { age ->
+                        Text(
+                            text = if (originalTitleText != null) "· $age" else age,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
             HeroMetaRow(details)
             HeroEpisodesRow(details, videosState)

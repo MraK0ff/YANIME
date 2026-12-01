@@ -244,7 +244,7 @@ private fun PlayerBufferedSlider(
         onValueChangeFinished = onValueChangeFinished,
         modifier = modifier,
         colors = colors,
-        // No detached thumb: the wave and buffered rail meet at one continuous baseline.
+        // Keep the thumb hidden; played and future progress use separate vertical lanes.
         thumb = {},
         track = { state ->
             Box(

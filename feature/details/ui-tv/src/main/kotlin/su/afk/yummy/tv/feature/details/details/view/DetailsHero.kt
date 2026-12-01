@@ -292,16 +292,31 @@ internal fun DetailsHero(
                         )
                     }
                     val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
-                    val titleMetaText = listOfNotNull(originalTitleText, ageRatingText).joinToString(" · ")
-                    if (titleMetaText.isNotBlank()) {
-                        androidx.compose.material3.Text(
-                            text = titleMetaText,
-                            modifier = Modifier.clickable(onClick = onInfoSelected),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
+                    if (originalTitleText != null || ageRatingText != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable(onClick = onInfoSelected),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            originalTitleText?.let { original ->
+                                androidx.compose.material3.Text(
+                                    text = original,
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                )
+                            }
+                            ageRatingText?.let { age ->
+                                androidx.compose.material3.Text(
+                                    text = if (originalTitleText != null) "· $age" else age,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                     }
                     HeroRatingRow(details)
                     HeroEpisodesRow(details, videosState)

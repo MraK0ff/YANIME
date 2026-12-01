@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -108,8 +110,8 @@ internal fun TvPlayerSelectionPanel(
         LaunchedEffect(visible, items.size, scrollIndex) {
             if (visible && items.isNotEmpty()) {
                 listState.scrollToItem(scrollIndex)
-                // Переводим фокус на выбранный пункт: затем D-pad может пройти к балансерам,
-                // а не остаётся на кнопке открытия панели.
+                // Дожидаемся композиции целевого элемента и переводим на него фокус.
+                withFrameNanos { }
                 runCatching { selectedFocusRequester.requestFocus() }
             }
         }
@@ -135,7 +137,8 @@ internal fun TvPlayerSelectionPanel(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false),
+                    .weight(1f, fill = false)
+                    .focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val lastEnabledIndex = items.indices.lastOrNull { index ->

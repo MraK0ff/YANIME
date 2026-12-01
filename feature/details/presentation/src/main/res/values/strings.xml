@@ -229,7 +229,7 @@
     <string name="details_season_spring">Spring</string>
     <string name="details_season_summer">Summer</string>
     <string name="details_season_autumn">Fall</string>
-    <string name="details_episode_average_duration">%1$d min/episode</string>
+    
     <string name="details_rating_votes_short">%1$s user ratings</string>
                         <string name="details_collections_title">Collections with this title</string>
     <string name="details_collections_empty">No collections found</string>
@@ -283,4 +283,5 @@
     <string name="details_mobile_titles_english">Original title (Latin script)</string>
     <string name="details_mobile_titles_japanese">Japanese writing</string>
     <string name="details_mobile_titles_alternative">Alternative titles</string>
+    <string name="details_episode_average_duration">%1$d min/ep</string>
 </resources>

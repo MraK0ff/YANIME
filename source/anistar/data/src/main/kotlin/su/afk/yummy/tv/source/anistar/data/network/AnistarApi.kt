@@ -22,8 +22,15 @@ internal class AnistarApi @Inject constructor(
     @param:UnauthenticatedJsonClient private val client: HttpClient,
     private val siteApiConfig: SiteApiConfig,
 ) {
-    /** Зеркало выбирается локально; серверное определение зеркала не требуется. */
-    suspend fun getMirrorUrl(): String = DEFAULT_HOST
+    /**
+     * Актуальные публичные зеркала AniStar. Сайт указывает anistar.org для пользователей
+     * вне России и v1.astar.pw как альтернативный адрес. Порядок задаёт основной и резервный хост.
+     * Список хранится в приложении: никакой внешний backend для выбора зеркала не нужен.
+     */
+    suspend fun getMirrorUrls(): List<String> = MIRRORS
+
+    /** Совместимость с вызывающим кодом, которому требуется одно зеркало. */
+    suspend fun getMirrorUrl(): String = getMirrorUrls().first()
 
     suspend fun search(
         mirror: String,
@@ -95,7 +102,10 @@ internal class AnistarApi @Inject constructor(
     }
 
     private companion object {
-        const val DEFAULT_HOST = "https://v31.astar.bz"
+        val MIRRORS = listOf(
+            "https://anistar.org",
+            "https://v1.astar.pw",
+        )
         const val SITE_COOKIE = "3d3b81c3810f50abfa556d8a468c805b=1"
         const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"

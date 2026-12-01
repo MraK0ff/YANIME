@@ -220,6 +220,7 @@ internal fun DetailsMinimalBody(
         ) {
             MinimalHero(
                 details = details,
+                videosState = videosState,
                 modifier = Modifier
                     .padding(horizontal = HorizontalPadding)
                     .onSizeChanged { heroHeightPx = it.height },
@@ -313,6 +314,7 @@ internal fun DetailsMinimalBody(
 @Composable
 private fun MinimalHero(
     details: AnimeDetails,
+    videosState: VideosUiState,
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit,
 ) {

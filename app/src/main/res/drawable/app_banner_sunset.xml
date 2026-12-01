@@ -2,19 +2,20 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
+            <size android:width="160dp" android:height="90dp" />
             <gradient android:angle="0" android:startColor="#130B0A" android:centerColor="#351A14" android:endColor="#130B0A" android:type="linear" />
         </shape>
     </item>
     <item
         android:drawable="@drawable/yanime_banner_mark"
-        android:width="112dp"
-        android:height="112dp"
+        android:width="52dp"
+        android:height="52dp"
         android:gravity="center_vertical|left"
-        android:left="24dp" />
+        android:left="10dp" />
     <item
         android:drawable="@drawable/yanime_banner_wordmark"
-        android:width="180dp"
-        android:height="48dp"
+        android:width="94dp"
+        android:height="24dp"
         android:gravity="center_vertical|right"
-        android:right="20dp" />
+        android:right="8dp" />
 </layer-list>

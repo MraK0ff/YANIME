@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.utils.formatViews
@@ -35,8 +36,8 @@ internal fun HeroMetaRow(details: AnimeDetails) {
     val metadata = buildList {
         if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
         else details.year?.let { add(it.toString()) }
-        details.type?.takeIf { it.isNotBlank() }?.let(::add)
-        status?.let(::add)
+        details.type?.takeIf { it.isNotBlank() }?.lowercase(Locale.getDefault())?.let(::add)
+        status?.lowercase(Locale.getDefault())?.let(::add)
     }.joinToString(" · ")
     val viewsLabel = details.views?.takeIf { it > 0 }?.formatViews()
     if (metadata.isBlank() && viewsLabel == null) return
@@ -62,19 +63,26 @@ internal fun HeroMetaRow(details: AnimeDetails) {
         }
         viewsLabel?.let { views ->
             Row(
+                modifier = Modifier
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Filled.Visibility,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(16.dp),
                 )
                 Text(
                     text = views,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }

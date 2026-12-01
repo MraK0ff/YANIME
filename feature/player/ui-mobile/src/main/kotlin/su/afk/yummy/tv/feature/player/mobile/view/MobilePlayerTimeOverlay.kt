@@ -137,19 +137,21 @@ internal fun MobilePlayerTimeOverlay(
 private fun TimeChip(values: List<String>, modifier: Modifier = Modifier, finishOnly: Boolean = false, idleDim: Boolean = false) {
     Row(
         modifier = modifier
-            .then(if (idleDim) Modifier.background(Color.Black.copy(alpha = 0.56f), RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (idleDim) Modifier.background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(8.dp)) else Modifier)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         values.forEachIndexed { index, value ->
             val isFinishTime = finishOnly || index > 0
-            Icon(
-                imageVector = if (isFinishTime) Icons.Filled.Timer else Icons.Filled.AccessTime,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.76f),
-                modifier = Modifier.size(14.dp),
-            )
+            if (values.size > 1) {
+                Icon(
+                    imageVector = if (isFinishTime) Icons.Filled.Timer else Icons.Filled.AccessTime,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.76f),
+                    modifier = Modifier.size(14.dp),
+                )
+            }
             Text(text = value, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1)
         }
     }

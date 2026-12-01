@@ -19,7 +19,7 @@ import javax.inject.Inject
  * External HTTP streams are not local files: preserve their request headers and keep normal
  * network playback semantics. Their Referer is derived from each requested URL's own origin.
  */
-internal class ExternalPlaybackIntentHandler @Inject constructor() {
+class ExternalPlaybackIntentHandler @Inject constructor() {
 
     fun handle(
         context: Context,
@@ -105,7 +105,7 @@ internal class ExternalPlaybackIntentHandler @Inject constructor() {
         fun put(name: String?, value: Any?) {
             val key = name?.trim()?.takeIf { HEADER_NAME.matches(it) } ?: return
             val text = value?.toString()?.trim()?.takeIf(String::isNotEmpty) ?: return
-            if (key.lowercase() in FORBIDDEN_HEADERS || text.any { it == '\\r' || it == '\\n' }) return
+            if (key.lowercase() in FORBIDDEN_HEADERS || text.any { it == '\r' || it == '\n' }) return
             result.keys.firstOrNull { it.equals(key, ignoreCase = true) }?.let(result::remove)
             result[key] = text
         }

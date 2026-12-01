@@ -159,6 +159,18 @@ class EpisodesViewModel @AssistedInject internal constructor(
             .distinctUntilChanged()
             .onEach { enabled -> applyEpisodeFlags(enabled) }
             .launchIn(viewModelScope)
+        // SavedStateHandle restores the current task; DataStore also survives a full app restart.
+        appearanceSettingsStore.episodeWatchFilter
+            .distinctUntilChanged()
+            .onEach { storedName ->
+                val storedFilter = EpisodeWatchFilter.entries.firstOrNull { it.name == storedName }
+                    ?: return@onEach
+                savedStateHandle[watchFilterSavedStateKey] = storedFilter.name
+                if (currentState.watchFilter != storedFilter) {
+                    setState { copy(watchFilter = storedFilter).withVisibleGroups() }
+                }
+            }
+            .launchIn(viewModelScope)
         observeWatchLaterEpisodes(animeId)
             .onEach { episodes ->
                 setState { copy(watchLaterEpisodes = episodes.toPersistentSet()) }
@@ -216,6 +228,9 @@ class EpisodesViewModel @AssistedInject internal constructor(
             is EpisodesState.Event.WatchFilterSelected -> {
                 savedStateHandle[watchFilterSavedStateKey] = event.filter.name
                 setState { copy(watchFilter = event.filter).withVisibleGroups() }
+                viewModelScope.launch {
+                    appearanceSettingsStore.setEpisodeWatchFilter(event.filter.name)
+                }
             }
 
             is EpisodesState.Event.EpisodeDescriptionToggled -> setState {

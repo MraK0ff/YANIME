@@ -108,6 +108,9 @@ internal fun TvPlayerSelectionPanel(
         LaunchedEffect(visible, items.size, scrollIndex) {
             if (visible && items.isNotEmpty()) {
                 listState.scrollToItem(scrollIndex)
+                // Переводим фокус на выбранный пункт: затем D-pad может пройти к балансерам,
+                // а не остаётся на кнопке открытия панели.
+                runCatching { selectedFocusRequester.requestFocus() }
             }
         }
 

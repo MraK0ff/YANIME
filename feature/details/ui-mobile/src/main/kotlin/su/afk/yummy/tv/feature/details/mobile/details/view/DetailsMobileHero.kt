@@ -47,8 +47,10 @@ import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredProgress
+import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredCount
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatNextEpisodeRelease
+import su.afk.yummy.tv.feature.details.model.TitleScript
+import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
 import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
 
 @Composable
@@ -206,7 +208,12 @@ internal fun DetailsMobileHero(
                     )
                 }
             }
-            val originalTitle = details.otherTitles.firstOrNull { it.isNotBlank() }
+            val otherTitles = details.otherTitles
+                .filter { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
+                .distinctBy { it.trim().lowercase() }
+            val groupedTitles = otherTitles.groupTitlesByScript()
+            val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
+                ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
             originalTitle?.let { title ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -214,8 +221,8 @@ internal fun DetailsMobileHero(
                     horizontalArrangement = Arrangement.spacedBy(YummySpacing.XSmall, Alignment.CenterHorizontally),
                 ) {
                     Text(
-                        text = title,
-                        modifier = Modifier.weight(1f, fill = false),
+                        text = stringResource(DetailsR.string.details_original_title, title),
+                        modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center,
@@ -239,7 +246,7 @@ internal fun DetailsMobileHero(
                 modifier = Modifier.padding(top = 6.dp),
             )
             val episodeMeta = buildList {
-                details.episodes?.formatAiredProgress(details.status)?.let(::add)
+                details.episodes?.formatAiredCount(details.status)?.let(::add)
                 averageEpisodeDurationMinutes?.let { minutes ->
                     add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
                 }
@@ -247,7 +254,6 @@ internal fun DetailsMobileHero(
             if (episodeMeta.isNotEmpty()) {
                 DetailsChip(label = episodeMeta.joinToString(" · "))
             }
-            DetailsMetaChips(details)
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
@@ -257,6 +263,7 @@ internal fun DetailsMobileHero(
                     textAlign = TextAlign.Center,
                 )
             }
+            DetailsMetaChips(details)
             DetailsPrimaryActions(
                 state = state,
                 details = details,

@@ -4,18 +4,22 @@ import su.afk.yummy.tv.feature.details.model.TitleScript
 
 private fun String.titleScript(): TitleScript {
     var latin = false
-    var other = false
+    var cyrillic = false
     for (char in this) {
         when (Character.UnicodeScript.of(char.code)) {
             Character.UnicodeScript.HIRAGANA,
             Character.UnicodeScript.KATAKANA,
             Character.UnicodeScript.HAN -> return TitleScript.Japanese
             Character.UnicodeScript.LATIN -> latin = true
-            Character.UnicodeScript.CYRILLIC -> other = true
+            Character.UnicodeScript.CYRILLIC -> cyrillic = true
             else -> Unit
         }
     }
-    return if (latin && !other) TitleScript.English else TitleScript.Alternative
+    return when {
+        cyrillic && !latin -> TitleScript.Russian
+        latin && !cyrillic -> TitleScript.English
+        else -> TitleScript.Alternative
+    }
 }
 
 /** Названия, сгруппированные в стабильном порядке [TitleScript]; пустые и повторы убраны. */

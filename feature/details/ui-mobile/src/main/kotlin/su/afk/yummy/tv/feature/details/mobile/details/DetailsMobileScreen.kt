@@ -421,9 +421,9 @@ fun DetailsMobileScreen(
         if (state.showInfoSheet) {
             state.details?.let { details ->
                 DetailsInfoSheet(
-                    titles = (listOf(details.title) + details.otherTitles)
-                        .filter { it.isNotBlank() }
-                        .distinct(),
+                    titles = details.otherTitles
+                        .filter { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
+                        .distinctBy { it.trim().lowercase() },
                     onDismiss = { onEvent(DetailsState.Event.InfoDismissed) },
                 )
             }

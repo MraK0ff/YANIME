@@ -71,6 +71,9 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.details.utils.tryRequestFocus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.model.TitleScript
+import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
 
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной
@@ -354,40 +357,26 @@ private fun MinimalHero(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val originalTitle = details.otherTitles.firstOrNull {
-                it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true)
+            val otherTitles = details.otherTitles
+                .filter { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
+                .distinctBy { it.trim().lowercase() }
+            val groupedTitles = otherTitles.groupTitlesByScript()
+            val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
+                ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
+            val originalTitleText = originalTitle?.let {
+                stringResource(R.string.details_original_title, it)
             }
-            if (originalTitle != null || !details.ageRating.isNullOrBlank()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    originalTitle?.let {
-                        Text(
-                            text = it,
-                            modifier = Modifier.clickable(onClick = onInfoSelected),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    details.ageRating?.takeIf { it.isNotBlank() }?.let { rating ->
-                        val normalizedRating = when (rating.trim().uppercase()) {
-                            "G", "ALL" -> "0+"
-                            "PG" -> "6+"
-                            "PG-13", "TV-14" -> "13+"
-                            "R", "R+" -> "17+"
-                            "RX", "NC-17", "TV-MA" -> "18+"
-                            else -> Regex("\\d+").find(rating)?.value?.let { "$it+" } ?: rating
-                        }
-                        Text(
-                            text = normalizedRating,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+            val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
+            val titleMetaText = listOfNotNull(originalTitleText, ageRatingText).joinToString(" · ")
+            if (titleMetaText.isNotBlank()) {
+                Text(
+                    text = titleMetaText,
+                    modifier = Modifier.clickable(onClick = onInfoSelected),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             HeroMetaRow(details)
             HeroEpisodesRow(details, videosState)

@@ -93,8 +93,12 @@ internal fun <T> MobileMainScaffold(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (!keepHeaderVisible && available.y < -1f) {
-                    headerVisible.value = false
+                if (!keepHeaderVisible) {
+                    when {
+                        available.y < -1f -> headerVisible.value = false
+                        // Показываем шапку сразу при свайпе вниз, не дожидаясь верхней границы списка.
+                        available.y > 1f -> headerVisible.value = true
+                    }
                 }
                 return Offset.Zero
             }

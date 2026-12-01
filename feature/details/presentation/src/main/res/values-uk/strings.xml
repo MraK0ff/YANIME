@@ -271,4 +271,4 @@
     <string name="details_onboarding_episodes_text">Усі серії з позначками перегляду. Тут же можна обрати озвучення для конкретної серії.</string>
     <string name="details_onboarding_subscriptions_title">Сповіщення про серії</string>
     <string name="details_onboarding_subscriptions_text">Підпишіться на озвучення, щоб дізнаватися про вихід нової серії.</string>
-</resources>
+    <string name="details_next_episode_release_with_countdown">Серія %1$d вийде %2$s · %3$s</string>\n    <string name="details_next_episode_release_unnumbered_with_countdown">Наступна серія вийде %1$s · %2$s</string>\n    <string name="details_original_title">Оригінальна назва: %1$s</string>\n    <string name="details_mobile_other_titles">Альтернативні назви</string>\n    <string name="details_mobile_titles_russian">Російська</string>\n    <string name="details_mobile_titles_english">Оригінальна назва (латиницею)</string>\n    <string name="details_mobile_titles_japanese">Японське написання</string>\n    <string name="details_mobile_titles_alternative">Альтернативні назви</string>\n</resources>

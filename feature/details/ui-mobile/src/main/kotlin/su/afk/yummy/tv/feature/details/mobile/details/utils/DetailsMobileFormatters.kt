@@ -47,15 +47,31 @@ internal fun AnimeEpisodes.rememberReleaseCountdown(): EpisodeReleaseCountdown? 
     return releaseCountdown(nextDateEpochSeconds, nowEpochSeconds)
 }
 
+/** Число уже вышедших серий без обратного отсчёта до следующей. */
+@Composable
+internal fun AnimeEpisodes.formatAiredCount(status: String? = null): String? {
+    val airedCount = aired ?: (if (status.isReleasedAnimeStatus()) count else null) ?: return null
+    val totalCount = count?.toString() ?: stringResource(R.string.details_unknown_count)
+    return stringResource(R.string.details_aired_progress, airedCount, totalCount)
+}
+
 /** «Серия 8 — пт, 18:00»; `null`, если даты нет или серия уже вышла. */
 @Composable
 internal fun AnimeEpisodes.formatNextEpisodeRelease(): String? {
     val nextDate = nextDateEpochSeconds ?: return null
     rememberReleaseCountdown() ?: return null
-    val dateTime = nextDate.formatReleaseWeekdayTime(rememberNowEpochSeconds())
+    val now = rememberNowEpochSeconds()
+    val countdown = releaseCountdown(nextDate, now) ?: return null
+    val countdownResource = when (countdown.unit) {
+        EpisodeReleaseCountdown.TimeUnit.DAYS -> R.plurals.details_mobile_full_next_in_days
+        EpisodeReleaseCountdown.TimeUnit.HOURS -> R.plurals.details_mobile_full_next_in_hours
+        EpisodeReleaseCountdown.TimeUnit.MINUTES -> R.plurals.details_mobile_full_next_in_minutes
+    }
+    val countdownText = pluralStringResource(countdownResource, countdown.value, countdown.value)
+    val dateTime = nextDate.formatReleaseWeekdayTime(now)
     return nextEpisodeNumber()
-        ?.let { stringResource(R.string.details_next_episode_release, it, dateTime) }
-        ?: stringResource(R.string.details_next_episode_release_unnumbered, dateTime)
+        ?.let { stringResource(R.string.details_next_episode_release_with_countdown, it, countdownText, dateTime) }
+        ?: stringResource(R.string.details_next_episode_release_unnumbered_with_countdown, countdownText, dateTime)
 }
 
 @Composable

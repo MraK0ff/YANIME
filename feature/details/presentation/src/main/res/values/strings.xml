@@ -259,4 +259,4 @@
     <string name="details_onboarding_episodes_text">All episodes with watch marks. Choose a dubbing for a specific episode here.</string>
     <string name="details_onboarding_subscriptions_title">New episode alerts</string>
     <string name="details_onboarding_subscriptions_text">Subscribe to a dubbing to get notified when a new episode comes out.</string>
-</resources>
+    <string name="details_next_episode_release_with_countdown">Episode %1$d releases %2$s · %3$s</string>\n    <string name="details_next_episode_release_unnumbered_with_countdown">Next episode releases %1$s · %2$s</string>\n    <string name="details_original_title">Original title: %1$s</string>\n    <string name="details_mobile_other_titles">Alternative titles</string>\n    <string name="details_mobile_titles_russian">Russian</string>\n    <string name="details_mobile_titles_english">Original title (Latin script)</string>\n    <string name="details_mobile_titles_japanese">Japanese writing</string>\n    <string name="details_mobile_titles_alternative">Alternative titles</string>\n</resources>

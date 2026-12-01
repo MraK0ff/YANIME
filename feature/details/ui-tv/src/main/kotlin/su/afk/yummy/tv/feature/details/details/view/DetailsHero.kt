@@ -61,6 +61,9 @@ import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.details.utils.localTopOf
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import su.afk.yummy.tv.feature.details.model.TitleScript
+import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
 
 @Composable
 internal fun DetailsHero(
@@ -276,39 +279,29 @@ internal fun DetailsHero(
                         }
                     }
 
-                    val originalTitle = details.otherTitles
-                        .firstOrNull { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
-                    if (originalTitle != null || !details.ageRating.isNullOrBlank()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            if (originalTitle != null) {
-                                androidx.compose.material3.Text(
-                                    text = originalTitle,
-                                    modifier = Modifier.clickable(onClick = onInfoSelected),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                )
-                            }
-                            details.ageRating?.takeIf { it.isNotBlank() }?.let { rating ->
-                                val normalizedRating = when (rating.trim().uppercase()) {
-                                    "G", "ALL" -> "0+"
-                                    "PG" -> "6+"
-                                    "PG-13", "TV-14" -> "13+"
-                                    "R", "R+" -> "17+"
-                                    "RX", "NC-17", "TV-MA" -> "18+"
-                                    else -> Regex("\\d+").find(rating)?.value?.let { "$it+" } ?: rating
-                                }
-                                androidx.compose.material3.Text(
-                                    text = normalizedRating,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                    val otherTitles = details.otherTitles
+                        .filter { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
+                        .distinctBy { it.trim().lowercase() }
+                    val groupedTitles = otherTitles.groupTitlesByScript()
+                    val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
+                        ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
+                    val originalTitleText = originalTitle?.let {
+                        androidx.compose.ui.res.stringResource(
+                            su.afk.yummy.tv.feature.details.presentation.R.string.details_original_title,
+                            it,
+                        )
+                    }
+                    val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
+                    val titleMetaText = listOfNotNull(originalTitleText, ageRatingText).joinToString(" · ")
+                    if (titleMetaText.isNotBlank()) {
+                        androidx.compose.material3.Text(
+                            text = titleMetaText,
+                            modifier = Modifier.clickable(onClick = onInfoSelected),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
                     }
                     HeroRatingRow(details)
                     HeroEpisodesRow(details, videosState)

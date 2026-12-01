@@ -161,7 +161,7 @@ private fun List<AnimeScheduleDay>.toUiDayGroups(
                     )
                 }
                 // Keep the calendar chronological; library membership must never reorder releases.
-                .sortedWith(compareBy<ScheduleReleaseUi> { !it.aired }.thenBy { it.epochSeconds })
+                .sortedBy { it.epochSeconds }
             ScheduleDayUi(
                 date = date,
                 weekdayLabel = date.dayOfWeek

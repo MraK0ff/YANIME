@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -253,20 +254,22 @@ private fun PlayerBufferedSlider(
             ) {
                 Canvas(Modifier.matchParentSize()) {
                     val centerY = size.height / 2f
+                    // Просмотренная дорожка расположена выше будущей/буферизованной.
+                    val futureTrackY = centerY + 5.dp.toPx()
                     val playedX = size.width * state.value.coerceIn(0f, 1f)
                     val bufferedX = size.width * buffered
                     drawLine(
                         color = inactiveTrackColor,
-                        start = Offset(playedX, centerY),
-                        end = Offset(size.width, centerY),
+                        start = Offset(playedX, futureTrackY),
+                        end = Offset(size.width, futureTrackY),
                         strokeWidth = 3.dp.toPx(),
                         cap = androidx.compose.ui.graphics.StrokeCap.Round,
                     )
                     if (bufferedX > playedX) {
                         drawLine(
                             color = bufferedColor,
-                            start = Offset(playedX, centerY),
-                            end = Offset(bufferedX, centerY),
+                            start = Offset(playedX, futureTrackY),
+                            end = Offset(bufferedX, futureTrackY),
                             strokeWidth = 3.dp.toPx(),
                             cap = androidx.compose.ui.graphics.StrokeCap.Round,
                         )
@@ -278,21 +281,21 @@ private fun PlayerBufferedSlider(
                         val endX = size.width * range.endInclusive.coerceIn(0f, 1f)
                         drawLine(
                             color = markerColor,
-                            start = Offset(startX, centerY - markerHalfHeight),
-                            end = Offset(startX, centerY + markerHalfHeight),
+                            start = Offset(startX, futureTrackY - markerHalfHeight),
+                            end = Offset(startX, futureTrackY + markerHalfHeight),
                             strokeWidth = 2.dp.toPx(),
                         )
                         drawLine(
                             color = markerColor,
-                            start = Offset(endX, centerY - markerHalfHeight),
-                            end = Offset(endX, centerY + markerHalfHeight),
+                            start = Offset(endX, futureTrackY - markerHalfHeight),
+                            end = Offset(endX, futureTrackY + markerHalfHeight),
                             strokeWidth = 2.dp.toPx(),
                         )
                     }
                 }
                 LinearWavyProgressIndicator(
                     progress = { state.value.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart).offset(y = (-5).dp),
                     color = sliderColor,
                     trackColor = Color.Transparent,
                     gapSize = 0.dp,

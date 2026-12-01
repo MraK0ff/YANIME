@@ -2,7 +2,7 @@ package su.afk.yummy.tv.feature.details.details.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
@@ -42,11 +43,7 @@ internal fun HeroEpisodesRow(details: AnimeDetails, videosState: VideosUiState) 
         averageDurationMinutes?.let { add(stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_episode_average_duration, it)) }
     }.joinToString(" · ")
     if (episodeMeta.isBlank() && nextEpisode == null) return
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         if (episodeMeta.isNotBlank()) {
             Text(
                 text = episodeMeta,
@@ -59,15 +56,13 @@ internal fun HeroEpisodesRow(details: AnimeDetails, videosState: VideosUiState) 
             )
         }
         nextEpisode?.let { next ->
-            val primary = MaterialTheme.colorScheme.primary
             Text(
                 text = next,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = primary,
-                modifier = Modifier
-                    .background(primary.copy(alpha = 0.18f), RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

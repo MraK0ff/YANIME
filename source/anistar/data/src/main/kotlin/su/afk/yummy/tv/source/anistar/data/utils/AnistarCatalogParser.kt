@@ -20,18 +20,11 @@ internal object AnistarCatalogParser {
     private val href = Regex("""href\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val year = Regex("""\b(19\d{2}|20\d{2})\b""")
     private val newsId = Regex("""/(\d+)-[^/?#]*\.html(?:[?#]|$)""", RegexOption.IGNORE_CASE)
-    private val blockedPathParts = listOf(
-        "igra-dlya-vzroslyh",
-        "igra-dlya-nastoyaschih",
-        "casino",
-        "kazino",
-        "hentay",
-        "hentai",
-        "seksualnye-malyshki",
-    )
+    private val newsHeader = Regex("news_header", RegexOption.IGNORE_CASE)
 
     fun parseSearchPage(html: String, baseUrl: String): List<AnistarCatalogEntry> {
-        val starts = shortBlock.findAll(html).map { it.range.first }.toList()
+        val shortStarts = shortBlock.findAll(html).map { it.range.first }.toList()
+        val starts = shortStarts.ifEmpty { newsHeader.findAll(html).map { it.range.first }.toList() }
         if (starts.isEmpty()) return emptyList()
 
         return starts.mapIndexedNotNull { index, start ->

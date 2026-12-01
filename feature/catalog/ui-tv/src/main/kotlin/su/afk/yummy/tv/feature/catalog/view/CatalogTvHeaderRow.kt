@@ -95,6 +95,16 @@ internal fun CatalogTvHeaderRow(
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (event.key) {
+                        Key.DirectionLeft -> {
+                            // В режиме просмотра LEFT должен открывать боковую навигацию.
+                            // Во время редактирования оставляем LEFT для перемещения курсора.
+                            if (!searchEditing && mainMenuFocusRequester != null) {
+                                runCatching { mainMenuFocusRequester.requestFocus() }.isSuccess
+                            } else {
+                                false
+                            }
+                        }
+
                         Key.DirectionRight -> {
                             runCatching { searchRightTarget.requestFocus() }
                             true

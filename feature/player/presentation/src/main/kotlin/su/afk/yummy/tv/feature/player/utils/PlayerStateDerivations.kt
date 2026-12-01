@@ -199,7 +199,7 @@ internal fun isBalancerAvailableForEpisode(
     ?.dubbings
     ?.firstOrNull { it.name == dubbingName }
     ?.episodes
-    ?.any { it.number == episodeNumber }
+    ?.any { it.number.episodeGroupKey() == episodeNumber.episodeGroupKey() }
     ?: false
 
 internal fun isDubbingAvailableForEpisode(
@@ -210,7 +210,7 @@ internal fun isDubbingAvailableForEpisode(
     balancer.dubbings
         .firstOrNull { it.name == dubbingName }
         ?.episodes
-        ?.any { it.number == episodeNumber }
+        ?.any { it.number.episodeGroupKey() == episodeNumber.episodeGroupKey() }
         ?: false
 }
 
@@ -224,7 +224,7 @@ internal fun resolveDubbingSource(
         balancer.dubbings.mapIndexedNotNull { dubbingIndex, dubbing ->
             if (dubbing.name != dubbingName) return@mapIndexedNotNull null
             val episodeIndex = dubbing.episodes
-                .indexOfFirst { it.number == episodeNumber }
+                .indexOfFirst { it.number.episodeGroupKey() == episodeNumber.episodeGroupKey() }
                 .takeIf { it >= 0 }
                 ?: return@mapIndexedNotNull null
             DubbingSource(

@@ -38,6 +38,7 @@ import su.afk.yummy.tv.core.designsystem.focus.tvStateFocusTracking
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
@@ -49,10 +50,7 @@ import su.afk.yummy.tv.feature.home.view.HomeAnnouncementDialog
 import su.afk.yummy.tv.feature.home.view.HomeDashboard
 import su.afk.yummy.tv.feature.home.view.HomeError
 import su.afk.yummy.tv.feature.home.view.HomeTvSkeleton
-import su.afk.yummy.tv.feature.home.view.HomeBoostyPromptDialog
-import su.afk.yummy.tv.feature.home.view.HomeCommunityPromptDialog
 import su.afk.yummy.tv.feature.home.view.HomePreviewChannelPromptDialog
-import su.afk.yummy.tv.feature.home.view.HomeSupportPromptDialog
 import su.afk.yummy.tv.feature.home.view.TvContinueWatchingRemoveDialog
 import su.afk.yummy.tv.feature.home.view.TvRecommendationActionsDialog
 
@@ -186,7 +184,8 @@ fun HomeTvScreen(
             else -> Box(Modifier.fillMaxSize().stateChangeFade(contentFade)) {
                 HomeDashboard(
                     feed = feed,
-                    blocks = state.blocks,
+                    // Коллекции остаются отдельным пунктом бокового меню; не дублируем их на главной TV.
+                    blocks = state.blocks.filterNot { it == HomeBlockKind.COLLECTIONS || it == HomeBlockKind.ANNOUNCEMENTS },
                     continueWatching = state.continueWatching,
                     launchingContinueWatchingAnimeId = state.launchingContinueWatchingAnimeId,
                     requestInitialFocus = focusHandoff.shouldFocusContent,
@@ -221,24 +220,6 @@ fun HomeTvScreen(
                 onEvent(HomeState.Event.ContinueWatchingRemoveRequested(entry))
             },
             onDismiss = { continueWatchingActionEntry = null },
-        )
-    }
-
-    if (state.supportPromptVisible) {
-        HomeSupportPromptDialog(
-            onDismiss = { onEvent(HomeState.Event.SupportPromptDismissed) },
-        )
-    }
-
-    if (state.communityPromptVisible) {
-        HomeCommunityPromptDialog(
-            onLater = { onEvent(HomeState.Event.CommunityPromptDismissed) },
-        )
-    }
-
-    if (state.boostyPromptVisible) {
-        HomeBoostyPromptDialog(
-            onLater = { onEvent(HomeState.Event.BoostyPromptDismissed) },
         )
     }
 

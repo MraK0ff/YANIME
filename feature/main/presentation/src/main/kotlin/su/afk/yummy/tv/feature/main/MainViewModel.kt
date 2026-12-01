@@ -162,6 +162,7 @@ class MainViewModel @Inject internal constructor(
                         backgroundStyle = snapshot.backgroundStyle,
                         appearanceLoaded = true,
                         navTransitionStyle = snapshot.navTransitionStyle,
+                        mobileNavigationBarStyle = snapshot.mobileNavigationBarStyle,
                         seasonalDecorationsEnabled = snapshot.seasonalDecorationsEnabled,
                         posterCardSize = snapshot.posterCardSize,
                         yaniNickname = snapshot.yaniNickname,

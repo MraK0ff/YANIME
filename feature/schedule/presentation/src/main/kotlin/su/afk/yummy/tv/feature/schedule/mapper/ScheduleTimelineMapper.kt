@@ -172,3 +172,5 @@ private fun List<AnimeScheduleDay>.toUiDayGroups(
                 isToday = date == today,
             )
         }
+        // Keep a single rolling week: yesterday (when present), today and the next five days.
+        .take(7)

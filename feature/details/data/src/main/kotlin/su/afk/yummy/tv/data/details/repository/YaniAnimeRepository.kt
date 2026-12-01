@@ -133,15 +133,15 @@ class YaniAnimeRepository(
     private val videosInFlight = ConcurrentHashMap<String, Deferred<AnimeVideosCache>>()
     private val detailsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override suspend fun getAnimeDetails(animeId: Int): AnimeDetails = withContext(Dispatchers.IO) {
+    override suspend fun getAnimeDetails(animeId: Int, forceRefresh: Boolean): AnimeDetails = withContext(Dispatchers.IO) {
         val languageCode = settingsStore.currentLanguageCode()
         val stored = animeStorage.getDetails(animeId, languageCode)
-        if (stored?.isFresh(ANIME_DETAILS_TTL_MS) == true) {
+        if (!forceRefresh && stored?.isFresh(ANIME_DETAILS_TTL_MS) == true) {
             return@withContext stored.toStoredAnimeDetails()
         }
 
         runSuspendCatching {
-            fetchDetailsShared(animeId, languageCode)
+            fetchDetailsShared(animeId, languageCode, forceRefresh)
         }.getOrElse { error ->
             stored?.toStoredAnimeDetails()
                 ?: throw error
@@ -153,12 +153,10 @@ class YaniAnimeRepository(
      * в сеть отдельным запросом. Загрузка общая: пока она идёт, остальные ждут её же результат. Она живёт в своём
      * скоупе, поэтому отмена одного ожидающего не обрывает запрос для остальных.
      */
-    private suspend fun fetchDetailsShared(animeId: Int, languageCode: String): AnimeDetails {
-        val key = "$animeId:$languageCode"
-        val deferred = detailsInFlight.computeIfAbsent(key) {
-            detailsScope.async { fetchDetailsFromNetwork(animeId, languageCode) }.also { started ->
-                started.invokeOnCompletion { detailsInFlight.remove(key, started) }
-            }
+    private suspend fun fetchDetailsShared(animeId: Int, languageCode: String, forceRefresh: Boolean): AnimeDetails {
+        val key = "$animeId:$languageCode:$forceRefresh"
+        val deferred = detailsInFlight.getOrCreateInFlight(key) {
+            detailsScope.async { fetchDetailsFromNetwork(animeId, languageCode) }
         }
         return deferred.await()
     }
@@ -402,20 +400,20 @@ class YaniAnimeRepository(
             }
         }
 
-    override suspend fun getAnimeEpisodeFrames(animeId: Int): AnimeEpisodeFrames =
-        getAnimeTmdbImages(animeId).let {
+    override suspend fun getAnimeEpisodeFrames(animeId: Int, forceRefresh: Boolean): AnimeEpisodeFrames =
+        loadYummyEpisodes(animeId, forceRefresh)?.toAnimeTmdbImages()?.let {
             AnimeEpisodeFrames(
                 tmdbStillUrls = it.firstEpisodeStillUrls,
                 tmdbStillMirrorUrls = it.firstEpisodeStillMirrorUrls,
             )
-        }
+        } ?: AnimeEpisodeFrames()
 
     /**
      * Один документ YummyTV API на тайтл: из него берутся и названия серий, и картинки TMDB. Смещение серий франшизы,
      * которую TMDB хранит сквозной нумерацией (3-й сезон «Монолога фармацевта» начинается с 37-й серии), сервер
      * считает сам, клиент его не присылает.
      */
-    private suspend fun loadYummyEpisodes(animeId: Int): YummyEpisodesDto? {
+    private suspend fun loadYummyEpisodes(animeId: Int, forceRefresh: Boolean = false): YummyEpisodesDto? {
         val details = getAnimeDetails(animeId)
         val malId = details.malId ?: return null
         val language = settingsStore.currentLanguageCode()
@@ -423,6 +421,7 @@ class YaniAnimeRepository(
             // Язык в ключе: смена языка интерфейса не должна показывать описания в старом
             cacheKey = "$ANIME_EPISODE_INFO_CACHE_NAMESPACE:$malId:$language",
             ttlMs = ANIME_EPISODE_INFO_TTL_MS,
+            forceRefresh = forceRefresh,
             fetch = { episodesApi.getEpisodes(malId, language) },
         )
     }
@@ -475,10 +474,11 @@ class YaniAnimeRepository(
             fetch = { episodeFlagsBackupApi.getFlags(malId) },
         ).toEpisodeFlagsByNumber()
 
-    override suspend fun getAnimeTrailers(animeId: Int): List<AnimeTrailer> =
+    override suspend fun getAnimeTrailers(animeId: Int, forceRefresh: Boolean): List<AnimeTrailer> =
         withContext(Dispatchers.IO) {
             val languageCode = settingsStore.currentLanguageCode()
             offlineFirstCache(
+                forceRefresh = forceRefresh,
                 read = { animeStorage.getTrailers(animeId, languageCode) },
                 isFresh = { it.isFresh(ANIME_PUBLIC_EXTRAS_TTL_MS) },
                 toDomain = { it.toStoredAnimeTrailers() },
@@ -605,7 +605,7 @@ class YaniAnimeRepository(
         // Ответ зависит от авторизации (поле `subscribed`, серверный прогресс): запрос, начатый до входа или
         // выхода, чужому состоянию отдавать нельзя.
         val key = "$animeId:$languageCode:${settingsStore.currentUserId()}"
-        val deferred = videosInFlight.computeIfAbsent(key) {
+        val deferred = videosInFlight.getOrCreateInFlight(key) {
             detailsScope.async {
                 val (dto, fromMirror) = withMirrorTrace { api.getAnimeVideos(animeId) }
                 // Маппинг тысяч видео — вычисления, а не IO: отдаём его пулу Default.
@@ -620,8 +620,6 @@ class YaniAnimeRepository(
                 val cache = if (fromMirror) mapped.withUserStateFrom(animeStorage.getVideos(animeId, languageCode)) else mapped
                 animeStorage.saveVideos(cache)
                 cache
-            }.also { started ->
-                started.invokeOnCompletion { videosInFlight.remove(key, started) }
             }
         }
         return deferred.await()

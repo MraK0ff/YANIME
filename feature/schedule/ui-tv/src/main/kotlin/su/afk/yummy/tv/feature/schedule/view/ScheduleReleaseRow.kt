@@ -85,7 +85,7 @@ internal fun ScheduleReleaseRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(126.dp)
+            .height(136.dp)
             .zIndex(if (focused) 1f else 0f)
             .focusRequester(focusRequester)
             .focusProperties {
@@ -152,19 +152,16 @@ internal fun ScheduleReleaseRow(
                     text = item.title,
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(5.dp))
                 Text(
                     text = if (aired) {
                         stringResource(R.string.schedule_episode_aired, release.episode)
                     } else {
-                        stringResource(
-                            R.string.schedule_episode_future,
-                            release.episode,
-                            releaseAt.remainingText(now, remainingLabels),
-                        )
+                        stringResource(R.string.schedule_episode_future, release.episode) +
+                            " " + releaseAt.remainingText(now, remainingLabels)
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,

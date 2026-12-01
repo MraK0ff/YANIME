@@ -70,8 +70,6 @@ fun SettingsMobileScreen(
     val feedbackLabel = stringResource(R.string.settings_feedback_label)
     val communityLabel = stringResource(R.string.settings_community_telegram_label)
     val boostyLabel = stringResource(R.string.settings_boosty_label)
-    val forkSectionTitle = stringResource(R.string.settings_about_fork_section)
-    val forkRepositoryLabel = stringResource(R.string.settings_fork_repository_label)
     val firstCategoryFocusRequester = remember { FocusRequester() }
     var showReleaseNotes by rememberSaveable { mutableStateOf(false) }
 
@@ -145,6 +143,11 @@ fun SettingsMobileScreen(
                             },
                         )
                     }
+                    SettingsMobileAboutRow(
+                        label = stringResource(R.string.settings_fork_repository_label),
+                        hint = forkIssuesUrl,
+                        onClick = { context.openExternalUri(forkIssuesUrl) },
+                    )
                     if (state.isFallbackSessionStorage) {
                         SettingsMobileAboutRow(
                             label = stringResource(R.string.settings_session_storage_label),
@@ -176,15 +179,6 @@ fun SettingsMobileScreen(
                         label = boostyLabel,
                         hint = BOOSTY_URL.removePrefix("https://"),
                         onClick = { context.openExternalUri(BOOSTY_URL) },
-                    )
-                }
-            }
-            item(key = "yanime-project-links", contentType = "settings_project_links") {
-                SettingsMobileSection(title = forkSectionTitle) {
-                    SettingsMobileAboutRow(
-                        label = forkRepositoryLabel,
-                        hint = stringResource(R.string.settings_fork_repository_url),
-                        onClick = { context.openExternalUri(forkIssuesUrl) },
                     )
                 }
             }

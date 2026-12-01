@@ -151,17 +151,19 @@ class MobileMainGraph @Inject internal constructor(
                         showRail = showRail,
                         showHeader = state.mobileHeaderEnabled && atTabRoot && !isProfileRoot &&
                             !isRequiredUpdateDestination && !isFullscreenDestination,
+                        // При активном FAB поиск доступен только через него. Без FAB
+                        // единая точка входа в поиск находится в Header, включая главную. 
+                        showHeaderSearchBar = !state.mobileSearchFabEnabled || navManager.currentRoot == RootTab.CATALOG,
                         headerExpandedByDefault = navManager.currentRoot == RootTab.HOME ||
                             navManager.currentRoot == RootTab.CATALOG ||
                             navManager.currentRoot == RootTab.LIBRARY ||
                             navManager.currentRoot == RootTab.SCHEDULE,
                         // Core browsing destinations keep the global header stable. Their
                         // own controls are rendered as a compact continuation directly below it.
-                        keepHeaderVisible = navManager.currentRoot == RootTab.HOME ||
-                            navManager.currentRoot == RootTab.CATALOG ||
-                            navManager.currentRoot == RootTab.LIBRARY ||
-                            navManager.currentRoot == RootTab.SCHEDULE,
-                        classicBottomBar = state.mobileClassicBottomBar,
+                        // Шапка раскрывается при входе на корневую вкладку, но всегда
+                        // может схлопнуться от вертикального свайпа её содержимого.
+                        keepHeaderVisible = false,
+                        classicBottomBar = state.mobileNavigationBarStyle == su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle.STANDARD,
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,
                         overlayHeader = false,

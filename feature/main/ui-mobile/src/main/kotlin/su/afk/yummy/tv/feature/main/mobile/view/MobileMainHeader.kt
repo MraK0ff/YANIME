@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.SolidColor
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarHat
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
 import su.afk.yummy.tv.feature.main.presentation.R
 
 @Composable
@@ -94,7 +94,10 @@ internal fun MobileMainHeader(
         ) {
             AppBrandIcon(Modifier.size(34.dp))
             Spacer(Modifier.width(8.dp))
-            if (showSearchBar) {
+            if (!showSearchBar) {
+                // Сохраняем неизменное положение системных действий при скрытом поиске.
+                Spacer(Modifier.weight(1f))
+            } else {
                 if (isCatalogSelected) {
                     Row(
                         modifier = Modifier
@@ -200,9 +203,9 @@ internal fun MobileMainHeader(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(32.dp)
+                            .seasonalAvatarWreath()
                             .clip(CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                            .seasonalAvatarHat(),
+                            .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                     )
                 } else {
                     Icon(Icons.Default.AccountCircle, contentDescription = stringResource(R.string.main_header_profile), modifier = Modifier.size(30.dp))

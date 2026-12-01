@@ -1,14 +1,12 @@
 package su.afk.yummy.tv.feature.player.view.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -70,7 +67,7 @@ internal fun TvPlayerTimeOverlay(
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 112.dp, end = 40.dp),
+                .padding(top = 24.dp, end = 40.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
@@ -78,13 +75,13 @@ internal fun TvPlayerTimeOverlay(
                 TvTimeChip(values = listOf(clock, finishAt))
             } else {
                 if (showClock) TvTimeChip(values = listOf(clock))
-                if (showFinish) TvTimeChip(values = listOf(finishAt), finishOnly = true)
+                if (showFinish) TvTimeChip(values = listOf(finishAt))
             }
             if (showCombinedIdle) {
                 TvTimeChip(values = listOf("${displayTimeMs.millisToClockTime()} / ${durationMs.millisToClockTime()}"))
             } else {
                 if (showElapsedIdle) TvTimeChip(values = listOf(displayTimeMs.millisToClockTime()))
-                if (showDurationIdle) TvTimeChip(values = listOf(durationMs.millisToClockTime()), finishOnly = true)
+                if (showDurationIdle) TvTimeChip(values = listOf(durationMs.millisToClockTime()))
             }
         }
     }
@@ -94,26 +91,25 @@ internal fun TvPlayerTimeOverlay(
 private fun TvTimeChip(
     values: List<String>,
     modifier: Modifier = Modifier,
-    finishOnly: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = modifier
-            .clip(shape)
-            .background(Color(0xFF101318).copy(alpha = 0.68f), shape)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .background(Color.Black.copy(alpha = 0.18f), shape)
+            .padding(horizontal = 9.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        values.forEachIndexed { index, value ->
-            Icon(
-                imageVector = if (finishOnly || index > 0) Icons.Filled.Flag else Icons.Filled.AccessTime,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.9f),
-                modifier = Modifier.size(16.dp),
-            )
-            Text(text = value, style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1)
+        values.forEach { value ->
+            if (values.size > 1) {
+                Icon(
+                    imageVector = Icons.Filled.AccessTime,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.76f),
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Text(text = value, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1)
         }
     }
 }

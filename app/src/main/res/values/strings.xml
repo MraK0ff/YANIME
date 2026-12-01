@@ -23,4 +23,5 @@
     <string name="widget_episode_number">Episode %1$s</string>
     <string name="library_episode_push_text">Episode %1$d is out</string>
     <string name="subscribed_episode_push_text">New episode %1$d is available in your subscribed voiceover</string>
+    <string name="app_functions_description">Find anime, view release schedules, and continue watching with YummyTV.</string>
 </resources>

@@ -209,6 +209,7 @@ internal fun BoxScope.TvPlayerControlsOverlay(
                         }
                     },
                     onInteraction = onInteraction,
+                    selectedPlaybackSpeed = activeSpeed,
                 )
                 TvPlayerEpisodeRow(
                     hasPrevEpisode = playback.hasPrevEpisode,

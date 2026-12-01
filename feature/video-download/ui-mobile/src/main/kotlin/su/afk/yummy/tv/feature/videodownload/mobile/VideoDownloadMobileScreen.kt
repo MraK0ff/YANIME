@@ -148,19 +148,21 @@ fun VideoDownloadMobileScreen(
         },
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OutlinedButton(
-                onClick = { onEvent(VideoDownloadState.Event.WatchLaterSelected) },
-                modifier = Modifier
-                    .mobileContentMaxWidth()
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, top = 12.dp, end = 16.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.WatchLater,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp),
-                )
-                Text(stringResource(R.string.video_download_watch_later))
+            if (state.watchLaterCount > 0) {
+                OutlinedButton(
+                    onClick = { onEvent(VideoDownloadState.Event.WatchLaterSelected) },
+                    modifier = Modifier
+                        .mobileContentMaxWidth()
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.WatchLater,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
+                    Text(stringResource(R.string.video_download_watch_later))
+                }
             }
             if (state.items.isEmpty()) {
                 MobileMessage(

@@ -12,7 +12,6 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
-import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
@@ -26,7 +25,7 @@ class HomeState {
         val isRefreshing: Boolean = false,
         val feed: HomeFeed? = null,
         /** Включённые блоки главной в порядке, выбранном в настройках. */
-        val blocks: ImmutableList<HomeBlockKind> = HomeBlockConfig.default.map { it.kind }.toImmutableList(),
+        val blocks: ImmutableList<HomeBlockKind> = HomeBlockConfig.default.filter { it.enabled }.map { it.kind }.toImmutableList(),
         /** Есть ли секция расписания в исходной ленте (до фильтрации из [feed]). */
         val error: UiText? = null,
         val continueWatching: ImmutableList<HomeContinueWatchingItem> = persistentListOf(),
@@ -42,9 +41,6 @@ class HomeState {
         val statusMessage: String? = null,
         /** Предложение добавить preview-канал «Новинки» на главный экран ТВ. */
         val previewChannelPromptVisible: Boolean = false,
-        val bloggerVideos: ImmutableList<BloggerVideo> = persistentListOf(),
-        val isBloggerVideosLoading: Boolean = true,
-        val bloggerVideosError: UiText? = null,
         /** Тайтлы, скрытые из блока рекомендаций в текущей сессии. */
         val hiddenRecommendationIds: PersistentSet<Int> = persistentSetOf(),
         /** Тайтлы, для которых сейчас выполняется запрос на скрытие или возврат. */
@@ -79,9 +75,6 @@ class HomeState {
         /** Пользователь открыл полный список рекомендаций. */
         data object RecommendationsCatalogSelected : Event
 
-        /** Пользователь открыл общую ленту новостей из блока «Ещё» на главной. */
-        data object NewsSelected : Event
-
         /** Пользователь открыл расписание с главного экрана. */
         data object ScheduleSelected : Event
 
@@ -90,12 +83,6 @@ class HomeState {
 
         /** Пользователь нажал поиск в верхней панели — открываем каталог с фокусом в поле. */
         data object SearchSelected : Event
-
-        data object BloggerVideosSelected : Event
-
-        data object BloggerVideosRetrySelected : Event
-
-        data class BloggerVideoSelected(val video: BloggerVideo) : Event
 
         /** Пользователь отказался от предложения поддержать проект. */
         data object SupportPromptDismissed : Event

@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -34,7 +35,6 @@ import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.ListStatusBadge
 import su.afk.yummy.tv.core.designsystem.components.ListStatusBadgeHeight
 import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
-import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterBadgeScale
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTextPadding
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTitleStyle
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTitleWeight
@@ -83,12 +83,15 @@ fun MobilePosterCard(
                     role = Role.Button,
                 ),
         ) {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(TITLE_POSTER_ASPECT_RATIO)
                     .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode()),
             ) {
+                // Масштабируем рейтинг по фактической ширине карточки, а не только по глобальному
+                // пресету размера: адаптивные ряды могут передавать собственную ширину.
+                val ratingBadgeScale = (maxWidth / 100.dp).coerceIn(0.82f, 1.4f)
                 FallbackAsyncImage(
                     models = posterUrls,
                     contentDescription = null,
@@ -113,7 +116,7 @@ fun MobilePosterCard(
                 rating?.takeIf { it > 0.0 }?.let { value ->
                     MobileRatingBadge(
                         rating = value,
-                        scale = currentMobilePosterBadgeScale(),
+                        scale = ratingBadgeScale,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(4.dp),

@@ -2,13 +2,14 @@ package su.afk.yummy.tv.feature.main.mobile.view
 
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalNavigationBarItemColors
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
-import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
@@ -38,8 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -72,46 +73,48 @@ internal fun <T> MobileMainNavigationBar(
     onDestinationSelected: (T) -> Unit,
 ) {
     val orderedItems = remember(menuItems) { menuItems }
-    if (orderedItems.isEmpty()) return
-
     val isClassic = classicStyle
+    // Если экран не является вкладкой (например, CATALOG), ставим drag state в центр:
+    // это не выбирает вкладку, но позволяет свайпать в обе стороны.
     val selectedItemIndex = orderedItems.indexOfFirst { it.destination == selectedDestination }
-        .takeIf { it >= 0 } ?: 0
-    // The drag state must survive destination changes. Recreating it on every
-    // selection can leave it without anchors because onSizeChanged is not guaranteed
-    // to run again when only the selected destination changes.
-    val dragState = remember(orderedItems) {
+        .takeIf { it >= 0 } ?: (orderedItems.size / 2)
+    val hasSelectedDestination = orderedItems.any { it.destination == selectedDestination }
+    val dragState = remember(selectedDestination, orderedItems) {
         AnchoredDraggableState(initialValue = selectedItemIndex)
     }
-    var navigationWidth by remember { androidx.compose.runtime.mutableIntStateOf(0) }
 
     // Keep anchors tied to the measured navigation surface. The action tile is a
     // real slot in the classic bar, but never a destination in the swipe sequence.
-    LaunchedEffect(navigationWidth, orderedItems, isClassic, searchFabEnabled, selectedDestination) {
-        if (navigationWidth > 0) {
-            val slotCount = orderedItems.size + if (isClassic && searchFabEnabled) 1 else 0
-            val anchors = DraggableAnchors {
-                orderedItems.indices.forEach { index ->
-                    val anchor = navigationWidth.toFloat() *
-                        (index + 0.5f) / slotCount.coerceAtLeast(1)
-                    index at anchor
-                }
-            }
-            dragState.updateAnchors(anchors)
-            dragState.animateTo(selectedItemIndex)
-        }
-    }
-
     val dragModifier = Modifier
-        .onSizeChanged { measuredSize -> navigationWidth = measuredSize.width }
+        .onSizeChanged { measuredSize ->
+            val destinationCount = orderedItems.size
+            if (destinationCount > 0 && measuredSize.width > 0) {
+                val slotCount = destinationCount + if (isClassic && searchFabEnabled) 1 else 0
+                val anchors = DraggableAnchors {
+                    orderedItems.indices.forEach { index ->
+                        val anchor = measuredSize.width.toFloat() *
+                            (index + 0.5f) / slotCount.coerceAtLeast(1)
+                        index at anchor
+                    }
+                }
+                dragState.updateAnchors(anchors)
+            }
+        }
         .anchoredDraggable(
             state = dragState,
             orientation = Orientation.Horizontal,
         )
 
-    // External navigation (deep links/back handling) and swipe navigation share
-    // the same state. A destination is emitted only after the gesture settles.
-    LaunchedEffect(dragState.settledValue) {
+    // Игнорируем начальное значение drag state после открытия экрана/внешней навигации.
+    // Это важно для CATALOG: он не является вкладкой, поэтому fallback-индекс 0 не должен
+    // превращаться в автоматический переход на «Расписание». После первого settle реальные
+    // свайпы работают и с экрана поиска.
+    val hasObservedInitialSettle = remember(dragState) { mutableStateOf(false) }
+    LaunchedEffect(dragState, dragState.settledValue) {
+        if (!hasObservedInitialSettle.value) {
+            hasObservedInitialSettle.value = true
+            return@LaunchedEffect
+        }
         if (orderedItems.isNotEmpty()) {
             val settledIndex = dragState.settledValue.coerceIn(0, orderedItems.lastIndex)
             val settledDestination = orderedItems.getOrNull(settledIndex)?.destination
@@ -159,7 +162,7 @@ internal fun <T> MobileMainNavigationBar(
                 ) {
                     val itemColors = seasonalNavigationBarItemColors()
                     orderedItems.forEachIndexed { index, item ->
-                        val selected = index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
+                        val selected = hasSelectedDestination && index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
                         NavigationBarItem(
                             modifier = Modifier
                                 .testTag("main_tab")
@@ -236,7 +239,7 @@ internal fun <T> MobileMainNavigationBar(
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         orderedItems.forEachIndexed { index, item ->
-                            val selected = index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
+                            val selected = hasSelectedDestination && index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
                             val itemShape = CircleShape
                             Box(
                                 modifier = Modifier
@@ -256,7 +259,7 @@ internal fun <T> MobileMainNavigationBar(
                                     .focusProperties {
                                         upFocusRequester?.takeIf { selected }?.let { up = it }
                                     }
-                                    .animateContentSize(),
+                                    .animateContentSize(animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Row(
@@ -266,8 +269,8 @@ internal fun <T> MobileMainNavigationBar(
                                     MobileMainNavigationIcon(item, selected)
                                     AnimatedVisibility(
                                         visible = selected,
-                                        enter = fadeIn(),
-                                        exit = fadeOut(),
+                                        enter = fadeIn(animationSpec = tween(160)),
+                                        exit = fadeOut(animationSpec = tween(120)),
                                     ) {
                                         Text(
                                             text = item.label,

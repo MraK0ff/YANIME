@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
-import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.PlayerState
@@ -438,12 +438,12 @@ internal fun TvExoPlayerView(
                 true
             },
     ) {
-        // При выходе убираем SurfaceView из иерархии сразу: пока экран плеера доживает переход
-        // назад, его слой с последним кадром иначе висит поверх возвращаемого экрана.
+        // При выходе убираем видеоповерхность из иерархии сразу: пока экран плеера доживает переход
+        // назад, последний кадр иначе может перекрывать возвращаемый экран.
         if (!exitState.requested) {
             ContentFrame(
                 player = player,
-                surfaceType = SURFACE_TYPE_SURFACE_VIEW,
+                surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
                 contentScale = tvPlayerContentScale(state.resizeMode, state.zoomLevel),
                 keepContentOnReset = state.isPlaybackRecovering,
                 shutter = {

@@ -6,6 +6,17 @@ data class HomeBlockConfig(
     val enabled: Boolean = true,
 ) {
     companion object {
-        val default: List<HomeBlockConfig> = HomeBlockKind.entries.map { HomeBlockConfig(it) }
+        /** Стартовая лента: три основных блока и «Скоро выйдет»; остальные доступны в настройке. */
+        val default: List<HomeBlockConfig> = HomeBlockKind.entries.map { kind ->
+            HomeBlockConfig(
+                kind = kind,
+                enabled = kind in setOf(
+                    HomeBlockKind.CONTINUE_WATCHING,
+                    HomeBlockKind.MY_NEW_EPISODES,
+                    HomeBlockKind.NEW_RELEASES,
+                    HomeBlockKind.ANNOUNCEMENTS,
+                ),
+            )
+        }
     }
 }

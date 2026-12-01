@@ -87,6 +87,13 @@ internal fun SettingsTvAboutContent(
     }
     SettingsDivider()
     AboutRow(
+        label = stringResource(R.string.settings_fork_repository_label),
+        hint = forkIssuesUrl,
+        modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
+        onClick = { context.openExternalUri(forkIssuesUrl) },
+    )
+    SettingsDivider()
+    AboutRow(
         label = stringResource(R.string.settings_about_original_section),
         hint = stringResource(R.string.settings_about_original_hint),
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
@@ -111,19 +118,6 @@ internal fun SettingsTvAboutContent(
         hint = BOOSTY_URL.removePrefix("https://"),
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
         onClick = { context.openExternalUri(BOOSTY_URL) },
-    )
-    SettingsDivider()
-    AboutRow(
-        label = stringResource(R.string.settings_about_fork_section),
-        hint = stringResource(R.string.settings_about_fork_hint),
-        modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
-    )
-    SettingsDivider()
-    AboutRow(
-        label = stringResource(R.string.settings_fork_repository_label),
-        hint = forkIssuesUrl,
-        modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
-        onClick = { context.openExternalUri(forkIssuesUrl) },
     )
 
     if (showReleaseNotes) {

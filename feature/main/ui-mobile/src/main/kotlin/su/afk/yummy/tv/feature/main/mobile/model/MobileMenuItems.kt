@@ -6,8 +6,9 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.navigation.root.RootTab
@@ -22,8 +23,9 @@ internal fun mobileMenuItems(
     selectedDestination: RootTab,
 ): List<MobileMenuItem<RootTab>> {
     val available = listOf(
-        "SCHEDULE" to MobileMenuItem(stringResource(R.string.main_tab_schedule), RootTab.SCHEDULE, Icons.Default.CalendarToday),
+        "SCHEDULE" to MobileMenuItem(stringResource(R.string.main_tab_schedule), RootTab.SCHEDULE, Icons.Default.CalendarMonth),
         "HOME" to MobileMenuItem(stringResource(R.string.main_tab_home), RootTab.HOME, Icons.Default.Home, hasSeasonalDecor = true),
+        "COMMUNITY" to MobileMenuItem(stringResource(R.string.main_tab_community), RootTab.COMMUNITY, Icons.Default.Groups),
         "LIBRARY" to MobileMenuItem(stringResource(R.string.main_tab_library), RootTab.LIBRARY, Icons.AutoMirrored.Filled.List),
         "POSTS" to MobileMenuItem(stringResource(R.string.main_tab_news), RootTab.POSTS, Icons.Default.Article),
         "COLLECTIONS" to MobileMenuItem(stringResource(R.string.main_tab_collections), RootTab.COLLECTIONS, Icons.Default.CollectionsBookmark),

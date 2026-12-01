@@ -19,6 +19,7 @@ import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
+import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -95,7 +96,14 @@ class SettingsViewModel @Inject internal constructor(
         analytics.eventScreenOpened()
         settingsStore.mobileHeaderEnabled.onEach { setState { copy(mobileHeaderEnabled = it) } }.launchIn(viewModelScope)
         settingsStore.mobileSearchFabEnabled.onEach { setState { copy(mobileSearchFabEnabled = it) } }.launchIn(viewModelScope)
-        settingsStore.mobileClassicBottomBar.onEach { setState { copy(mobileClassicBottomBar = it) } }.launchIn(viewModelScope)
+        settingsStore.mobileClassicBottomBar.onEach { enabled ->
+            setState {
+                copy(
+                    mobileClassicBottomBar = enabled,
+                    mobileNavigationBarStyle = if (enabled) MobileNavigationBarStyle.STANDARD else MobileNavigationBarStyle.FLOATING,
+                )
+            }
+        }.launchIn(viewModelScope)
         settingsStore.mobileMainTabsOrder.onEach { setState { copy(mobileMainTabsOrder = it) } }.launchIn(viewModelScope)
         settingsStore.mobileMainTabsEnabled.onEach { setState { copy(mobileMainTabsEnabled = it) } }.launchIn(viewModelScope)
         settingsStore.settingsSnapshot
@@ -296,6 +304,9 @@ class SettingsViewModel @Inject internal constructor(
             }
             SettingsState.Event.MobileSearchFabToggled -> viewModelScope.launch {
                 settingsStore.setMobileSearchFabEnabled(!currentState.mobileSearchFabEnabled)
+            }
+            is SettingsState.Event.MobileNavigationBarStyleSelected -> viewModelScope.launch {
+                settingsStore.setMobileClassicBottomBar(event.style == MobileNavigationBarStyle.STANDARD)
             }
             SettingsState.Event.MobileClassicBottomBarToggled -> viewModelScope.launch {
                 settingsStore.setMobileClassicBottomBar(!currentState.mobileClassicBottomBar)

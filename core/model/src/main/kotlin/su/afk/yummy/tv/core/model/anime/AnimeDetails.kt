@@ -32,4 +32,6 @@ data class AnimeDetails(
     val bloggerVideosCount: Int = 0,
     /** id тайтла в MyAnimeList — ключ для API названий и описаний серий. */
     val malId: Int? = null,
+    /** Сезон премьеры из Yani API: 1 — зима, 2 — весна, 3 — лето, 4 — осень. */
+    val season: Int? = null,
 )

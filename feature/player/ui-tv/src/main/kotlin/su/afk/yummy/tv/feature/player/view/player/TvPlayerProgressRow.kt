@@ -1,12 +1,9 @@
 package su.afk.yummy.tv.feature.player.view.player
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
@@ -16,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -41,7 +40,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.components.drawExpressiveWavyTimelineTrack
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplayMode
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
@@ -69,6 +67,7 @@ internal fun TvPlayerProgressRow(
     onStepSeek: (StepSeekDirection) -> Unit,
     onSeekFinished: () -> Unit,
     onInteraction: () -> Unit,
+    selectedPlaybackSpeed: Float = 1f,
 ) {
     var sliderJustFocused by remember { mutableStateOf(false) }
     var sliderFocused by remember { mutableStateOf(false) }
@@ -121,6 +120,8 @@ internal fun TvPlayerProgressRow(
             )
         }
         PlayerBufferedSlider(
+            isPlaying = wantsPlay,
+            selectedPlaybackSpeed = selectedPlaybackSpeed,
             value = when {
                 isSeeking -> seekProgress
                 duration > 0 -> currentPosition.toFloat() / duration
@@ -197,8 +198,10 @@ internal fun TvPlayerProgressRow(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun PlayerBufferedSlider(
+    isPlaying: Boolean,
+    selectedPlaybackSpeed: Float,
     value: Float,
     bufferedProgress: Float,
     openingRange: ClosedFloatingPointRange<Float>?,
@@ -209,13 +212,6 @@ private fun PlayerBufferedSlider(
 ) {
     val activeProgress = value.coerceIn(0f, 1f)
     val buffered = bufferedProgress.coerceIn(activeProgress, 1f)
-    val waveTransition = rememberInfiniteTransition(label = "tvTimelineWave")
-    val wavePhase = waveTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2200, easing = LinearEasing)),
-        label = "tvTimelineWavePhase",
-    ).value
     val focusedColor = MaterialTheme.colorScheme.primary
     val sliderColor by animateColorAsState(
         targetValue = focusedColor,
@@ -250,39 +246,65 @@ private fun PlayerBufferedSlider(
         // No detached thumb: the wave and buffered rail meet at one continuous baseline.
         thumb = {},
         track = { state ->
-            Canvas(
-                Modifier
+            Box(
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(32.dp),
             ) {
-                val centerY = size.height / 2f
-                drawExpressiveWavyTimelineTrack(
-                    progress = state.value,
-                    bufferedProgress = buffered,
-                    playedColor = sliderColor,
-                    focused = focused,
-                    inactiveColor = inactiveTrackColor,
-                    bufferedColor = bufferedColor,
-                    wavePhase = wavePhase,
-                )
-                openingRange?.let { range ->
-                    val markerColor = focusedColor.copy(alpha = 0.95f)
-                    val markerHalfHeight = 5.dp.toPx()
-                    val startX = size.width * range.start.coerceIn(0f, 1f)
-                    val endX = size.width * range.endInclusive.coerceIn(0f, 1f)
+                Canvas(Modifier.matchParentSize()) {
+                    val centerY = size.height / 2f
+                    val playedX = size.width * state.value.coerceIn(0f, 1f)
+                    val bufferedX = size.width * buffered
                     drawLine(
-                        color = markerColor,
-                        start = Offset(startX, centerY - markerHalfHeight),
-                        end = Offset(startX, centerY + markerHalfHeight),
-                        strokeWidth = 2.dp.toPx(),
+                        color = inactiveTrackColor,
+                        start = Offset(playedX, centerY),
+                        end = Offset(size.width, centerY),
+                        strokeWidth = 3.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
                     )
-                    drawLine(
-                        color = markerColor,
-                        start = Offset(endX, centerY - markerHalfHeight),
-                        end = Offset(endX, centerY + markerHalfHeight),
-                        strokeWidth = 2.dp.toPx(),
-                    )
+                    if (bufferedX > playedX) {
+                        drawLine(
+                            color = bufferedColor,
+                            start = Offset(playedX, centerY),
+                            end = Offset(bufferedX, centerY),
+                            strokeWidth = 3.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                        )
+                    }
+                    openingRange?.let { range ->
+                        val markerColor = focusedColor.copy(alpha = 0.95f)
+                        val markerHalfHeight = 5.dp.toPx()
+                        val startX = size.width * range.start.coerceIn(0f, 1f)
+                        val endX = size.width * range.endInclusive.coerceIn(0f, 1f)
+                        drawLine(
+                            color = markerColor,
+                            start = Offset(startX, centerY - markerHalfHeight),
+                            end = Offset(startX, centerY + markerHalfHeight),
+                            strokeWidth = 2.dp.toPx(),
+                        )
+                        drawLine(
+                            color = markerColor,
+                            start = Offset(endX, centerY - markerHalfHeight),
+                            end = Offset(endX, centerY + markerHalfHeight),
+                            strokeWidth = 2.dp.toPx(),
+                        )
+                    }
                 }
+                LinearWavyProgressIndicator(
+                    progress = { state.value.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = sliderColor,
+                    trackColor = Color.Transparent,
+                    gapSize = 0.dp,
+                    stopSize = 0.dp,
+                    amplitude = { 0.38f },
+                    wavelength = 28.dp,
+                    waveSpeed = if (isPlaying) {
+                        6.dp * selectedPlaybackSpeed.coerceIn(0.25f, 3f)
+                    } else {
+                        0.dp
+                    },
+                )
             }
         },
     )

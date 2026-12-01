@@ -12,28 +12,50 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import kotlin.math.roundToInt
+import su.afk.yummy.tv.feature.details.details.model.VideosUiState
+import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.utils.formatAiredProgress
 import su.afk.yummy.tv.feature.details.utils.formatNextEpisodeRelease
 
 /** Прогресс выхода серий и бейдж следующей серии в одну строку. */
 @Composable
-internal fun HeroEpisodesRow(details: AnimeDetails) {
+internal fun HeroEpisodesRow(details: AnimeDetails, videosState: VideosUiState) {
     val episodes = details.episodes ?: return
     val progress = episodes.formatAiredProgress(details.status)
     val nextEpisode = episodes.formatNextEpisodeRelease()
-    if (progress == null && nextEpisode == null) return
+    val averageDurationMinutes = (videosState as? VideosUiState.Content)
+        ?.videos
+        ?.groupBy { it.episode.episodeGroupKey() }
+        ?.values
+        ?.mapNotNull { group ->
+            group.firstNotNullOfOrNull { it.durationSeconds?.takeIf { duration -> duration > 0 } }
+        }
+        ?.takeIf { it.isNotEmpty() }
+        ?.average()
+        ?.div(60.0)
+        ?.roundToInt()
+    val episodeMeta = buildList {
+        progress?.let(::add)
+        averageDurationMinutes?.let { add(stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_episode_average_duration, it)) }
+    }.joinToString(" · ")
+    if (episodeMeta.isBlank() && nextEpisode == null) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        progress?.let { episodeProgress ->
+        if (episodeMeta.isNotBlank()) {
             Text(
-                text = episodeProgress,
-                style = MaterialTheme.typography.bodyMedium,
+                text = episodeMeta,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(50))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
         nextEpisode?.let { next ->

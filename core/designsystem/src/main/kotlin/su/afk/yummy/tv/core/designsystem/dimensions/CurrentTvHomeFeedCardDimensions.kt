@@ -28,4 +28,4 @@ private val TvStandardPosterWidth = 180.dp
 /** Множитель размера плашек на постере (рейтинг, год): растёт с шириной карточки, но мельче 1 не бывает. */
 @Composable
 fun currentTvPosterBadgeScale(): Float =
-    (currentTvTitleCardDimensions().width / TvStandardPosterWidth).coerceAtLeast(1f)
+    (currentTvTitleCardDimensions().width / TvStandardPosterWidth).coerceIn(0.82f, 1.4f)

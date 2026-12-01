@@ -100,7 +100,8 @@ internal object AnistarCatalogParser {
         }.getOrNull() ?: return null
         if (!resolved.scheme.equals("https", ignoreCase = true)) return null
         val host = resolved.host?.lowercase() ?: return null
-        if (host != "astar.pw" && !host.endsWith(".astar.pw") &&
+        if (host != "anistar.org" && !host.endsWith(".anistar.org") &&
+            host != "astar.pw" && !host.endsWith(".astar.pw") &&
             host != "astar.bz" && !host.endsWith(".astar.bz")
         ) return null
         return resolved.toASCIIString()

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><size android:width="52dp" android:height="52dp"/><corners android:radius="12dp"/><gradient android:type="radial" android:gradientRadius="42dp" android:centerColor="#FFFF565E" android:startColor="#FFFF565E" android:endColor="#FFF66161"/></shape></item>
+    <item android:drawable="@drawable/yanime_banner_fox" android:gravity="center" android:width="52dp" android:height="52dp"/>
+</layer-list>

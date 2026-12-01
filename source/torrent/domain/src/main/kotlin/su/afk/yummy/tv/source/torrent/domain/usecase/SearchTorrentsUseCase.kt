@@ -19,6 +19,7 @@ class SearchTorrentsUseCase @Inject constructor(
         queries: List<String>,
         sort: TorrentSort = TorrentSort.SEEDERS,
         reversed: Boolean = false,
+        episode: String? = null,
     ): List<TorrentResult> {
         val distinctQueries = queries.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         var lastError: Throwable? = null
@@ -26,7 +27,7 @@ class SearchTorrentsUseCase @Inject constructor(
         val merged = LinkedHashMap<String, TorrentResult>()
         for (query in distinctQueries) {
             try {
-                indexer.search(query).forEach { merged.putIfAbsent(it.link, it) }
+                indexer.search(query, episode).forEach { merged.putIfAbsent(it.link, it) }
                 anySucceeded = true
             } catch (e: CancellationException) {
                 throw e

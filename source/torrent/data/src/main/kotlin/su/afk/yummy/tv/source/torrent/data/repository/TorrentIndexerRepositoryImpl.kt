@@ -28,28 +28,34 @@ import su.afk.yummy.tv.source.torrent.data.utils.normalizeBaseUrl
 import su.afk.yummy.tv.source.torrent.data.utils.torrentJson
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentResult
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrentIndexerRepository
+import su.afk.yummy.tv.source.torrent.domain.repository.TorrentSearchProvider
 import java.io.IOException
 import javax.inject.Inject
 
-/** Ходит в JacRed (`/api/v1.0/torrents?search=`) и/или Jackett (`/api/v2.0/indexers/all/results`) — по тумблерам. */
+/** Объединяет настроенные JacRed/Jackett и дополнительные native providers (например, AniStar). */
 internal class TorrentIndexerRepositoryImpl @Inject constructor(
     @TorrentHttpClient private val client: HttpClient,
     private val settingsStore: TorrentSettingsStore,
     private val analyticsTracker: AnalyticsTracker,
+    private val externalProviders: Set<TorrentSearchProvider>,
 ) : TorrentIndexerRepository {
 
-    override suspend fun search(query: String): List<TorrentResult> {
+    override suspend fun search(query: String, episode: String?): List<TorrentResult> {
         val settings = settingsStore.torrentSettings.first()
         val indexers = settings.activeIndexers
-        if (indexers.isEmpty()) {
-            analyticsTracker.log(LOG_TAG) { "Search skipped, no active indexer: ${settings.logSummary()}" }
+        if (indexers.isEmpty() && externalProviders.isEmpty()) {
+            analyticsTracker.log(LOG_TAG) { "Search skipped, no active indexer/provider: ${settings.logSummary()}" }
             return emptyList()
         }
-        // Включённые индексаторы опрашиваем параллельно; если часть упала, отдаём то, что нашли у остальных.
         val outcomes = coroutineScope {
-            indexers.map { indexer -> async { timedSearch(indexer, settings, query) } }.awaitAll()
+            val configured = indexers.map { indexer -> async { timedSearch(indexer, settings, query) } }
+            val external = externalProviders.sortedBy { it.id }.map { provider ->
+                async { timedProviderSearch(provider, query, episode) }
+            }
+            (configured + external).awaitAll()
         }
         outcomes.firstNotNullOfOrNull { it.exceptionOrNull() as? CancellationException }?.let { throw it }
+        if (outcomes.isEmpty()) return emptyList()
         if (outcomes.all { it.isFailure }) throw outcomes.last().exceptionOrNull()!!
         return outcomes.flatMap { it.getOrDefault(emptyList()) }
     }
@@ -71,6 +77,27 @@ internal class TorrentIndexerRepositoryImpl @Inject constructor(
             .onFailure { error ->
                 analyticsTracker.log(LOG_TAG) {
                     "Search $indexer failed ${error.logSummary()} tookMs=${SystemClock.elapsedRealtime() - startedAt}"
+                }
+            }
+    }
+
+    private suspend fun timedProviderSearch(
+        provider: TorrentSearchProvider,
+        query: String,
+        episode: String?,
+    ): Result<List<TorrentResult>> {
+        val startedAt = SystemClock.elapsedRealtime()
+        return runCatching { provider.search(query, episode) }
+            .onSuccess { found ->
+                analyticsTracker.log(LOG_TAG) {
+                    "Search provider=${provider.id} ok results=${found.size} queryLength=${query.length} " +
+                        "tookMs=${SystemClock.elapsedRealtime() - startedAt}"
+                }
+            }
+            .onFailure { error ->
+                analyticsTracker.log(LOG_TAG) {
+                    "Search provider=${provider.id} failed ${error.logSummary()} " +
+                        "tookMs=${SystemClock.elapsedRealtime() - startedAt}"
                 }
             }
     }

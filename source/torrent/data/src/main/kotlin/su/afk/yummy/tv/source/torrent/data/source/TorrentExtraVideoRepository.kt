@@ -10,6 +10,7 @@ import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogState
 import kotlinx.coroutines.flow.MutableStateFlow
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.source.torrent.data.utils.isTorrentSourceUrl
@@ -17,6 +18,7 @@ import su.afk.yummy.tv.source.torrent.data.utils.logSummary
 import su.afk.yummy.tv.source.torrent.data.utils.parseTorrentSourceUrl
 import su.afk.yummy.tv.source.torrent.data.utils.searchQueries
 import su.afk.yummy.tv.source.torrent.data.utils.toSourceUrl
+import su.afk.yummy.tv.source.torrent.domain.repository.TorrentSearchProvider
 import javax.inject.Inject
 
 /**
@@ -29,6 +31,7 @@ internal class TorrentExtraVideoRepository @Inject constructor(
     private val selections: TorrentSelectionHolder,
     private val messages: TorrentMessages,
     private val analyticsTracker: AnalyticsTracker,
+    private val searchProviders: Set<TorrentSearchProvider>,
 ) : ExtraVideoRepository {
 
     override val sourceId: String = "torrent"
@@ -42,12 +45,12 @@ internal class TorrentExtraVideoRepository @Inject constructor(
         val settings = settingsStore.torrentSettings.first()
         // Вызывается при каждой загрузке озвучек, в том числе когда videos() не вызывается из-за кэша.
         analyticsTracker.log(LOG_TAG) { "Extra videos requested: ${settings.logSummary()}" }
-        return if (settings.isConfigured) ":on" else ":off"
+        return if (isConfigured(settings)) ":on" else ":off"
     }
 
     override suspend fun videos(details: AnimeDetails): List<AnimeVideo> {
         val settings = settingsStore.torrentSettings.first()
-        if (!settings.isConfigured) {
+        if (!isConfigured(settings)) {
             analyticsTracker.log(LOG_TAG) { "No torrent videos: not configured (${settings.logSummary()})" }
             return emptyList()
         }
@@ -93,7 +96,7 @@ internal class TorrentExtraVideoRepository @Inject constructor(
         if (!isTorrentSourceUrl(url)) return true
         val target = parseTorrentSourceUrl(url) ?: return false
         val current = settingsStore.torrentSettings.first()
-        if (!current.isConfigured) {
+        if (!isConfigured(current)) {
             analyticsTracker.log(LOG_TAG) { "Torrent open blocked: not configured (${current.logSummary()})" }
             ChoiceDialogCenter.pick(
                 title = messages.pickTorrentTitle,
@@ -110,6 +113,11 @@ internal class TorrentExtraVideoRepository @Inject constructor(
         selections.put(url, selection)
         return true
     }
+
+    private fun isConfigured(settings: TorrentSettings): Boolean =
+        settings.enabled &&
+            settings.torrServerUrl.isNotBlank() &&
+            (settings.activeIndexers.isNotEmpty() || searchProviders.isNotEmpty())
 
     private companion object {
         const val LOG_TAG = PersistedLogTags.TORRENT

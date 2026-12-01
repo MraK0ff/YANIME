@@ -10,4 +10,6 @@ data class TorrentResult(
     val peers: Int,
     val tracker: String,
     val link: String,
+    /** AniStar publishes one torrent per episode; do not reuse it when navigating to another episode. */
+    val episodeScoped: Boolean = false,
 )

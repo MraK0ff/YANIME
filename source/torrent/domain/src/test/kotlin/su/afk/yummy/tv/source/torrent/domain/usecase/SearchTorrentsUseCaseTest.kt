@@ -23,8 +23,8 @@ class SearchTorrentsUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `results are merged without duplicates and sorted by seeders`() = runTest {
-        coEvery { indexer.search("ru") } returns listOf(result("a", 1), result("b", 10))
-        coEvery { indexer.search("en") } returns listOf(result("a", 99), result("c", 5))
+        coEvery { indexer.search("ru", null) } returns listOf(result("a", 1), result("b", 10))
+        coEvery { indexer.search("en", null) } returns listOf(result("a", 99), result("c", 5))
 
         val links = createUseCase()(listOf("ru", "en")).map { it.link }
 
@@ -34,7 +34,7 @@ class SearchTorrentsUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `sort field and reversal are applied`() = runTest {
-        coEvery { indexer.search("q") } returns listOf(
+        coEvery { indexer.search("q", null) } returns listOf(
             TorrentResult("b", sizeBytes = 100, seeders = 1, peers = 0, tracker = "t", link = "1"),
             TorrentResult("A", sizeBytes = 300, seeders = 5, peers = 0, tracker = "t", link = "2"),
             TorrentResult("c", sizeBytes = 200, seeders = 9, peers = 0, tracker = "t", link = "3"),
@@ -50,7 +50,7 @@ class SearchTorrentsUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `blank and repeated queries are skipped`() = runTest {
-        coEvery { indexer.search("x") } returns listOf(result("a", 1))
+        coEvery { indexer.search("x", null) } returns listOf(result("a", 1))
 
         val results = createUseCase()(listOf(" x ", "", "x"))
 
@@ -59,15 +59,15 @@ class SearchTorrentsUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `one failed query is ignored when another succeeds`() = runTest {
-        coEvery { indexer.search("ru") } throws IOException("down")
-        coEvery { indexer.search("en") } returns listOf(result("a", 1))
+        coEvery { indexer.search("ru", null) } throws IOException("down")
+        coEvery { indexer.search("en", null) } returns listOf(result("a", 1))
 
         assertEquals(1, createUseCase()(listOf("ru", "en")).size)
     }
 
     @Test
     fun `all queries failing rethrows`() = runTest {
-        coEvery { indexer.search(any()) } throws IOException("down")
+        coEvery { indexer.search(any(), any()) } throws IOException("down")
 
         assertThrows(IOException::class.java) {
             kotlinx.coroutines.runBlocking { createUseCase()(listOf("ru", "en")) }

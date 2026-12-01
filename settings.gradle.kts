@@ -225,8 +225,11 @@ if (file("private/sitesign").isDirectory) {
     include(":private:sitesign")
 }
 
-if (sourceEnabled("torrent")) {
+// Torrent domain is also a shared provider contract for optional sources such as AniStar.
+if (sourceEnabled("torrent") || sourceEnabled("anistar")) {
     include(":source:torrent:domain")
+}
+if (sourceEnabled("torrent")) {
     include(":source:torrent:data")
 }
 

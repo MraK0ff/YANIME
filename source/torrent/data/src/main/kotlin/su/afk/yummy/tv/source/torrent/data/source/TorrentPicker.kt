@@ -52,7 +52,11 @@ internal class TorrentPicker @Inject constructor(
      * нужной серии (обычно автоматически).
      */
     suspend fun pick(target: TorrentTarget, reuseTorrent: Boolean = false): TorrentSelection? {
-        val remembered = if (reuseTorrent) selections.torrentFor(target.animeId) else null
+        val remembered = if (reuseTorrent) {
+            selections.torrentFor(target.animeId)?.takeUnless(TorrentResult::episodeScoped)
+        } else {
+            null
+        }
         val torrent = remembered ?: pickTorrent(target)?.also { selections.rememberTorrent(target.animeId, it) }
             ?: return null
         return pickFile(torrent, target.episode)
@@ -74,7 +78,7 @@ internal class TorrentPicker @Inject constructor(
                 val settings = settingsStore.torrentSettings.first()
                 // Список сервера нужен только для метки, поэтому запрашиваем его параллельно с поиском.
                 val known = async { getKnownHashes() }
-                val found = search(target.queries, settings.sort, settings.sortReversed)
+                val found = search(target.queries, settings.sort, settings.sortReversed, target.episode)
                 val knownHashes = known.await()
                 // Играющая сейчас раздача и всё, что уже лежит в TorrServer, — в начале списка.
                 val currentHash = selections.torrentFor(target.animeId)?.infoHash

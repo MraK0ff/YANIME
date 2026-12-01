@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(project(":source:anistar:domain"))
+    implementation(project(":source:torrent:domain"))
     implementation(project(":core:model"))
     implementation(project(":core:network"))
     implementation(project(":core:storage"))
@@ -19,6 +20,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ktor.client.core)
+    implementation(libs.jsoup)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test.network)

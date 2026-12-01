@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import dagger.multibindings.Multibinds
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
@@ -19,11 +20,15 @@ import su.afk.yummy.tv.source.torrent.data.source.TorrentExtraVideoRepository
 import su.afk.yummy.tv.source.torrent.data.source.TorrentMessages
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrServerRepository
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrentIndexerRepository
+import su.afk.yummy.tv.source.torrent.domain.repository.TorrentSearchProvider
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface TorrentModule {
+
+    @Multibinds
+    fun bindTorrentSearchProviders(): Set<TorrentSearchProvider>
 
     @Binds
     @Singleton

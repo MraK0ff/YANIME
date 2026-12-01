@@ -5,6 +5,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import su.afk.yummy.tv.source.anistar.data.source.AnistarTorrentSearchProvider
+import su.afk.yummy.tv.source.torrent.domain.repository.TorrentSearchProvider
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.source.anistar.data.repository.AnistarRepositoryImpl
@@ -33,4 +35,8 @@ internal interface AnistarModule {
     @Binds
     @IntoSet
     fun bindExtraStreamRepository(impl: AnistarExtraStreamRepository): ExtraStreamRepository
+
+    @Binds
+    @IntoSet
+    fun bindTorrentSearchProvider(impl: AnistarTorrentSearchProvider): TorrentSearchProvider
 }

@@ -119,7 +119,7 @@ dependencies {
     findProject(":source:dreamerscast:data")?.let { implementation(it) }
     // Необязательный источник «AniBoom»: нет каталога source/aniboom, нет и зависимости.
     findProject(":source:aniboom:data")?.let { implementation(it) }
-    // Необязательный источник «AniStar»: нет каталога source/anistar, нет и зависимости.
+    // Необязательный источник «AniStar»: HLS-плеер и native torrent search provider (если включён source/torrent).
     findProject(":source:anistar:data")?.let { implementation(it) }
     // Необязательный источник «Amedia»: нет каталога source/amedia, нет и зависимости.
     findProject(":source:amedia:data")?.let { implementation(it) }

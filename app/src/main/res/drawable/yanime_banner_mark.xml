@@ -4,12 +4,17 @@
         <shape android:shape="rectangle">
             <size android:width="52dp" android:height="52dp" />
             <corners android:radius="11dp" />
-            <solid android:color="#FF6666" />
+            <gradient
+                android:type="radial"
+                android:gradientRadius="42dp"
+                android:centerColor="#FF565E"
+                android:startColor="#FF565E"
+                android:endColor="#F66161" />
         </shape>
     </item>
     <item
-        android:drawable="@drawable/ic_launcher_foreground"
+        android:drawable="@drawable/yanime_banner_fox"
         android:gravity="center"
-        android:width="42dp"
-        android:height="42dp" />
+        android:width="52dp"
+        android:height="52dp" />
 </layer-list>

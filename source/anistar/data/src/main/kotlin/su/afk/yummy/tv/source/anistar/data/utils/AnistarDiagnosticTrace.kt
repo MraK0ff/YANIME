@@ -9,7 +9,7 @@ import java.util.UUID
  * request stages and failure details; response bodies and player URLs are never logged.
  */
 internal class AnistarDiagnosticTrace private constructor(
-    private val animeId: Long,
+    private val animeId: Int,
     private val title: String,
 ) {
     val id: String = UUID.randomUUID().toString().take(8)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="48dp"
+    android:viewportWidth="180"
+    android:viewportHeight="48">
+    <!-- Geometric, font-independent YANIME wordmark. -->
+    <path android:fillColor="#FFF8F7" android:pathData="M2,3 L11,3 L20,17 L29,3 L38,3 L24,25 L24,45 L15,45 L15,25 Z" />
+    <path android:fillColor="#FFF8F7" android:pathData="M42,45 L57,3 L68,3 L83,45 L73,45 L70,36 L55,36 L52,45 Z M58,28 L67,28 L62.5,14 Z" />
+    <path android:fillColor="#FF6666" android:pathData="M88,45 L88,3 L97,3 L114,29 L114,3 L123,3 L123,45 L114,45 L97,19 L97,45 Z" />
+    <path android:fillColor="#FF6666" android:pathData="M130,3 L139,3 L139,45 L130,45 Z" />
+    <path android:fillColor="#FF6666" android:pathData="M145,45 L145,3 L154,3 L163,19 L172,3 L180,3 L180,45 L171,45 L171,19 L163,34 L154,19 L154,45 Z" />
+</vector>

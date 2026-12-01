@@ -233,7 +233,7 @@
     <string name="settings_community_telegram_label">Helandy community on Telegram</string>
     <string name="settings_boosty_label">Support the original project</string>
     <string name="settings_repository_url">https://github.com/Helandy/YummyTV/issues</string>
-    <string name="settings_fork_repository_label">Report an issue with YANIME</string>
+    <string name="settings_fork_repository_label">Report a fork issue</string>
     <string name="settings_fork_repository_url">https://github.com/MraK0ff/YANIME/issues</string>
     <string name="settings_video_export_directory">MP4 export folder</string>
     <string name="settings_video_export_directory_not_selected">Not selected</string>

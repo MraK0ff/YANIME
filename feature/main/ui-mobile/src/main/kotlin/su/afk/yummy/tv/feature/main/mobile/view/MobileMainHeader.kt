@@ -40,6 +40,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -73,8 +74,12 @@ internal fun MobileMainHeader(
     LaunchedEffect(isCatalogSelected, isSearchFocusRequested) {
         if (isCatalogSelected && isSearchFocusRequested) {
             runCatching { searchFocusRequester.requestFocus() }
-            keyboardController?.show()
+            if (runCatching { searchFocusRequester.requestFocus() }.getOrDefault(false)) {
+                keyboardController?.show()
+            }
             onSearchFocusHandled()
+        } else if (!isCatalogSelected) {
+            keyboardController?.hide()
         }
     }
     Surface(
@@ -141,15 +146,33 @@ internal fun MobileMainHeader(
                                 }
                             },
                         )
-                        IconButton(onClick = onSearchFiltersSelected, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        IconButton(
+                            onClick = {
+                                keyboardController?.hide()
+                                onSearchFiltersSelected()
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                Icons.Default.Tune,
+                                contentDescription = stringResource(R.string.main_header_search_filters),
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                         if (searchQuery.isNotEmpty()) {
                             IconButton(
-                                onClick = { onSearchQueryChange("") },
+                                onClick = {
+                                    onSearchQueryChange("")
+                                    searchFocusRequester.requestFocus()
+                                    keyboardController?.show()
+                                },
                                 modifier = Modifier.size(32.dp),
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear search", modifier = Modifier.size(16.dp))
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.main_header_clear_search),
+                                    modifier = Modifier.size(16.dp),
+                                )
                             }
                         }
                     }
@@ -159,7 +182,7 @@ internal fun MobileMainHeader(
                              .weight(1f)
                             .widthIn(min = 120.dp)
                             .height(38.dp)
-                            .clickable(onClick = onSearchSelected),
+                            .clickable(role = Role.Button, onClick = onSearchSelected),
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,

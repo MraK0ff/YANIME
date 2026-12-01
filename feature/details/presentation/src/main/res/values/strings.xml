@@ -267,4 +267,12 @@
     <string name="details_mobile_titles_english">Original title (Latin script)</string>
     <string name="details_mobile_titles_japanese">Japanese writing</string>
     <string name="details_mobile_titles_alternative">Alternative titles</string>
+    <string name="details_next_episode_release_with_countdown">Episode %1$d releases %2$s · %3$s</string>
+    <string name="details_next_episode_release_unnumbered_with_countdown">Next episode releases %1$s · %2$s</string>
+    <string name="details_original_title">Original title: %1$s</string>
+    <string name="details_mobile_other_titles">Alternative titles</string>
+    <string name="details_mobile_titles_russian">Russian</string>
+    <string name="details_mobile_titles_english">Original title (Latin script)</string>
+    <string name="details_mobile_titles_japanese">Japanese writing</string>
+    <string name="details_mobile_titles_alternative">Alternative titles</string>
 </resources>

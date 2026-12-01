@@ -279,4 +279,12 @@
     <string name="details_mobile_titles_english">Оригинальное название (латиницей)</string>
     <string name="details_mobile_titles_japanese">Японское написание</string>
     <string name="details_mobile_titles_alternative">Альтернативные названия</string>
+    <string name="details_next_episode_release_with_countdown">Серия %1$d выйдет %2$s · %3$s</string>
+    <string name="details_next_episode_release_unnumbered_with_countdown">Следующая серия выйдет %1$s · %2$s</string>
+    <string name="details_original_title">Оригинальное название: %1$s</string>
+    <string name="details_mobile_other_titles">Альтернативные названия</string>
+    <string name="details_mobile_titles_russian">Русское</string>
+    <string name="details_mobile_titles_english">Оригинальное название (латиницей)</string>
+    <string name="details_mobile_titles_japanese">Японское написание</string>
+    <string name="details_mobile_titles_alternative">Альтернативные названия</string>
 </resources>

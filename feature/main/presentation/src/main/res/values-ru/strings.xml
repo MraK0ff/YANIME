@@ -27,4 +27,6 @@
     <string name="main_onboarding_account_text">Войдите, чтобы синхронизировать списки и прогресс. Здесь же настройки и уведомления.</string>
     <string name="main_header_search_hint">Поиск аниме</string>
     <string name="main_tab_community">Сообщество</string>
+    <string name="main_header_search_filters">Фильтры поиска</string>
+    <string name="main_header_clear_search">Очистить поиск</string>
 </resources>

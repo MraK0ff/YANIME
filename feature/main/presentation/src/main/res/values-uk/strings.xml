@@ -26,4 +26,6 @@
     <string name="main_onboarding_account_title">Акаунт</string>
     <string name="main_onboarding_account_text">Увійдіть, щоб синхронізувати списки та прогрес. Тут же налаштування й сповіщення.</string>
     <string name="main_header_search_hint">Пошук аніме</string>
+    <string name="main_header_search_filters">Фільтри пошуку</string>
+    <string name="main_header_clear_search">Очистити пошук</string>
 </resources>

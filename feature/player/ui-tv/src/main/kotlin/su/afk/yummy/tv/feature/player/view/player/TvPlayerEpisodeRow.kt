@@ -173,8 +173,11 @@ internal fun TvPlayerEpisodeRow(
             val balancerLabel = allBalancerNames.getOrElse(currentBalancerIndex) {
                 playerName.removePrefix(stringResource(R.string.player_name_prefix))
             }
+            val openBalancerByDefault = allDubbingNames.size <= 1 && allBalancerNames.size > 1
             TvControlButton(
-                onClick = onToggleDubbing,
+                // Короткое нажатие открывает нужный раздел сразу; долгое — напрямую балансеры.
+                onClick = if (openBalancerByDefault) onToggleBalancer else onToggleDubbing,
+                onLongClick = onToggleBalancer.takeIf { allBalancerNames.size > 1 && !openBalancerByDefault },
                 onFocused = onInteraction,
                 focusRequester = dubbingFocusRequester,
                 modifier = Modifier

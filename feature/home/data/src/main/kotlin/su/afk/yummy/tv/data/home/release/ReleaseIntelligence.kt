@@ -3,6 +3,7 @@ package su.afk.yummy.tv.data.home.release
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
@@ -229,12 +230,22 @@ object ReleasePredictor {
     private const val MAX_INTERVAL_MS = 120L * 24L * 60L * 60L * 1000L
 
     fun predict(events: List<ReleaseEvent>, nowEpochMs: Long): ReleasePrediction {
-        val ordered = events.asSequence()
-            .filter { it.publishedAtEpochMs != null || it.firstObservedAtEpochMs > 0L }
-            .sortedBy { it.publishedAtEpochMs ?: it.firstObservedAtEpochMs }
-            .distinctBy { it.eventId }
+        val stream = events.firstOrNull()
+            ?: return ReleasePrediction(
+                null, null, null, PredictionConfidence.INSUFFICIENT, 0, null,
+            )
+        // Never mix another anime, season or voiceover into this stream.
+        val timestamps = events.asSequence()
+            .filter {
+                it.animeId == stream.animeId &&
+                    it.seasonId == stream.seasonId &&
+                    it.voiceoverId == stream.voiceoverId
+            }
+            .distinctBy { it.episodeNumber }
+            .map { it.publishedAtEpochMs ?: it.firstObservedAtEpochMs }
+            .filter { it > 0L }
+            .sorted()
             .toList()
-        val timestamps = ordered.map { it.publishedAtEpochMs ?: it.firstObservedAtEpochMs }
         val intervals = timestamps.zipWithNext { first, second -> second - first }
             .filter { it in MIN_INTERVAL_MS..MAX_INTERVAL_MS }
         if (intervals.size < 2) {

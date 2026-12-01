@@ -68,12 +68,16 @@ internal class AnistarCatalogRepository @Inject constructor(
             if (candidates.isNotEmpty()) break
         }
 
+        val expectedYear = details.year
         for (candidate in candidates.values) {
             val pageHtml = api.getAnimePage(candidate.url)
             val page = AnistarCatalogParser.parseAnimePage(pageHtml, candidate.url) ?: continue
             val pageNames = listOfNotNull(page.title, page.alternativeTitle).map(::normalizeTitle)
             if (pageNames.none { it in expectedNames }) continue
-            if (details.year != null && page.year != null && abs(details.year - page.year) > YEAR_TOLERANCE) continue
+            val candidateYear = page.year
+            if (expectedYear != null && candidateYear != null &&
+                abs(expectedYear - candidateYear) > YEAR_TOLERANCE
+            ) continue
 
             // Проверка категории выполняется до обращения к плееру: в каталог источника попадают
             // только страницы, которые сам сайт помечает как «Аниме».

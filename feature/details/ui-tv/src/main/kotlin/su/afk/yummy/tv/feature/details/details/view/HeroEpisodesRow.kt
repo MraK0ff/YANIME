@@ -18,14 +18,19 @@ import kotlin.math.roundToInt
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.feature.details.utils.formatAiredProgress
+import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.feature.details.utils.formatNextEpisodeRelease
 
 /** Прогресс выхода серий и бейдж следующей серии в одну строку. */
 @Composable
 internal fun HeroEpisodesRow(details: AnimeDetails, videosState: VideosUiState) {
     val episodes = details.episodes ?: return
-    val progress = episodes.formatAiredProgress(details.status)
+    val airedCount = episodes.aired ?: if (details.status.isReleasedAnimeStatus()) episodes.count else null
+    val totalCount = episodes.count?.toString()
+        ?: stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_unknown_count)
+    val progress = airedCount?.let { count ->
+        stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_aired_progress, count, totalCount)
+    }
     val nextEpisode = episodes.formatNextEpisodeRelease()
     val averageDurationMinutes = (videosState as? VideosUiState.Content)
         ?.videos

@@ -6,6 +6,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Versioned, transport-neutral envelope for exchanging public release metadata between devices.
@@ -102,7 +104,12 @@ object ReleaseSyncCodec {
             event.voiceoverId.isBlank() || event.videoSourceId.isBlank() ||
             event.sourceItemId.isBlank() || event.firstObservedAtEpochMs <= 0L ||
             event.lastObservedAtEpochMs < event.firstObservedAtEpochMs ||
-            (event.publishedAtEpochMs != null && event.publishedAtEpochMs <= 0L)
+            (event.publishedAtEpochMs != null && event.publishedAtEpochMs <= 0L) ||
+            event.eventId.length > 128 || event.animeId.length > 256 ||
+            event.seasonId.length > 256 || event.episodeNumber.length > 64 ||
+            event.voiceoverId.length > 256 || event.voiceoverName.length > 256 ||
+            event.videoSourceId.length > 256 || event.videoSourceName.length > 256 ||
+            event.sourceItemId.length > 512 || (event.quality?.length ?: 0) > 64
         ) return false
         val expected = ReleaseEvent.stableId(
             event.animeId, event.seasonId, event.episodeNumber,
@@ -127,11 +134,38 @@ object ReleaseSyncCodec {
  * platform integration; this class never opens sockets, starts discovery, or transmits in the
  * background on its own.
  */
-class ReleasePeerSyncService(
+@Singleton
+class ReleasePeerSyncService @Inject constructor(
     private val historyStore: ReleaseHistoryStore,
 ) {
     suspend fun createPacket(nowEpochMs: Long): ByteArray? =
         ReleaseSyncCodec.encode(historyStore.all(), nowEpochMs)
+
+    /**
+     * Splits a large ledger into independently validated packets. If one record cannot fit
+     * within the wire limits, the operation fails rather than silently dropping history.
+     */
+    suspend fun createPackets(nowEpochMs: Long): List<ByteArray>? {
+        if (nowEpochMs <= 0L) return null
+        val events = historyStore.all()
+        if (events.isEmpty()) return emptyList()
+        val result = mutableListOf<ByteArray>()
+        suspend fun appendChunk(chunk: List<ReleaseEvent>): Boolean {
+            val encoded = ReleaseSyncCodec.encode(chunk, nowEpochMs)
+            if (encoded != null) {
+                result += encoded
+                return true
+            }
+            if (chunk.size <= 1) return false
+            val middle = chunk.size / 2
+            return appendChunk(chunk.subList(0, middle)) &&
+                appendChunk(chunk.subList(middle, chunk.size))
+        }
+        for (chunk in events.chunked(ReleaseSyncCodec.MAX_EVENTS_PER_PACKET)) {
+            if (!appendChunk(chunk)) return null
+        }
+        return result
+    }
 
     suspend fun acceptPacket(payload: ByteArray): ReleasePacketDecodeResult {
         val decoded = ReleaseSyncCodec.decode(payload)

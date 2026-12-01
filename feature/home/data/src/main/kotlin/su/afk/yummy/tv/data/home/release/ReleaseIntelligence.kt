@@ -131,6 +131,30 @@ class ReleaseHistoryStore @Inject constructor(
             )
             .toList()
 
+    /**
+     * Returns independent forecasts for every known voiceover of one anime. Mirrors of the same
+     * episode remain in the event list for history display, while ReleasePredictor counts them once.
+     */
+    suspend fun insightsForAnime(animeId: String, nowEpochMs: Long): List<ReleaseStreamInsight> =
+        forAnime(animeId)
+            .groupBy { it.seasonId to it.voiceoverId }
+            .map { (_, stream) ->
+                val latest = stream.maxByOrNull {
+                    it.publishedAtEpochMs ?: it.firstObservedAtEpochMs
+                }!!
+                ReleaseStreamInsight(
+                    voiceoverId = latest.voiceoverId,
+                    voiceoverName = latest.voiceoverName,
+                    eventCount = stream.size,
+                    prediction = ReleasePredictor.predict(stream, nowEpochMs),
+                )
+            }
+            .sortedWith(
+                compareBy<ReleaseStreamInsight> {
+                    it.prediction.expectedAtEpochMs ?: Long.MAX_VALUE
+                }.thenBy { it.voiceoverName.lowercase(Locale.ROOT) }
+            )
+
     /** Returns the number of genuinely new release events inserted. */
     suspend fun merge(incoming: Collection<ReleaseEvent>): Int = mutex.withLock {
         if (incoming.isEmpty()) return@withLock 0
@@ -209,6 +233,13 @@ class ReleaseHistoryStore @Inject constructor(
         const val CACHE_KEY = "yanime:release-ledger:v1"
     }
 }
+
+data class ReleaseStreamInsight(
+    val voiceoverId: String,
+    val voiceoverName: String,
+    val eventCount: Int,
+    val prediction: ReleasePrediction,
+)
 
 enum class PredictionConfidence { HIGH, MEDIUM, LOW, INSUFFICIENT }
 

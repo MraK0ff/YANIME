@@ -92,8 +92,10 @@ private const val ANIME_DETAILS_TTL_MS = 24 * 60 * 60 * 1000L
 private const val ANIME_VIDEOS_TTL_MS = 5 * 60 * 1000L
 private const val MIRROR_MINIMAL_DETAILS_TTL_MS = 10 * 60 * 1000L
 private const val EXTRA_VIDEOS_TTL_MS = 5 * 60 * 1000L
-private const val EXTRA_VIDEOS_TIMEOUT_MS = 8_000L
+// Extra sources may need several sequential catalog requests; 8s cancelled valid AniStar lookups.
+private const val EXTRA_VIDEOS_TIMEOUT_MS = 45_000L
 private const val EXTRA_VIDEOS_CACHE_NAMESPACE = "extra-videos"
+private const val EXTRA_VIDEOS_LOG_TAG = "YANIME-ExtraVideos"
 private const val ANIME_PUBLIC_EXTRAS_TTL_MS = 6 * 60 * 60 * 1000L
 private const val ANIME_RELATION_TTL_MS = 24 * 60 * 60 * 1000L
 private const val ANIME_PERSONAL_RECOMMENDATIONS_TTL_MS = 5 * 60 * 1000L
@@ -131,6 +133,9 @@ class YaniAnimeRepository(
     private val malEpisodesLocks = ConcurrentHashMap<Int, Mutex>()
     private val detailsInFlight = ConcurrentHashMap<String, Deferred<AnimeDetails>>()
     private val videosInFlight = ConcurrentHashMap<String, Deferred<AnimeVideosCache>>()
+    // Extra sources are shared independently of UI collectors: cancelling one waiter must not kill
+    // the catalog request while another screen (or a later collector) can still use its result.
+    private val extraVideosInFlight = ConcurrentHashMap<String, Deferred<List<AnimeVideo>>>()
     private val detailsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override suspend fun getAnimeDetails(animeId: Int, forceRefresh: Boolean): AnimeDetails = withContext(Dispatchers.IO) {
@@ -269,34 +274,71 @@ class YaniAnimeRepository(
         return coroutineScope {
             extraVideoRepositories.map { repository ->
                 async {
-                    repository to runSuspendCatching {
+                    val startedAt = System.nanoTime()
+                    val videos = try {
                         withTimeoutOrNull(EXTRA_VIDEOS_TIMEOUT_MS) {
                             cachedExtraVideos(animeId, repository, details, forceRefresh = forceExtras)
                         }
-                    }.getOrNull().orEmpty()
+                    } catch (error: CancellationException) {
+                        // Cancellation of this caller is real structured cancellation. The shared
+                        // request itself lives in detailsScope and is deliberately not cancelled.
+                        throw error
+                    } catch (error: Exception) {
+                        android.util.Log.w(
+                            EXTRA_VIDEOS_LOG_TAG,
+                            "source=${repository.sourceId} animeId=$animeId failed",
+                            error,
+                        )
+                        null
+                    }
+                    val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+                    if (videos == null) {
+                        android.util.Log.w(
+                            EXTRA_VIDEOS_LOG_TAG,
+                            "source=${repository.sourceId} animeId=$animeId timed out after " +
+                                "${EXTRA_VIDEOS_TIMEOUT_MS}ms; shared request may still be running",
+                        )
+                    } else {
+                        android.util.Log.i(
+                            EXTRA_VIDEOS_LOG_TAG,
+                            "source=${repository.sourceId} animeId=$animeId completed " +
+                                "videos=${videos.size} elapsedMs=$elapsedMs",
+                        )
+                    }
+                    repository to videos.orEmpty()
                 }
             }.awaitAll()
         }
     }
 
     /**
-     * Видео одного модуля через Room-кэш [EXTRA_VIDEOS_TTL_MS]: свежая запись отдаётся без сети.
-     * Ошибка модуля не кэшируется (при ошибке отдаётся просроченная запись, если она есть),
-     * поэтому сбой не залипает на время TTL; успешный пустой ответ кэшируется.
+     * Видео одного модуля через Room-кэш [EXTRA_VIDEOS_TTL_MS].
+     * Одновременные вызовы одного источника/тайтла/варианта обновления ждут один Deferred.
+     * Сам запрос выполняется в независимом application-level scope: отмена одного экрана
+     * прекращает только ожидание, а успешный ответ всё ещё может заполнить кэш.
      */
     private suspend fun cachedExtraVideos(
         animeId: Int,
         repository: ExtraVideoRepository,
         details: AnimeDetails,
         forceRefresh: Boolean,
-    ): List<AnimeVideo> = documentCache.getOrFetchJson<ExtraVideosCachePayload>(
-        cacheKey = extraVideosCacheKey(animeId, repository, settingsStore.currentLanguageCode()) +
-            repository.cacheKeySuffix(),
-        ttlMs = EXTRA_VIDEOS_TTL_MS,
-        forceRefresh = forceRefresh,
-    ) {
-        repository.videos(details).toExtraVideosCachePayload()
-    }.toDomain()
+    ): List<AnimeVideo> {
+        val language = settingsStore.currentLanguageCode()
+        val cacheKey = extraVideosCacheKey(animeId, repository, language) + repository.cacheKeySuffix()
+        val inFlightKey = "$cacheKey:forceRefresh=$forceRefresh"
+        val deferred = extraVideosInFlight.getOrCreateInFlight(inFlightKey) {
+            detailsScope.async {
+                documentCache.getOrFetchJson<ExtraVideosCachePayload>(
+                    cacheKey = cacheKey,
+                    ttlMs = EXTRA_VIDEOS_TTL_MS,
+                    forceRefresh = forceRefresh,
+                ) {
+                    repository.videos(details).toExtraVideosCachePayload()
+                }.toDomain()
+            }
+        }
+        return deferred.await()
+    }
 
     override suspend fun getAnimeRecommendations(
         animeId: Int,

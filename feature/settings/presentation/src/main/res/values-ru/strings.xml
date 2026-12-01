@@ -226,11 +226,11 @@
     <string name="settings_about_original_hint">Оригинальное приложение, сообщество и поддержка проекта</string>
     <string name="settings_about_fork_section">YANIME</string>
     <string name="settings_about_fork_hint"></string>
-    <string name="settings_feedback_label">Сообщить об ошибке в оригинальном проекте</string>
+    <string name="settings_feedback_label">Сообщить об ошибке оригинала</string>
     <string name="settings_community_telegram_label">Сообщество Helandy в Telegram</string>
     <string name="settings_boosty_label">Поддержать оригинальный проект</string>
     <string name="settings_repository_url">https://github.com/Helandy/YummyTV/issues</string>
-    <string name="settings_fork_repository_label">Сообщить об ошибке в YANIME</string>
+    <string name="settings_fork_repository_label">Сообщить об ошибке форка</string>
     <string name="settings_fork_repository_url">https://github.com/MraK0ff/YANIME/issues</string>
     <string name="settings_video_export_directory">Папка экспорта MP4</string>
     <string name="settings_video_export_directory_not_selected">Не выбрана</string>

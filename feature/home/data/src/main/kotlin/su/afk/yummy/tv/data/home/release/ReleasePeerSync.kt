@@ -122,7 +122,9 @@ object ReleaseSyncCodec {
     }
 
     private fun packetId(events: List<ReleaseEvent>): String {
-        val canonical = events.joinToString(separator = "\n") { it.eventId }
+        // Include publication timestamps and descriptive metadata, not only stable IDs:
+        // a peer must not be able to alter a date while keeping the same packet fingerprint.
+        val canonical = json.encodeToString(events)
         return MessageDigest.getInstance("SHA-256")
             .digest(canonical.toByteArray(StandardCharsets.UTF_8))
             .joinToString("") { "%02x".format(it) }

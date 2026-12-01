@@ -80,7 +80,7 @@ internal class AnistarApi @Inject constructor(
             ?.let { runCatching { URI(BOOTSTRAP_URL).resolve(it).toString() }.getOrNull() }
             ?.toOriginOrNull()
 
-        return linkedOrigin ?: finalOrigin
+        return linkedOrigin
             ?: throw IOException("AniStar bootstrap did not provide a valid current origin")
     }
 

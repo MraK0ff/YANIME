@@ -43,9 +43,6 @@ internal object AnistarCatalogParser {
             val header = block.substringAfter("news_header", block)
             val linkMatch = href.find(header) ?: return@mapIndexedNotNull null
             val absoluteUrl = resolveUrl(baseUrl, linkMatch.groupValues[1]) ?: return@mapIndexedNotNull null
-            val path = runCatching { URI(absoluteUrl).rawPath.orEmpty().lowercase() }.getOrDefault("")
-            if (blockedPathParts.any { fragment -> path.contains(fragment) }) return@mapIndexedNotNull null
-
             val tagEnd = header.indexOf('>', linkMatch.range.last + 1)
             if (tagEnd < 0) return@mapIndexedNotNull null
             val closeTag = header.indexOf("</a>", tagEnd, ignoreCase = true)
@@ -99,10 +96,7 @@ internal object AnistarCatalogParser {
         return html.substring(start, end)
     }
 
-    private fun String.isAnimeCategory(): Boolean =
-        contains(">Аниме<", ignoreCase = true) &&
-            !contains(">Хентай<", ignoreCase = true) &&
-            !contains(">Новости сайта<", ignoreCase = true)
+    private fun String.isAnimeCategory(): Boolean = contains(">Аниме<", ignoreCase = true)
 
     private fun resolveUrl(baseUrl: String, value: String): String? {
         val resolved = runCatching {

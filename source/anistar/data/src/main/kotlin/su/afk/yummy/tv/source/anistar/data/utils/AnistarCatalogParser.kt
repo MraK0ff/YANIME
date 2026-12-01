@@ -96,7 +96,9 @@ internal object AnistarCatalogParser {
         return html.substring(start, end)
     }
 
-    private fun String.isAnimeCategory(): Boolean = contains(">Аниме<", ignoreCase = true)
+    private fun String.isAnimeCategory(): Boolean =
+        contains(">Аниме<", ignoreCase = true) &&
+            !contains(">Хентай<", ignoreCase = true)
 
     private fun resolveUrl(baseUrl: String, value: String): String? {
         val resolved = runCatching {

@@ -6,6 +6,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
 import su.afk.yummy.tv.source.anistar.data.dto.AnistarMirrorResponseDto
@@ -23,16 +24,23 @@ internal class AnistarApi @Inject constructor(
     private val siteApiConfig: SiteApiConfig,
 ) {
     suspend fun getMirrorUrl(): String {
-        val configured = runCatching {
+        val configured = try {
             val response = client.get("${siteApiConfig.baseUrl}/anistar/mirror")
-            if (!response.status.isSuccess()) return@runCatching null
-            response.body<AnistarMirrorResponseDto>().mirror
-        }.getOrNull()
+            if (response.status.isSuccess()) response.body<AnistarMirrorResponseDto>().mirror else null
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
 
         return configured
             ?.trim()
             ?.trimEnd('/')
-            ?.takeIf { it.startsWith("https://") && it.substringAfter("https://").substringBefore('/').endsWith("astar.bz") }
+            ?.takeIf {
+                it.startsWith("https://") &&
+                    (it.substringAfter("https://").substringBefore('/').endsWith("astar.pw") ||
+                        it.substringAfter("https://").substringBefore('/').endsWith("astar.bz"))
+            }
             ?: DEFAULT_HOST
     }
 

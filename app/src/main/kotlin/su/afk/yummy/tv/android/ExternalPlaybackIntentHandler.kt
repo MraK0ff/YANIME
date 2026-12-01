@@ -49,6 +49,9 @@ internal class ExternalPlaybackIntentHandler @Inject constructor(
                     ?.takeIf(String::isNotBlank)
                     ?.let { headers["Referer"] = "$it/" }
             }
+            if (candidate.isAniStarCdn() && headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) {
+                headers["User-Agent"] = ANISTAR_CDN_USER_AGENT
+            }
 
             navigation.navigate(
                 PlayerDestination(
@@ -230,6 +233,7 @@ internal class ExternalPlaybackIntentHandler @Inject constructor(
             "host", "content-length", "connection", "transfer-encoding", "accept-encoding",
         )
         val HEADER_NAME = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
+        const val ANISTAR_CDN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"
         val URL_PATTERN = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)
     }
 }

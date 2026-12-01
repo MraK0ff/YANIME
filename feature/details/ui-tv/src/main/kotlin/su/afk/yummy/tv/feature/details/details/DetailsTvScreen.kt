@@ -256,7 +256,7 @@ fun DetailsTvScreen(
         if (state.showInfoSheet) {
             details?.let { anime ->
                 OtherTitlesDialog(
-                    titles = anime.otherTitles
+                    titles = listOf(anime.title) + anime.otherTitles
                         .filter { it.isNotBlank() && !it.trim().equals(anime.title.trim(), ignoreCase = true) }
                         .distinctBy { it.trim().lowercase() },
                     onDismiss = { onEvent(DetailsState.Event.InfoDismissed) },

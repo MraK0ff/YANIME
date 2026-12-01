@@ -68,12 +68,10 @@ internal class AnistarCatalogRepository @Inject constructor(
         details: AnimeDetails,
         trace: AnistarDiagnosticTrace,
     ): AnistarTitle? {
-        val mirror = api.getMirrorUrl()
-        trace.info("catalog", "using mirror=$mirror")
         val names = (listOf(details.title) + details.otherTitles)
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .distinctBy { normalizeTitle(it) }
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .distinctBy(::normalizeTitle)
             .take(MAX_SEARCH_ALIASES)
         if (names.isEmpty()) {
             trace.warning("search", "aborted: AnimeDetails has no usable title aliases")
@@ -81,122 +79,147 @@ internal class AnistarCatalogRepository @Inject constructor(
         }
 
         val expectedNames = names.map(::normalizeTitle).filter(String::isNotBlank).toSet()
-        trace.info("search", "aliases=${names.joinToString(" | ")}; pages=$FIRST_SEARCH_PAGE..$LAST_SEARCH_PAGE")
-        val candidates = linkedMapOf<String, su.afk.yummy.tv.source.anistar.data.utils.AnistarCatalogEntry>()
+        val expectedYear = details.year
+        trace.info(
+            "search",
+            "aliases=${names.joinToString(" | ")}; mirrors=${api.getMirrorUrls().joinToString()}",
+        )
 
-        for (query in names) {
-            for (pageNumber in FIRST_SEARCH_PAGE..LAST_SEARCH_PAGE) {
-                val html = try {
-                    api.search(mirror, query, pageNumber, trace)
+        // Each mirror is a complete independent attempt. A failed or outdated mirror must not
+        // prevent trying the next official address.
+        for (mirror in api.getMirrorUrls()) {
+            trace.info("catalog", "trying mirror=$mirror")
+            val candidates =
+                linkedMapOf<String, su.afk.yummy.tv.source.anistar.data.utils.AnistarCatalogEntry>()
+
+            for (query in names) {
+                for (pageNumber in FIRST_SEARCH_PAGE..LAST_SEARCH_PAGE) {
+                    val html = try {
+                        api.search(mirror, query, pageNumber, trace)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        trace.warning(
+                            "search",
+                            "mirror=$mirror query=\"$query\" page=$pageNumber failed; trying next page/alias",
+                            error,
+                        )
+                        break
+                    }
+
+                    val parsed = try {
+                        AnistarCatalogParser.parseSearchPage(html, mirror)
+                    } catch (error: Exception) {
+                        trace.warning("search-parser", "mirror=$mirror query=\"$query\" page=$pageNumber parser threw", error)
+                        emptyList()
+                    }
+                    val matched = parsed.filter { entry ->
+                        normalizeTitle(entry.title) in expectedNames ||
+                            normalizeTitle(entry.alternativeTitle.orEmpty()) in expectedNames
+                    }
+                    trace.info(
+                        "search-parser",
+                        "mirror=$mirror query=\"$query\" page=$pageNumber parsed=${parsed.size} exactMatches=${matched.size}",
+                    )
+                    matched.forEach { candidates.putIfAbsent(it.url, it) }
+                }
+                if (candidates.isNotEmpty()) break
+            }
+
+            trace.info("matching", "mirror=$mirror unique exact candidates=${candidates.size}")
+            if (candidates.isEmpty()) {
+                trace.warning("matching", "no exact candidates on $mirror; falling back to next official mirror")
+                continue
+            }
+
+            for ((candidateIndex, candidate) in candidates.values.withIndex()) {
+                trace.info(
+                    "detail",
+                    "candidate ${candidateIndex + 1}/${candidates.size}: ${candidate.title}; url=${candidate.url}",
+                )
+                val pageHtml = try {
+                    api.getAnimePage(candidate.url, trace)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    trace.warning("search", "query=\"$query\" page=$pageNumber request failed; trying next alias", error)
-                    break
+                    trace.warning("detail", "candidate page request failed: ${candidate.url}", error)
+                    continue
+                }
+                val page = try {
+                    AnistarCatalogParser.parseAnimePage(pageHtml, candidate.url)
+                } catch (error: Exception) {
+                    trace.warning("detail-parser", "candidate page parser threw: ${candidate.url}", error)
+                    null
+                }
+                if (page == null) {
+                    trace.warning("detail-parser", "candidate rejected: AniStar page structure/category/ID/title was not recognized")
+                    continue
                 }
 
-                val parsed = try {
-                    AnistarCatalogParser.parseSearchPage(html, mirror)
+                val pageNames = listOfNotNull(page.title, page.alternativeTitle).map(::normalizeTitle)
+                if (pageNames.none { it in expectedNames }) {
+                    trace.warning(
+                        "matching",
+                        "candidate rejected after detail validation; AniStar title=${page.title}; alternative=${page.alternativeTitle}",
+                    )
+                    continue
+                }
+                val candidateYear = page.year
+                if (expectedYear != null && candidateYear != null &&
+                    abs(expectedYear - candidateYear) > YEAR_TOLERANCE
+                ) {
+                    trace.warning("matching", "candidate rejected by year: YANIME=$expectedYear AniStar=$candidateYear")
+                    continue
+                }
+
+                // Search results can redirect between official domains. Keep the player request
+                // on the exact origin that supplied the anime page, not on a stale global mirror.
+                val candidateMirror = runCatching {
+                    java.net.URI(candidate.url).let { "${it.scheme}://${it.authority}" }
+                }.getOrDefault(mirror)
+                trace.info(
+                    "detail",
+                    "validated newsId=${page.newsId}; year=${candidateYear ?: "unknown"}; origin=$candidateMirror",
+                )
+
+                val playlist = try {
+                    api.getPlayerPage(candidateMirror, page.newsId, trace)
+                } catch (error: CancellationException) {
+                    throw error
                 } catch (error: Exception) {
-                    trace.warning("search-parser", "query=\"$query\" page=$pageNumber parser threw", error)
+                    trace.warning("playlist", "player page request failed; newsId=${page.newsId}", error)
+                    continue
+                }
+                val parsedEpisodes = try {
+                    parseAnistarPlaylist(playlist)
+                } catch (error: Exception) {
+                    trace.warning("playlist-parser", "playlist parser threw; newsId=${page.newsId}", error)
                     emptyList()
                 }
-                val matched = parsed.filter { entry ->
-                    normalizeTitle(entry.title) in expectedNames ||
-                        normalizeTitle(entry.alternativeTitle.orEmpty()) in expectedNames
-                }
+                val episodes = parsedEpisodes.distinctBy { it.number }.sortedBy { it.number }
                 trace.info(
-                    "search-parser",
-                    "query=\"$query\" page=$pageNumber parsed=${parsed.size} exactMatches=${matched.size}",
+                    "playlist",
+                    "newsId=${page.newsId}; parsed=${parsedEpisodes.size}; uniqueSorted=${episodes.size}; numbers=${episodes.take(MAX_DIAGNOSTIC_EPISODES).joinToString { it.number.toString() }}",
                 )
-                if (matched.isEmpty() && parsed.isNotEmpty()) {
-                    trace.info(
-                        "matching",
-                        "no exact title match; sample=${parsed.take(MAX_DIAGNOSTIC_CANDIDATES).joinToString { it.title }}",
-                    )
+                if (episodes.isEmpty()) {
+                    trace.warning("playlist", "candidate rejected: no episodes parsed")
+                    continue
                 }
-                matched.forEach { candidates.putIfAbsent(it.url, it) }
-            }
-            if (candidates.isNotEmpty()) break
-        }
 
-        trace.info("matching", "unique candidates=${candidates.size}")
-        if (candidates.isEmpty()) {
-            trace.warning("result", "NOT_FOUND: search returned no exact title candidates")
-            return null
-        }
-
-        val expectedYear = details.year
-        for ((candidateIndex, candidate) in candidates.values.withIndex()) {
-            trace.info("detail", "candidate ${candidateIndex + 1}/${candidates.size}: ${candidate.title}; url=${candidate.url}")
-            val pageHtml = try {
-                api.getAnimePage(candidate.url, trace)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                trace.warning("detail", "candidate page request failed: ${candidate.url}", error)
-                continue
-            }
-            val page = try {
-                AnistarCatalogParser.parseAnimePage(pageHtml, candidate.url)
-            } catch (error: Exception) {
-                trace.warning("detail-parser", "candidate page parser threw: ${candidate.url}", error)
-                null
-            }
-            if (page == null) {
-                trace.warning("detail-parser", "candidate rejected: page structure/category/ID/title was not recognized")
-                continue
-            }
-
-            val pageNames = listOfNotNull(page.title, page.alternativeTitle).map(::normalizeTitle)
-            if (pageNames.none { it in expectedNames }) {
-                trace.warning(
-                    "matching",
-                    "candidate rejected after detail validation; AniStar title=${page.title}; alternative=${page.alternativeTitle}",
+                trace.info(
+                    "result",
+                    "catalog resolution succeeded; mirror=$candidateMirror newsId=${page.newsId}; episodes=${episodes.size}",
                 )
-                continue
+                return AnistarTitle(
+                    newsId = page.newsId,
+                    mirror = candidateMirror,
+                    episodes = episodes.map { AnistarEpisode(it.number) },
+                )
             }
-            val candidateYear = page.year
-            if (expectedYear != null && candidateYear != null &&
-                abs(expectedYear - candidateYear) > YEAR_TOLERANCE
-            ) {
-                trace.warning("matching", "candidate rejected by year: YANIME=$expectedYear AniStar=$candidateYear")
-                continue
-            }
-            trace.info("detail", "validated newsId=${page.newsId}; year=${candidateYear ?: "unknown"}")
-
-            val playlist = try {
-                api.getPlayerPage(mirror, page.newsId, trace)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                trace.warning("playlist", "player page request failed; newsId=${page.newsId}", error)
-                continue
-            }
-            val parsedEpisodes = try {
-                parseAnistarPlaylist(playlist)
-            } catch (error: Exception) {
-                trace.warning("playlist-parser", "playlist parser threw; newsId=${page.newsId}", error)
-                emptyList()
-            }
-            val episodes = parsedEpisodes.distinctBy { it.number }.sortedBy { it.number }
-            trace.info(
-                "playlist",
-                "newsId=${page.newsId}; parsed=${parsedEpisodes.size}; uniqueSorted=${episodes.size}; numbers=${episodes.take(MAX_DIAGNOSTIC_EPISODES).joinToString { it.number.toString() }}",
-            )
-            if (episodes.isEmpty()) {
-                trace.warning("playlist", "candidate rejected: no episodes parsed")
-                continue
-            }
-
-            trace.info("result", "catalog resolution succeeded; newsId=${page.newsId}; episodes=${episodes.size}")
-            return AnistarTitle(
-                newsId = page.newsId,
-                mirror = mirror,
-                episodes = episodes.map { AnistarEpisode(it.number) },
-            )
+            trace.warning("matching", "all candidates on $mirror failed validation/playlist; trying next mirror")
         }
-        trace.warning("result", "NOT_FOUND: all ${candidates.size} candidates were rejected")
+
+        trace.warning("result", "NOT_FOUND: all official mirrors were exhausted")
         return null
     }
 
@@ -224,7 +247,7 @@ internal class AnistarCatalogRepository @Inject constructor(
     )
 
     private companion object {
-        const val CACHE_PREFIX = "anistar-title-v2:"
+        const val CACHE_PREFIX = "anistar-title-v3:"
         const val FIRST_SEARCH_PAGE = 1
         const val LAST_SEARCH_PAGE = 3
         const val MAX_SEARCH_ALIASES = 5

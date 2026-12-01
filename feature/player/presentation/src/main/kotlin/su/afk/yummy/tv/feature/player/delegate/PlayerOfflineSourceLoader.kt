@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.player.delegate
 
+import android.net.Uri
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.isContinueWatchingProgress
 import su.afk.yummy.tv.domain.player.usecase.GetWatchProgressUseCase
@@ -91,7 +92,14 @@ internal class PlayerOfflineSourceLoader @Inject constructor(
     }
 
     /** Локальный файл (ACTION_VIEW, content://) — с отдельным data-source ([PlayerState.State.isLocalFile]). */
-    fun localFile(state: PlayerState.State, uri: String, title: String): PlayerState.State = state.copy(
+    fun localFile(
+        state: PlayerState.State,
+        uri: String,
+        title: String,
+        headers: Map<String, String> = emptyMap(),
+    ): PlayerState.State {
+        val remote = Uri.parse(uri).scheme?.lowercase() in setOf("http", "https")
+        return state.copy(
         animeTitle = title.takeIf(String::isNotBlank)
             ?: strings.get(R.string.player_local_file_title),
         animeId = 0,
@@ -111,18 +119,20 @@ internal class PlayerOfflineSourceLoader @Inject constructor(
         ),
         sourceSelection = PlayerSourceSelection(),
         streamUrl = uri,
-        streamHeaders = emptyMap(),
+        streamHeaders = headers,
         streamQualityMap = null,
         selectedQuality = null,
         allohaAudioTracks = emptyList(),
         selectedAllohaAudioId = null,
         allohaSubtitles = emptyList(),
         selectedAllohaSubtitleIndex = null,
-        isOfflinePlayback = true,
-        isLocalFile = true,
+        isOfflinePlayback = !remote,
+        isLocalFile = !remote,
+        isExternalStream = remote,
         offlineCacheKey = null,
         playerError = null,
     )
+    }
 
     private fun episodesGraph(
         balancer: String,

@@ -55,6 +55,7 @@ internal fun YaniAnimeDetailsDto.toAnimeDetails(): AnimeDetails {
         trailersCount = source.trailersCount.coerceAtLeast(0),
         bloggerVideosCount = source.partnerVideosCount.coerceAtLeast(0),
         malId = source.remoteIds?.myAnimeListId?.takeIf { it > 0 },
+        season = source.season?.takeIf { it in 1..4 },
     )
 }
 
@@ -76,26 +77,28 @@ private fun YaniAnimeRatingDto.toAnimeRating(): AnimeRating = AnimeRating(
 
 private fun YaniAgeRatingDto?.toShortAgeRating(): String? {
     this ?: return null
-    value.toShortAgeRatingLabel()?.let { return it }
-    return title.knownText()?.toShortAgeRatingTitle()
-        ?: titleLong.knownText()?.toShortAgeRatingTitle()
+    val sourceLabel = titleLong.knownText() ?: title.knownText()
+    Regex("""(\d{1,2})\s*\+""").find(sourceLabel.orEmpty())?.let {
+        return it.groupValues[1] + "+"
+    }
+    val code = sourceLabel?.substringBefore("(")?.trim()
+    return when (code) {
+        "G" -> "0+"
+        "PG" -> "6+"
+        "PG-13" -> "13+"
+        "R-17", "R-17+" -> "17+"
+        "R+" -> "18+"
+        else -> value.toShortAgeRatingLabel() ?: sourceLabel
+    }
 }
 
 private fun Int?.toShortAgeRatingLabel(): String? = when (this) {
-    1 -> "G"
-    2 -> "PG"
-    3 -> "PG-13"
-    4 -> "R-17"
-    5 -> "R+"
+    1 -> "0+"
+    2 -> "6+"
+    3 -> "13+"
+    4 -> "17+"
+    5 -> "18+"
     else -> null
-}
-
-private fun String.toShortAgeRatingTitle(): String {
-    return when (val code = substringBefore("(").trim()) {
-        "G", "PG", "PG-13", "R+" -> code
-        "R-17", "R-17+" -> "R-17"
-        else -> this
-    }
 }
 
 private fun YaniNamedDto.toGenre(): AnimeGenre? =

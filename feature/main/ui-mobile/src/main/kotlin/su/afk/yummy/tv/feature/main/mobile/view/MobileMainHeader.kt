@@ -94,7 +94,10 @@ internal fun MobileMainHeader(
         ) {
             AppBrandIcon(Modifier.size(34.dp))
             Spacer(Modifier.width(8.dp))
-            if (showSearchBar) {
+            if (!showSearchBar) {
+                // Сохраняем неизменное положение системных действий при скрытом поиске.
+                Spacer(Modifier.weight(1f))
+            } else {
                 if (isCatalogSelected) {
                     Row(
                         modifier = Modifier

@@ -151,8 +151,9 @@ class MobileMainGraph @Inject internal constructor(
                         showRail = showRail,
                         showHeader = state.mobileHeaderEnabled && atTabRoot && !isProfileRoot &&
                             !isRequiredUpdateDestination && !isFullscreenDestination,
-                        showHeaderSearchBar = navManager.currentRoot != RootTab.HOME &&
-                            navManager.currentRoot != RootTab.CATALOG,
+                        // При активном FAB поиск доступен только через него. Без FAB
+                        // единая точка входа в поиск находится в Header, включая главную. 
+                        showHeaderSearchBar = !state.mobileSearchFabEnabled || navManager.currentRoot == RootTab.CATALOG,
                         headerExpandedByDefault = navManager.currentRoot == RootTab.HOME ||
                             navManager.currentRoot == RootTab.CATALOG ||
                             navManager.currentRoot == RootTab.LIBRARY ||

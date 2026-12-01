@@ -4,6 +4,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.persistentMapOf
@@ -62,6 +63,7 @@ import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeDownloadPrepareRe
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchLaterHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchStatus
+import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
 import su.afk.yummy.tv.feature.details.episodes.utils.buildEpisodeGroups
 import su.afk.yummy.tv.feature.details.episodes.utils.buildEpisodeRanges
 import su.afk.yummy.tv.feature.details.episodes.utils.filterEpisodeGroups
@@ -82,6 +84,7 @@ import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 class EpisodesViewModel @AssistedInject internal constructor(
     @Assisted private val animeId: Int,
     @Assisted private val pendingEpisode: String?,
+    private val savedStateHandle: SavedStateHandle,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val nav: INavigationManager,
@@ -112,7 +115,14 @@ class EpisodesViewModel @AssistedInject internal constructor(
         fun create(animeId: Int, pendingEpisode: String?): EpisodesViewModel
     }
 
-    override fun createInitialState() = EpisodesState.State(animeId = animeId)
+    private val watchFilterSavedStateKey = "episodes.watchFilter.$animeId"
+
+    override fun createInitialState(): EpisodesState.State {
+        val savedFilter = savedStateHandle.get<String>(watchFilterSavedStateKey)
+            ?.let { name -> EpisodeWatchFilter.entries.firstOrNull { it.name == name } }
+            ?: EpisodeWatchFilter.All
+        return EpisodesState.State(animeId = animeId, watchFilter = savedFilter)
+    }
 
     private val anime4kDubbingState = settingsStore.anime4kDubbing(animeId).stateIn(
         scope = viewModelScope,
@@ -203,8 +213,9 @@ class EpisodesViewModel @AssistedInject internal constructor(
 
             EpisodesState.Event.BackSelected -> nav.back()
             EpisodesState.Event.RetryVideosSelected -> viewModelScope.launch { loadVideos() }
-            is EpisodesState.Event.WatchFilterSelected -> setState {
-                copy(watchFilter = event.filter).withVisibleGroups()
+            is EpisodesState.Event.WatchFilterSelected -> {
+                savedStateHandle[watchFilterSavedStateKey] = event.filter.name
+                setState { copy(watchFilter = event.filter).withVisibleGroups() }
             }
 
             is EpisodesState.Event.EpisodeDescriptionToggled -> setState {

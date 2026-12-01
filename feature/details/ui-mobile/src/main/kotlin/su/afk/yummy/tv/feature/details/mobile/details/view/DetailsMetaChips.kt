@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
@@ -19,36 +19,42 @@ import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DetailsMetaChips(details: AnimeDetails) {
-    val chips = buildList {
-        details.year?.let { add(it.toString()) }
-        details.type?.takeIf { it.isNotBlank() }?.let { add(it) }
+    val seasonLabel = when (details.season) {
+        1 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_winter)
+        2 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_spring)
+        3 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_summer)
+        4 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_autumn)
+        else -> null
     }
     val status = details.status?.takeIf { it.isNotBlank() }
-    val ageRating = details.ageRating?.takeIf { it.isNotBlank() }
-    if (chips.isEmpty() && details.views == null && status == null && ageRating == null) return
+    val metadata = buildList {
+        if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
+        else details.year?.let { add(it.toString()) }
+        details.type?.takeIf { it.isNotBlank() }?.let(::add)
+        status?.let(::add)
+    }.joinToString(" · ")
+    if (metadata.isBlank() && details.views == null) return
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(YummySpacing.Small),
     ) {
-        chips.forEach { chip ->
-            DetailsChip(label = chip)
-        }
-        status?.let {
+        if (metadata.isNotBlank()) {
             DetailsChip(
-                label = it,
-                textColor = if (it.isReleasedAnimeStatus()) null else MaterialTheme.colorScheme.primary,
+                label = metadata,
+                textColor = if (status != null && !status.isReleasedAnimeStatus()) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    null
+                },
             )
         }
-        details.views?.let { views ->
+        details.views?.takeIf { it > 0 }?.let { views ->
             DetailsChip(
                 label = views.formatViews(),
                 icon = Icons.Filled.Visibility,
             )
-        }
-        ageRating?.let {
-            DetailsChip(label = it, textColor = Color.White, backgroundColor = Color.Black)
         }
     }
 }

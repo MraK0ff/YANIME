@@ -34,11 +34,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import kotlin.math.roundToInt
+import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.designsystem.R
+import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
@@ -66,6 +69,17 @@ internal fun DetailsMobileHero(
     val configuration = LocalConfiguration.current
     val posterWidth = (configuration.screenWidthDp.dp * 0.42f).coerceIn(142.dp, 190.dp)
     val posterUrls = details.poster.posterUrls()
+    val averageEpisodeDurationMinutes = (state.videosState as? VideosUiState.Content)
+        ?.videos
+        ?.groupBy { it.episode.episodeGroupKey() }
+        ?.values
+        ?.mapNotNull { group ->
+            group.firstNotNullOfOrNull { it.durationSeconds?.takeIf { duration -> duration > 0 } }
+        }
+        ?.takeIf { it.isNotEmpty() }
+        ?.average()
+        ?.div(60.0)
+        ?.roundToInt()
 
     Box(
         modifier = Modifier
@@ -170,19 +184,28 @@ internal fun DetailsMobileHero(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onPosterClick),
             )
-            DetailsRatingRow(
-                details = details,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            Text(
-                text = details.title,
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.headlineMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    text = details.title,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                details.ageRating?.takeIf { it.isNotBlank() }?.let { age ->
+                    DetailsChip(
+                        label = age,
+                        textColor = MaterialTheme.colorScheme.onPrimary,
+                        backgroundColor = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             val originalTitle = details.otherTitles.firstOrNull { it.isNotBlank() }
             originalTitle?.let { title ->
                 Row(
@@ -211,6 +234,19 @@ internal fun DetailsMobileHero(
                     }
                 }
             }
+            DetailsRatingRow(
+                details = details,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            val episodeMeta = buildList {
+                details.episodes?.formatAiredProgress(details.status)?.let(::add)
+                averageEpisodeDurationMinutes?.let { minutes ->
+                    add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
+                }
+            }
+            if (episodeMeta.isNotEmpty()) {
+                DetailsChip(label = episodeMeta.joinToString(" · "))
+            }
             DetailsMetaChips(details)
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
@@ -218,15 +254,6 @@ internal fun DetailsMobileHero(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            details.episodes?.formatAiredProgress(details.status)?.let { progress ->
-                Text(
-                    text = progress,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.86f),
                     textAlign = TextAlign.Center,
                 )
             }

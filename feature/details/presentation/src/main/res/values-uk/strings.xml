@@ -237,6 +237,11 @@
     <string name="details_full_rating_yani">Yani %1$s</string>
     <string name="details_rate_value">Оцінити %1$d</string>
     <string name="details_rating_not_set">Ви ще не оцінювали цей тайтл</string>
+    <string name="details_season_winter">Зима</string>
+    <string name="details_season_spring">Весна</string>
+    <string name="details_season_summer">Літо</string>
+    <string name="details_season_autumn">Осінь</string>
+    <string name="details_episode_average_duration">%1$d хв/серію</string>
     <string name="details_rating_votes_short">%1$s оцінок користувачів</string>
                         <string name="details_collections_title">Колекції з цим тайтлом</string>
     <string name="details_collections_empty">Колекції не знайдено</string>

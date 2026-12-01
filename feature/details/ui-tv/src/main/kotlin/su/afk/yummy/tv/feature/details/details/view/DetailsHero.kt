@@ -276,8 +276,18 @@ internal fun DetailsHero(
                         }
                     }
 
+                    details.otherTitles.firstOrNull { it.isNotBlank() }?.let { originalTitle ->
+                        androidx.compose.material3.Text(
+                            text = originalTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                    HeroRatingRow(details)
+                    HeroEpisodesRow(details, videosState)
                     HeroMetaRow(details)
-                    HeroEpisodesRow(details)
 
                     DetailsButtonBar(
                         details = details,
@@ -398,7 +408,6 @@ internal fun DetailsHero(
                         )
                     }
 
-                    HeroRatingRow(details)
                 }
             }
             if (descriptionTail.isNotEmpty()) {

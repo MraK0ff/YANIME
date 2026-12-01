@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -39,6 +41,7 @@ import su.afk.yummy.tv.core.designsystem.components.toRatingColor
 import su.afk.yummy.tv.core.designsystem.components.toRatingTextColor
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
+import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
 import su.afk.yummy.tv.feature.details.mobile.details.model.RatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R
 
@@ -49,6 +52,7 @@ internal fun DetailsRatingRow(
     modifier: Modifier = Modifier,
 ) {
     val average = details.rating.average
+    val ratingCount = details.rating.counters?.takeIf { it > 0 }
     val externalLabels = buildList {
         details.rating.kinopoisk?.let {
             add(
@@ -87,7 +91,7 @@ internal fun DetailsRatingRow(
             )
         }
     }
-    if (average == null && externalLabels.isEmpty()) return
+    if (average == null && externalLabels.isEmpty() && ratingCount == null) return
 
     var showExternalRatings by remember(externalLabels) { mutableStateOf(false) }
 
@@ -98,6 +102,8 @@ internal fun DetailsRatingRow(
         DetailsAverageRating(
             rating = average,
             expandable = externalLabels.isNotEmpty(),
+            ratingCountLabel = ratingCount
+                ?.let { stringResource(R.string.details_rating_votes_short, it.formatViews()) },
             onClick = { showExternalRatings = !showExternalRatings },
         )
         // Отступ над чипами живёт внутри анимируемого контента: spacedBy у Column добавлял его
@@ -126,29 +132,45 @@ internal fun DetailsRatingRow(
 private fun DetailsAverageRating(
     rating: Double?,
     expandable: Boolean,
+    ratingCountLabel: String?,
     onClick: () -> Unit,
 ) {
     val color = rating?.toRatingTextColor()
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = expandable, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Filled.Star,
-            contentDescription = null,
-            tint = color ?: Color(0xFFFF8A00),
-            modifier = Modifier.size(28.dp),
-        )
-        Text(
-            text = rating?.formatRating() ?: stringResource(R.string.details_rating_button),
-            style = MaterialTheme.typography.titleLarge,
-            color = color ?: MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-        )
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(Color.Black.copy(alpha = 0.42f))
+                .clickable(enabled = expandable, onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                tint = color ?: Color(0xFFFF8A00),
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = rating?.formatRating() ?: stringResource(R.string.details_rating_button),
+                style = MaterialTheme.typography.titleMedium,
+                color = color ?: MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+            ratingCountLabel?.let { label ->
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.78f),
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

@@ -36,7 +36,7 @@ object MobileBottomBarDefaults {
      */
     val rootContentBottomPadding: Dp
         @Composable get() = when (LocalMobileNavigationLayout.current) {
-            MobileNavigationLayout.BottomBar -> ExtraContentBottomPadding
+            MobileNavigationLayout.BottomBar -> navigationBarsInset() + BarHeight + ExtraContentBottomPadding
             MobileNavigationLayout.Rail -> navigationBarsInset() + ExtraContentBottomPadding
             MobileNavigationLayout.FloatingBottomBar,
             MobileNavigationLayout.Hidden -> navigationBarsInset() + BarHeight + ExtraContentBottomPadding

@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -73,8 +74,11 @@ internal fun <T> MobileMainNavigationBar(
 ) {
     val orderedItems = remember(menuItems) { menuItems }
     val isClassic = classicStyle
+    // Если экран не является вкладкой (например, CATALOG), ставим drag state в центр:
+    // это не выбирает вкладку, но позволяет свайпать в обе стороны.
     val selectedItemIndex = orderedItems.indexOfFirst { it.destination == selectedDestination }
-        .takeIf { it >= 0 } ?: 0
+        .takeIf { it >= 0 } ?: (orderedItems.size / 2)
+    val hasSelectedDestination = orderedItems.any { it.destination == selectedDestination }
     val dragState = remember(selectedDestination, orderedItems) {
         AnchoredDraggableState(initialValue = selectedItemIndex)
     }
@@ -101,9 +105,16 @@ internal fun <T> MobileMainNavigationBar(
             orientation = Orientation.Horizontal,
         )
 
-    // External navigation (deep links/back handling) and swipe navigation share
-    // the same state. A destination is emitted only after the gesture settles.
-    LaunchedEffect(dragState.settledValue) {
+    // Игнорируем начальное значение drag state после открытия экрана/внешней навигации.
+    // Это важно для CATALOG: он не является вкладкой, поэтому fallback-индекс 0 не должен
+    // превращаться в автоматический переход на «Расписание». После первого settle реальные
+    // свайпы работают и с экрана поиска.
+    val hasObservedInitialSettle = remember(dragState) { mutableStateOf(false) }
+    LaunchedEffect(dragState, dragState.settledValue) {
+        if (!hasObservedInitialSettle.value) {
+            hasObservedInitialSettle.value = true
+            return@LaunchedEffect
+        }
         if (orderedItems.isNotEmpty()) {
             val settledIndex = dragState.settledValue.coerceIn(0, orderedItems.lastIndex)
             val settledDestination = orderedItems.getOrNull(settledIndex)?.destination
@@ -151,7 +162,7 @@ internal fun <T> MobileMainNavigationBar(
                 ) {
                     val itemColors = seasonalNavigationBarItemColors()
                     orderedItems.forEachIndexed { index, item ->
-                        val selected = index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
+                        val selected = hasSelectedDestination && index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
                         NavigationBarItem(
                             modifier = Modifier
                                 .testTag("main_tab")
@@ -228,7 +239,7 @@ internal fun <T> MobileMainNavigationBar(
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         orderedItems.forEachIndexed { index, item ->
-                            val selected = index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
+                            val selected = hasSelectedDestination && index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
                             val itemShape = CircleShape
                             Box(
                                 modifier = Modifier

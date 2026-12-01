@@ -3,10 +3,12 @@ package su.afk.yummy.tv.feature.player.common
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.network.di.StreamingOkHttp
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import su.afk.yummy.tv.core.utils.network.userAgentOrNull
+import su.afk.yummy.tv.feature.player.navigator.PLAYER_ORIGIN_REFERER_POLICY_HEADER
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,6 +42,10 @@ class PlayerDataSourceFactory @Inject constructor(
                 }
                 response
             }
+            // Recompute Referer for every HTTP exchange, including redirects and HLS child resources.
+            .addNetworkInterceptor { chain ->
+                chain.proceed(chain.request().withOriginRefererWhenRequested())
+            }
             .build()
     }
 
@@ -52,4 +58,26 @@ class PlayerDataSourceFactory @Inject constructor(
                 headers.filterKeys { !it.equals(HttpHeaderNames.USER_AGENT, ignoreCase = true) }
             if (requestHeaders.isNotEmpty()) setDefaultRequestProperties(requestHeaders)
         }
+}
+
+
+/**
+ * Applies the origin-based Referer policy only to externally opened streams.
+ *
+ * The private marker is stripped before the request reaches the network. Since this is a network
+ * interceptor, it runs again after redirects and for each HLS child playlist/segment.
+ */
+internal fun Request.withOriginRefererWhenRequested(): Request {
+    val shouldApply = header(PLAYER_ORIGIN_REFERER_POLICY_HEADER) == "1"
+    val builder = newBuilder().removeHeader(PLAYER_ORIGIN_REFERER_POLICY_HEADER)
+    if (shouldApply) {
+        val origin = url.newBuilder()
+            .encodedPath("/")
+            .query(null)
+            .fragment(null)
+            .build()
+            .toString()
+        builder.header("Referer", origin)
+    }
+    return builder.build()
 }

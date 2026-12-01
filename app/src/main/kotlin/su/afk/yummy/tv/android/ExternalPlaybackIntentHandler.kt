@@ -10,19 +10,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import su.afk.yummy.tv.source.anistar.domain.repository.AnistarRepository
+import su.afk.yummy.tv.feature.player.navigator.PLAYER_ORIGIN_REFERER_POLICY_HEADER
 import javax.inject.Inject
 
 /**
  * Converts Android external-media intents into the YANIME player destination.
  *
  * External HTTP streams are not local files: preserve their request headers and keep normal
- * network playback semantics. AniStar CDN links require the current AniStar mirror as Referer;
- * use an explicit header from the sender when available, otherwise resolve the live mirror.
+ * network playback semantics. Their Referer is derived from each requested URL's own origin.
  */
-internal class ExternalPlaybackIntentHandler @Inject constructor(
-    private val anistarRepository: AnistarRepository,
-) {
+internal class ExternalPlaybackIntentHandler @Inject constructor() {
 
     fun handle(
         context: Context,
@@ -41,18 +38,18 @@ internal class ExternalPlaybackIntentHandler @Inject constructor(
             ?: displayName(context, candidate)?.let { it.substringBeforeLast('.', it) }.orEmpty()
 
         val headers = extractHeaders(intent)
-        scope.launch {
-            if (candidate.isAniStarCdn() && headers.keys.none { it.equals("Referer", ignoreCase = true) }) {
-                runCatching { anistarRepository.getCurrentMirror() }
-                    .getOrNull()
-                    ?.trimEnd('/')
-                    ?.takeIf(String::isNotBlank)
-                    ?.let { headers["Referer"] = "$it/" }
-            }
-            if (candidate.isAniStarCdn() && headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) {
-                headers["User-Agent"] = ANISTAR_CDN_USER_AGENT
-            }
+        // The URL being played, not the originating page, defines the default Referer.
+        candidate.originReferer()?.let { referer ->
+            headers.keys.firstOrNull { it.equals("Referer", ignoreCase = true) }?.let(headers::remove)
+            headers["Referer"] = referer
+            // Internal opt-in: the player recalculates Referer for every redirected/HLS request.
+            headers[PLAYER_ORIGIN_REFERER_POLICY_HEADER] = "1"
+        }
+        if (candidate.isAniStarCdn() && headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) {
+            headers["User-Agent"] = ANISTAR_CDN_USER_AGENT
+        }
 
+        scope.launch {
             navigation.navigate(
                 PlayerDestination(
                     iframeUrl = "",
@@ -180,6 +177,15 @@ internal class ExternalPlaybackIntentHandler @Inject constructor(
             ?.substringAfterLast('.', "")
             ?.lowercase()
             ?.let(mediaExtensions::contains) == true
+    }
+
+    private fun Uri.originReferer(): String? {
+        val protocol = scheme?.lowercase()?.takeIf { it == "http" || it == "https" } ?: return null
+        val rawHost = host?.takeIf(String::isNotBlank)?.lowercase() ?: return null
+        val host = if (':' in rawHost && !rawHost.startsWith("[")) "[$rawHost]" else rawHost
+        val port = port.takeIf { it > 0 && it != if (protocol == "https") 443 else 80 }
+            ?.let { ":$it" }.orEmpty()
+        return "$protocol://$host$port/"
     }
 
     private fun Uri.isAniStarCdn(): Boolean {

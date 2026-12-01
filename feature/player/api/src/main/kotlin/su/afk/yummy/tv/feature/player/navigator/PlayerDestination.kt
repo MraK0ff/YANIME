@@ -13,6 +13,9 @@ import su.afk.yummy.tv.core.navigation.scene.FullscreenDestination
  */
 const val PLAYER_CONTENT_KEY = "player"
 
+/** Internal request policy marker; stripped by PlayerDataSourceFactory before network I/O. */
+const val PLAYER_ORIGIN_REFERER_POLICY_HEADER = "X-YANIME-Origin-Referer"
+
 @Serializable
 data class PlayerDestination(
     val iframeUrl: String,

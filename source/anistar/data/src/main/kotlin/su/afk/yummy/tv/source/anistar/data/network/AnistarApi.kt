@@ -9,26 +9,28 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.source.anistar.data.utils.AnistarDiagnosticTrace
 import java.io.IOException
 import java.net.URLEncoder
 import java.nio.charset.Charset
 import javax.inject.Inject
 
 /**
- * HTTP-клиент AniStar. Сначала использует актуальное зеркало YummyTV, а при недоступности
- * mirror endpoint возвращается к хосту из конфигурации парсера.
+ * HTTP-клиент AniStar. Запросы выполняются непосредственно к сайту, без backend-зависимостей.
  */
 internal class AnistarApi @Inject constructor(
     @param:UnauthenticatedJsonClient private val client: HttpClient,
     private val siteApiConfig: SiteApiConfig,
 ) {
-    /**
-     * Зеркало выбирается локально. Клиент не обращается к API YummyTV и не требует серверного
-     * определения зеркала: все запросы каталога и плеера идут непосредственно на AniStar.
-     */
+    /** Зеркало выбирается локально; серверное определение зеркала не требуется. */
     suspend fun getMirrorUrl(): String = DEFAULT_HOST
 
-    suspend fun search(mirror: String, query: String, page: Int): String {
+    suspend fun search(
+        mirror: String,
+        query: String,
+        page: Int,
+        trace: AnistarDiagnosticTrace? = null,
+    ): String {
         val encodedQuery = URLEncoder.encode(query, Charsets.UTF_8.name())
         val url = buildString {
             append(mirror.trimEnd('/'))
@@ -36,28 +38,60 @@ internal class AnistarApi @Inject constructor(
             append("&search_start=").append(page.coerceAtLeast(1))
             append("&full_search=0&result_from=1&story=").append(encodedQuery)
         }
-        return getPage(url)
+        return getPage(url, trace = trace)
     }
 
-    suspend fun getAnimePage(url: String): String = getPage(url)
+    suspend fun getAnimePage(
+        url: String,
+        trace: AnistarDiagnosticTrace? = null,
+    ): String = getPage(url, trace = trace)
 
     /** HTML плеер-страницы с JS-массивом серий и ссылками на потоки. */
-    suspend fun getPlayerPage(mirror: String, newsId: Long): String =
-        getPage("${mirror.trimEnd('/')}/test/player2/videoas_p2p_new.php?id=$newsId", referer = "${mirror.trimEnd('/')}/")
+    suspend fun getPlayerPage(
+        mirror: String,
+        newsId: Long,
+        trace: AnistarDiagnosticTrace? = null,
+    ): String = getPage(
+        "${mirror.trimEnd('/')}/test/player2/videoas_p2p_new.php?id=$newsId",
+        referer = "${mirror.trimEnd('/')}/",
+        trace = trace,
+    )
 
-    private suspend fun getPage(url: String, referer: String? = null): String {
-        val response = client.get(url) {
-            header(HttpHeaders.UserAgent, USER_AGENT)
-            header(HttpHeaders.Accept, "text/html,application/xhtml+xml")
-            header(HttpHeaders.Cookie, SITE_COOKIE)
-            referer?.let { header("Referer", it) }
+    private suspend fun getPage(
+        url: String,
+        referer: String? = null,
+        trace: AnistarDiagnosticTrace? = null,
+    ): String {
+        val startedAt = System.nanoTime()
+        val safeUrl = url.substringBefore('?')
+        trace?.info("http", "GET $safeUrl started")
+        try {
+            val response = client.get(url) {
+                header(HttpHeaders.UserAgent, USER_AGENT)
+                header(HttpHeaders.Accept, "text/html,application/xhtml+xml")
+                header(HttpHeaders.Cookie, SITE_COOKIE)
+                referer?.let { header("Referer", it) }
+            }
+            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+            trace?.info(
+                "http",
+                "GET $safeUrl completed: status=${response.status.value} elapsedMs=$elapsedMs",
+            )
+            if (!response.status.isSuccess()) {
+                throw IOException("AniStar: HTTP ${response.status.value}")
+            }
+            // Сайт отдаёт Windows-1251; декодируем явно, чтобы сохранить кириллицу.
+            val html = response.body<ByteArray>().toString(WINDOWS_1251)
+            trace?.info("http", "GET $safeUrl bodyBytes=${html.toByteArray(WINDOWS_1251).size}")
+            return html
+        } catch (error: CancellationException) {
+            trace?.info("http", "GET $safeUrl cancelled")
+            throw error
+        } catch (error: Exception) {
+            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+            trace?.warning("http", "GET $safeUrl failed elapsedMs=$elapsedMs", error)
+            throw error
         }
-        if (!response.status.isSuccess()) {
-            throw IOException("AniStar: HTTP ${response.status.value}")
-        }
-        // Конфигурация парсера указывает Windows-1251; декодируем явно, чтобы кириллица
-        // не превращалась в нечитаемые символы на устройствах с UTF-8 по умолчанию.
-        return response.body<ByteArray>().toString(WINDOWS_1251)
     }
 
     private companion object {

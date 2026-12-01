@@ -247,22 +247,22 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" android:pathPattern=".*\\.m3u8" />
+                <data android:scheme="content" android:pathPattern=".*m3u8" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="file" android:pathPattern=".*\\.m3u8" />
+                <data android:scheme="file" android:pathPattern=".*m3u8" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="https" android:pathPattern=".*\\.m3u8" />
+                <data android:scheme="https" android:pathPattern=".*m3u8" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="http" android:pathPattern=".*\\.m3u8" />
+                <data android:scheme="http" android:pathPattern=".*m3u8" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

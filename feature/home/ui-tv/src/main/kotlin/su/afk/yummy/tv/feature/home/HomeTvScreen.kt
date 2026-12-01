@@ -38,6 +38,7 @@ import su.afk.yummy.tv.core.designsystem.focus.tvStateFocusTracking
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
@@ -183,7 +184,8 @@ fun HomeTvScreen(
             else -> Box(Modifier.fillMaxSize().stateChangeFade(contentFade)) {
                 HomeDashboard(
                     feed = feed,
-                    blocks = state.blocks,
+                    // Коллекции остаются отдельным пунктом бокового меню; не дублируем их на главной TV.
+                    blocks = state.blocks.filterNot { it == HomeBlockKind.COLLECTIONS },
                     continueWatching = state.continueWatching,
                     launchingContinueWatchingAnimeId = state.launchingContinueWatchingAnimeId,
                     requestInitialFocus = focusHandoff.shouldFocusContent,

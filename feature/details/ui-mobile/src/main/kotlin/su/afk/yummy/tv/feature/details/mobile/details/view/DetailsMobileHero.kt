@@ -17,7 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +122,7 @@ internal fun DetailsMobileHero(
                     )
             }
             if (canShare) {
-                FilledTonalIconButton(
+                IconButton(
                     onClick = onShare,
                     modifier = Modifier.size(48.dp),
                 ) {
@@ -134,7 +133,7 @@ internal fun DetailsMobileHero(
                 }
             }
         }
-        FilledTonalIconButton(
+        IconButton(
             onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)

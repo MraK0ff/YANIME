@@ -204,7 +204,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             loadDownloadedDestination(dest.downloadId)
         } else if (dest.localFileUri.isNotBlank()) {
             displaySettings.observeActive(host)
-            loadLocalFileDestination(dest.localFileUri, dest.animeTitle)
+            loadLocalFileDestination(dest.localFileUri, dest.animeTitle, dest.externalStreamHeaders)
         } else {
             loadFinalEpisodeAction(dest.animeId)
             episodeProgressHandler.observe(host, dest.animeId)
@@ -296,7 +296,7 @@ class PlayerViewModel @AssistedInject internal constructor(
         if (newDest.downloadId > 0L) {
             loadDownloadedDestination(newDest.downloadId)
         } else if (newDest.localFileUri.isNotBlank()) {
-            loadLocalFileDestination(newDest.localFileUri, newDest.animeTitle)
+            loadLocalFileDestination(newDest.localFileUri, newDest.animeTitle, newDest.externalStreamHeaders)
         } else {
             loadSourceGraph()
             loadStream()
@@ -325,7 +325,14 @@ class PlayerViewModel @AssistedInject internal constructor(
                 analytics.eventRetryStream(currentState.animeId)
                 // Ручной повтор - бюджет тихих повторов заново.
                 defaultSource.reset()
-                if (currentState.isLocalFile) {
+                if (currentState.isExternalStream) {
+                    setState { copy(retryKey = retryKey + 1) }
+                    loadLocalFileDestination(
+                        activeDest.localFileUri,
+                        activeDest.animeTitle,
+                        activeDest.externalStreamHeaders,
+                    )
+                } else if (currentState.isLocalFile) {
                     setState { copy(retryKey = retryKey + 1) }
                     activeDest.localFileUri.takeIf(String::isNotBlank)?.let {
                         loadLocalFileDestination(it, activeDest.animeTitle)
@@ -854,9 +861,13 @@ class PlayerViewModel @AssistedInject internal constructor(
      * Идёт по офлайн-маршруту, чтобы не запускать сетевые ретраи/резолв source-graph,
      * но с отдельным локальным data-source (флаг [PlayerState.State.isLocalFile]).
      */
-    private fun loadLocalFileDestination(uri: String, title: String) {
+    private fun loadLocalFileDestination(
+        uri: String,
+        title: String,
+        headers: Map<String, String> = emptyMap(),
+    ) {
         changePlayerHint.cancel()
-        setState { offlineSources.localFile(this, uri, title) }
+        setState { offlineSources.localFile(this, uri, title, headers) }
     }
 
     private fun loadFinalEpisodeAction(animeId: Int) {

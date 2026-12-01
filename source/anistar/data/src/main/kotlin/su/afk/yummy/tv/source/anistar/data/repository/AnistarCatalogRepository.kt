@@ -41,9 +41,9 @@ internal class AnistarCatalogRepository @Inject constructor(
     private suspend fun resolveTitle(details: AnimeDetails): AnistarTitle? {
         val mirror = api.getMirrorUrl()
         val names = (listOf(details.title) + details.otherTitles)
-            .map(String::trim)
-            .filter(String::isNotBlank)
-            .distinctBy(::normalizeTitle)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { normalizeTitle(it) }
             .take(MAX_SEARCH_ALIASES)
         if (names.isEmpty()) return null
 

@@ -36,6 +36,8 @@ internal class AnistarRepositoryImpl @Inject constructor(
         return AnistarStreams(entry.hlsByQuality, referer = "$usedMirror/")
     }
 
+    override suspend fun getCurrentMirror(): String = currentMirror(refresh = false)
+
     private suspend fun currentMirror(refresh: Boolean): String {
         val now = System.currentTimeMillis()
         mirror?.takeIf { !refresh && now - it.fetchedAtMs < MIRROR_TTL_MS }?.let { return it.mirror }

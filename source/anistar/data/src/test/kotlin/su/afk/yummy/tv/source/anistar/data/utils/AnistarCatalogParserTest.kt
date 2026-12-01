@@ -48,6 +48,28 @@ class AnistarCatalogParserTest : BaseUnitTest() {
     }
 
     @Test
+    fun `search supports DLE news_header results without short wrappers`() {
+        val html = """
+            <div id="dle-content">
+                <div class="news_header">
+                    <a href="/7558-dvoryanstvo-noblesse.html">Noblesse / Дворянство</a>
+                </div>
+                <p>Категория: <a>Аниме</a></p>
+                <div class="news_header">
+                    <a href="/7559-site-news.html">Site news</a>
+                </div>
+                <p>Категория: <a>Новости сайта</a></p>
+            </div>
+        """.trimIndent()
+
+        val result = AnistarCatalogParser.parseSearchPage(html, "https://v31.astar.bz")
+
+        assertEquals(1, result.size)
+        assertEquals("Noblesse", result.single().title)
+        assertEquals("Дворянство", result.single().alternativeTitle)
+    }
+
+    @Test
     fun `anime page parser reads stable news id title and year`() {
         val html = """
             <h1 itemprop="name">Noblesse / Дворянство</h1>

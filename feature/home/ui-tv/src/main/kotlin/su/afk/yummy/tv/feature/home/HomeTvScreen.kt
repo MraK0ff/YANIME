@@ -185,7 +185,7 @@ fun HomeTvScreen(
                 HomeDashboard(
                     feed = feed,
                     // Коллекции остаются отдельным пунктом бокового меню; не дублируем их на главной TV.
-                    blocks = state.blocks.filterNot { it == HomeBlockKind.COLLECTIONS },
+                    blocks = state.blocks.filterNot { it == HomeBlockKind.COLLECTIONS || it == HomeBlockKind.ANNOUNCEMENTS },
                     continueWatching = state.continueWatching,
                     launchingContinueWatchingAnimeId = state.launchingContinueWatchingAnimeId,
                     requestInitialFocus = focusHandoff.shouldFocusContent,

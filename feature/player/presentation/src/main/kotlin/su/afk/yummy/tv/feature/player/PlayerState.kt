@@ -115,6 +115,8 @@ class PlayerState {
         /** Пометки серий (филлер/рекап) из MyAnimeList по `episodeGroupKey()`; пусто, если пометки выключены в настройках. */
         val episodeFlags: Map<String, EpisodeFlags> = emptyMap(),
         val isLocalFile: Boolean = false,
+        /** A remote URL opened from another app; bypass source extraction but keep network playback semantics. */
+        val isExternalStream: Boolean = false,
         val offlineCacheKey: String? = null,
         /** `VideoDownloadCacheKeyScheme.storageValue` скачанной серии; 0 — старая схема ключей. */
         val offlineCacheKeyScheme: Int = 0,

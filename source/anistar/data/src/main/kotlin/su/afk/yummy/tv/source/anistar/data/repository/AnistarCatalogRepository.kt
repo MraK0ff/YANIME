@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.anistar.data.repository
 
-import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.source.anistar.data.network.AnistarApi
 import su.afk.yummy.tv.source.anistar.data.utils.AnistarCatalogParser
@@ -33,7 +32,10 @@ internal class AnistarCatalogRepository @Inject constructor(
 
     suspend fun findTitle(details: AnimeDetails): AnistarTitle? {
         val now = System.currentTimeMillis()
-        cache[details.id]?.takeIf { now - it.savedAtMs < if (it.title == null) EMPTY_CACHE_TTL_MS else CACHE_TTL_MS }
+        cache[details.id]?.takeIf { entry ->
+            val ttl = if (entry.title == null) EMPTY_CACHE_TTL_MS else CACHE_TTL_MS
+            now - entry.savedAtMs < ttl
+        }
             ?.let { return it.title }
 
         val resolved = resolveTitle(details)
@@ -44,13 +46,13 @@ internal class AnistarCatalogRepository @Inject constructor(
     private suspend fun resolveTitle(details: AnimeDetails): AnistarTitle? {
         val mirror = api.getMirrorUrl()
         val names = (listOf(details.title) + details.otherTitles)
-            .map(String::trim)
-            .filter(String::isNotBlank)
-            .distinctBy(::normalizeTitle)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { normalizeTitle(it) }
             .take(MAX_SEARCH_ALIASES)
         if (names.isEmpty()) return null
 
-        val expectedNames = names.map(::normalizeTitle).filter(String::isNotBlank).toSet()
+        val expectedNames = names.map { normalizeTitle(it) }.filter { it.isNotBlank() }.toSet()
         val candidates = linkedMapOf<String, su.afk.yummy.tv.source.anistar.data.utils.AnistarCatalogEntry>()
 
         for (query in names) {
@@ -70,7 +72,7 @@ internal class AnistarCatalogRepository @Inject constructor(
             val pageHtml = api.getAnimePage(candidate.url)
             val page = AnistarCatalogParser.parseAnimePage(pageHtml, candidate.url) ?: continue
             val pageNames = listOfNotNull(page.title, page.alternativeTitle).map(::normalizeTitle)
-            if (pageNames.none(expectedNames::contains)) continue
+            if (pageNames.none { it in expectedNames }) continue
             if (details.year != null && page.year != null && abs(details.year - page.year) > YEAR_TOLERANCE) continue
 
             // Проверка категории выполняется до обращения к плееру: в каталог источника попадают
@@ -92,7 +94,7 @@ internal class AnistarCatalogRepository @Inject constructor(
 
     private fun normalizeTitle(value: String): String = value
         .lowercase(Locale.ROOT)
-        .filter(Char::isLetterOrDigit)
+        .filter { it.isLetterOrDigit() }
 
     private companion object {
         const val FIRST_SEARCH_PAGE = 1

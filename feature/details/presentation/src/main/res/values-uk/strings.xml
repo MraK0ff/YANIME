@@ -167,7 +167,7 @@
     <string name="details_count_millions">%1$sмлн</string>
     <string name="details_mobile_screenshot">Скриншот</string>
     <string name="details_trailer_number">Трейлер %1$d</string>
-    <string name="details_mobile_other_titles">Інші назви</string>
+    
     <string name="details_mobile_title_copied">Назву скопійовано</string>
     <string name="details_mobile_studios">Студії</string>
     <string name="details_full_genres">Жанри</string>
@@ -253,9 +253,9 @@
     <string name="details_unmark_episodes_up_to_watched">Прибрати позначку в цієї й усіх попередніх</string>
     <string name="details_trailer_player_error">Не вдалося відтворити трейлер</string>
     <string name="details_trailer_open_external">Відкрити у зовнішньому плеєрі</string>
-    <string name="details_mobile_titles_japanese">Японська</string>
-    <string name="details_mobile_titles_english">Англійська</string>
-    <string name="details_mobile_titles_alternative">Альтернативна</string>
+    
+    
+    
     <string name="details_mobile_episodes_hint">Обрати серію та озвучення</string>
     <string name="details_mobile_subscriptions_hint">Сповіщення про нові серії</string>
     <string name="details_mobile_subscriptions_locked_hint">Увійдіть, щоб підписатися</string>
@@ -271,14 +271,22 @@
     <string name="details_onboarding_episodes_text">Усі серії з позначками перегляду. Тут же можна обрати озвучення для конкретної серії.</string>
     <string name="details_onboarding_subscriptions_title">Сповіщення про серії</string>
     <string name="details_onboarding_subscriptions_text">Підпишіться на озвучення, щоб дізнаватися про вихід нової серії.</string>
-    <string name="details_next_episode_release_with_countdown">Серія %1$d вийде %2$s · %3$s</string>
-    <string name="details_next_episode_release_unnumbered_with_countdown">Наступна серія вийде %1$s · %2$s</string>
-    <string name="details_original_title">Оригінальна назва: %1$s</string>
-    <string name="details_mobile_other_titles">Альтернативні назви</string>
-    <string name="details_mobile_titles_russian">Російська</string>
-    <string name="details_mobile_titles_english">Оригінальна назва (латиницею)</string>
-    <string name="details_mobile_titles_japanese">Японське написання</string>
-    <string name="details_mobile_titles_alternative">Альтернативні назви</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <string name="details_next_episode_release_with_countdown">Серія %1$d вийде %2$s · %3$s</string>
     <string name="details_next_episode_release_unnumbered_with_countdown">Наступна серія вийде %1$s · %2$s</string>
     <string name="details_original_title">Оригінальна назва: %1$s</string>

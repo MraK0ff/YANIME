@@ -155,7 +155,7 @@
     <string name="details_count_millions">%1$sM</string>
     <string name="details_mobile_screenshot">Screenshot</string>
     <string name="details_trailer_number">Trailer %1$d</string>
-    <string name="details_mobile_other_titles">Other titles</string>
+    
     <string name="details_mobile_title_copied">Title copied</string>
     <string name="details_mobile_studios">Studios</string>
     <string name="details_full_genres">Genres</string>
@@ -241,9 +241,9 @@
     <string name="details_unmark_episodes_up_to_watched">Remove mark from this and all previous</string>
     <string name="details_trailer_player_error">Couldn\'t play the trailer</string>
     <string name="details_trailer_open_external">Open in browser</string>
-    <string name="details_mobile_titles_japanese">Japanese</string>
-    <string name="details_mobile_titles_english">English</string>
-    <string name="details_mobile_titles_alternative">Alternative</string>
+    
+    
+    
     <string name="details_mobile_episodes_hint">Pick an episode and dub</string>
     <string name="details_mobile_subscriptions_hint">New-episode alerts</string>
     <string name="details_mobile_subscriptions_locked_hint">Sign in to subscribe</string>
@@ -259,14 +259,22 @@
     <string name="details_onboarding_episodes_text">All episodes with watch marks. Choose a dubbing for a specific episode here.</string>
     <string name="details_onboarding_subscriptions_title">New episode alerts</string>
     <string name="details_onboarding_subscriptions_text">Subscribe to a dubbing to get notified when a new episode comes out.</string>
-    <string name="details_next_episode_release_with_countdown">Episode %1$d releases %2$s · %3$s</string>
-    <string name="details_next_episode_release_unnumbered_with_countdown">Next episode releases %1$s · %2$s</string>
-    <string name="details_original_title">Original title: %1$s</string>
-    <string name="details_mobile_other_titles">Alternative titles</string>
-    <string name="details_mobile_titles_russian">Russian</string>
-    <string name="details_mobile_titles_english">Original title (Latin script)</string>
-    <string name="details_mobile_titles_japanese">Japanese writing</string>
-    <string name="details_mobile_titles_alternative">Alternative titles</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <string name="details_next_episode_release_with_countdown">Episode %1$d releases %2$s · %3$s</string>
     <string name="details_next_episode_release_unnumbered_with_countdown">Next episode releases %1$s · %2$s</string>
     <string name="details_original_title">Original title: %1$s</string>

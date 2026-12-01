@@ -73,10 +73,8 @@ internal fun MobileMainHeader(
     val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(isCatalogSelected, isSearchFocusRequested) {
         if (isCatalogSelected && isSearchFocusRequested) {
-            runCatching { searchFocusRequester.requestFocus() }
-            if (runCatching { searchFocusRequester.requestFocus() }.getOrDefault(false)) {
-                keyboardController?.show()
-            }
+            val focusRequested = runCatching { searchFocusRequester.requestFocus() }.getOrDefault(false)
+            if (focusRequested) keyboardController?.show()
             onSearchFocusHandled()
         } else if (!isCatalogSelected) {
             keyboardController?.hide()

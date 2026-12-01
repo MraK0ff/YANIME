@@ -188,7 +188,7 @@ internal fun <T> MobileMainScaffold(
                                     containerColor = Color.Transparent,
                                     avatarUrl = headerAvatarUrl,
                                     unreadNotificationsCount = unreadNotificationsCount,
-                                    showSearchBar = true,
+                                    showSearchBar = showHeaderSearchBar,
                                     searchQuery = searchQuery,
                                     isCatalogSelected = isCatalogSelected,
                                     isSearchFocusRequested = isSearchFocusRequested,

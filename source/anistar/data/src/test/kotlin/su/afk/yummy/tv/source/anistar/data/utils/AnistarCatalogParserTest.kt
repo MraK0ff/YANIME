@@ -102,4 +102,37 @@ class AnistarCatalogParserTest : BaseUnitTest() {
             ),
         )
     }
+
+    @Test
+    fun `search accepts current anistar org mirror`() {
+        val html = """
+            <div class="short">
+                <div class="news_header">
+                    <a href="/11063-nia-liston.html">Nia Liston / Ния Листон</a>
+                </div>
+                <p>Категория: <a>Аниме</a></p>
+            </div>
+        """.trimIndent()
+
+        val result = AnistarCatalogParser.parseSearchPage(html, "https://anistar.org")
+
+        assertEquals(1, result.size)
+        assertEquals("https://anistar.org/11063-nia-liston.html", result.single().url)
+    }
+
+    @Test
+    fun `search rejects links outside official AniStar domains`() {
+        val html = """
+            <div class="short">
+                <div class="news_header">
+                    <a href="https://not-anistar.example/11063-nia-liston.html">Nia Liston</a>
+                </div>
+                <p>Категория: <a>Аниме</a></p>
+            </div>
+        """.trimIndent()
+
+        assertTrue(AnistarCatalogParser.parseSearchPage(html, "https://anistar.org").isEmpty())
+    }
+
+
 }

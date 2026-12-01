@@ -349,7 +349,7 @@ private fun MinimalHero(
                 overflow = TextOverflow.Ellipsis,
             )
             HeroMetaRow(details)
-            HeroEpisodesRow(details)
+            HeroEpisodesRow(details, videosState)
             val description = details.description.trim()
             if (description.isNotEmpty()) {
                 Text(

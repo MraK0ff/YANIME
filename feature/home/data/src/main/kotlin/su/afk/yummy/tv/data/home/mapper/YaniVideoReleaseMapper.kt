@@ -11,6 +11,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.util.Locale
 
 /**
  * /feed/new_videos содержит дату публикации конкретного видео. Серия извлекается из ep_title;
@@ -84,9 +85,9 @@ fun List<YaniVideoDto>.toReleaseHistoryEvents(observedAtEpochMs: Long): List<su.
         su.afk.yummy.tv.data.home.release.ReleaseEvent.create(
             animeId = animeId,
             episodeNumber = episode,
-            voiceoverId = dub.lowercase(),
+            voiceoverId = dub.lowercase(Locale.ROOT),
             voiceoverName = dub,
-            videoSourceId = player.lowercase(),
+            videoSourceId = player.lowercase(Locale.ROOT),
             videoSourceName = player,
             sourceItemId = videoId,
             publishedAtEpochMs = publishedAtMs,

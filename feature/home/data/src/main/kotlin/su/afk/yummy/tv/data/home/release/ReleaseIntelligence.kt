@@ -9,6 +9,7 @@ import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.sqrt
@@ -93,7 +94,7 @@ data class ReleaseEvent(
             item: String,
         ): String {
             val canonical = listOf(anime, season, episode, voiceover, source, item)
-                .joinToString(separator = "\u001f") { it.trim().lowercase() }
+                .joinToString(separator = "\u001f") { it.trim().lowercase(Locale.ROOT) }
             return MessageDigest.getInstance("SHA-256")
                 .digest(canonical.toByteArray(StandardCharsets.UTF_8))
                 .joinToString("") { "%02x".format(it) }

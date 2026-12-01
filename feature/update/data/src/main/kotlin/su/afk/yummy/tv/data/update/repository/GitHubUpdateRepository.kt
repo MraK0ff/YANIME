@@ -205,7 +205,7 @@ internal class GitHubUpdateRepository @Inject constructor(
         const val GITHUB_ACCEPT = "application/vnd.github+json"
         const val GITHUB_USER_AGENT = "YANIME-Android"
         const val GITHUB_API_VERSION = "2022-11-28"
-        const val YANIME_CHANGELOG_URL = "https://raw.githubusercontent.com/MraK0ff/YANIME/main/docs/changelog/yanime.json"
+        const val YANIME_CHANGELOG_URL = "https://raw.githubusercontent.com/MraK0ff/YANIME/integration/upstream-1.31.0/docs/changelog/yanime.json"
 
         /** Максимум GitHub на страницу: беты идут часто и не должны вытеснять последний стабильный релиз. */
         const val RELEASES_PER_PAGE = 100

@@ -25,7 +25,7 @@ internal class AnistarApi @Inject constructor(
 ) {
     suspend fun getMirrorUrl(): String {
         val configured = try {
-            val response = client.get("${siteApiConfig.baseUrl}/anistar/mirror")
+            val response = client.get("${siteApiConfig.baseUrl.trimEnd('/')}/anistar/mirror")
             if (response.status.isSuccess()) response.body<AnistarMirrorResponseDto>().mirror else null
         } catch (error: CancellationException) {
             throw error

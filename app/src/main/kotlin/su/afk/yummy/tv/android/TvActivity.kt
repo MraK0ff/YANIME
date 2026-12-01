@@ -50,6 +50,9 @@ class TvActivity : ComponentActivity() {
     @Inject
     lateinit var navigationManager: INavigationManager
 
+    @Inject
+    lateinit var externalPlaybackIntentHandler: ExternalPlaybackIntentHandler
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))
     }
@@ -90,7 +93,7 @@ class TvActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(intent: Intent) {
         intent.cancelEpisodePushNotification(this)
-        if (ExternalPlaybackIntentHandler.handle(this, intent, navigationManager)) return
+        if (externalPlaybackIntentHandler.handle(this, intent, navigationManager, lifecycleScope)) return
         if (!searchIntentHandler.handle(intent)) {
             deepLinkHandler.handle(intent)
         }

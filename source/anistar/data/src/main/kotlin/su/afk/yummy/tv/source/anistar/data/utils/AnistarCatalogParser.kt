@@ -44,7 +44,7 @@ internal object AnistarCatalogParser {
             val linkMatch = href.find(header) ?: return@mapIndexedNotNull null
             val absoluteUrl = resolveUrl(baseUrl, linkMatch.groupValues[1]) ?: return@mapIndexedNotNull null
             val path = runCatching { URI(absoluteUrl).rawPath.orEmpty().lowercase() }.getOrDefault("")
-            if (blockedPathParts.any(path::contains)) return@mapIndexedNotNull null
+            if (blockedPathParts.any { fragment -> path.contains(fragment) }) return@mapIndexedNotNull null
 
             val tagEnd = header.indexOf('>', linkMatch.range.last + 1)
             if (tagEnd < 0) return@mapIndexedNotNull null
@@ -57,7 +57,7 @@ internal object AnistarCatalogParser {
             AnistarCatalogEntry(
                 url = absoluteUrl,
                 title = names.first().trim(),
-                alternativeTitle = names.getOrNull(1)?.trim()?.takeIf(String::isNotBlank),
+                alternativeTitle = names.getOrNull(1)?.trim()?.takeIf { it.isNotBlank() },
             )
         }.distinctBy(AnistarCatalogEntry::url)
     }
@@ -66,7 +66,7 @@ internal object AnistarCatalogParser {
         val category = categoryBlock(html) ?: return null
         if (!category.isAnimeCategory()) return null
 
-        val id = newsId.find(runCatching { URI(pageUrl).rawPath.orEmpty() }.getOrDefault("")) 
+        val id = newsId.find(runCatching { URI(pageUrl).rawPath.orEmpty() }.getOrDefault(""))
             ?.groupValues?.get(1)?.toLongOrNull()
             ?.takeIf { it > 0 } ?: return null
 
@@ -111,7 +111,9 @@ internal object AnistarCatalogParser {
         }.getOrNull() ?: return null
         if (!resolved.scheme.equals("https", ignoreCase = true)) return null
         val host = resolved.host?.lowercase() ?: return null
-        if (!host.endsWith("astar.pw") && !host.endsWith("astar.bz")) return null
+        if (host != "astar.pw" && !host.endsWith(".astar.pw") &&
+            host != "astar.bz" && !host.endsWith(".astar.bz")
+        ) return null
         return resolved.toASCIIString()
     }
 

@@ -133,6 +133,9 @@ fun DetailsMobileScreen(
     val isOffline = LocalIsOffline.current
 
     BaseScreen(
+        // Как в профиле: системная навигационная панель резервируется на уровне экрана,
+        // а не имитируется дополнительным padding внутри прокручиваемого списка.
+        contentModifier = Modifier.navigationBarsPadding(),
         isScroll = false,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         // Деталка открыта из кубика каталога — кубик остаётся, чтобы листать случайные тайтлы дальше.
@@ -182,9 +185,7 @@ fun DetailsMobileScreen(
                 .fillMaxSize()
                 .testTag("details_root"),
             // Нижний отступ у ленты, а не у блока: последним может оказаться любой раздел.
-            contentPadding = PaddingValues(
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp,
-            ),
+            contentPadding = PaddingValues(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(key = "hero", contentType = "details_hero") {

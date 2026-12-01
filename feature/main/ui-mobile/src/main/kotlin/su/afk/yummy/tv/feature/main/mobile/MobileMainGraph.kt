@@ -160,10 +160,9 @@ class MobileMainGraph @Inject internal constructor(
                             navManager.currentRoot == RootTab.SCHEDULE,
                         // Core browsing destinations keep the global header stable. Their
                         // own controls are rendered as a compact continuation directly below it.
-                        keepHeaderVisible = navManager.currentRoot == RootTab.HOME ||
-                            navManager.currentRoot == RootTab.CATALOG ||
-                            navManager.currentRoot == RootTab.LIBRARY ||
-                            navManager.currentRoot == RootTab.SCHEDULE,
+                        // Шапка раскрывается при входе на корневую вкладку, но всегда
+                        // может схлопнуться от вертикального свайпа её содержимого.
+                        keepHeaderVisible = false,
                         classicBottomBar = state.mobileNavigationBarStyle == su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle.STANDARD,
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,

@@ -60,12 +60,14 @@ internal class AnistarApi @Inject constructor(
 
     /** HTML плеер-страницы с JS-массивом серий и ссылками на потоки. */
     suspend fun getPlayerPage(mirror: String, newsId: Long): String =
-        getPage("${mirror.trimEnd('/')}/test/player2/videoas_p2p_new.php?id=$newsId")
+        getPage("${mirror.trimEnd('/')}/test/player2/videoas_p2p_new.php?id=$newsId", referer = "${mirror.trimEnd('/')}/")
 
-    private suspend fun getPage(url: String): String {
+    private suspend fun getPage(url: String, referer: String? = null): String {
         val response = client.get(url) {
             header(HttpHeaders.UserAgent, USER_AGENT)
             header(HttpHeaders.Accept, "text/html,application/xhtml+xml")
+            header(HttpHeaders.Cookie, SITE_COOKIE)
+            referer?.let { header("Referer", it) }
         }
         if (!response.status.isSuccess()) {
             throw IOException("AniStar: HTTP ${response.status.value}")
@@ -76,7 +78,8 @@ internal class AnistarApi @Inject constructor(
     }
 
     private companion object {
-        const val DEFAULT_HOST = "https://v1.astar.pw"
+        const val DEFAULT_HOST = "https://v31.astar.bz"
+        const val SITE_COOKIE = "3d3b81c3810f50abfa556d8a468c805b=1"
         const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"
         val WINDOWS_1251: Charset = Charset.forName("windows-1251")

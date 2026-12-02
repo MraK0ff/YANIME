@@ -39,7 +39,7 @@ internal fun DetailsMetaChips(details: AnimeDetails) {
         status?.let {
             DetailsChip(
                 label = it,
-                textColor = if (it.isReleasedAnimeStatus()) null else MaterialTheme.colorScheme.primary,
+                textColor = if (it.isOngoingAnimeStatus()) MaterialTheme.colorScheme.primary else null,
             )
         }
         details.views?.let { views ->

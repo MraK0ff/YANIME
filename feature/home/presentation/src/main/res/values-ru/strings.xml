@@ -55,4 +55,19 @@
     <string name="home_boosty_prompt_support">Поддержать</string>
     <string name="home_boosty_prompt_later">Позже</string>
     <string name="home_boosty_prompt_scan">Наведите камеру телефона на QR-код, чтобы открыть страницу на Boosty</string>
+    <string name="home_episode_action_add_to_list">Добавить в список</string>
+    <string name="home_episode_action_add_favorite">Добавить в любимое</string>
+    <string name="home_episode_action_mark_watched">Отметить просмотренным</string>
+    <string name="home_episode_action_error">Не удалось выполнить действие</string>
+    <string name="home_episode_added_to_list">Добавлено в список</string>
+    <string name="home_episode_added_to_favorites">Добавлено в любимое</string>
+    <string name="home_episode_marked_watched">Серия %1$d отмечена просмотренной</string>
+    <string name="home_episode_mark_watched_error">Не удалось отметить серию просмотренной</string>
+    <string name="home_episode_list_title">Выберите список</string>
+    <string name="home_episode_list_watching">Смотрю</string>
+    <string name="home_episode_list_planned">В планах</string>
+    <string name="home_episode_list_completed">Просмотрено</string>
+    <string name="home_episode_list_postponed">Отложено</string>
+    <string name="home_episode_list_dropped">Брошено</string>
+    <string name="home_episode_action_episode">Серия %1$d</string>
 </resources>

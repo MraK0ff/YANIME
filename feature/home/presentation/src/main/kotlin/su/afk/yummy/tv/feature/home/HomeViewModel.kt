@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
+import su.afk.yummy.tv.core.model.anime.defaultUrl
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -33,7 +35,16 @@ import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerVideosUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
+import su.afk.yummy.tv.domain.library.model.LibraryItem
+import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
+import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
+import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
+import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetRecentlyAiredScheduleUseCase
 import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCase
@@ -50,6 +61,7 @@ import su.afk.yummy.tv.feature.home.handler.HomePromptsHandler
 import su.afk.yummy.tv.feature.home.handler.HomeRecommendationHandler
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncementResult
 import su.afk.yummy.tv.feature.home.model.HomeFeedVisibilityParams
+import su.afk.yummy.tv.feature.home.model.HomeEpisodeList
 import su.afk.yummy.tv.feature.home.model.PromptSchedule
 import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.home.presentation.R
@@ -78,6 +90,12 @@ class HomeViewModel @Inject internal constructor(
     private val catalogSearchOpener: ICatalogSearchOpener,
     private val getHomeFeed: GetHomeFeedUseCase,
     private val getBloggerVideos: GetBloggerVideosUseCase,
+    private val getAnimeVideos: GetAnimeVideosUseCase,
+    private val observeAnimeWatchProgress: ObserveAnimeWatchProgressUseCase,
+    private val markEpisodeWatchedLocally: MarkEpisodeWatchedLocallyUseCase,
+    private val observeLibraryItems: ObserveLibraryItemsUseCase,
+    private val upsertLibraryItem: UpsertLibraryItemUseCase,
+    private val setLibraryFavorite: SetLibraryFavoriteUseCase,
     private val getCachedHomeFeed: GetCachedHomeFeedUseCase,
     private val refreshHomeFeed: RefreshHomeFeedUseCase,
     private val refreshRemoteContinueWatching: RefreshRemoteContinueWatchingUseCase,
@@ -196,6 +214,10 @@ class HomeViewModel @Inject internal constructor(
                 launchContinueWatching(event.entry)
             }
 
+            is HomeState.Event.NewEpisodeAddToListRequested -> addNewEpisodeToList(event.item, event.list)
+            is HomeState.Event.NewEpisodeFavoriteRequested -> addNewEpisodeToFavorites(event.item)
+            is HomeState.Event.NewEpisodeMarkWatchedRequested -> markNewEpisodeWatched(event.item)
+
             HomeState.Event.RetrySelected -> {
                 analytics.eventRetry()
                 load()
@@ -268,6 +290,122 @@ class HomeViewModel @Inject internal constructor(
                 undoContinueWatchingRemoval(event.animeId)
         }
     }
+
+
+    /** Adds the anime to the selected library list while preserving existing metadata/favorite state. */
+    private fun addNewEpisodeToList(item: HomeFeedItem, list: HomeEpisodeList) {
+        val animeId = item.seriesIdOrNull() ?: return
+        viewModelScope.launch {
+            runSuspendCatching {
+                val existing = observeLibraryItems().first().firstOrNull { it.animeId == animeId }
+                val now = appClock.nowMillis()
+                val updated = if (existing != null) {
+                    existing.copy(
+                        title = item.title.ifBlank { existing.title },
+                        poster = item.poster ?: existing.poster,
+                        year = item.year ?: existing.year,
+                        rating = item.rating ?: existing.rating,
+                        listId = list.id,
+                        listUpdatedAt = now,
+                    )
+                } else {
+                    LibraryItem(
+                        animeId = animeId,
+                        title = item.title,
+                        poster = item.poster,
+                        year = item.year,
+                        rating = item.rating,
+                        listId = list.id,
+                        listUpdatedAt = now,
+                    )
+                }
+                upsertLibraryItem(updated)
+            }.fold(
+                onSuccess = {
+                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_added_to_list)))
+                },
+                onFailure = {
+                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_action_error)))
+                },
+            )
+        }
+    }
+
+    /** Adds the title to favorites without changing its current list membership. */
+    private fun addNewEpisodeToFavorites(item: HomeFeedItem) {
+        val animeId = item.seriesIdOrNull() ?: return
+        viewModelScope.launch {
+            runSuspendCatching {
+                setLibraryFavorite(
+                    animeId = animeId,
+                    title = item.title,
+                    poster = item.poster,
+                    year = item.year,
+                    favorite = true,
+                )
+            }.fold(
+                onSuccess = {
+                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_added_to_favorites)))
+                },
+                onFailure = {
+                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_action_error)))
+                },
+            )
+        }
+    }
+
+    /** Marks only the episode displayed on this card, not the whole anime or another episode. */
+    private fun markNewEpisodeWatched(item: HomeFeedItem) {
+        val animeId = item.seriesIdOrNull() ?: return
+        val episodeNumber = item.episodeNumber ?: return
+        viewModelScope.launch {
+            runSuspendCatching {
+                val videos = getAnimeVideos(animeId)
+                val existing = observeAnimeWatchProgress(animeId).first()
+                    .firstOrNull { it.episode.toWholeEpisodeNumberOrNull() == episodeNumber }
+                val matchingVideos = videos.filter {
+                    it.episode.toWholeEpisodeNumberOrNull() == episodeNumber
+                }
+                val target = matchingVideos.firstOrNull { it.id == existing?.videoId }
+                    ?: matchingVideos.firstOrNull()
+                    ?: error("No video metadata found for episode $episodeNumber")
+                val durationMs = existing?.durationMs?.takeIf { it > 0L }
+                    ?: target.durationSeconds?.takeIf { it > 0 }?.times(1_000L)
+                    ?: 24L * 60L * 1_000L
+                markEpisodeWatchedLocally(
+                    animeId = animeId,
+                    episode = target.episode,
+                    videoId = target.id,
+                    episodeUrl = target.iframeUrl,
+                    durationMs = durationMs,
+                    animeTitle = item.title,
+                    posterUrl = item.poster.defaultUrl().orEmpty(),
+                    playerName = target.player,
+                    dubbing = target.dubbing,
+                    screenshotUrl = "",
+                )
+            }.fold(
+                onSuccess = {
+                    setEffect(HomeState.Effect.ShowToast(
+                        stringProvider.get(R.string.home_episode_marked_watched, episodeNumber),
+                    ))
+                },
+                onFailure = {
+                    setEffect(HomeState.Effect.ShowToast(
+                        stringProvider.get(R.string.home_episode_mark_watched_error),
+                    ))
+                },
+            )
+        }
+    }
+
+    private fun HomeFeedItem.seriesIdOrNull(): Int? =
+        (action as? HomeFeedItemAction.OpenSeries)?.seriesId?.takeIf { it > 0 }
+
+    private fun String.toWholeEpisodeNumberOrNull(): Int? =
+        trim().toDoubleOrNull()
+            ?.takeIf { it.isFinite() && it > 0.0 && it % 1.0 == 0.0 }
+            ?.toInt()
 
     private fun visibleContinueWatching(hiddenIds: Set<Int>) =
         rawContinueWatching.filterNot { it.animeId in hiddenIds }.toImmutableList()

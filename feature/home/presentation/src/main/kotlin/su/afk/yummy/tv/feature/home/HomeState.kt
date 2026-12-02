@@ -16,6 +16,8 @@ import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
+import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.feature.home.model.HomeEpisodeList
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
 
 class HomeState {
@@ -65,6 +67,11 @@ class HomeState {
 
         /** Пользователь выбрал элемент продолжения просмотра. */
         data class ContinueWatchingSelected(val entry: HomeContinueWatchingItem) : Event
+
+        /** Действия из контекстного меню конкретной серии в ленте новых серий. */
+        data class NewEpisodeAddToListRequested(val item: HomeFeedItem, val list: HomeEpisodeList) : Event
+        data class NewEpisodeFavoriteRequested(val item: HomeFeedItem) : Event
+        data class NewEpisodeMarkWatchedRequested(val item: HomeFeedItem) : Event
 
         /** Экран снова стал активным для пользователя. */
         data object ScreenResumed : Event

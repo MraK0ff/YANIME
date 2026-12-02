@@ -56,4 +56,19 @@
     <string name="home_boosty_prompt_support">Support</string>
     <string name="home_boosty_prompt_later">Later</string>
     <string name="home_boosty_prompt_scan">Point your phone camera at the QR code to open the Boosty page</string>
+    <string name="home_episode_action_add_to_list">Add to list</string>
+    <string name="home_episode_action_add_favorite">Add to favorites</string>
+    <string name="home_episode_action_mark_watched">Mark this episode as watched</string>
+    <string name="home_episode_action_error">Could not complete the action</string>
+    <string name="home_episode_added_to_list">Added to your list</string>
+    <string name="home_episode_added_to_favorites">Added to favorites</string>
+    <string name="home_episode_marked_watched">Episode %1$d marked as watched</string>
+    <string name="home_episode_mark_watched_error">Could not mark this episode as watched</string>
+    <string name="home_episode_list_title">Choose a list</string>
+    <string name="home_episode_list_watching">Watching</string>
+    <string name="home_episode_list_planned">Plan to watch</string>
+    <string name="home_episode_list_completed">Completed</string>
+    <string name="home_episode_list_postponed">On hold</string>
+    <string name="home_episode_list_dropped">Dropped</string>
+    <string name="home_episode_action_episode">Episode %1$d</string>
 </resources>

@@ -55,6 +55,7 @@ import su.afk.yummy.tv.feature.home.view.HomePreviewChannelPromptDialog
 import su.afk.yummy.tv.feature.home.view.HomeSupportPromptDialog
 import su.afk.yummy.tv.feature.home.view.TvContinueWatchingRemoveDialog
 import su.afk.yummy.tv.feature.home.view.TvRecommendationActionsDialog
+import su.afk.yummy.tv.feature.home.view.TvNewEpisodeActionsDialog
 
 @Preview(
     name = "Default",
@@ -108,6 +109,7 @@ fun HomeTvScreen(
     val context = LocalContext.current
     var recommendationActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
     var continueWatchingActionEntry by remember { mutableStateOf<HomeContinueWatchingItem?>(null) }
+    var newEpisodeActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
 
     LaunchedEffect(Unit) {
         onEvent(HomeState.Event.ScreenResumed)
@@ -197,6 +199,7 @@ fun HomeTvScreen(
                     onContinueWatchingLongClick = { entry -> continueWatchingActionEntry = entry },
                     onItemSelected = onItemSelected,
                     onRecommendationLongClick = { item -> recommendationActionItem = item },
+                    onNewEpisodeLongClick = { item -> if (item.episodeNumber != null) newEpisodeActionItem = item },
                 )
             }
         }
@@ -210,6 +213,26 @@ fun HomeTvScreen(
                 onEvent(HomeState.Event.RecommendationHideRequested(item.id))
             },
             onDismiss = { recommendationActionItem = null },
+        )
+    }
+
+    newEpisodeActionItem?.let { item ->
+        TvNewEpisodeActionsDialog(
+            title = item.title,
+            episodeNumber = item.episodeNumber ?: 0,
+            onAddToList = { list ->
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeAddToListRequested(item, list))
+            },
+            onFavorite = {
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeFavoriteRequested(item))
+            },
+            onMarkWatched = {
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeMarkWatchedRequested(item))
+            },
+            onDismiss = { newEpisodeActionItem = null },
         )
     }
 

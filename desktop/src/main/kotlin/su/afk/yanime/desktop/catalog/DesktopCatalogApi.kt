@@ -39,6 +39,72 @@ internal data class PosterDto(
 @Serializable
 internal data class RatingDto(val average: Double? = null)
 
+@Serializable
+internal data class AnimeDetailsResponse(val response: AnimeDetailsDto = AnimeDetailsDto())
+
+@Serializable
+internal data class AnimeDetailsDto(
+    @SerialName("anime_id") val id: Int? = null,
+    @SerialName("anime_url") val url: String = "",
+    val title: String = "",
+    val description: String = "",
+    val poster: PosterDto? = null,
+    val rating: RatingDto? = null,
+    val genres: List<AnimeNamedDto> = emptyList(),
+    val year: Int? = null,
+    @SerialName("min_age") val minAge: AnimeAgeDto? = null,
+    @SerialName("anime_status") val status: AnimeStatusDto? = null,
+    val type: AnimeTypeDto? = null,
+    val episodes: AnimeEpisodesInfoDto? = null,
+)
+
+@Serializable
+internal data class AnimeNamedDto(val title: String = "")
+
+@Serializable
+internal data class AnimeAgeDto(val value: Int? = null, val title: String? = null)
+
+@Serializable
+internal data class AnimeStatusDto(val title: String? = null)
+
+@Serializable
+internal data class AnimeTypeDto(val name: String? = null)
+
+@Serializable
+internal data class AnimeEpisodesInfoDto(val count: Int? = null, val aired: Int? = null)
+
+@Serializable
+internal data class AnimeVideosResponse(val response: List<AnimeVideoDto> = emptyList())
+
+@Serializable
+internal data class AnimeVideoDto(
+    @SerialName("video_id") val id: Int = 0,
+    val number: String = "",
+    @SerialName("iframe_url") val iframeUrl: String = "",
+    val duration: Int? = null,
+    val data: AnimeVideoDataDto = AnimeVideoDataDto(),
+)
+
+@Serializable
+internal data class AnimeVideoDataDto(val player: String = "", val dubbing: String = "")
+
+internal data class DesktopAnimeDetails(
+    val description: String,
+    val genres: List<String>,
+    val status: String?,
+    val type: String?,
+    val ageRating: String?,
+    val episodeCount: Int?,
+)
+
+internal data class DesktopVideo(
+    val id: Int,
+    val number: String,
+    val player: String,
+    val dubbing: String,
+    val iframeUrl: String,
+)
+
 internal data class DesktopAnime(
     val id: Int,
     val title: String,
@@ -98,6 +164,23 @@ internal class DesktopCatalogApi : AutoCloseable {
             canLoadMore = response.response.size >= limit,
         )
     }
+
+    suspend fun getDetails(id: Int): DesktopAnimeDetails {
+        val dto = client.get("$YANI_BASE_URL/anime/$id").body<AnimeDetailsResponse>().response
+        return DesktopAnimeDetails(
+            description = dto.description,
+            genres = dto.genres.map { it.title }.filter(String::isNotBlank),
+            status = dto.status?.title,
+            type = dto.type?.name,
+            ageRating = dto.minAge?.title,
+            episodeCount = dto.episodes?.count,
+        )
+    }
+
+    suspend fun getVideos(id: Int): List<DesktopVideo> =
+        client.get("$YANI_BASE_URL/anime/$id/videos").body<AnimeVideosResponse>().response.map {
+            DesktopVideo(it.id, it.number, it.data.player, it.data.dubbing, it.iframeUrl)
+        }
 
     suspend fun randomAnime(): DesktopAnime? = searchRandom()
 

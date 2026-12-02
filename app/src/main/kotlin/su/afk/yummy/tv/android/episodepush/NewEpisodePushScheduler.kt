@@ -33,6 +33,25 @@ class NewEpisodePushScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val observeAccountSession: ObserveAccountSessionUseCase,
 ) {
+    /**
+     * Просит WorkManager выполнить проверки при возвращении приложения на передний план.
+     * KEEP не создаёт параллельные копии, если предыдущая проверка ещё выполняется.
+     */
+    fun refreshOnForeground() {
+        val workManager = WorkManager.getInstance(context)
+        workManager.enqueueUniqueWork(
+            LIBRARY_EPISODE_PUSH_INITIAL_WORK_NAME,
+            ExistingWorkPolicy.KEEP,
+            createLibraryPushOneTimeRequest(),
+        )
+        // Профильная задача может быть поставлена только при действующей авторизации.
+        workManager.enqueueUniqueWork(
+            EPISODE_PUSH_INITIAL_WORK_NAME,
+            ExistingWorkPolicy.KEEP,
+            createPushOneTimeRequest(),
+        )
+    }
+
     fun scheduleLibraryPush() {
         val workManager = WorkManager.getInstance(context)
         workManager.enqueueUniquePeriodicWork(

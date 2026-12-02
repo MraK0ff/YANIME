@@ -236,6 +236,8 @@ internal fun DetailsHero(
                         },
                     verticalArrangement = Arrangement.spacedBy(columnSpacing),
                 ) {
+                    HeroRatingRow(details)
+
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -291,8 +293,8 @@ internal fun DetailsHero(
                         .filter { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
                         .distinctBy { it.trim().lowercase() }
                     val groupedTitles = otherTitles.groupTitlesByScript()
-                    val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
-                        ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
+                    val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.Romaji }?.second?.firstOrNull()
+                        ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
                     val originalTitleText = originalTitle
                     if (originalTitleText != null) {
                         Row(
@@ -312,7 +314,6 @@ internal fun DetailsHero(
                             }
                         }
                     }
-                    HeroRatingRow(details)
                     HeroEpisodesRow(details, videosState)
                     HeroMetaRow(details)
 

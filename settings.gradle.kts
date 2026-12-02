@@ -33,6 +33,7 @@ dependencyResolutionManagement {
 }
 
 include(":app")
+include(":desktop")
 include(":baselineprofile")
 
 include(":core:navigation")

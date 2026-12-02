@@ -48,7 +48,10 @@ pub fn sync_export_snapshot_json(progress_json: String) -> String {
         .map_err(|error| error.to_string())
         .and_then(|entries| crate::sync::export_snapshot(&entries).map_err(|error| error.to_string()));
     match result {
-        Ok(snapshot) => serde_json::json!({"ok": true, "snapshot": snapshot}).to_string(),
+        Ok(snapshot_json) => {
+            let snapshot = serde_json::from_str::<serde_json::Value>(&snapshot_json).unwrap_or(serde_json::Value::Null);
+            serde_json::json!({"ok": true, "snapshot": snapshot}).to_string()
+        },
         Err(error) => serde_json::json!({"ok": false, "error": error}).to_string(),
     }
 }

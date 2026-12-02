@@ -135,7 +135,7 @@ internal fun HomeFeedCard(
                             .align(Alignment.TopStart)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 5.dp),
+                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 16.dp),
                             )
                             .padding(horizontal = 6.dp, vertical = 3.dp),
                     )

@@ -41,6 +41,7 @@ import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.full.model.FullDetailsFocusOrder
 import su.afk.yummy.tv.feature.details.full.model.LocalFullDetailsFocusOrder
+import su.afk.yummy.tv.feature.details.model.groupAnimeTitles
 import su.afk.yummy.tv.feature.details.full.utils.formatEpochSeconds
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.formatAiredProgress
@@ -124,6 +125,7 @@ internal fun FullDetailsBody(
     val firstFocusRequester = remember { FocusRequester() }
     val focusOrder = remember { FullDetailsFocusOrder(firstFocusRequester) }
     val episodeProgress = details.episodes?.formatAiredProgress()
+    val otherTitleGroups = remember(details.otherTitles) { details.otherTitles.groupAnimeTitles() }
 
     // Запоминаем чип, с которого ушли на экран жанра/студии/режиссёра, чтобы при возврате назад
     // вернуть фокус именно на него, а не на первый фокусируемый элемент.
@@ -175,14 +177,22 @@ internal fun FullDetailsBody(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        if (details.otherTitles.isNotEmpty()) {
-                            Text(
-                                text = details.otherTitles.joinToString(" | "),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        if (otherTitleGroups.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                otherTitleGroups.forEach { (category, titles) ->
+                                    Text(
+                                        text = stringResource(category.labelRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = titles.joinToString("\n"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

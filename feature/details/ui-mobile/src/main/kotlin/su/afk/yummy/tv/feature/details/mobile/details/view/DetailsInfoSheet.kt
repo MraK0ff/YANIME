@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.utils.system.copyToClipboard
-import su.afk.yummy.tv.feature.details.mobile.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.model.groupAnimeTitles
 import su.afk.yummy.tv.feature.details.presentation.R
 
 /** Шторка (i) у названия: другие названия тайтла, сгруппированные по письменности. */
@@ -34,7 +34,7 @@ internal fun DetailsInfoSheet(
 ) {
     val context = LocalContext.current
     val copyLabel = stringResource(R.string.details_mobile_other_titles)
-    val groups = remember(titles) { titles.groupTitlesByScript() }
+    val groups = remember(titles) { titles.groupAnimeTitles() }
     BaseBottomSheet(
         onDismissRequest = onDismiss,
         titleContent = {
@@ -51,13 +51,13 @@ internal fun DetailsInfoSheet(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         scrollableContent = true,
     ) {
-        groups.forEach { (script, items) ->
+        groups.forEach { (category, items) ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = stringResource(script.labelRes),
+                    text = stringResource(category.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp),
                 )
                 Surface(

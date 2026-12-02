@@ -1,0 +1,64 @@
+package su.afk.yummy.tv.feature.details.model
+
+import androidx.annotation.StringRes
+import su.afk.yummy.tv.feature.details.presentation.R
+
+/** Language/script groups for alternate anime titles whose source API omits language metadata. */
+enum class AnimeTitleCategory(@StringRes val labelRes: Int) {
+    Russian(R.string.details_mobile_titles_russian),
+    Ukrainian(R.string.details_mobile_titles_ukrainian),
+    English(R.string.details_mobile_titles_english),
+    Romaji(R.string.details_mobile_titles_romaji),
+    Japanese(R.string.details_mobile_titles_japanese),
+    Latin(R.string.details_mobile_titles_latin),
+    Other(R.string.details_mobile_titles_alternative),
+}
+
+private val japaneseRomanizationMarkers = setOf(
+    "arigatou", "arayuru", "boku", "buki", "daijoubu", "dakara", "dake",
+    "dekiru", "desu", "fuyo", "hitotachi", "itsudemo", "kaijo", "kedo",
+    "kimama", "kouka", "kyouka", "majutsushi", "nani", "nokotta", "ore",
+    "ouka", "reijou", "sareta", "shoujo", "shounen", "suru", "tsuihou",
+    "watashi", "wa", "wo",
+)
+
+fun String.animeTitleCategory(): AnimeTitleCategory {
+    val scripts = codePoints().toArray().map { Character.UnicodeScript.of(it) }
+    if (scripts.any {
+            it == Character.UnicodeScript.HIRAGANA ||
+                it == Character.UnicodeScript.KATAKANA ||
+                it == Character.UnicodeScript.HAN
+        }
+    ) return AnimeTitleCategory.Japanese
+
+    if (scripts.any { it == Character.UnicodeScript.CYRILLIC }) {
+        return if (lowercase().any { it in "іїєґ" }) {
+            AnimeTitleCategory.Ukrainian
+        } else {
+            AnimeTitleCategory.Russian
+        }
+    }
+
+    val words = lowercase().split(Regex("[^\\p{L}]+")).filter(String::isNotBlank)
+    if (scripts.any { it == Character.UnicodeScript.LATIN } && words.isNotEmpty()) {
+        val romanizedCount = words.count { it in japaneseRomanizationMarkers }
+        if (romanizedCount >= 2 || words.any { it in setOf("tsuihou", "majutsushi", "isekai", "reijou") }) {
+            return AnimeTitleCategory.Romaji
+        }
+        return if (scripts.all {
+                it == Character.UnicodeScript.LATIN ||
+                    it == Character.UnicodeScript.COMMON ||
+                    it == Character.UnicodeScript.INHERITED
+            }
+        ) AnimeTitleCategory.English else AnimeTitleCategory.Latin
+    }
+    return AnimeTitleCategory.Other
+}
+
+/** Groups unique non-empty titles by detected language/script in a stable display order. */
+fun List<String>.groupAnimeTitles(): List<Pair<AnimeTitleCategory, List<String>>> {
+    val grouped = map(String::trim).filter(String::isNotBlank).distinct().groupBy { it.animeTitleCategory() }
+    return AnimeTitleCategory.entries.mapNotNull { category ->
+        grouped[category]?.let { category to it }
+    }
+}

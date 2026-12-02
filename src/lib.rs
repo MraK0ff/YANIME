@@ -9,7 +9,10 @@ use std::collections::BTreeMap;
 use thiserror::Error;
 
 pub mod anistar;
+pub mod ffi;
 pub mod schedule;
+
+uniffi::setup_scaffolding!();
 
 /// Stable identifier shared by platform adapters.
 pub type AnimeId = String;

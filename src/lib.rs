@@ -1,6 +1,3 @@
-pub mod anistar;
-pub mod schedule;
-
 //! Platform-independent domain primitives for YANIME.
 //!
 //! This crate deliberately contains no Android, UI, HTTP-client, database, or
@@ -10,6 +7,9 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use thiserror::Error;
+
+pub mod anistar;
+pub mod schedule;
 
 /// Stable identifier shared by platform adapters.
 pub type AnimeId = String;

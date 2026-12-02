@@ -242,7 +242,7 @@
     <string name="details_season_summer">Лето</string>
     <string name="details_season_autumn">Осень</string>
     
-    <string name="details_rating_votes_short">%1$s оценок пользователей</string>
+    <string name="details_rating_votes_short">%1$s оценок</string>
                         <string name="details_collections_title">Коллекции с этим тайтлом</string>
     <string name="details_collections_empty">Коллекции не найдены</string>
     <string name="details_viewing_order_title">Порядок просмотра</string>
@@ -292,8 +292,11 @@
     <string name="details_original_title">Оригинальное название: %1$s</string>
     <string name="details_mobile_other_titles">Альтернативные названия</string>
     <string name="details_mobile_titles_russian">Русское</string>
-    <string name="details_mobile_titles_english">Оригинальное название (латиницей)</string>
-    <string name="details_mobile_titles_japanese">Японское написание</string>
-    <string name="details_mobile_titles_alternative">Альтернативные названия</string>
+    <string name="details_mobile_titles_ukrainian">Украинское</string>
+    <string name="details_mobile_titles_english">Английское</string>
+    <string name="details_mobile_titles_romaji">Ромадзи</string>
+    <string name="details_mobile_titles_japanese">Японское</string>
+    <string name="details_mobile_titles_latin">Латиница</string>
+    <string name="details_mobile_titles_alternative">Другие</string>
     <string name="details_episode_average_duration">%1$d мин/эп</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import su.afk.yummy.tv.core.designsystem.components.RatingBadge
 import su.afk.yummy.tv.core.designsystem.dimensions.currentTvPosterBadgeScale
 
@@ -16,8 +17,7 @@ fun BoxScope.TvPosterRating(rating: Double) {
     RatingBadge(
         rating = rating,
         scale = currentTvPosterBadgeScale(),
-        modifier = Modifier
-            .align(Alignment.TopEnd)
-            .padding(4.dp),
+        modifier = Modifier.align(Alignment.TopEnd),
+        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 16.dp),
     )
 }

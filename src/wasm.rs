@@ -27,17 +27,17 @@ pub fn anistar_parse_playlist_json(html: String) -> String {
 
 #[wasm_bindgen]
 pub fn schedule_last_aired_seconds(
-    previous_date_epoch_seconds: Option<i64>,
-    next_date_epoch_seconds: Option<i64>,
-    aired_episodes: Option<i32>,
+    previous_date_epoch_seconds: i64,
+    next_date_epoch_seconds: i64,
+    aired_episodes: i32,
     now_seconds: i64,
-) -> Option<i64> {
+) -> i64 {
     crate::schedule::last_aired_seconds(
         crate::schedule::ScheduleDates {
-            previous_date_epoch_seconds,
-            next_date_epoch_seconds,
-            aired_episodes,
+            previous_date_epoch_seconds: (previous_date_epoch_seconds > 0).then_some(previous_date_epoch_seconds),
+            next_date_epoch_seconds: (next_date_epoch_seconds > 0).then_some(next_date_epoch_seconds),
+            aired_episodes: (aired_episodes >= 0).then_some(aired_episodes),
         },
         now_seconds,
-    )
+    ).unwrap_or(0)
 }

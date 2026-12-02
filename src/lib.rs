@@ -9,9 +9,14 @@ use std::collections::BTreeMap;
 use thiserror::Error;
 
 pub mod anistar;
-pub mod ffi;
 pub mod schedule;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ffi;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
+
+#[cfg(not(target_arch = "wasm32"))]
 uniffi::setup_scaffolding!();
 
 /// Stable identifier shared by platform adapters.

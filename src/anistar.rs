@@ -3,10 +3,12 @@
 //! Network access, HTML fetching, and player integration remain in platform adapters.
 
 use regex::Regex;
+use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 use url::Url;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CatalogEntry {
     pub url: String,
     pub title: String,

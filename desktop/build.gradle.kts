@@ -3,7 +3,13 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.composeCompiler)
     id("org.jetbrains.compose") version "1.13.0"
+}
+
+val desktopPackageVersion = providers.gradleProperty("yummytv.versionName").get().let { raw ->
+    val parts = raw.substringBefore("-").split(".")
+    (parts + List((3 - parts.size).coerceAtLeast(0)) { "0" }).take(3).joinToString(".")
 }
 
 kotlin {
@@ -27,7 +33,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "YANIME"
-            packageVersion = providers.gradleProperty("yummytv.versionName").get().substringBefore("-")
+            packageVersion = desktopPackageVersion
             description = "YANIME anime client"
             vendor = "YANIME"
             modules(

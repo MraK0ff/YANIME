@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -25,6 +28,13 @@ import su.afk.yanime.desktop.catalog.DesktopCatalogApi
 import su.afk.yanime.desktop.catalog.DesktopPoster
 import su.afk.yanime.desktop.catalog.DesktopAnimeDetails
 import su.afk.yanime.desktop.catalog.DesktopVideo
+import su.afk.yanime.desktop.catalog.DesktopSearchFilters
+import su.afk.yanime.desktop.catalog.DesktopFilterOptions
+import su.afk.yanime.desktop.catalog.DesktopScheduleItem
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.awt.Desktop
 import java.io.File
 import java.net.URI
@@ -36,6 +46,7 @@ private enum class DesktopPage(val title: String) {
     CATALOG("Каталог"),
     LIBRARY("Моя библиотека"),
     HISTORY("История"),
+    SCHEDULE("Расписание"),
     SETTINGS("Настройки"),
 }
 
@@ -50,7 +61,7 @@ fun main() = application {
         var library by remember { mutableStateOf(DesktopLibraryStore.load()) }
         val density = LocalDensity.current
         MaterialTheme(colorScheme = if (settings.darkTheme) darkColorScheme() else lightColorScheme()) {
-            CompositionLocalProvider(LocalDensity provides density.copy(density = density.density * settings.uiScale)) {
+            CompositionLocalProvider(LocalDensity provides Density(density = density.density * settings.uiScale, fontScale = density.fontScale)) {
                 Column(Modifier.fillMaxSize()) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
@@ -76,10 +87,19 @@ fun main() = application {
                             library = library,
                             updateLibrary = { next -> library = next; DesktopLibraryStore.save(next) },
                         )
+                        DesktopPage.SCHEDULE -> ScheduleScreen()
                         DesktopPage.HISTORY -> HistoryScreen(
                             history = library.history,
-                            remove = { entry -> updateLibrary(library.copy(history = library.history.filterNot { it.animeId == entry.animeId && it.sourceUrl == entry.sourceUrl })) },
-                            clear = { updateLibrary(library.copy(history = emptyList())) },
+                            remove = { entry ->
+                                val next = library.copy(history = library.history.filterNot { it.animeId == entry.animeId && it.sourceUrl == entry.sourceUrl })
+                                library = next
+                                DesktopLibraryStore.save(next)
+                            },
+                            clear = {
+                                val next = library.copy(history = emptyList())
+                                library = next
+                                DesktopLibraryStore.save(next)
+                            },
                             open = { entry -> openExternal(entry.sourceUrl) },
                         )
                         DesktopPage.SETTINGS -> SettingsScreen(
@@ -110,17 +130,21 @@ private fun CatalogScreen(
     var videos by remember { mutableStateOf(emptyList<DesktopVideo>()) }
     var detailsLoading by remember { mutableStateOf(false) }
     var detailsError by remember { mutableStateOf<String?>(null) }
+    var filters by remember { mutableStateOf(DesktopSearchFilters()) }
+    var filterOptions by remember { mutableStateOf(DesktopFilterOptions()) }
+    var showFilters by remember { mutableStateOf(false) }
+    var filterError by remember { mutableStateOf<String?>(null) }
     var offset by remember { mutableIntStateOf(0) }
     var canLoadMore by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    fun search(reset: Boolean) {
+    fun search(reset: Boolean, usingFilters: DesktopSearchFilters = filters) {
         if (loading) return
         loading = true
         error = null
         scope.launch {
-            runCatching { api.search(query, if (reset) 0 else offset) }
+            runCatching { api.search(query, if (reset) 0 else offset, filters = usingFilters) }
                 .onSuccess { page ->
                     results = if (reset) page.items else (results + page.items).distinctBy { it.id }
                     offset = page.nextOffset
@@ -156,7 +180,10 @@ private fun CatalogScreen(
         updateLibrary(library.copy(saved = saved))
     }
 
-    LaunchedEffect(Unit) { search(true) }
+    LaunchedEffect(Unit) {
+        search(true)
+        runCatching { api.getFilterOptions() }.onSuccess { filterOptions = it }.onFailure { filterError = it.message ?: "Не удалось загрузить жанры" }
+    }
 
     Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -172,6 +199,7 @@ private fun CatalogScreen(
                     label = { Text("Название аниме") },
                 )
                 Button(onClick = { search(true) }, enabled = !loading) { Text("Найти") }
+                OutlinedButton(onClick = { showFilters = true }) { Text(if (filters.activeCount() == 0) "Фильтры" else "Фильтры · ${filters.activeCount()}") }
                 OutlinedButton(
                     onClick = {
                         if (!loading) scope.launch {
@@ -313,26 +341,143 @@ private fun CatalogScreen(
             }
         }
     }
+
+    if (showFilters) {
+        DesktopFilterDialog(
+            initial = filters,
+            options = filterOptions,
+            loadingError = filterError,
+            onDismiss = { showFilters = false },
+            onApply = { filters = it; showFilters = false; search(true, it) },
+            onReset = { val cleared = DesktopSearchFilters(); filters = cleared; showFilters = false; search(true, cleared) },
+        )
+    }
 }
+
+@Composable
+private fun DesktopFilterDialog(
+    initial: DesktopSearchFilters,
+    options: DesktopFilterOptions,
+    loadingError: String?,
+    onDismiss: () -> Unit,
+    onApply: (DesktopSearchFilters) -> Unit,
+    onReset: () -> Unit,
+) {
+    var filters by remember(initial) { mutableStateOf(initial) }
+    var fromYear by remember(initial) { mutableStateOf(initial.fromYear?.toString().orEmpty()) }
+    var toYear by remember(initial) { mutableStateOf(initial.toYear?.toString().orEmpty()) }
+    var sortExpanded by remember { mutableStateOf(false) }
+    val sorts = listOf("top" to "Популярность", "rating" to "Рейтинг", "rating_counters" to "Количество оценок", "views" to "Просмотры", "title" to "Название", "year" to "Год", "id" to "ID")
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Фильтры каталога") },
+        text = {
+            Column(
+                Modifier.widthIn(min = 360.dp, max = 560.dp).heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Сортировка", style = MaterialTheme.typography.titleSmall)
+                Box {
+                    OutlinedButton(onClick = { sortExpanded = true }) { Text(sorts.firstOrNull { it.first == filters.sort }?.second ?: "Популярность") }
+                    DropdownMenu(expanded = sortExpanded, onDismissRequest = { sortExpanded = false }) {
+                        sorts.forEach { (key, title) -> DropdownMenuItem(text = { Text(title) }, onClick = { filters = filters.copy(sort = key); sortExpanded = false }) }
+                    }
+                }
+                FilterCheck("По возрастанию", filters.sortForward) { filters = filters.copy(sortForward = it) }
+                HorizontalDivider()
+                Text("Год выпуска", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(fromYear, { fromYear = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f), label = { Text("От") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                    OutlinedTextField(toYear, { toYear = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f), label = { Text("До") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+                HorizontalDivider()
+                Text("Тип", style = MaterialTheme.typography.titleSmall)
+                listOf("tv" to "Сериал", "ona" to "ONA", "ova" to "OVA", "movie" to "Фильм", "special" to "Спешл").forEach { (key, label) ->
+                    FilterCheck(label, key in filters.types) { checked -> filters = filters.copy(types = if (checked) filters.types + key else filters.types - key) }
+                }
+                Text("Статус", style = MaterialTheme.typography.titleSmall)
+                listOf("released" to "Вышло", "ongoing" to "Выходит", "announcement" to "Анонс").forEach { (key, label) ->
+                    FilterCheck(label, key in filters.statuses) { checked -> filters = filters.copy(statuses = if (checked) filters.statuses + key else filters.statuses - key) }
+                }
+                Text("Сезон", style = MaterialTheme.typography.titleSmall)
+                listOf("winter" to "Зима", "spring" to "Весна", "summer" to "Лето", "fall" to "Осень").forEach { (key, label) ->
+                    FilterCheck(label, key in filters.seasons) { checked -> filters = filters.copy(seasons = if (checked) filters.seasons + key else filters.seasons - key) }
+                }
+                Text("Возрастной рейтинг", style = MaterialTheme.typography.titleSmall)
+                listOf(1 to "G", 2 to "PG", 3 to "PG-13", 4 to "R-17", 5 to "R").forEach { (key, label) ->
+                    FilterCheck(label, key in filters.ageRatings) { checked -> filters = filters.copy(ageRatings = if (checked) filters.ageRatings + key else filters.ageRatings - key) }
+                }
+                HorizontalDivider()
+                Text("Жанры", style = MaterialTheme.typography.titleSmall)
+                if (options.genres.isEmpty()) Text(loadingError ?: "Загрузка жанров…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                options.groups.forEach { group ->
+                    val genres = options.genres.filter { it.groupId == group.id }
+                    if (genres.isNotEmpty()) {
+                        Text(group.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        genres.forEach { genre ->
+                            FilterCheck(genre.title, genre.id in filters.genres) { checked -> filters = filters.copy(genres = if (checked) filters.genres + genre.id else filters.genres - genre.id) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                val from = fromYear.toIntOrNull()
+                val to = toYear.toIntOrNull()
+                if (from != null && to != null && from > to) return@Button
+                onApply(filters.copy(fromYear = from, toYear = to))
+            }) { Text("Применить") }
+        },
+        dismissButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onReset) { Text("Сбросить") }
+                TextButton(onClick = onDismiss) { Text("Отмена") }
+            }
+        },
+    )
+}
+
+@Composable
+private fun FilterCheck(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked, onCheckedChange)
+        Text(label)
+    }
+}
+
+private fun DesktopSearchFilters.activeCount(): Int =
+    genres.size + excludedGenres.size + types.size + statuses.size + seasons.size + ageRatings.size +
+        listOfNotNull(fromYear, toYear).size + if (sort != "top" || !sortForward) 1 else 0
 
 @Composable
 private fun LibraryScreen(
     library: DesktopLibrarySnapshot,
     updateLibrary: (DesktopLibrarySnapshot) -> Unit,
 ) {
+    var query by remember { mutableStateOf("") }
+    val visibleSaved = remember(library.saved, query) {
+        library.saved.filter { it.title.contains(query.trim(), ignoreCase = true) }
+    }
     Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Моя библиотека", style = MaterialTheme.typography.headlineMedium)
-        Text("${library.saved.size} сохранённых тайтлов", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("${visibleSaved.size} из ${library.saved.size} сохранённых тайтлов", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.weight(1f))
+            OutlinedTextField(query, { query = it }, label = { Text("Найти в библиотеке") }, singleLine = true, modifier = Modifier.widthIn(min = 220.dp, max = 360.dp))
+        }
         if (library.saved.isEmpty()) {
             EmptyState("Библиотека пока пуста. Добавляйте аниме из каталога.", showRetry = false) {}
         } else {
-            LazyVerticalGrid(
+            if (visibleSaved.isEmpty()) {
+                EmptyState("По этому запросу ничего не найдено.", showRetry = false) {}
+            } else LazyVerticalGrid(
                 columns = GridCells.Adaptive(170.dp),
                 contentPadding = PaddingValues(bottom = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                items(library.saved, key = { it.id }) { anime ->
+                items(visibleSaved, key = { it.id }) { anime ->
                     Card {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             DesktopPoster(anime.posterUrl, anime.title, Modifier.fillMaxWidth().aspectRatio(.70f))
@@ -351,6 +496,91 @@ private fun LibraryScreen(
         }
     }
 }
+
+@Composable
+private fun ScheduleScreen() {
+    val api = remember { DesktopCatalogApi() }
+    DisposableEffect(api) { onDispose { api.close() } }
+    val scope = rememberCoroutineScope()
+    var items by remember { mutableStateOf<List<DesktopScheduleItem>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    fun refresh() {
+        loading = true
+        error = null
+        scope.launch {
+            runCatching { api.getSchedule() }
+                .onSuccess { items = it.sortedBy { item -> item.nextDateEpochSeconds ?: Long.MAX_VALUE } }
+                .onFailure { error = it.message ?: "Не удалось загрузить расписание" }
+            loading = false
+        }
+    }
+    LaunchedEffect(Unit) { refresh() }
+    Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Расписание выхода", style = MaterialTheme.typography.headlineMedium)
+                Text("Даты выхода из расписания Yani.tv", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            OutlinedButton(onClick = ::refresh, enabled = !loading) { Text("Обновить") }
+        }
+        when {
+            loading && items.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            error != null && items.isEmpty() -> EmptyState(error.orEmpty()) { refresh() }
+            items.isEmpty() -> EmptyState("Расписание пока пустое.", showRetry = false) {}
+            else -> {
+                val grouped = items.groupBy { item ->
+                    item.nextDateEpochSeconds?.let(::formatScheduleDay) ?: "Дата не указана"
+                }
+                androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    grouped.forEach { (day, dayItems) ->
+                        item(key = "day:$day") {
+                            Text(day, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+                        }
+                        items(dayItems, key = { it.id }) { item ->
+                            Card {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    DesktopPoster(item.posterUrl, item.title, Modifier.width(68.dp).aspectRatio(.70f))
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(item.title, style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            listOfNotNull(
+                                                item.nextDateEpochSeconds?.let(::formatScheduleDate),
+                                                item.airedCount?.let { "Вышло: $it" },
+                                                item.episodeCount?.let { "Всего: $it" },
+                                            ).joinToString(" · ").ifBlank { "Дата выхода не указана" },
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatHistoryDate(epochMillis: Long): String = runCatching {
+    Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.getDefault()))
+}.getOrDefault("")
+
+private fun formatScheduleDay(epochSeconds: Long): String = runCatching {
+    Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
+}.getOrDefault("Дата не определена")
+
+private fun formatScheduleDate(epochSeconds: Long): String = runCatching {
+    Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+}.getOrDefault("Дата не определена")
 
 @Composable
 private fun HistoryScreen(
@@ -388,6 +618,7 @@ private fun HistoryScreen(
                                         entry.episode.takeIf(String::isNotBlank)?.let { "Серия $it" },
                                         entry.dubbing.takeIf(String::isNotBlank),
                                         entry.player.takeIf(String::isNotBlank),
+                                        formatHistoryDate(entry.watchedAt),
                                     ).joinToString(" · ").ifBlank { "Источник видео" },
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodySmall,

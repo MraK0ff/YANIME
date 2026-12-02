@@ -13,13 +13,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
+import org.jetbrains.skia.Image
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URI
-import javax.imageio.ImageIO
 
 @Composable
 internal fun DesktopPoster(url: String?, title: String, modifier: Modifier = Modifier) {
@@ -32,7 +32,7 @@ internal fun DesktopPoster(url: String?, title: String, modifier: Modifier = Mod
                         readTimeout = 12_000
                         setRequestProperty("User-Agent", "YANIME Desktop")
                     }
-                    connection.getInputStream().use(ImageIO::read)?.asImageBitmap()
+                    connection.getInputStream().use { stream -> Image.makeFromEncoded(stream.readBytes()).toComposeImageBitmap() }
                 }.getOrNull()
             }
         }

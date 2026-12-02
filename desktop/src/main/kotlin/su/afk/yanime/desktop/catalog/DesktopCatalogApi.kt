@@ -18,6 +18,47 @@ private const val YANI_BASE_URL = "https://api.yani.tv"
 internal data class SearchResponse(val response: List<AnimeDto> = emptyList())
 
 @Serializable
+internal data class GenreListResponse(val response: GenreListDto = GenreListDto())
+
+@Serializable
+internal data class GenreListDto(
+    val genres: List<GenreDto> = emptyList(),
+    val groups: List<GenreGroupDto> = emptyList(),
+)
+
+@Serializable
+internal data class GenreDto(
+    val title: String = "",
+    val value: Int? = null,
+    @SerialName("group_id") val groupId: Int? = null,
+)
+
+@Serializable
+internal data class GenreGroupDto(val title: String = "", val id: Int? = null)
+
+internal data class DesktopGenre(val id: String, val title: String, val groupId: Int)
+
+internal data class DesktopGenreGroup(val id: Int, val title: String)
+
+internal data class DesktopFilterOptions(
+    val genres: List<DesktopGenre> = emptyList(),
+    val groups: List<DesktopGenreGroup> = emptyList(),
+)
+
+internal data class DesktopSearchFilters(
+    val genres: Set<String> = emptySet(),
+    val excludedGenres: Set<String> = emptySet(),
+    val types: Set<String> = emptySet(),
+    val statuses: Set<String> = emptySet(),
+    val seasons: Set<String> = emptySet(),
+    val ageRatings: Set<Int> = emptySet(),
+    val fromYear: Int? = null,
+    val toYear: Int? = null,
+    val sort: String = "top",
+    val sortForward: Boolean = true,
+)
+
+@Serializable
 internal data class AnimeDto(
     @SerialName("anime_id") val id: Int? = null,
     val title: String = "",
@@ -72,6 +113,34 @@ internal data class AnimeTypeDto(val name: String? = null)
 
 @Serializable
 internal data class AnimeEpisodesInfoDto(val count: Int? = null, val aired: Int? = null)
+
+@Serializable
+internal data class AnimeScheduleResponse(val response: List<AnimeScheduleDto> = emptyList())
+
+@Serializable
+internal data class AnimeScheduleDto(
+    @SerialName("anime_id") val id: Int? = null,
+    val title: String = "",
+    val poster: PosterDto? = null,
+    val episodes: AnimeScheduleEpisodesDto? = null,
+)
+
+@Serializable
+internal data class AnimeScheduleEpisodesDto(
+    val count: Int? = null,
+    val aired: Int? = null,
+    @SerialName("next_date") val nextDate: Long? = null,
+    @SerialName("prev_date") val prevDate: Long? = null,
+)
+
+internal data class DesktopScheduleItem(
+    val id: Int,
+    val title: String,
+    val posterUrl: String?,
+    val episodeCount: Int?,
+    val airedCount: Int?,
+    val nextDateEpochSeconds: Long?,
+)
 
 @Serializable
 internal data class AnimeVideosResponse(val response: List<AnimeVideoDto> = emptyList())
@@ -137,11 +206,19 @@ internal class DesktopCatalogApi : AutoCloseable {
         expectSuccess = true
     }
 
-    suspend fun search(query: String, offset: Int = 0, limit: Int = 30): DesktopSearchPage {
+    suspend fun search(query: String, offset: Int = 0, limit: Int = 30, filters: DesktopSearchFilters = DesktopSearchFilters()): DesktopSearchPage {
         val response = client.get("$YANI_BASE_URL/anime") {
             query.trim().takeIf(String::isNotEmpty)?.let { parameter("q", it) }
-            parameter("sort", "top")
-            parameter("sort_forward", true)
+            filters.genres.forEach { parameter("genres", it) }
+            filters.excludedGenres.forEach { parameter("exclude_genres", it) }
+            filters.types.forEach { parameter("types", it) }
+            filters.statuses.forEach { parameter("status", it) }
+            filters.seasons.forEach { parameter("season", it) }
+            filters.ageRatings.forEach { parameter("min_age", it) }
+            filters.fromYear?.let { parameter("from_year", it) }
+            filters.toYear?.let { parameter("to_year", it) }
+            parameter("sort", filters.sort)
+            parameter("sort_forward", filters.sortForward)
             parameter("limit", limit.coerceIn(1, 50))
             parameter("offset", offset.coerceAtLeast(0))
         }.body<SearchResponse>()
@@ -165,6 +242,21 @@ internal class DesktopCatalogApi : AutoCloseable {
         )
     }
 
+    suspend fun getFilterOptions(): DesktopFilterOptions {
+        val response = client.get("$YANI_BASE_URL/anime/genres").body<GenreListResponse>().response
+        return DesktopFilterOptions(
+            genres = response.genres.mapNotNull { genre ->
+                val id = genre.value ?: return@mapNotNull null
+                val group = genre.groupId ?: return@mapNotNull null
+                genre.title.takeIf(String::isNotBlank)?.let { DesktopGenre(id.toString(), it, group) }
+            },
+            groups = response.groups.mapNotNull { group ->
+                val id = group.id ?: return@mapNotNull null
+                group.title.takeIf(String::isNotBlank)?.let { DesktopGenreGroup(id, it) }
+            },
+        )
+    }
+
     suspend fun getDetails(id: Int): DesktopAnimeDetails {
         val dto = client.get("$YANI_BASE_URL/anime/$id").body<AnimeDetailsResponse>().response
         return DesktopAnimeDetails(
@@ -176,6 +268,20 @@ internal class DesktopCatalogApi : AutoCloseable {
             episodeCount = dto.episodes?.count,
         )
     }
+
+    suspend fun getSchedule(): List<DesktopScheduleItem> =
+        client.get("$YANI_BASE_URL/anime/schedule").body<AnimeScheduleResponse>().response.mapNotNull { dto ->
+            val id = dto.id ?: return@mapNotNull null
+            DesktopScheduleItem(
+                id = id,
+                title = dto.title.ifBlank { "Аниме #$id" },
+                posterUrl = (dto.poster?.mega ?: dto.poster?.big ?: dto.poster?.medium ?: dto.poster?.small)
+                    ?.takeIf(String::isNotBlank)?.let(::normalizePosterUrl),
+                episodeCount = dto.episodes?.count,
+                airedCount = dto.episodes?.aired,
+                nextDateEpochSeconds = dto.episodes?.nextDate?.takeIf { it > 0 },
+            )
+        }
 
     suspend fun getVideos(id: Int): List<DesktopVideo> =
         client.get("$YANI_BASE_URL/anime/$id/videos").body<AnimeVideosResponse>().response.map {

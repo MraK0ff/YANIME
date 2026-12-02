@@ -18,7 +18,9 @@ The `.github/workflows/desktop.yml` workflow builds Windows EXE/MSI and Linux DE
 
 - Native Compose Desktop application with adaptive catalog grid.
 - Yani catalog search, random title selection, pagination, posters, anime details and episode/source listing.
-- Local library (saved anime) and watch history.
+- Catalog filters: genre, type, status, season, age rating, year range and sorting.
+- Yani release schedule with episode count and next release time.
+- Local library (saved anime), library search and watch history with source-open timestamps.
 - Local persistent data in the platform user-data directory; no account or external sync is needed for these features.
 - Portable JSON backup/restore containing the library, history, theme and UI scale. Import merges saved titles and history rather than silently discarding existing local entries.
 - Dark/light theme and UI scale.

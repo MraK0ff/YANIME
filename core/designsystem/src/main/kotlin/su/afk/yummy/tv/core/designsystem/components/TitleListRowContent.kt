@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterYear
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileRatingBadge
@@ -62,9 +63,8 @@ fun TitleListRowContent(
             item.siteRating?.takeIf { it > 0.0 }?.let { rating ->
                 MobileRatingBadge(
                     rating = rating,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(4.dp),
+                    modifier = Modifier.align(Alignment.TopStart),
+                    shape = RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                 )
             }
             // Своя оценка — капсулой на постере, как на ТВ и в деталке. Чужая — в ряду чипов.

@@ -1,0 +1,109 @@
+name: YANIME Desktop
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yanime-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows x64 (EXE + MSI)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build Windows installers
+        shell: pwsh
+        run: .\gradlew.bat :desktop:packageExe :desktop:packageMsi --no-daemon
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v6
+        with:
+          name: YANIME-Windows-x64
+          path: |
+            desktop/build/compose/binaries/main/exe/*.exe
+            desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux x64 (DEB + AppImage)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build Debian package and application image
+        run: ./gradlew :desktop:packageDeb :desktop:createDistributable --no-daemon
+
+      - name: Build AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          executable="$(find desktop/build/compose/binaries -type f -path '*/bin/YANIME' -print -quit)"
+          test -n "$executable"
+          app_dir="$(dirname "$(dirname "$executable")")"
+
+          cat > "$app_dir/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/bin/YANIME" "$@"
+          EOF
+          chmod +x "$app_dir/AppRun"
+
+          cat > "$app_dir/yanime.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=YANIME
+          Exec=AppRun
+          Icon=yanime
+          Categories=AudioVideo;Video;
+          Terminal=false
+          EOF
+
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p5sAAAAASUVORK5CYII=' | base64 -d > "$app_dir/yanime.png"
+
+          curl --fail --location --retry 3 \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+            --output "$RUNNER_TEMP/appimagetool"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          ARCH=x86_64 "$RUNNER_TEMP/appimagetool" "$app_dir" YANIME-x86_64.AppImage
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v6
+        with:
+          name: YANIME-Linux-x64
+          path: |
+            desktop/build/compose/binaries/main/deb/*.deb
+            YANIME-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 14

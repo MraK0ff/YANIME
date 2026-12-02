@@ -84,7 +84,7 @@ private fun YaniAgeRatingDto?.toShortAgeRating(): String? {
 private fun Int?.toShortAgeRatingLabel(): String? = when (this) {
     1 -> "G"
     2 -> "PG"
-    3 -> "PG-13"
+    3 -> "13+"
     4 -> "R-17"
     5 -> "R+"
     else -> null
@@ -92,7 +92,8 @@ private fun Int?.toShortAgeRatingLabel(): String? = when (this) {
 
 private fun String.toShortAgeRatingTitle(): String {
     return when (val code = substringBefore("(").trim()) {
-        "G", "PG", "PG-13", "R+" -> code
+        "G", "PG", "R+" -> code
+        "PG-13", "13+" -> "13+"
         "R-17", "R-17+" -> "R-17"
         else -> this
     }

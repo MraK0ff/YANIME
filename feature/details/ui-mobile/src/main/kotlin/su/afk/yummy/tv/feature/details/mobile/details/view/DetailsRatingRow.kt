@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -87,7 +88,7 @@ internal fun DetailsRatingRow(
             )
         }
     }
-    if (average == null && externalLabels.isEmpty()) return
+    if (average == null && externalLabels.isEmpty() && details.ageRating.isNullOrBlank()) return
 
     var showExternalRatings by remember(externalLabels) { mutableStateOf(false) }
 
@@ -97,6 +98,7 @@ internal fun DetailsRatingRow(
     ) {
         DetailsAverageRating(
             rating = average,
+            ageRating = details.ageRating,
             expandable = externalLabels.isNotEmpty(),
             onClick = { showExternalRatings = !showExternalRatings },
         )
@@ -125,6 +127,7 @@ internal fun DetailsRatingRow(
 @Composable
 private fun DetailsAverageRating(
     rating: Double?,
+    ageRating: String?,
     expandable: Boolean,
     onClick: () -> Unit,
 ) {
@@ -149,6 +152,17 @@ private fun DetailsAverageRating(
             color = color ?: MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
+        ageRating?.takeIf { it.isNotBlank() }?.let { label ->
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), RoundedCornerShape(5.dp))
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+            )
+        }
     }
 }
 

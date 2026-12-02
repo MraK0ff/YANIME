@@ -48,6 +48,7 @@ impl EpisodeKey {
 /// Release time is stored as an absolute UTC instant. Local timezone conversion
 /// belongs to the platform presentation layer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EpisodeRelease {
     pub key: EpisodeKey,
     pub published_at: DateTime<Utc>,

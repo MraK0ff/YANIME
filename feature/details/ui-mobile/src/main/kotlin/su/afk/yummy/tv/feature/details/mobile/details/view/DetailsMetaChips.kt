@@ -11,11 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
-import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
 
 @OptIn(ExperimentalLayoutApi::class)
+private fun String.isOngoingAnimeStatus(): Boolean =
+    contains("ongoing", ignoreCase = true) || contains("онгоинг", ignoreCase = true) ||
+        contains("airing", ignoreCase = true) || contains("виход", ignoreCase = true)
+
 @Composable
 internal fun DetailsMetaChips(details: AnimeDetails) {
     val chips = buildList {

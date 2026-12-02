@@ -265,4 +265,5 @@
     <string name="details_onboarding_subscriptions_text">Підпишіться на озвучення, щоб дізнаватися про вихід нової серії.</string>
     <string name="details_random_anime">Випадкове аніме</string>
     <string name="details_shikimori_rating_short">Shiki %1$s</string>
+    <string name="details_episode_duration_minutes">%1$d хв/сер</string>
 </resources>

@@ -1,4 +1,5 @@
-//! Pure AniStar parsing logic ported from the existing Kotlin implementation.
+//! Part of YANIME, derived from the existing AniStar Kotlin parser.
+//! Original project: https://github.com/Helandy/YummyTV (CC BY-NC 4.0; see NOTICE).
 //! Network access, HTML fetching, and player integration remain in platform adapters.
 
 use regex::Regex;
@@ -258,6 +259,18 @@ mod tests {
         assert_eq!(parsed[0].episode_number, 391);
         assert_eq!(parsed[0].streams.len(), 2);
         assert_eq!(parsed[0].streams[1].url, "https://cdn.test/720/index.m3u8");
+    }
+
+    #[test]
+    fn parses_the_real_project_playlist_fixture_without_mp4_fallbacks() {
+        let fixture = include_str!("../source/anistar/data/src/test/resources/anistar-playlist.html");
+        let entries = parse_playlist(fixture);
+        assert_eq!(entries.iter().take(3).map(|entry| entry.episode_number).collect::<Vec<_>>(), vec![391, 392, 393]);
+        assert_eq!(entries.len(), 4);
+        assert_eq!(entries[3].episode_number, 4);
+        assert!(entries.iter().flat_map(|entry| entry.streams.iter()).all(|stream| {
+            stream.url.ends_with("/index.m3u8") || stream.url.contains("/media=hls5/")
+        }));
     }
 
     #[test]

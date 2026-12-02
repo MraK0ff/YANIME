@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.core.designsystem.mobile.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -105,8 +106,10 @@ fun MobilePosterCard(
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(YummySpacing.Small)
-                            .background(MaterialTheme.colorScheme.primary, YummyShapeTokens.Control)
+                            .background(
+                                MaterialTheme.colorScheme.primary,
+                                RoundedCornerShape(topStart = 18.dp, bottomEnd = 5.dp),
+                            )
                             .padding(horizontal = YummySpacing.Small, vertical = YummySpacing.XSmall),
                     )
                 }
@@ -115,8 +118,8 @@ fun MobilePosterCard(
                         rating = value,
                         scale = currentMobilePosterBadgeScale(),
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp),
+                            .align(Alignment.TopEnd),
+                        shape = RoundedCornerShape(topEnd = 18.dp, bottomStart = 5.dp),
                     )
                 }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }

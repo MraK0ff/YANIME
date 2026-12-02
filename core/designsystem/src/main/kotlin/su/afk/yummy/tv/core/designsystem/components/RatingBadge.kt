@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +30,7 @@ fun RatingBadge(
     showStar: Boolean = true,
     /** Множитель размера плашки: крупные карточки постеров получают пропорционально крупную плашку. */
     scale: Float = 1f,
+    shape: Shape = RoundedCornerShape(4.dp),
 ) {
     val color = rating.toRatingColor()
     val safeDecimals = decimals.coerceAtLeast(0)
@@ -36,7 +38,7 @@ fun RatingBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp * scale),
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.62f), RoundedCornerShape(4.dp))
+            .background(Color.Black.copy(alpha = 0.62f), shape)
             .padding(horizontal = 5.dp * scale, vertical = 2.dp * scale),
     ) {
         if (showStar) {

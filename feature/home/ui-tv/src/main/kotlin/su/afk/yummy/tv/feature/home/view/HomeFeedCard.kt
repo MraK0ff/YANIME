@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,10 +137,9 @@ internal fun HomeFeedCard(
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(6.dp)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                YummyShapeTokens.Compact,
+                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 5.dp),
                             )
                             .padding(horizontal = 6.dp, vertical = 3.dp),
                     )
@@ -150,8 +150,8 @@ internal fun HomeFeedCard(
                         rating = rating,
                         scale = currentTvPosterBadgeScale(),
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp),
+                            .align(Alignment.TopEnd),
+                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 5.dp),
                     )
                 }
 

@@ -63,6 +63,8 @@ internal object DesktopSettingsStore {
     }
 
     fun exportTo(file: File) {
+        // A first-run user may export defaults before changing anything.
+        if (!settingsFile.isFile) save(load())
         file.parentFile?.mkdirs()
         Files.copy(settingsFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }

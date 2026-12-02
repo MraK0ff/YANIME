@@ -9,6 +9,7 @@ use thiserror::Error;
 pub const CURRENT_SYNC_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SyncSnapshot {
     pub schema_version: u32,
     /// Sorted and unique by (anime_id, dubbing_id).

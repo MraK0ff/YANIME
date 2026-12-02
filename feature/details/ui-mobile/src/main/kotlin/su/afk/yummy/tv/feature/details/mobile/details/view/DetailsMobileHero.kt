@@ -51,8 +51,18 @@ import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredCount
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatNextEpisodeRelease
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
-import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
+
+/** Converts source age classifications into the compact label used by the app. */
+private fun String.toAgeRatingLabel(): String = when (trim().uppercase()) {
+    "G", "ALL", "TV-Y", "TV-G" -> "0+"
+    "PG", "TV-PG" -> "6+"
+    "PG-13" -> "13+"
+    "TV-14" -> "14+"
+    "R", "R+" -> "17+"
+    "RX", "NC-17", "TV-MA" -> "18+"
+    else -> Regex("\\d+").find(this)?.value?.let { "$it+" } ?: trim()
+}
 
 @Composable
 internal fun DetailsMobileHero(

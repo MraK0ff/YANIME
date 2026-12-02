@@ -49,6 +49,7 @@ import su.afk.yummy.tv.feature.details.presentation.R
 @Composable
 internal fun DetailsRatingRow(
     details: AnimeDetails,
+    ageRating: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val average = details.rating.average
@@ -106,6 +107,18 @@ internal fun DetailsRatingRow(
                 ?.let { stringResource(R.string.details_rating_votes_short, it.formatViews()) },
             onClick = { showExternalRatings = !showExternalRatings },
         )
+        ageRating?.let { age ->
+            Text(
+                text = age,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                maxLines = 1,
+            )
+        }
         // Отступ над чипами живёт внутри анимируемого контента: spacedBy у Column добавлял его
         // скачком в начале раскрытия и убирал скачком в конце сворачивания.
         AnimatedVisibility(
@@ -143,9 +156,8 @@ private fun DetailsAverageRating(
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
-                .background(Color.Black.copy(alpha = 0.42f))
                 .clickable(enabled = expandable, onClick = onClick)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 4.dp, vertical = 3.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -158,7 +170,7 @@ private fun DetailsAverageRating(
             Text(
                 text = rating?.formatRating() ?: stringResource(R.string.details_rating_button),
                 style = MaterialTheme.typography.titleMedium,
-                color = color ?: MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
             ratingCountLabel?.let { label ->
@@ -166,7 +178,7 @@ private fun DetailsAverageRating(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.78f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
             }

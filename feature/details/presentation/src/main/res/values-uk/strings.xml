@@ -241,9 +241,13 @@
     <string name="details_unmark_episodes_up_to_watched">Прибрати позначку в цієї й усіх попередніх</string>
     <string name="details_trailer_player_error">Не вдалося відтворити трейлер</string>
     <string name="details_trailer_open_external">Відкрити у зовнішньому плеєрі</string>
-    <string name="details_mobile_titles_japanese">Японська</string>
+    <string name="details_mobile_titles_russian">Російська</string>
+    <string name="details_mobile_titles_ukrainian">Українська</string>
     <string name="details_mobile_titles_english">Англійська</string>
-    <string name="details_mobile_titles_alternative">Альтернативна</string>
+    <string name="details_mobile_titles_romaji">Ромадзі</string>
+    <string name="details_mobile_titles_japanese">Японська</string>
+    <string name="details_mobile_titles_latin">Латиниця</string>
+    <string name="details_mobile_titles_alternative">Інші</string>
     <string name="details_mobile_episodes_hint">Обрати серію та озвучення</string>
     <string name="details_mobile_subscriptions_hint">Сповіщення про нові серії</string>
     <string name="details_mobile_subscriptions_locked_hint">Увійдіть, щоб підписатися</string>

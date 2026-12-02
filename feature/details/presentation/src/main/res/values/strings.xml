@@ -229,9 +229,13 @@
     <string name="details_unmark_episodes_up_to_watched">Remove mark from this and all previous</string>
     <string name="details_trailer_player_error">Couldn\'t play the trailer</string>
     <string name="details_trailer_open_external">Open in browser</string>
-    <string name="details_mobile_titles_japanese">Japanese</string>
+    <string name="details_mobile_titles_russian">Russian</string>
+    <string name="details_mobile_titles_ukrainian">Ukrainian</string>
     <string name="details_mobile_titles_english">English</string>
-    <string name="details_mobile_titles_alternative">Alternative</string>
+    <string name="details_mobile_titles_romaji">Romaji</string>
+    <string name="details_mobile_titles_japanese">Japanese</string>
+    <string name="details_mobile_titles_latin">Latin script</string>
+    <string name="details_mobile_titles_alternative">Other</string>
     <string name="details_mobile_episodes_hint">Pick an episode and dub</string>
     <string name="details_mobile_subscriptions_hint">New-episode alerts</string>
     <string name="details_mobile_subscriptions_locked_hint">Sign in to subscribe</string>

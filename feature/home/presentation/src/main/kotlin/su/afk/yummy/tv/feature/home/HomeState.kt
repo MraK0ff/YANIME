@@ -22,6 +22,8 @@ class HomeState {
     @Immutable
     data class State(
         val isLoading: Boolean = true,
+        /** Показывать локальный поиск, только когда отключены и глобальный Header, и поисковый FAB. */
+        val showInlineSearch: Boolean = false,
         /** Идёт обновление по жесту pull-to-refresh поверх уже показанной ленты. */
         val isRefreshing: Boolean = false,
         val feed: HomeFeed? = null,

@@ -136,6 +136,14 @@ class HomeViewModel @Inject internal constructor(
 
     init {
         analytics.eventScreenOpened()
+        combine(
+            settingsStore.mobileHeaderEnabled,
+            settingsStore.mobileSearchFabEnabled,
+        ) { headerEnabled, fabEnabled ->
+            !headerEnabled && !fabEnabled
+        }
+            .onEach { show -> setState { copy(showInlineSearch = show) } }
+            .launchIn(viewModelScope)
         continueWatchingHandler.observe()
             .onEach { items ->
                 rawContinueWatching = items

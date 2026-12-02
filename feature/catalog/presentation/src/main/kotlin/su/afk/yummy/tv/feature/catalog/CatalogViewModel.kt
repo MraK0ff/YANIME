@@ -85,7 +85,12 @@ class CatalogViewModel @Inject internal constructor(
         appearanceSettingsStore.showCatalogTitleYear
             .onEach { showTitleYear -> setState { copy(showTitleYear = showTitleYear) } }
             .launchIn(viewModelScope)
-        appearanceSettingsStore.mobileHeaderEnabled
+        combine(
+            appearanceSettingsStore.mobileHeaderEnabled,
+            appearanceSettingsStore.mobileSearchFabEnabled,
+        ) { headerEnabled, fabEnabled ->
+            headerEnabled && !fabEnabled
+        }
             .onEach { enabled -> setState { copy(isHeaderSearchEnabled = enabled) } }
             .launchIn(viewModelScope)
         appearanceSettingsStore.titleCardLayout

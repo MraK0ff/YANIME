@@ -65,6 +65,7 @@ import su.afk.yummy.tv.feature.home.mobile.view.HomeContinueWatchingActionsSheet
 import su.afk.yummy.tv.feature.home.mobile.view.HomeFeedSectionRow
 import su.afk.yummy.tv.feature.home.mobile.view.HomeHeroCarousel
 import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSkeleton
+import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSearchBar
 import su.afk.yummy.tv.feature.home.mobile.view.HomeBoostyPromptDialog
 import su.afk.yummy.tv.feature.home.mobile.view.HomeCommunityPromptDialog
 import su.afk.yummy.tv.feature.home.mobile.view.HomeQuickActionsSection
@@ -240,6 +241,15 @@ fun HomeMobileScreen(
                                 OfflineBanner(isOffline = isOffline)
                                 InfoBanner(message = state.statusMessage)
                             }
+                        }
+                    }
+
+                    if (state.showInlineSearch) {
+                        item(key = "home_search", contentType = "home_search") {
+                            HomeMobileSearchBar(
+                                onClick = { onEvent(HomeState.Event.SearchSelected) },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
                         }
                     }
 

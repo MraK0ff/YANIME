@@ -3,6 +3,7 @@ package su.afk.yummy.tv.android.startup
 import androidx.tracing.trace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import su.afk.yummy.tv.android.episodepush.EpisodePushForegroundCoordinator
 import su.afk.yummy.tv.android.episodepush.NewEpisodePushScheduler
 import su.afk.yummy.tv.android.outbox.AndroidPendingMutationSyncScheduler
 import su.afk.yummy.tv.android.outbox.PendingMutationOnlineFlusher
@@ -22,12 +23,14 @@ class BackgroundWorkStarter @Inject constructor(
     private val trustedAppClock: TrustedAppClock,
     private val homeFeedRefreshScheduler: HomeFeedRefreshScheduler,
     private val newEpisodePushScheduler: NewEpisodePushScheduler,
+    private val episodePushForegroundCoordinator: EpisodePushForegroundCoordinator,
     private val detailsPrefetchScheduler: DetailsPrefetchScheduler,
     private val pendingMutationSyncScheduler: AndroidPendingMutationSyncScheduler,
     private val pendingMutationOnlineFlusher: PendingMutationOnlineFlusher,
     @DefaultApplicationScope private val scope: CoroutineScope,
 ) {
     fun start() {
+        episodePushForegroundCoordinator.start()
         scope.launch { trace("App.trustedTime") { trustedAppClock.start() } }
         // Периодические задачи с KEEP: первый WorkManager.getInstance() поднимает WorkManager и
         // его Room-базу, на main это стоило бы каждому холодному старту.

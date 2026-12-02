@@ -28,8 +28,8 @@ internal fun YaniRatingLabel(rating: Double, voteCount: String? = null) {
     val color = rating.toRatingTextColor()
     Row(
         modifier = Modifier
-            .background(Color.Black.copy(alpha = 0.42f), RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .background(Color.Black.copy(alpha = 0.22f), RoundedCornerShape(50))
+            .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -37,8 +37,8 @@ internal fun YaniRatingLabel(rating: Double, voteCount: String? = null) {
             contentDescription = null,
             tint = color,
             modifier = Modifier
-                .height(22.dp)
-                .width(22.dp),
+                .height(19.dp)
+                .width(19.dp),
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(

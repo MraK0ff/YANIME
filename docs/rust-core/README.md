@@ -11,6 +11,7 @@ The repository contains an initial platform-independent Rust crate at the reposi
 - AniStar catalog-page parsing: anime-category filtering, title/alternative-title extraction, supported mirror allowlist, HTTPS-only links, and detail-page ID/year extraction.
 - AniStar playlist parsing: episode numbering, quality extraction, HLS preference across files/files_as, primary-file fallback, and skipping entries without streams.
 - Schedule last-aired rule ported from HomeScheduleUtils, including the stale next-date fallback and rejection of future/zero dates.
+- UniFFI boundary exports for core version, AniStar catalog/detail/playlist JSON parsing, and schedule last-aired calculation.
 - Unit tests, including the real upstream AniStar playlist fixture.
 
 ## Architecture boundary
@@ -26,8 +27,7 @@ switched to it yet. The current Kotlin implementations remain authoritative and 
 AniStar HTTP fetching, DI, stream resolution, torrent integration, Room persistence, and
 the schedule repositories still run through existing Kotlin modules.
 
-The next integration milestone is a stable UniFFI API plus generated Kotlin bindings and
-an Android adapter. Do not remove the Kotlin implementations until parity tests run against
+A first UniFFI API is now exposed from Rust. It deliberately uses JSON strings at the FFI boundary so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. Do not remove the Kotlin implementations until parity tests run against
 the same fixtures and the adapter is exercised by the app.
 
 ## Local checks

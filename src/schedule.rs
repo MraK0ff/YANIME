@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 /// An observed video publication from the YummyAnime feed.
 /// The timestamp is not necessarily the original broadcast premiere.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EpisodeReleaseObservation {
     pub anime_id: i32,
     pub episode_number: i32,

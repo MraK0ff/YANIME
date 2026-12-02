@@ -127,7 +127,7 @@ fun MobilePosterCard(
                         scale = ratingBadgeScale,
                         modifier = Modifier
                             .align(Alignment.TopEnd),
-                        shape = RoundedCornerShape(topEnd = 12.dp, bottomStart = 5.dp),
+                        shape = RoundedCornerShape(topEnd = 12.dp, bottomStart = 12.dp),
                     )
                 }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }

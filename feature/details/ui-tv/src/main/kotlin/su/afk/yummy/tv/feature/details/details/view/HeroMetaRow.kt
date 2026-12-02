@@ -37,10 +37,9 @@ internal fun HeroMetaRow(details: AnimeDetails) {
         if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
         else details.year?.let { add(it.toString()) }
         details.type?.takeIf { it.isNotBlank() }?.lowercase(Locale.getDefault())?.let(::add)
-        status?.lowercase(Locale.getDefault())?.let(::add)
     }.joinToString(" · ")
     val viewsLabel = details.views?.takeIf { it > 0 }?.formatViews()
-    if (metadata.isBlank() && viewsLabel == null) return
+    if (metadata.isBlank() && status == null && viewsLabel == null) return
 
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -51,13 +50,24 @@ internal fun HeroMetaRow(details: AnimeDetails) {
                 text = metadata,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = if (status != null && !status.isReleasedAnimeStatus()) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.RoundedCornerShape(50))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
+        status?.let { value ->
+            Text(
+                text = value.lowercase(Locale.getDefault()),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .background(
+                        if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    )
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }

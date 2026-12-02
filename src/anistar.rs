@@ -57,7 +57,7 @@ fn entry_start() -> &'static Regex {
 }
 fn files_pattern() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    regex_cell(&R, r"(?s)(?<![A-Za-z_])files:\s*\[(.*?)]")
+    regex_cell(&R, r"(?s)(?:^|[^A-Za-z_])files:\s*\[(.*?)]")
 }
 fn files_as_pattern() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();

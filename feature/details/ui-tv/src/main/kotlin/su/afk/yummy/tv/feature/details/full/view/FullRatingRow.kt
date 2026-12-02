@@ -40,7 +40,7 @@ internal fun FullRatingRow(details: AnimeDetails) {
             )
         }
     }
-    if (details.rating.average == null && ratings.isEmpty()) return
+    if (details.rating.average == null && ratings.isEmpty() && details.ageRating.isNullOrBlank()) return
 
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(18.dp),

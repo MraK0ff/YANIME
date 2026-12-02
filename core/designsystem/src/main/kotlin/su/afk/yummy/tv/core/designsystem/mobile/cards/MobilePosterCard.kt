@@ -111,10 +111,9 @@ fun MobilePosterCard(
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(YummySpacing.Small * ratingBadgeScale)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(6.dp * ratingBadgeScale),
+                                RoundedCornerShape(topStart = 12.dp, bottomEnd = 5.dp),
                             )
                             .padding(
                                 horizontal = YummySpacing.Small * ratingBadgeScale,
@@ -127,8 +126,8 @@ fun MobilePosterCard(
                         rating = value,
                         scale = ratingBadgeScale,
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp * ratingBadgeScale),
+                            .align(Alignment.TopEnd),
+                        shape = RoundedCornerShape(topEnd = 12.dp, bottomStart = 5.dp),
                     )
                 }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }

@@ -51,6 +51,7 @@ import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredCount
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatNextEpisodeRelease
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
 
 @Composable
@@ -186,6 +187,11 @@ internal fun DetailsMobileHero(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onPosterClick),
             )
+            DetailsRatingRow(
+                details = details,
+                ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel(),
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -200,20 +206,13 @@ internal fun DetailsMobileHero(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
-                details.ageRating?.takeIf { it.isNotBlank() }?.let { age ->
-                    DetailsChip(
-                        label = age,
-                        textColor = MaterialTheme.colorScheme.onPrimary,
-                        backgroundColor = MaterialTheme.colorScheme.primary,
-                    )
-                }
             }
             val otherTitles = details.otherTitles
                 .filter { it.isNotBlank() && !it.trim().equals(details.title.trim(), ignoreCase = true) }
                 .distinctBy { it.trim().lowercase() }
             val groupedTitles = otherTitles.groupTitlesByScript()
-            val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
-                ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
+            val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.Romaji }?.second?.firstOrNull()
+                ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
             originalTitle?.let { title ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -224,7 +223,7 @@ internal fun DetailsMobileHero(
                         text = title,
                         modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -236,15 +235,11 @@ internal fun DetailsMobileHero(
                         Icon(
                             imageVector = Icons.Filled.ChevronRight,
                             contentDescription = stringResource(DetailsR.string.details_full_details),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
-            DetailsRatingRow(
-                details = details,
-                modifier = Modifier.padding(top = 6.dp),
-            )
             val episodeMeta = buildList {
                 details.episodes?.formatAiredCount(details.status)?.let(::add)
                 averageEpisodeDurationMinutes?.let { minutes ->

@@ -93,7 +93,10 @@ jobs:
           Terminal=false
           EOF
 
-          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p5sAAAAASUVORK5CYII=' | base64 -d > "$app_dir/yanime.png"
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/MraK0ff/YANIME/feature/desktop-windows-linux/app/src/main/ic_launcher-playstore.png \
+            --output "$app_dir/yanime.png"
+          file "$app_dir/yanime.png" | grep -q PNG
 
           curl --fail --location --retry 3 \
             https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \

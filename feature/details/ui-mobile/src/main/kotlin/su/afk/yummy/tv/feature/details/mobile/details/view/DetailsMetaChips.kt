@@ -32,9 +32,8 @@ internal fun DetailsMetaChips(details: AnimeDetails) {
         if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
         else details.year?.let { add(it.toString()) }
         details.type?.takeIf { it.isNotBlank() }?.lowercase(Locale.getDefault())?.let(::add)
-        status?.lowercase(Locale.getDefault())?.let(::add)
     }.joinToString(" · ")
-    if (metadata.isBlank() && details.views == null) return
+    if (metadata.isBlank() && status == null && details.views == null) return
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
@@ -42,13 +41,13 @@ internal fun DetailsMetaChips(details: AnimeDetails) {
         verticalArrangement = Arrangement.spacedBy(YummySpacing.Small),
     ) {
         if (metadata.isNotBlank()) {
+            DetailsChip(label = metadata)
+        }
+        status?.let { value ->
             DetailsChip(
-                label = metadata,
-                textColor = if (status != null && !status.isReleasedAnimeStatus()) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    null
-                },
+                label = value.lowercase(Locale.getDefault()),
+                textColor = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary else null,
+                backgroundColor = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else null,
             )
         }
         details.views?.takeIf { it > 0 }?.let { views ->

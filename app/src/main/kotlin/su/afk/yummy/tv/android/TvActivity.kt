@@ -32,6 +32,10 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class TvActivity : ComponentActivity() {
 
+    private val tvKeyActivationDispatcher by lazy(LazyThreadSafetyMode.NONE) {
+        AndroidTvKeyActivationDispatcher()
+    }
+
     @Inject
     lateinit var mainGraph: TvMainGraph
 
@@ -66,7 +70,10 @@ class TvActivity : ComponentActivity() {
         setContent {
             // теги Compose видны UiAutomator как resource-id — на них опираются сценарии
             // baseline profile и бенчмарки (модуль :baselineprofile)
-            CompositionLocalProvider(LocalStaticBaseUrl provides siteApiConfig.staticBaseUrl) {
+            CompositionLocalProvider(
+                LocalStaticBaseUrl provides siteApiConfig.staticBaseUrl,
+                LocalTvKeyActivationDispatcher provides tvKeyActivationDispatcher,
+            ) {
                 Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
                     mainGraph.MainGraph()
                 }
@@ -75,6 +82,24 @@ class TvActivity : ComponentActivity() {
 
         tvIntegration.start()
         handleIncomingIntent(intent)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        tvKeyActivationDispatcher.dispatch(event) || super.dispatchKeyEvent(event)
+
+    override fun onPause() {
+        tvKeyActivationDispatcher.cancel()
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) tvKeyActivationDispatcher.cancel()
+    }
+
+    override fun onDestroy() {
+        tvKeyActivationDispatcher.cancel()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

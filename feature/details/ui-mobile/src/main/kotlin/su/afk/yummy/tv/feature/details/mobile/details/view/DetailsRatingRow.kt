@@ -92,7 +92,7 @@ internal fun DetailsRatingRow(
             )
         }
     }
-    if (average == null && externalLabels.isEmpty() && ratingCount == null) return
+    if (average == null && externalLabels.isEmpty() && ratingCount == null && ageRating == null) return
 
     var showExternalRatings by remember(externalLabels) { mutableStateOf(false) }
 
@@ -100,26 +100,31 @@ internal fun DetailsRatingRow(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (average != null || ratingCount != null) {
-            DetailsAverageRating(
-                rating = average,
-                expandable = externalLabels.isNotEmpty(),
-                ratingCountLabel = ratingCount
-                    ?.let { stringResource(R.string.details_rating_votes_short, it.formatViews()) },
-                onClick = { showExternalRatings = !showExternalRatings },
-            )
-        }
-        ageRating?.let { age ->
-            Text(
-                text = age,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                maxLines = 1,
-            )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (average != null || ratingCount != null) {
+                DetailsAverageRating(
+                    rating = average,
+                    expandable = externalLabels.isNotEmpty(),
+                    ratingCountLabel = ratingCount
+                        ?.let { stringResource(R.string.details_rating_votes_short, it.formatViews()) },
+                    onClick = { showExternalRatings = !showExternalRatings },
+                )
+            }
+            ageRating?.let { age ->
+                Text(
+                    text = age,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    maxLines = 1,
+                )
+            }
         }
         // Отступ над чипами живёт внутри анимируемого контента: spacedBy у Column добавлял его
         // скачком в начале раскрытия и убирал скачком в конце сворачивания.

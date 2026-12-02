@@ -41,3 +41,35 @@ pub fn schedule_last_aired_seconds(
         now_seconds,
     ).unwrap_or(0)
 }
+
+#[wasm_bindgen]
+pub fn sync_export_snapshot_json(progress_json: String) -> String {
+    let result = serde_json::from_str::<Vec<crate::WatchProgress>>(&progress_json)
+        .map_err(|error| error.to_string())
+        .and_then(|entries| crate::sync::export_snapshot(&entries).map_err(|error| error.to_string()));
+    match result {
+        Ok(snapshot) => serde_json::json!({"ok": true, "snapshot": snapshot}).to_string(),
+        Err(error) => serde_json::json!({"ok": false, "error": error}).to_string(),
+    }
+}
+
+#[wasm_bindgen]
+pub fn sync_import_snapshot_json(snapshot_json: String) -> String {
+    match crate::sync::import_snapshot(&snapshot_json) {
+        Ok(snapshot) => serde_json::json!({"ok": true, "snapshot": snapshot}).to_string(),
+        Err(error) => serde_json::json!({"ok": false, "error": error.to_string()}).to_string(),
+    }
+}
+
+#[wasm_bindgen]
+pub fn sync_merge_snapshots_json(left_json: String, right_json: String) -> String {
+    let result = crate::sync::import_snapshot(&left_json)
+        .and_then(|left| {
+            crate::sync::import_snapshot(&right_json)
+                .and_then(|right| crate::sync::merge_snapshots(&left, &right))
+        });
+    match result {
+        Ok(snapshot) => serde_json::json!({"ok": true, "snapshot": snapshot}).to_string(),
+        Err(error) => serde_json::json!({"ok": false, "error": error.to_string()}).to_string(),
+    }
+}

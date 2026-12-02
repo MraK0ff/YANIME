@@ -1,3 +1,6 @@
+pub mod anistar;
+pub mod schedule;
+
 //! Platform-independent domain primitives for YANIME.
 //!
 //! This crate deliberately contains no Android, UI, HTTP-client, database, or

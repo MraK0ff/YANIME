@@ -121,10 +121,13 @@ internal class DesktopCatalogApi : AutoCloseable {
 
     override fun close() = client.close()
 
-    private fun normalizePosterUrl(raw: String): String =
-        when {
-            raw.startsWith("//") -> "https:$raw"
-            raw.startsWith("http://", ignoreCase = true) -> "https://" + raw.removePrefix("http://")
-            else -> raw
+    private fun normalizePosterUrl(raw: String): String? {
+        val value = raw.trim()
+        return when {
+            value.startsWith("//") -> "https:$value"
+            value.startsWith("https://", ignoreCase = true) -> value
+            value.startsWith("http://", ignoreCase = true) -> "https://" + value.substringAfter("://")
+            else -> null
         }
+    }
 }

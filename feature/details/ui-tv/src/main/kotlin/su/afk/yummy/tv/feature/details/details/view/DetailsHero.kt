@@ -279,14 +279,6 @@ internal fun DetailsHero(
                                 modifier = Modifier.alignByBaseline(),
                             )
                         }
-                        details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()?.let { age ->
-                            androidx.compose.material3.Text(
-                                text = age,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
                     }
 
                     val otherTitles = details.otherTitles

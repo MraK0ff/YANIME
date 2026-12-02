@@ -230,7 +230,7 @@
     <string name="details_season_summer">Summer</string>
     <string name="details_season_autumn">Fall</string>
     
-    <string name="details_rating_votes_short">%1$s user ratings</string>
+    <string name="details_rating_votes_short">%1$s ratings</string>
                         <string name="details_collections_title">Collections with this title</string>
     <string name="details_collections_empty">No collections found</string>
     <string name="details_viewing_order_title">Viewing order</string>
@@ -280,8 +280,11 @@
     <string name="details_original_title">Original title: %1$s</string>
     <string name="details_mobile_other_titles">Alternative titles</string>
     <string name="details_mobile_titles_russian">Russian</string>
-    <string name="details_mobile_titles_english">Original title (Latin script)</string>
-    <string name="details_mobile_titles_japanese">Japanese writing</string>
-    <string name="details_mobile_titles_alternative">Alternative titles</string>
+    <string name="details_mobile_titles_ukrainian">Ukrainian</string>
+    <string name="details_mobile_titles_english">English</string>
+    <string name="details_mobile_titles_romaji">Romaji</string>
+    <string name="details_mobile_titles_japanese">Japanese</string>
+    <string name="details_mobile_titles_latin">Latin script</string>
+    <string name="details_mobile_titles_alternative">Other</string>
     <string name="details_episode_average_duration">%1$d min/ep</string>
 </resources>

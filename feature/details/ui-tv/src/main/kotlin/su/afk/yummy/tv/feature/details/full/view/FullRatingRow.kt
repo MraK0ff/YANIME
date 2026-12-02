@@ -1,10 +1,14 @@
 package su.afk.yummy.tv.feature.details.full.view
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -18,7 +22,6 @@ import su.afk.yummy.tv.feature.details.utils.formatViews
 internal fun FullRatingRow(details: AnimeDetails) {
     val ratings = buildList {
         details.views?.let { add(stringResource(R.string.details_full_views, it.formatViews())) }
-        details.rating.counters?.let { add(stringResource(R.string.details_full_rating_votes, it.toGroupedCount())) }
         details.rating.myAnimeList?.let {
             add(
                 stringResource(
@@ -45,6 +48,24 @@ internal fun FullRatingRow(details: AnimeDetails) {
     ) {
         details.rating.average?.let { rating ->
             FullYaniRatingLabel(rating)
+        }
+        details.rating.counters?.let { votes ->
+            Text(
+                text = stringResource(R.string.details_full_rating_votes, votes.toGroupedCount()),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.70f),
+            )
+        }
+        details.ageRating?.let { age ->
+            Text(
+                text = age,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f), RoundedCornerShape(5.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            )
         }
         ratings.forEach { rating ->
             Text(

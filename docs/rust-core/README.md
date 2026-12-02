@@ -8,11 +8,13 @@ The repository contains an initial platform-independent Rust crate at the reposi
 - UTC release timestamps and watch progress keyed by anime+dubbing.
 - Deterministic detection of genuinely new episode identities.
 - Deterministic last-write-wins merge for portable watch-progress snapshots.
+- Versioned offline sync snapshots with validation, normalization, import/export, and conflict resolution; no server is required for file-based transfer.
 - Versioned offline sync snapshots with validation, normalization, import/export, and deterministic conflict resolution; no server is required for file-based transfer.
 - AniStar catalog-page parsing: anime-category filtering, title/alternative-title extraction, supported mirror allowlist, HTTPS-only links, and detail-page ID/year extraction.
 - AniStar playlist parsing: episode numbering, quality extraction, HLS preference across files/files_as, primary-file fallback, and skipping entries without streams.
 - Schedule last-aired rule ported from HomeScheduleUtils, including the stale next-date fallback and rejection of future/zero dates.
-- UniFFI boundary exports for core version, AniStar catalog/detail/playlist JSON parsing, and schedule last-aired calculation.
+- UniFFI boundary exports for core version, AniStar parsing, schedule calculations, and sync snapshot import/export/merge.
+- WASM exports for the same pure parsing, schedule, and sync operations.
 - Unit tests, including the real upstream AniStar playlist fixture.
 
 ## Architecture boundary
@@ -28,7 +30,7 @@ switched to it yet. The current Kotlin implementations remain authoritative and 
 AniStar HTTP fetching, DI, stream resolution, torrent integration, Room persistence, and
 the schedule repositories still run through existing Kotlin modules.
 
-UniFFI and WASM expose the same sync snapshot import/export/merge operations as JSON envelopes, in addition to AniStar and schedule APIs. A first UniFFI API is now exposed from Rust. It deliberately uses JSON strings at the FFI boundary so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
+UniFFI and WASM expose the same sync snapshot import/export/merge operations as JSON envelopes, in addition to AniStar and schedule APIs. A first UniFFI API is now exposed from Rust. It deliberately uses JSON at the FFI boundary with camelCase field names so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
 the same fixtures and the adapter is exercised by the app.
 
 ## Local checks
@@ -44,5 +46,4 @@ rustup target add wasm32-unknown-unknown
 cargo check --target wasm32-unknown-unknown
 ```
 
-The crate is configured as both `rlib` and `cdylib` to keep future FFI options open;
-this alone does not claim UniFFI/JNI/WASM integration.
+The crate is configured as `rlib` and `cdylib`. UniFFI/WASM entrypoints exist, but generated Kotlin bindings, Android native packaging, and a browser bundle are not yet delivered.

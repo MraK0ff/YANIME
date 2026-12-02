@@ -8,6 +8,7 @@ The repository contains an initial platform-independent Rust crate at the reposi
 - UTC release timestamps and watch progress keyed by anime+dubbing.
 - Deterministic detection of genuinely new episode identities.
 - Deterministic last-write-wins merge for portable watch-progress snapshots.
+- Versioned offline sync snapshots with validation, normalization, import/export, and deterministic conflict resolution; no server is required for file-based transfer.
 - AniStar catalog-page parsing: anime-category filtering, title/alternative-title extraction, supported mirror allowlist, HTTPS-only links, and detail-page ID/year extraction.
 - AniStar playlist parsing: episode numbering, quality extraction, HLS preference across files/files_as, primary-file fallback, and skipping entries without streams.
 - Schedule last-aired rule ported from HomeScheduleUtils, including the stale next-date fallback and rejection of future/zero dates.
@@ -27,7 +28,7 @@ switched to it yet. The current Kotlin implementations remain authoritative and 
 AniStar HTTP fetching, DI, stream resolution, torrent integration, Room persistence, and
 the schedule repositories still run through existing Kotlin modules.
 
-A first UniFFI API is now exposed from Rust. It deliberately uses JSON strings at the FFI boundary so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
+UniFFI and WASM expose the same sync snapshot import/export/merge operations as JSON envelopes, in addition to AniStar and schedule APIs. A first UniFFI API is now exposed from Rust. It deliberately uses JSON strings at the FFI boundary so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
 the same fixtures and the adapter is exercised by the app.
 
 ## Local checks

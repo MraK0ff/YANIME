@@ -147,7 +147,7 @@ internal fun HomeFeedCard(
                         scale = currentTvPosterBadgeScale(),
                         modifier = Modifier
                             .align(Alignment.TopEnd),
-                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 5.dp),
+                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 16.dp),
                     )
                 }
 

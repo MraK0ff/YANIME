@@ -100,13 +100,15 @@ internal fun DetailsRatingRow(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        DetailsAverageRating(
-            rating = average,
-            expandable = externalLabels.isNotEmpty(),
-            ratingCountLabel = ratingCount
-                ?.let { stringResource(R.string.details_rating_votes_short, it.formatViews()) },
-            onClick = { showExternalRatings = !showExternalRatings },
-        )
+        if (average != null || ratingCount != null) {
+            DetailsAverageRating(
+                rating = average,
+                expandable = externalLabels.isNotEmpty(),
+                ratingCountLabel = ratingCount
+                    ?.let { stringResource(R.string.details_rating_votes_short, it.formatViews()) },
+                onClick = { showExternalRatings = !showExternalRatings },
+            )
+        }
         ageRating?.let { age ->
             Text(
                 text = age,

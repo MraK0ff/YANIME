@@ -14,6 +14,12 @@ enum class AnimeTitleCategory(@StringRes val labelRes: Int) {
     Other(R.string.details_mobile_titles_alternative),
 }
 
+private val englishLanguageMarkers = setOf(
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "for",
+    "from", "have", "he", "i", "in", "is", "it", "my", "not", "of", "on",
+    "or", "she", "that", "the", "their", "this", "to", "we", "with", "you",
+)
+
 private val japaneseRomanizationMarkers = setOf(
     "arigatou", "arayuru", "boku", "buki", "daijoubu", "dakara", "dake",
     "dekiru", "desu", "fuyo", "hitotachi", "itsudemo", "kaijo", "kedo",
@@ -45,19 +51,15 @@ fun String.animeTitleCategory(): AnimeTitleCategory {
         if (romanizedCount >= 2 || words.any { it in setOf("tsuihou", "majutsushi", "isekai", "reijou") }) {
             return AnimeTitleCategory.Romaji
         }
-        return if (scripts.all {
-                it == Character.UnicodeScript.LATIN ||
-                    it == Character.UnicodeScript.COMMON ||
-                    it == Character.UnicodeScript.INHERITED
-            }
-        ) AnimeTitleCategory.English else AnimeTitleCategory.Latin
+        val englishMatches = words.count { it in englishLanguageMarkers }
+        return if (englishMatches >= 2) AnimeTitleCategory.English else AnimeTitleCategory.Latin
     }
     return AnimeTitleCategory.Other
 }
 
 /** Groups unique non-empty titles by detected language/script in a stable display order. */
 fun List<String>.groupAnimeTitles(): List<Pair<AnimeTitleCategory, List<String>>> {
-    val grouped = map(String::trim).filter(String::isNotBlank).distinct().groupBy { it.animeTitleCategory() }
+    val grouped = map { it.trim() }.filter { it.isNotBlank() }.distinct().groupBy { it.animeTitleCategory() }
     return AnimeTitleCategory.entries.mapNotNull { category ->
         grouped[category]?.let { category to it }
     }

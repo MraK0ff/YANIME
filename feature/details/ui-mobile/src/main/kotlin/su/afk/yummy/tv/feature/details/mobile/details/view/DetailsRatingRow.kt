@@ -140,18 +140,20 @@ private fun DetailsAverageRating(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Filled.Star,
-            contentDescription = null,
-            tint = color ?: Color(0xFFFF8A00),
-            modifier = Modifier.size(28.dp),
-        )
-        Text(
-            text = rating?.formatRating() ?: stringResource(R.string.details_rating_button),
-            style = MaterialTheme.typography.titleLarge,
-            color = color ?: MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-        )
+        if (rating != null) {
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                tint = color ?: Color(0xFFFF8A00),
+                modifier = Modifier.size(28.dp),
+            )
+            Text(
+                text = rating.formatRating(),
+                style = MaterialTheme.typography.titleLarge,
+                color = color ?: MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
         ageRating?.takeIf { it.isNotBlank() }?.let { label ->
             Text(
                 text = label,

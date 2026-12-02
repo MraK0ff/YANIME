@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,14 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.focus.LocalTvKeyActivationDispatcher
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberAnimationsEnabled
 import su.afk.yummy.tv.core.designsystem.theme.YummyMotion
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
@@ -50,8 +49,26 @@ internal fun TvControlButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     var focused by remember { mutableStateOf(false) }
-    var longPressTriggered by remember { mutableStateOf(false) }
-    var activationRepeatCount by remember { mutableStateOf(0) }
+    val keyDispatcher = LocalTvKeyActivationDispatcher.current
+    val activationOwner = remember { Any() }
+    val currentOnClick = rememberUpdatedState(onClick)
+    val currentOnLongClick = rememberUpdatedState(onLongClick)
+
+    SideEffect {
+        if (focused && onLongClick != null) {
+            keyDispatcher?.setFocusedTarget(
+                owner = activationOwner,
+                onClick = { currentOnClick.value() },
+                onLongClick = { currentOnLongClick.value?.invoke() },
+            )
+        } else {
+            keyDispatcher?.clearFocusedTarget(activationOwner)
+        }
+    }
+
+    DisposableEffect(keyDispatcher, activationOwner) {
+        onDispose { keyDispatcher?.clearFocusedTarget(activationOwner) }
+    }
     val animationsEnabled = rememberAnimationsEnabled()
     val colorAnimationSpec = if (animationsEnabled) tween<Color>(YummyMotion.FastEffectsMillis) else snap()
     val shape = YummyShapeTokens.Control
@@ -81,6 +98,7 @@ internal fun TvControlButton(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
                 focused = it.isFocused
+                if (!it.isFocused) keyDispatcher?.clearFocusedTarget(activationOwner)
                 if (it.isFocused) onFocused()
             }
             .tvPlayerFocusScale(focused)
@@ -88,27 +106,6 @@ internal fun TvControlButton(
             .border(1.dp, borderColor, shape)
             .background(bgColor, shape)
             .autoSkipProgressFill(fillProgress, textColor.copy(alpha = 0.22f), 8.dp)
-            .onPreviewKeyEvent { event ->
-                if (onLongClick == null) return@onPreviewKeyEvent false
-                val activationKey = event.key == Key.DirectionCenter || event.key == Key.Enter
-                if (!activationKey) return@onPreviewKeyEvent false
-                when (event.type) {
-                    KeyEventType.KeyDown -> {
-                        if (++activationRepeatCount >= 2 && !longPressTriggered) {
-                            longPressTriggered = true
-                            onLongClick()
-                            true
-                        } else longPressTriggered
-                    }
-                    KeyEventType.KeyUp -> {
-                        val consumed = longPressTriggered
-                        longPressTriggered = false
-                        activationRepeatCount = 0
-                        consumed
-                    }
-                    else -> false
-                }
-            }
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,

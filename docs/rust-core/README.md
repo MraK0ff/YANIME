@@ -27,7 +27,7 @@ switched to it yet. The current Kotlin implementations remain authoritative and 
 AniStar HTTP fetching, DI, stream resolution, torrent integration, Room persistence, and
 the schedule repositories still run through existing Kotlin modules.
 
-A first UniFFI API is now exposed from Rust. It deliberately uses JSON strings at the FFI boundary so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. Do not remove the Kotlin implementations until parity tests run against
+A first UniFFI API is now exposed from Rust. It deliberately uses JSON strings at the FFI boundary so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
 the same fixtures and the adapter is exercised by the app.
 
 ## Local checks
@@ -39,6 +39,8 @@ cargo fmt --all -- --check
 cargo check --all-targets --all-features
 cargo test --all-targets --all-features
 cargo clippy --all-targets --all-features -- -D warnings
+rustup target add wasm32-unknown-unknown
+cargo check --target wasm32-unknown-unknown
 ```
 
 The crate is configured as both `rlib` and `cdylib` to keep future FFI options open;

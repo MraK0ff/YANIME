@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 import su.afk.yanime.desktop.catalog.DesktopAnime
 import su.afk.yanime.desktop.catalog.DesktopCatalogApi
 import su.afk.yanime.desktop.catalog.DesktopPoster
+import su.afk.yanime.desktop.catalog.DesktopAnimeDetails
+import su.afk.yanime.desktop.catalog.DesktopVideo
 import java.awt.Desktop
 import java.io.File
 import java.net.URI
@@ -59,6 +61,10 @@ private fun CatalogScreen() {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf(emptyList<DesktopAnime>()) }
     var selected by remember { mutableStateOf<DesktopAnime?>(null) }
+    var details by remember { mutableStateOf<DesktopAnimeDetails?>(null) }
+    var videos by remember { mutableStateOf(emptyList<DesktopVideo>()) }
+    var detailsLoading by remember { mutableStateOf(false) }
+    var detailsError by remember { mutableStateOf<String?>(null) }
     var offset by remember { mutableIntStateOf(0) }
     var canLoadMore by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
@@ -80,6 +86,23 @@ private fun CatalogScreen() {
             loading = false
         }
     }
+    fun selectAnime(anime: DesktopAnime) {
+        selected = anime
+        details = null
+        videos = emptyList()
+        detailsError = null
+        detailsLoading = true
+        scope.launch {
+            runCatching { api.getDetails(anime.id) }
+                .onSuccess { details = it }
+                .onFailure { detailsError = it.message ?: "Не удалось загрузить подробности" }
+            runCatching { api.getVideos(anime.id) }
+                .onSuccess { videos = it }
+                .onFailure { if (detailsError == null) detailsError = it.message ?: "Не удалось загрузить серии" }
+            detailsLoading = false
+        }
+    }
+
     LaunchedEffect(Unit) { search(true) }
 
     Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -94,7 +117,7 @@ private fun CatalogScreen() {
                     if (!loading) scope.launch {
                         loading = true
                         runCatching { api.randomAnime() }
-                            .onSuccess { selected = it; if (it == null) error = "Аниме не найдено" }
+                            .onSuccess { anime -> if (anime != null) selectAnime(anime) else error = "Аниме не найдено" }
                             .onFailure { error = it.message ?: "Ошибка запроса" }
                         loading = false
                     }
@@ -114,7 +137,7 @@ private fun CatalogScreen() {
                 ) {
                     items(results, key = { it.id }) { anime ->
                         Card(
-                            onClick = { selected = anime },
+                            onClick = { selectAnime(anime) },
                             colors = CardDefaults.cardColors(
                                 containerColor = if (selected?.id == anime.id) MaterialTheme.colorScheme.secondaryContainer
                                 else MaterialTheme.colorScheme.surfaceContainer,
@@ -148,12 +171,44 @@ private fun CatalogScreen() {
                     DesktopPoster(anime.posterUrl, anime.title, Modifier.fillMaxWidth().aspectRatio(.72f))
                     Text(anime.title, style = MaterialTheme.typography.titleLarge)
                     Text(listOfNotNull(anime.year?.toString(), anime.rating?.let { "★ %.1f".format(it) }).joinToString(" · "))
-                    Text(anime.description.ifBlank { "Описание отсутствует." })
-                    Text("Данные карточки получены из каталога. Просмотр серий пока не подключён в Desktop.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(onClick = {
-                        runCatching { if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI("https://yani.tv/anime/${anime.id}")) }
-                    }) { Text("Открыть на сайте") }
-                    TextButton(onClick = { selected = null }) { Text("Закрыть") }
+                    if (detailsLoading) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CircularProgressIndicator(Modifier.size(18.dp))
+                            Text("Загрузка подробностей…")
+                        }
+                    }
+                    detailsError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    details?.let { info ->
+                        Text(listOfNotNull(info.type, info.status, info.ageRating).joinToString(" · "), style = MaterialTheme.typography.labelMedium)
+                        info.episodeCount?.let { Text("Эпизодов: $it") }
+                        if (info.genres.isNotEmpty()) Text("Жанры: ${info.genres.joinToString(", ")}")
+                        Text(info.description.ifBlank { "Описание отсутствует." })
+                    } ?: Text(anime.description.ifBlank { "Описание отсутствует." })
+                    if (videos.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text("Серии и источники", style = MaterialTheme.typography.titleMedium)
+                        videos.forEach { video ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    listOfNotNull(video.number.takeIf(String::isNotBlank)?.let { "Серия $it" }, video.dubbing.takeIf(String::isNotBlank), video.player.takeIf(String::isNotBlank))
+                                        .joinToString(" · ").ifBlank { "Видео ${video.id}" },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            val uri = URI(video.iframeUrl)
+                                            if (uri.scheme in setOf("https", "http") && Desktop.isDesktopSupported()) Desktop.getDesktop().browse(uri)
+                                        }
+                                    },
+                                    enabled = video.iframeUrl.startsWith("https://") || video.iframeUrl.startsWith("http://"),
+                                ) { Text("Открыть источник") }
+                            }
+                        }
+                    } else if (!detailsLoading) {
+                        Text("Список видео для этой записи не предоставлен API.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = { selected = null; details = null; videos = emptyList() }) { Text("Закрыть") }
                 }
             }
         }

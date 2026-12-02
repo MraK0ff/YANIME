@@ -1,0 +1,18 @@
+[package]
+name = "yanime-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Platform-independent domain primitives for YANIME"
+license = "CC-BY-NC-4.0"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"

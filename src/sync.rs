@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn import_rejects_unknown_schema_versions() {
-        let json = r#"{"schema_version":99,"watch_progress":[]}"#;
+        let json = r#"{"schemaVersion":99,"watchProgress":[]}"#;
         assert!(matches!(import_snapshot(json), Err(SyncError::UnsupportedVersion(99))));
     }
 

@@ -293,6 +293,21 @@ mod tests {
     }
 
     #[test]
+    fn catalog_supports_astar_mirrors_and_news_header_fallback() {
+        let html = r#"<div id="dle-content">
+            <div class="news_header"><a href="/7558-dvoryanstvo-noblesse.html">Noblesse / Дворянство</a></div>
+            <p>Категория: <a>Аниме</a></p>
+            <div class="news_header"><a href="/7559-site-news.html">Site news</a></div>
+            <p>Категория: <a>Новости сайта</a></p>
+        </div>"#;
+        let parsed = parse_search_page(html, "https://v1.astar.pw");
+        assert_eq!(parsed.len(), 1);
+        assert_eq!(parsed[0].url, "https://v1.astar.pw/7558-dvoryanstvo-noblesse.html");
+        assert_eq!(parsed[0].title, "Noblesse");
+        assert_eq!(parsed[0].alternative_title.as_deref(), Some("Дворянство"));
+    }
+
+    #[test]
     fn catalog_rejects_untrusted_hosts() {
         let html = r#"<div class="short"><p>Категория: <a>Аниме</a></p>
             <div class="news_header"><a href="https://evil.example/123-test.html">X</a></div></div>"#;

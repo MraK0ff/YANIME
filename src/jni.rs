@@ -23,8 +23,7 @@ pub extern "system" fn Java_su_afk_yummy_tv_core_rust_RustCoreNative_nativeSched
         aired_episodes: (aired_episodes >= 0).then_some(aired_episodes),
     };
 
-    crate::schedule::last_aired_seconds(schedule, now_seconds).unwrap_or(jlong::MIN)
-        as jlong
+    crate::schedule::last_aired_seconds(schedule, now_seconds).unwrap_or(jlong::MIN) as jlong
 }
 
 #[cfg(test)]

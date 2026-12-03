@@ -9,9 +9,14 @@ plugins {
 val baseApplicationId = providers.gradleProperty("yanime.applicationId").get()
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
 val appVersionCode = providers.gradleProperty("yummytv.versionCode").get().toInt()
+val rustNativeEnabled = providers.gradleProperty("yanime.rust.build").orNull == "true"
 
 android {
     namespace = "su.afk.yummy.tv"
+
+    sourceSets.getByName("main").jniLibs.srcDir(
+        project(":core:rust").layout.buildDirectory.dir("jniLibs"),
+    )
 
     defaultConfig {
         applicationId = baseApplicationId
@@ -84,6 +89,12 @@ androidComponents {
         }
         tasks.matching { it.name == "assemble$capitalized" || it.name == "bundle$capitalized" }
             .configureEach { finalizedBy(saveMapping) }
+    }
+}
+
+if (rustNativeEnabled) {
+    tasks.named("preBuild").configure {
+        dependsOn(":core:rust:buildRustAndroid")
     }
 }
 

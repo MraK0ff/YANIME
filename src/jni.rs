@@ -46,7 +46,7 @@ mod tests {
 
     #[test]
     fn jni_sentinels_preserve_nullable_schedule_fields() {
-        let optional_timestamp = |value: jlong| (value != jlong::MIN).then_some(value as i64);
+        let optional_timestamp = |value: jlong| (value != jlong::MIN).then_some(value);
         assert_eq!(optional_timestamp(jlong::MIN), None);
         assert_eq!(optional_timestamp(42), Some(42));
     }

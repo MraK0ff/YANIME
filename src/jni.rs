@@ -7,10 +7,7 @@ use jni::JNIEnv;
 use jni::objects::JClass;
 use jni::sys::{jint, jlong};
 
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_su_afk_yummy_tv_core_rust_RustCoreNative_nativeScheduleLastAiredSeconds(
-    _env: JNIEnv,
-    _class: JClass,
+pub fn schedule_last_aired_seconds_from_jni(
     previous_date_epoch_seconds: jlong,
     next_date_epoch_seconds: jlong,
     aired_episodes: jint,
@@ -23,7 +20,24 @@ pub extern "system" fn Java_su_afk_yummy_tv_core_rust_RustCoreNative_nativeSched
         aired_episodes: (aired_episodes >= 0).then_some(aired_episodes),
     };
 
-    crate::schedule::last_aired_seconds(schedule, now_seconds).unwrap_or(jlong::MIN) as jlong
+    crate::schedule::last_aired_seconds(schedule, now_seconds).unwrap_or(jlong::MIN)
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_su_afk_yummy_tv_core_rust_RustCoreNative_nativeScheduleLastAiredSeconds(
+    _env: JNIEnv,
+    _class: JClass,
+    previous_date_epoch_seconds: jlong,
+    next_date_epoch_seconds: jlong,
+    aired_episodes: jint,
+    now_seconds: jlong,
+) -> jlong {
+    schedule_last_aired_seconds_from_jni(
+        previous_date_epoch_seconds,
+        next_date_epoch_seconds,
+        aired_episodes,
+        now_seconds,
+    )
 }
 
 #[cfg(test)]

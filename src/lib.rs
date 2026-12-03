@@ -27,6 +27,7 @@ pub type DubbingId = String;
 /// A canonical episode identity. Dubbing and video-source variants are
 /// intentionally excluded: they must not create duplicate episode cards.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EpisodeKey {
     pub anime_id: AnimeId,
     pub episode_number: u32,
@@ -57,6 +58,7 @@ pub struct EpisodeRelease {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WatchProgress {
     pub anime_id: AnimeId,
     pub dubbing_id: DubbingId,
@@ -87,6 +89,7 @@ impl WatchProgress {
 /// One stable record per anime+dubbing. Episode identity remains independent
 /// of dubbing so a newly published alternate voice track is not a new episode.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AnimeDubbingState {
     pub anime_id: AnimeId,
     pub dubbing_id: DubbingId,

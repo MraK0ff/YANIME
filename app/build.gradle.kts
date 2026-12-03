@@ -15,7 +15,7 @@ android {
     namespace = "su.afk.yummy.tv"
 
     sourceSets.getByName("main").jniLibs.srcDir(
-        project(":core:rust").layout.buildDirectory.dir("jniLibs"),
+        project(":core:rust").layout.buildDirectory.dir("jniLibs").get().asFile,
     )
 
     defaultConfig {

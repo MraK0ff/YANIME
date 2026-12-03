@@ -9,6 +9,10 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'src/**'
+      - 'core/rust/**'
+      - 'feature/home/domain/**'
+      - 'app/build.gradle.kts'
+      - 'settings.gradle.kts'
       - '.github/workflows/rust-core.yml'
   pull_request:
     paths:
@@ -31,7 +35,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-          targets: wasm32-unknown-unknown
+          targets: wasm32-unknown-unknown,aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: Swatinem/rust-cache@v2
       - name: Format Rust sources
         run: cargo fmt --all
@@ -49,5 +53,8 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo check --all-targets --all-features
       - run: cargo check --target wasm32-unknown-unknown
+      - run: cargo check --target aarch64-linux-android
+      - run: cargo check --target armv7-linux-androideabi
+      - run: cargo check --target x86_64-linux-android
       - run: cargo test --all-targets --all-features
       - run: cargo clippy --all-targets --all-features -- -D warnings

@@ -26,11 +26,11 @@ media playback, storage drivers, and transport.
 ## Migration status
 
 This is a real Rust implementation of pure domain/parser logic, but the application has not
-switched to it yet. The current Kotlin implementations remain authoritative and unchanged.
+switched to it yet. The existing Kotlin schedule implementation remains the fallback and parity reference. When the Android native library is packaged, `HomeScheduleUtils.lastAiredSeconds` delegates this calculation to Rust.
 AniStar HTTP fetching, DI, stream resolution, torrent integration, Room persistence, and
 the schedule repositories still run through existing Kotlin modules.
 
-UniFFI and WASM expose the same sync snapshot import/export/merge operations as JSON envelopes, in addition to AniStar and schedule APIs. A first UniFFI API is now exposed from Rust. It deliberately uses JSON at the FFI boundary with camelCase field names so Kotlin does not depend on internal Rust data structures. Generated Kotlin bindings, native Android ABI packaging, Gradle integration, and runtime switching are still pending. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
+UniFFI and WASM expose the same sync snapshot import/export/merge operations as JSON envelopes, in addition to AniStar and schedule APIs. A first UniFFI API is now exposed from Rust. It deliberately uses JSON at the FFI boundary with camelCase field names so Kotlin does not depend on internal Rust data structures. The `:core:rust` Kotlin/JVM bridge and opt-in Gradle packaging task are now present. Native Android libraries are built with `cargo-ndk` for arm64-v8a, armeabi-v7a, and x86_64 when `-Pyanime.rust.build=true` is supplied. The default build remains Kotlin-only and falls back safely when the `.so` is absent. The native packaging path still needs an end-to-end NDK/APK build before it can be considered production-ready. WASM entrypoints are implemented and CI checks the wasm32 target, but a packaged browser bundle and JS/TS integration are not yet included. Do not remove the Kotlin implementations until parity tests run against
 the same fixtures and the adapter is exercised by the app.
 
 ## Local checks
@@ -44,6 +44,9 @@ cargo test --all-targets --all-features
 cargo clippy --all-targets --all-features -- -D warnings
 rustup target add wasm32-unknown-unknown
 cargo check --target wasm32-unknown-unknown
+cargo check --target aarch64-linux-android
+cargo check --target armv7-linux-androideabi
+cargo check --target x86_64-linux-android
 ```
 
-The crate is configured as `rlib` and `cdylib`. UniFFI/WASM entrypoints exist, but generated Kotlin bindings, Android native packaging, and a browser bundle are not yet delivered.
+The crate is configured as `rlib` and `cdylib`. UniFFI, JNI, and WASM entrypoints exist. Android Gradle packaging is opt-in; a browser bundle is not yet delivered.

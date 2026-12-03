@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.domain.home.utils
 
+import su.afk.yummy.tv.core.rust.RustCore
 import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleItem
 
 /**
@@ -15,6 +16,15 @@ import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleItem
  * то есть [AnimeScheduleItem.airedEpisodes] не `null`.
  */
 fun AnimeScheduleItem.lastAiredSeconds(nowSeconds: Long): Long? {
+    if (RustCore.isNativeAvailable) {
+        return RustCore.lastAiredSeconds(
+            previousDateEpochSeconds = previousDateEpochSeconds,
+            nextDateEpochSeconds = nextDateEpochSeconds,
+            airedEpisodes = airedEpisodes,
+            nowSeconds = nowSeconds,
+        )
+    }
+
     if (airedEpisodes == null) return null
     return listOfNotNull(previousDateEpochSeconds, nextDateEpochSeconds)
         .filter { it in 1..nowSeconds }

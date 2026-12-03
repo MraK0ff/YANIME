@@ -206,6 +206,23 @@ mod tests {
     }
 
     #[test]
+    fn public_json_models_use_kotlin_friendly_camel_case() {
+        let progress = WatchProgress {
+            anime_id: "anime".into(),
+            dubbing_id: "dub".into(),
+            episode_number: 1,
+            position_ms: 10,
+            duration_ms: Some(100),
+            updated_at: time(1),
+        };
+        let json = serde_json::to_value(progress).unwrap();
+        assert_eq!(json["animeId"], "anime");
+        assert_eq!(json["dubbingId"], "dub");
+        assert_eq!(json["episodeNumber"], 1);
+        assert!(json.get("anime_id").is_none());
+    }
+
+    #[test]
     fn progress_validation_rejects_position_beyond_duration() {
         let progress = WatchProgress {
             anime_id: "anime".into(), dubbing_id: "dub".into(), episode_number: 1,

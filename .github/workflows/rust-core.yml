@@ -1,0 +1,60 @@
+name: Rust Core
+
+permissions:
+  contents: write
+
+on:
+  push:
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'src/**'
+      - 'core/rust/**'
+      - 'feature/home/domain/**'
+      - 'app/build.gradle.kts'
+      - 'settings.gradle.kts'
+      - '.github/workflows/rust-core.yml'
+  pull_request:
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'src/**'
+      - '.github/workflows/rust-core.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: rust-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check Rust Core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown,aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - name: Format Rust sources
+        run: cargo fmt --all
+      - name: Commit formatting on branch pushes
+        if: github.event_name == 'push'
+        run: |
+          if git diff --quiet -- '*.rs'; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.rs'
+          git commit -m "[INTERNAL] rustfmt [skip ci]"
+          git push
+      - run: cargo fmt --all -- --check
+      - run: cargo check --all-targets --all-features
+      - run: cargo check --target wasm32-unknown-unknown
+      - run: cargo check --target aarch64-linux-android
+      - run: cargo check --target armv7-linux-androideabi
+      - run: cargo check --target x86_64-linux-android
+      - run: cargo test --all-targets --all-features
+      - run: cargo clippy --all-targets --all-features -- -D warnings

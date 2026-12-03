@@ -54,6 +54,7 @@ include(":core:testing")
 include(":core:error")
 include(":core:error:api")
 include(":core:mvi")
+include(":core:rust")
 
 include(":feature:main:api")
 include(":feature:main:presentation")

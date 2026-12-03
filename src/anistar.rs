@@ -15,7 +15,8 @@ pub struct CatalogEntry {
     pub alternative_title: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AnimePage {
     pub news_id: u64,
     pub title: String,
@@ -23,13 +24,15 @@ pub struct AnimePage {
     pub year: Option<u16>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PlaylistEntry {
     pub episode_number: u32,
     pub streams: Vec<QualityStream>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct QualityStream {
     pub quality: u16,
     pub url: String,

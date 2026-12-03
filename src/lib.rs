@@ -42,7 +42,10 @@ impl EpisodeKey {
         if episode_number == 0 {
             return Err(CoreError::InvalidEpisodeNumber);
         }
-        Ok(Self { anime_id, episode_number })
+        Ok(Self {
+            anime_id,
+            episode_number,
+        })
     }
 }
 
@@ -79,7 +82,10 @@ impl WatchProgress {
         if self.episode_number == 0 {
             return Err(CoreError::InvalidEpisodeNumber);
         }
-        if self.duration_ms.is_some_and(|duration| self.position_ms > duration) {
+        if self
+            .duration_ms
+            .is_some_and(|duration| self.position_ms > duration)
+        {
             return Err(CoreError::PositionExceedsDuration);
         }
         Ok(())
@@ -124,7 +130,9 @@ pub fn merge_progress(
     let mut merged = left.clone();
     for (key, incoming) in right {
         match merged.get(key) {
-            None => { merged.insert(key.clone(), incoming.clone()); }
+            None => {
+                merged.insert(key.clone(), incoming.clone());
+            }
             Some(current) if incoming.updated_at > current.updated_at => {
                 merged.insert(key.clone(), incoming.clone());
             }
@@ -158,21 +166,39 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     fn time(seconds: i64) -> DateTime<Utc> {
-        Utc.timestamp_opt(seconds, 0).single().expect("valid test timestamp")
+        Utc.timestamp_opt(seconds, 0)
+            .single()
+            .expect("valid test timestamp")
     }
 
     #[test]
     fn episode_key_rejects_invalid_values() {
-        assert_eq!(EpisodeKey::new("anime", 0), Err(CoreError::InvalidEpisodeNumber));
-        assert_eq!(EpisodeKey::new(" ", 1), Err(CoreError::EmptyIdentifier("anime_id")));
+        assert_eq!(
+            EpisodeKey::new("anime", 0),
+            Err(CoreError::InvalidEpisodeNumber)
+        );
+        assert_eq!(
+            EpisodeKey::new(" ", 1),
+            Err(CoreError::EmptyIdentifier("anime_id"))
+        );
     }
 
     #[test]
     fn new_episode_detection_deduplicates_alternate_sources() {
         let key = EpisodeKey::new("anime-1", 4).unwrap();
         let releases = vec![
-            EpisodeRelease { key: key.clone(), published_at: time(10), source_id: "dub-a".into(), title: None },
-            EpisodeRelease { key: key.clone(), published_at: time(11), source_id: "dub-b".into(), title: None },
+            EpisodeRelease {
+                key: key.clone(),
+                published_at: time(10),
+                source_id: "dub-a".into(),
+                title: None,
+            },
+            EpisodeRelease {
+                key: key.clone(),
+                published_at: time(11),
+                source_id: "dub-b".into(),
+                title: None,
+            },
         ];
         let result = genuinely_new_releases(&releases, &BTreeSet::new());
         assert_eq!(result.len(), 1);
@@ -181,10 +207,17 @@ mod tests {
     #[test]
     fn watch_progress_keeps_dubbing_identity() {
         let first = WatchProgress {
-            anime_id: "anime".into(), dubbing_id: "dub-a".into(), episode_number: 2,
-            position_ms: 100, duration_ms: Some(1000), updated_at: time(1),
+            anime_id: "anime".into(),
+            dubbing_id: "dub-a".into(),
+            episode_number: 2,
+            position_ms: 100,
+            duration_ms: Some(1000),
+            updated_at: time(1),
         };
-        let second = WatchProgress { dubbing_id: "dub-b".into(), ..first.clone() };
+        let second = WatchProgress {
+            dubbing_id: "dub-b".into(),
+            ..first.clone()
+        };
         let mut map = BTreeMap::new();
         map.insert((first.anime_id.clone(), first.dubbing_id.clone()), first);
         map.insert((second.anime_id.clone(), second.dubbing_id.clone()), second);
@@ -194,10 +227,18 @@ mod tests {
     #[test]
     fn sync_merge_prefers_newer_update_and_is_order_independent() {
         let old = WatchProgress {
-            anime_id: "anime".into(), dubbing_id: "dub".into(), episode_number: 1,
-            position_ms: 100, duration_ms: None, updated_at: time(1),
+            anime_id: "anime".into(),
+            dubbing_id: "dub".into(),
+            episode_number: 1,
+            position_ms: 100,
+            duration_ms: None,
+            updated_at: time(1),
         };
-        let new = WatchProgress { position_ms: 500, updated_at: time(2), ..old.clone() };
+        let new = WatchProgress {
+            position_ms: 500,
+            updated_at: time(2),
+            ..old.clone()
+        };
         let key = ("anime".into(), "dub".into());
         let left = BTreeMap::from([(key.clone(), old)]);
         let right = BTreeMap::from([(key.clone(), new.clone())]);
@@ -225,8 +266,12 @@ mod tests {
     #[test]
     fn progress_validation_rejects_position_beyond_duration() {
         let progress = WatchProgress {
-            anime_id: "anime".into(), dubbing_id: "dub".into(), episode_number: 1,
-            position_ms: 1200, duration_ms: Some(1000), updated_at: time(1),
+            anime_id: "anime".into(),
+            dubbing_id: "dub".into(),
+            episode_number: 1,
+            position_ms: 1200,
+            duration_ms: Some(1000),
+            updated_at: time(1),
         };
         assert_eq!(progress.validate(), Err(CoreError::PositionExceedsDuration));
     }

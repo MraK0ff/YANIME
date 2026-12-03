@@ -1,7 +1,7 @@
 //! Versioned, transport-independent export/import for user watch state.
 //! This module does not assume a cloud account or a YANIME-owned server.
 
-use crate::{merge_progress, WatchProgress};
+use crate::{WatchProgress, merge_progress};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use thiserror::Error;
@@ -26,10 +26,14 @@ pub enum SyncError {
     InvalidProgress(String),
 }
 
-fn progress_map(entries: &[WatchProgress]) -> Result<BTreeMap<(String, String), WatchProgress>, SyncError> {
+fn progress_map(
+    entries: &[WatchProgress],
+) -> Result<BTreeMap<(String, String), WatchProgress>, SyncError> {
     let mut result = BTreeMap::new();
     for entry in entries {
-        entry.validate().map_err(|error| SyncError::InvalidProgress(error.to_string()))?;
+        entry
+            .validate()
+            .map_err(|error| SyncError::InvalidProgress(error.to_string()))?;
         let key = (entry.anime_id.clone(), entry.dubbing_id.clone());
         result = merge_progress(&result, &BTreeMap::from([(key, entry.clone())]));
     }
@@ -62,7 +66,10 @@ pub fn import_snapshot(json: &str) -> Result<SyncSnapshot, SyncError> {
 
 /// Merge two compatible snapshots deterministically. The same input states
 /// produce the same result regardless of merge order.
-pub fn merge_snapshots(left: &SyncSnapshot, right: &SyncSnapshot) -> Result<SyncSnapshot, SyncError> {
+pub fn merge_snapshots(
+    left: &SyncSnapshot,
+    right: &SyncSnapshot,
+) -> Result<SyncSnapshot, SyncError> {
     if left.schema_version != CURRENT_SYNC_SCHEMA_VERSION {
         return Err(SyncError::UnsupportedVersion(left.schema_version));
     }
@@ -110,15 +117,27 @@ mod tests {
 
     #[test]
     fn merge_is_order_independent() {
-        let left = SyncSnapshot { schema_version: 1, watch_progress: vec![progress("dub-a", 100, 1)] };
-        let right = SyncSnapshot { schema_version: 1, watch_progress: vec![progress("dub-a", 800, 2)] };
-        assert_eq!(merge_snapshots(&left, &right).unwrap(), merge_snapshots(&right, &left).unwrap());
+        let left = SyncSnapshot {
+            schema_version: 1,
+            watch_progress: vec![progress("dub-a", 100, 1)],
+        };
+        let right = SyncSnapshot {
+            schema_version: 1,
+            watch_progress: vec![progress("dub-a", 800, 2)],
+        };
+        assert_eq!(
+            merge_snapshots(&left, &right).unwrap(),
+            merge_snapshots(&right, &left).unwrap()
+        );
     }
 
     #[test]
     fn import_rejects_unknown_schema_versions() {
         let json = r#"{"schemaVersion":99,"watchProgress":[]}"#;
-        assert!(matches!(import_snapshot(json), Err(SyncError::UnsupportedVersion(99))));
+        assert!(matches!(
+            import_snapshot(json),
+            Err(SyncError::UnsupportedVersion(99))
+        ));
     }
 
     #[test]
@@ -127,6 +146,9 @@ mod tests {
             position_ms: 11_000,
             ..progress("dub-a", 100, 1)
         };
-        assert!(matches!(export_snapshot(&[invalid]), Err(SyncError::InvalidProgress(_))));
+        assert!(matches!(
+            export_snapshot(&[invalid]),
+            Err(SyncError::InvalidProgress(_))
+        ));
     }
 }

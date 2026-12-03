@@ -32,11 +32,14 @@ pub struct ScheduleDates {
 /// - when nextDate is stale but in the past, it is a valid fallback.
 pub fn last_aired_seconds(schedule: ScheduleDates, now_seconds: i64) -> Option<i64> {
     schedule.aired_episodes?;
-    [schedule.previous_date_epoch_seconds, schedule.next_date_epoch_seconds]
-        .into_iter()
-        .flatten()
-        .filter(|timestamp| (1..=now_seconds).contains(timestamp))
-        .max()
+    [
+        schedule.previous_date_epoch_seconds,
+        schedule.next_date_epoch_seconds,
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|timestamp| (1..=now_seconds).contains(timestamp))
+    .max()
 }
 
 #[cfg(test)]

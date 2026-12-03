@@ -198,6 +198,23 @@ jobs:
             exit 1
           fi
 
+      - name: Install Android NDK for Rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          ndk_version="27.2.12479018"
+          (yes || true) | sdkmanager --licenses >/dev/null
+          sdkmanager --install "ndk;$ndk_version"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk_version" >> "$GITHUB_ENV"
+
+      - name: Set up Rust Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
       - name: Configure YummyTV API base URL
         env:
           API_BASE_URL: ${{ vars.YUMMY_TV_API_BASE_URL || 'https://v2.yummytv.afk.su/api' }}
@@ -217,7 +234,7 @@ jobs:
           set -euo pipefail
           echo "Runner memory before Gradle:"
           free -h
-          ./gradlew :app:assembleReleaseDebug --stacktrace --profile --build-cache
+          ./gradlew :app:assembleReleaseDebug -Pyanime.rust.build=true --stacktrace --profile --build-cache
 
       - name: Upload R8 mapping
         uses: actions/upload-artifact@v7

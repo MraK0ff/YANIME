@@ -83,18 +83,6 @@ internal fun SettingsMobileGeneralContent(
                     onClick = { onEvent(SettingsState.Event.PlayerDiagnosticsOverlayToggled) },
                 )
             }
-            SettingsMobileActionRow(
-                label = stringResource(R.string.settings_onboarding_reset),
-                hint = stringResource(
-                    if (state.onboardingResetAvailable) {
-                        R.string.settings_onboarding_reset_hint
-                    } else {
-                        R.string.settings_onboarding_reset_done
-                    },
-                ),
-                enabled = state.onboardingResetAvailable,
-                onClick = { onEvent(SettingsState.Event.OnboardingReset) },
-            )
         }
         SettingsMobileSection(title = stringResource(R.string.settings_mobile_section_devices)) {
             SettingsMobileNavigationRow(

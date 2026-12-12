@@ -49,6 +49,7 @@ class MainViewModel @Inject internal constructor(
     private val accountMutationErrorRepository: AccountMutationErrorRepository,
     private val stringProvider: StringProvider,
     private val networkConnectivityMonitor: NetworkConnectivityMonitor,
+    private val yaniMirrorFallback: YaniMirrorFallback,
     private val interfaceModePreferences: AppInterfaceModePreferences,
     private val observeLibraryListStatuses: ObserveLibraryListStatusesUseCase,
     private val observeLibraryFavoriteAnimeIds: ObserveLibraryFavoriteAnimeIdsUseCase,
@@ -96,6 +97,7 @@ class MainViewModel @Inject internal constructor(
         observeSettings()
         observeOnboarding()
         observeConnectivity()
+        observeYaniMirror()
         observeListStatuses()
         observeVideoDownloads()
         observeFeatureToggleUpdates()
@@ -110,6 +112,13 @@ class MainViewModel @Inject internal constructor(
         if (interfaceModePreferences.consumePlayerSetupPending()) {
             nav.navigate(PlayerSetupDestination)
         }
+    }
+
+    private fun observeYaniMirror() {
+        yaniMirrorFallback.state
+            .distinctUntilChanged()
+            .onEach { mirrorState -> setState { copy(isYaniMirrorActive = mirrorState.active) } }
+            .launchIn(viewModelScope)
     }
 
     private fun observeConnectivity() {

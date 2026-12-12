@@ -116,7 +116,6 @@ class MainViewModel @Inject internal constructor(
 
     private fun observeYaniMirror() {
         yaniMirrorFallback.state
-            .distinctUntilChanged()
             .onEach { mirrorState -> setState { copy(isYaniMirrorActive = mirrorState.active) } }
             .launchIn(viewModelScope)
     }

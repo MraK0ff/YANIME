@@ -323,6 +323,9 @@
     <string name="settings_section_general_appearance">General appearance</string>
     <string name="settings_section_posters">Posters</string>
     <string name="settings_section_downloads">Downloads</string>
+    <string name="settings_section_anime_list">Anime list</string>
+    <string name="settings_list_transfer_title">Import and export list</string>
+    <string name="settings_list_transfer_hint">Transfer Shikimori and MyAnimeList list files</string>
     <string name="settings_section_new_episodes">New episodes block</string>
     <string name="settings_new_episodes_sources_all">All lists</string>
     <string name="settings_library_tabs_order">Library tab order</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Default launcher banner. Theme-specific aliases point to the matching vector drawable. -->
+<!-- Default Graphite launcher banner. The active theme is selected by LauncherBannerSwitcher. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/app_banner_graphite" />
 </layer-list>

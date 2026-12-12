@@ -4,13 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -91,8 +91,12 @@ internal fun HomeFeedCard(
                 focusedScale = focusedScale,
             )
             .border(
-                width = if (active) 3.dp else 0.dp,
-                color = if (active) MaterialTheme.colorScheme.primary else Color.Transparent,
+                width = 2.dp,
+                color = when {
+                    active -> MaterialTheme.colorScheme.primary
+                    item.isFromSelectedList -> MaterialTheme.colorScheme.tertiary
+                    else -> Color.Transparent
+                },
                 shape = shape,
             ),
         shape = shape,
@@ -135,7 +139,7 @@ internal fun HomeFeedCard(
                             .align(Alignment.TopStart)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 16.dp),
+                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 5.dp),
                             )
                             .padding(horizontal = 6.dp, vertical = 3.dp),
                     )
@@ -147,7 +151,7 @@ internal fun HomeFeedCard(
                         scale = currentTvPosterBadgeScale(),
                         modifier = Modifier
                             .align(Alignment.TopEnd),
-                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 16.dp),
+                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 5.dp),
                     )
                 }
 

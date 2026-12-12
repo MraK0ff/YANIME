@@ -53,6 +53,7 @@ import coil3.compose.SubcomposeAsyncImageContent
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.locals.LocalNowMillis
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
@@ -193,8 +194,9 @@ internal fun LibraryTvHistoryPage(
                     }
 
                     Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        tonalElevation = 2.dp,
+                        shape = YummyShapeTokens.Card,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        tonalElevation = 0.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .onFocusChanged { focusState ->

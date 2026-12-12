@@ -13,7 +13,7 @@ fun MobileRatingBadge(
     modifier: Modifier = Modifier,
     showStar: Boolean = true,
     scale: Float = 1f,
-    shape: Shape = RoundedCornerShape(4.dp * scale),
+    shape: Shape = RoundedCornerShape(4.dp),
 ) {
     RatingBadge(
         rating = rating,

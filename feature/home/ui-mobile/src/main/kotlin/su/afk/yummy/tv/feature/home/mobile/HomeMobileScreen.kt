@@ -65,9 +65,13 @@ import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
 import su.afk.yummy.tv.feature.home.mobile.view.ContinueWatchingSection
 import su.afk.yummy.tv.feature.home.mobile.view.HomeAnnouncementDialog
 import su.afk.yummy.tv.feature.home.mobile.view.HomeContinueWatchingActionsSheet
+import su.afk.yummy.tv.feature.home.mobile.view.HomeNewEpisodeActionsSheet
 import su.afk.yummy.tv.feature.home.mobile.view.HomeFeedSectionRow
 import su.afk.yummy.tv.feature.home.mobile.view.HomeHeroCarousel
 import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSkeleton
+import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSearchBar
+import su.afk.yummy.tv.feature.home.mobile.view.HomeBoostyPromptDialog
+import su.afk.yummy.tv.feature.home.mobile.view.HomeCommunityPromptDialog
 import su.afk.yummy.tv.feature.home.mobile.view.HomeQuickActionsSection
 import su.afk.yummy.tv.feature.home.mobile.view.HomeRecommendationActionsSheet
 import su.afk.yummy.tv.feature.home.presentation.R
@@ -119,6 +123,7 @@ fun HomeMobileScreen(
     val undoLabel = stringResource(R.string.home_mobile_recommendation_undo)
     var recommendationActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
     var continueWatchingActionEntry by remember { mutableStateOf<HomeContinueWatchingItem?>(null) }
+    var newEpisodeActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
 
     LaunchedEffect(Unit) {
         onEvent(HomeState.Event.ScreenResumed)
@@ -239,6 +244,15 @@ fun HomeMobileScreen(
                         }
                     }
 
+                    if (state.showInlineSearch) {
+                        item(key = "home_search", contentType = "home_search") {
+                            HomeMobileSearchBar(
+                                onClick = { onEvent(HomeState.Event.SearchSelected) },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        }
+                    }
+
                     state.blocks.forEach { kind ->
                         when (kind) {
                             HomeBlockKind.HERO -> {
@@ -315,11 +329,13 @@ fun HomeMobileScreen(
 
                                                 else -> null
                                             },
-                                            // Управлять видимостью можно только рекомендациями.
-                                            onItemLongClick = if (isRecommendations) {
-                                                { item -> recommendationActionItem = item }
-                                            } else {
-                                                null
+                                            onItemLongClick = when {
+                                                isRecommendations -> { item -> recommendationActionItem = item }
+                                                section.type == HomeFeedSectionType.MY_NEW_EPISODES ||
+                                                    section.type == HomeFeedSectionType.NEW_RELEASES -> {
+                                                    { item -> if (item.episodeNumber != null) newEpisodeActionItem = item }
+                                                }
+                                                else -> null
                                             },
                                         )
                                     }
@@ -347,6 +363,26 @@ fun HomeMobileScreen(
                 onEvent(HomeState.Event.RecommendationHideRequested(item.id))
             },
             onDismiss = { recommendationActionItem = null },
+        )
+    }
+
+    newEpisodeActionItem?.let { item ->
+        HomeNewEpisodeActionsSheet(
+            title = item.title,
+            episodeNumber = item.episodeNumber ?: 0,
+            onAddToList = { list ->
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeAddToListRequested(item, list))
+            },
+            onFavorite = {
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeFavoriteRequested(item))
+            },
+            onMarkWatched = {
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeMarkWatchedRequested(item))
+            },
+            onDismiss = { newEpisodeActionItem = null },
         )
     }
 

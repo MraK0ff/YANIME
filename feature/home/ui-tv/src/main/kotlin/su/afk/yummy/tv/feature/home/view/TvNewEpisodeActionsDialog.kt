@@ -1,0 +1,103 @@
+package su.afk.yummy.tv.feature.home.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import su.afk.yummy.tv.core.designsystem.R as CoreR
+import su.afk.yummy.tv.core.designsystem.focus.TvRetryButton
+import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.feature.home.model.HomeEpisodeList
+import su.afk.yummy.tv.feature.home.presentation.R
+
+/** D-pad context actions for a single new-episode card. */
+@Composable
+internal fun TvNewEpisodeActionsDialog(
+    title: String,
+    episodeNumber: Int,
+    onAddToList: (HomeEpisodeList) -> Unit,
+    onFavorite: () -> Unit,
+    onMarkWatched: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var choosingList by remember { mutableStateOf(false) }
+    val firstActionFocus = remember { FocusRequester() }
+    LaunchedEffect(choosingList) {
+        runCatching { firstActionFocus.requestFocus() }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp,
+            modifier = Modifier
+                .tvBackKeyForwarding()
+                .widthIn(max = 620.dp)
+                .consumeLongPressRelease(),
+        ) {
+            Column(
+                modifier = Modifier.widthIn(min = 420.dp).padding(28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = if (choosingList) stringResource(R.string.home_episode_list_title) else title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (choosingList) {
+                    HomeEpisodeList.entries.forEachIndexed { index, list ->
+                        TvRetryButton(
+                            text = stringResource(list.labelRes),
+                            onClick = { onAddToList(list) },
+                            modifier = if (index == 0) Modifier.focusRequester(firstActionFocus) else Modifier,
+                        )
+                    }
+                    TvRetryButton(
+                        text = stringResource(CoreR.string.common_back),
+                        onClick = { choosingList = false },
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.home_episode_action_episode, episodeNumber),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TvRetryButton(
+                        text = stringResource(R.string.home_episode_action_add_to_list),
+                        onClick = { choosingList = true },
+                        modifier = Modifier.focusRequester(firstActionFocus),
+                    )
+                    TvRetryButton(
+                        text = stringResource(R.string.home_episode_action_add_favorite),
+                        onClick = onFavorite,
+                    )
+                    TvRetryButton(
+                        text = stringResource(R.string.home_episode_action_mark_watched),
+                        onClick = onMarkWatched,
+                    )
+                    TvRetryButton(
+                        text = stringResource(CoreR.string.common_cancel),
+                        onClick = onDismiss,
+                    )
+                }
+            }
+        }
+    }
+}

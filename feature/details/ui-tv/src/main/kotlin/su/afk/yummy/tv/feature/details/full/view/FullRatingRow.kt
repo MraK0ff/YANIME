@@ -40,7 +40,7 @@ internal fun FullRatingRow(details: AnimeDetails) {
             )
         }
     }
-    if (details.rating.average == null && ratings.isEmpty() && details.ageRating.isNullOrBlank()) return
+    if (details.rating.average == null && details.rating.counters == null && details.ageRating.isNullOrBlank() && ratings.isEmpty()) return
 
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -56,7 +56,7 @@ internal fun FullRatingRow(details: AnimeDetails) {
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.70f),
             )
         }
-        details.ageRating?.let { age ->
+        details.ageRating?.takeIf { it.isNotBlank() }?.let { age ->
             Text(
                 text = age,
                 style = MaterialTheme.typography.labelLarge,

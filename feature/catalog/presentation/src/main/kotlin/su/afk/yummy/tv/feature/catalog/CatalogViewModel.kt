@@ -10,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
@@ -83,6 +84,14 @@ class CatalogViewModel @Inject internal constructor(
         // Названия фильтров и результаты приходят на языке контента: при его смене грузим заново.
         appearanceSettingsStore.showCatalogTitleYear
             .onEach { showTitleYear -> setState { copy(showTitleYear = showTitleYear) } }
+            .launchIn(viewModelScope)
+        combine(
+            appearanceSettingsStore.mobileHeaderEnabled,
+            appearanceSettingsStore.mobileSearchFabEnabled,
+        ) { headerEnabled, fabEnabled ->
+            headerEnabled && !fabEnabled
+        }
+            .onEach { enabled -> setState { copy(isHeaderSearchEnabled = enabled) } }
             .launchIn(viewModelScope)
         appearanceSettingsStore.titleCardLayout
             .onEach { layout -> setState { copy(titleCardLayout = layout) } }

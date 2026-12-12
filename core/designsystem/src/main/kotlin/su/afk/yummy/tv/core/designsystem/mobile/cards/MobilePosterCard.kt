@@ -1,10 +1,10 @@
 package su.afk.yummy.tv.core.designsystem.mobile.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Card
@@ -36,6 +35,7 @@ import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.ListStatusBadge
 import su.afk.yummy.tv.core.designsystem.components.ListStatusBadgeHeight
 import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
+import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterBadgeScale
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTextPadding
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTitleStyle
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTitleWeight
@@ -84,15 +84,12 @@ fun MobilePosterCard(
                     role = Role.Button,
                 ),
         ) {
-            BoxWithConstraints(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(TITLE_POSTER_ASPECT_RATIO)
                     .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode()),
             ) {
-                // Масштабируем рейтинг по фактической ширине карточки, а не только по глобальному
-                // пресету размера: адаптивные ряды могут передавать собственную ширину.
-                val ratingBadgeScale = (maxWidth / 100.dp).coerceIn(0.82f, 1.4f)
                 FallbackAsyncImage(
                     models = posterUrls,
                     contentDescription = null,
@@ -104,30 +101,25 @@ fun MobilePosterCard(
                 if (!badge.isNullOrBlank()) {
                     Text(
                         text = badge,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = MaterialTheme.typography.labelSmall.fontSize * ratingBadgeScale,
-                        ),
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
+                                RoundedCornerShape(topStart = 18.dp, bottomEnd = 5.dp),
                             )
-                            .padding(
-                                horizontal = YummySpacing.Small * ratingBadgeScale,
-                                vertical = YummySpacing.XSmall * ratingBadgeScale,
-                            ),
+                            .padding(horizontal = YummySpacing.Small, vertical = YummySpacing.XSmall),
                     )
                 }
                 rating?.takeIf { it > 0.0 }?.let { value ->
                     MobileRatingBadge(
                         rating = value,
-                        scale = ratingBadgeScale,
+                        scale = currentMobilePosterBadgeScale(),
                         modifier = Modifier
                             .align(Alignment.TopEnd),
-                        shape = RoundedCornerShape(topEnd = 12.dp, bottomStart = 12.dp),
+                        shape = RoundedCornerShape(topEnd = 18.dp, bottomStart = 5.dp),
                     )
                 }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }

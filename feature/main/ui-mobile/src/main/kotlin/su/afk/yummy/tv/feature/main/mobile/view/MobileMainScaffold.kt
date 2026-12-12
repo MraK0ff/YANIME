@@ -56,7 +56,6 @@ internal fun <T> MobileMainScaffold(
     showBottomBar: Boolean,
     showRail: Boolean,
     showHeader: Boolean,
-    showHeaderSearchBar: Boolean = true,
     headerExpandedByDefault: Boolean = true,
     keepHeaderVisible: Boolean = false,
     overlayHeader: Boolean = false,
@@ -87,31 +86,15 @@ internal fun <T> MobileMainScaffold(
     val headerVisible = remember { mutableStateOf(true) }
     val headerScrollConnection = remember(keepHeaderVisible) {
         object : NestedScrollConnection {
-            // Скрываем шапку в pre-scroll: дочерний LazyColumn может полностью поглотить
-            // жест, и полагаться на consumed в post-scroll недостаточно надёжно.
-            override fun onPreScroll(
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (!keepHeaderVisible) {
-                    when {
-                        available.y < -1f -> headerVisible.value = false
-                        // Показываем шапку сразу при свайпе вниз, не дожидаясь верхней границы списка.
-                        available.y > 1f -> headerVisible.value = true
-                    }
-                }
-                return Offset.Zero
-            }
-
-            // Возвращаем шапку только когда список уже дошёл до верхней границы
-            // и жест вниз остался непринятым дочерним скроллером.
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (!keepHeaderVisible && available.y > 1f) {
-                    headerVisible.value = true
+                when {
+                    keepHeaderVisible -> Unit
+                    consumed.y < -1f -> headerVisible.value = false
+                    consumed.y > 1f -> headerVisible.value = true
                 }
                 return Offset.Zero
             }
@@ -169,16 +152,21 @@ internal fun <T> MobileMainScaffold(
                                     bottom = MobileBottomBarDefaults.contentBottomPadding,
                                 ),
                             )
-                            if (showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested)) {
+                            AnimatedVisibility(
+                                visible = showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested),
+                                modifier = Modifier.align(Alignment.TopCenter),
+                                enter = fadeIn() + slideInVertically { -it / 2 },
+                                exit = fadeOut() + slideOutVertically { -it / 2 },
+                            ) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
                                     containerColor = Color.Transparent,
                                     avatarUrl = headerAvatarUrl,
                                     unreadNotificationsCount = unreadNotificationsCount,
-                                    showSearchBar = showHeaderSearchBar,
+                                    showSearchBar = !searchFabEnabled,
                                     searchQuery = searchQuery,
-                                    isCatalogSelected = isCatalogSelected && showHeaderSearchBar,
-                                    isSearchFocusRequested = isSearchFocusRequested && showHeaderSearchBar,
+                                    isCatalogSelected = isCatalogSelected,
+                                    isSearchFocusRequested = isSearchFocusRequested,
                                     onSearchQueryChange = onSearchQueryChange,
                                     onSearchSubmitted = onSearchSubmitted,
                                     onSearchFiltersSelected = onSearchFiltersSelected,
@@ -198,13 +186,17 @@ internal fun <T> MobileMainScaffold(
                                 .consumeWindowInsets(barInsets)
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
-                            if (showHeader && (keepHeaderVisible || headerVisible.value)) {
+                            AnimatedVisibility(
+                                visible = showHeader && (keepHeaderVisible || headerVisible.value),
+                                enter = fadeIn() + slideInVertically { -it / 2 },
+                                exit = fadeOut() + slideOutVertically { -it / 2 },
+                            ) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
                                     containerColor = Color.Transparent,
                                     avatarUrl = headerAvatarUrl,
                                     unreadNotificationsCount = unreadNotificationsCount,
-                                    showSearchBar = showHeaderSearchBar,
+                                    showSearchBar = !searchFabEnabled,
                                     searchQuery = searchQuery,
                                     isCatalogSelected = isCatalogSelected,
                                     isSearchFocusRequested = isSearchFocusRequested,

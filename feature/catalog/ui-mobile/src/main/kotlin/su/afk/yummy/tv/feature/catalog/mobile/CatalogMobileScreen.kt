@@ -129,8 +129,8 @@ fun CatalogMobileScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val queryFocusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(state.isSearchFocusRequested) {
-        if (!state.isSearchFocusRequested) return@LaunchedEffect
+    LaunchedEffect(state.isSearchFocusRequested, state.isHeaderSearchEnabled) {
+        if (!state.isSearchFocusRequested || state.isHeaderSearchEnabled) return@LaunchedEffect
         gridState.scrollToItem(0)
         // Поле — первый элемент ленивой сетки: ждём кадр, пока оно встанет в композицию.
         withFrameNanos { }
@@ -162,6 +162,7 @@ fun CatalogMobileScreen(
                         OfflineBanner(isOffline = isOffline, horizontalPadding = 0.dp)
                     }
                 }
+                if (!state.isHeaderSearchEnabled) {
                 item(span = { GridItemSpan(maxLineSpan) }, contentType = "query_field") {
                     OutlinedTextField(
                         shape = MaterialTheme.shapes.large,
@@ -196,6 +197,8 @@ fun CatalogMobileScreen(
                         },
                     )
                 }
+                }
+                if (!state.isHeaderSearchEnabled) {
                 item(span = { GridItemSpan(maxLineSpan) }, contentType = "submit_button") {
                     Button(
                         onClick = {
@@ -215,6 +218,7 @@ fun CatalogMobileScreen(
                             },
                         )
                     }
+                }
                 }
                 if (state.query.isEmpty() && state.searchHistory.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, contentType = "search_history") {

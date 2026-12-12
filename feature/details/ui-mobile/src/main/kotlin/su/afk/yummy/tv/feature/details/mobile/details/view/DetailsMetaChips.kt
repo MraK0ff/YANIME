@@ -10,47 +10,39 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
-import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
-import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
+private fun String.isOngoingAnimeStatus(): Boolean =
+    contains("ongoing", ignoreCase = true) || contains("онгоинг", ignoreCase = true) ||
+        contains("airing", ignoreCase = true) || contains("виход", ignoreCase = true)
+
 @Composable
 internal fun DetailsMetaChips(details: AnimeDetails) {
-    val seasonLabel = when (details.season) {
-        1 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_winter)
-        2 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_spring)
-        3 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_summer)
-        4 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_autumn)
-        else -> null
+    val chips = buildList {
+        details.year?.let { add(it.toString()) }
+        details.type?.takeIf { it.isNotBlank() }?.let { add(it) }
     }
     val status = details.status?.takeIf { it.isNotBlank() }
-    val metadata = buildList {
-        if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
-        else details.year?.let { add(it.toString()) }
-        details.type?.takeIf { it.isNotBlank() }?.lowercase(Locale.getDefault())?.let(::add)
-    }.joinToString(" · ")
-    if (metadata.isBlank() && status == null && details.views == null) return
+    if (chips.isEmpty() && details.views == null && status == null) return
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(YummySpacing.Small),
     ) {
-        if (metadata.isNotBlank()) {
-            DetailsChip(label = metadata)
+        chips.forEach { chip ->
+            DetailsChip(label = chip)
         }
-        status?.let { value ->
+        status?.let {
             DetailsChip(
-                label = value.lowercase(Locale.getDefault()),
-                textColor = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary else null,
-                backgroundColor = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else null,
+                label = it,
+                textColor = if (it.isOngoingAnimeStatus()) MaterialTheme.colorScheme.primary else null,
             )
         }
-        details.views?.takeIf { it > 0 }?.let { views ->
+        details.views?.let { views ->
             DetailsChip(
                 label = views.formatViews(),
                 icon = Icons.Filled.Visibility,

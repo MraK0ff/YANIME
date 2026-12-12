@@ -5,8 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -17,33 +17,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
-import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.feature.home.presentation.R
 
-/**
- * Строка поиска вверху Главной. Сама ввод не принимает: по нажатию открывается Каталог
- * с фокусом в настоящем поле, поэтому внешне повторяет его поле запроса.
- */
+/** Кнопка поиска на главной, используемая только без глобального Header и поискового FAB. */
 @Composable
 internal fun HomeMobileSearchBar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = MaterialTheme.shapes.extraLarge
-    val label = stringResource(R.string.home_mobile_search_placeholder)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
-            .clickablePointer()
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-            .padding(horizontal = YummySpacing.Large),
-        horizontalArrangement = Arrangement.spacedBy(YummySpacing.Medium),
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -52,7 +42,7 @@ internal fun HomeMobileSearchBar(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = label,
+            text = stringResource(R.string.home_mobile_search_placeholder),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

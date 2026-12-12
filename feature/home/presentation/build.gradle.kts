@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":core:tv:api"))
     implementation(project(":core:utils"))
+    implementation(project(":feature:bloggers:domain"))
     implementation(project(":feature:catalog:api"))
     implementation(project(":feature:collection:api"))
     implementation(project(":feature:details:api"))

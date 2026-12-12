@@ -11,6 +11,8 @@ internal enum class MobilePlayerSettingsPage {
     SleepTimer,
     Resize,
     Display,
+
+    /** Выбор режима улучшения видео. */
     VideoEnhancement,
     Orientation,
     TimeDisplay,

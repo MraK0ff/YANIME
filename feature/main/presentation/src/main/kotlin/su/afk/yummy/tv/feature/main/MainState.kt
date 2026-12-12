@@ -26,6 +26,7 @@ class MainState {
         val mobileSearchFabEnabled: Boolean = false,
         val mobileClassicBottomBar: Boolean = false,
         val seasonalDecorationsEnabled: Boolean = true,
+        val seasonalThemeOverride: SeasonalTheme? = null,
         /** Праздничная тема, включившаяся автоматически, о которой пользователю ещё не сообщили. */
         val seasonalPrompt: SeasonalTheme? = null,
         /** Тур по главным вкладкам ещё не пройден и приветственные слайды уже закрыты. */

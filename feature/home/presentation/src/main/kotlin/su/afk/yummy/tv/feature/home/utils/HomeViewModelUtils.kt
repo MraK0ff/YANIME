@@ -7,7 +7,6 @@ import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
-import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
@@ -98,8 +97,6 @@ internal fun HomeFeed.withMyNewEpisodes(
     return copy(sections = listOf(section) + sections)
 }
 
-internal fun HomeContinueWatchingItem.hasPlayableTarget(): Boolean =
-    videoId > 0 || episode.isNotBlank() || episodeUrl.isNotBlank()
 
 private val SUPPORT_PROMPT_DELAY_MS: Long = TimeUnit.DAYS.toMillis(7)
 

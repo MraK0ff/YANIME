@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.mobile.settings
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,11 +29,17 @@ fun MobileSettingToggleRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
+    val toggleModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(role = Role.Switch, onLongClick = onLongClick, onClick = onClick)
+    } else {
+        Modifier.toggleable(value = checked, onValueChange = { onClick() }, role = Role.Switch)
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = checked, onValueChange = { onClick() }, role = Role.Switch)
+            .then(toggleModifier)
             .padding(horizontal = YummySpacing.Large, vertical = YummySpacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(YummySpacing.Medium),

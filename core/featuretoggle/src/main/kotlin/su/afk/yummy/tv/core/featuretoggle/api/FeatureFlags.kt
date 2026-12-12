@@ -8,6 +8,12 @@ object FeatureFlags {
         defaultValue = "",
     )
 
+    /** Адресное объявление в JSON с условием по установленной версии приложения. */
+    val announcementV2 = FeatureFlag.StringFlag(
+        key = "announcement_v2",
+        defaultValue = "",
+    )
+
     /** Версия/идентификатор объявления. Смена значения снова показывает диалог всем. Пустой = выключено. */
     val announcementId = FeatureFlag.StringFlag(
         key = "announcement_id",
@@ -29,27 +35,6 @@ object FeatureFlags {
     /** Текст кнопки объявления. Пустой = локальный фолбэк. */
     val announcementButton = FeatureFlag.StringFlag(
         key = "announcement_button",
-        defaultValue = "",
-    )
-
-    /** Адрес API сайта (https). Пустой или совпадающий со встроенным = остаётся встроенный. */
-    val siteApiBaseUrl = FeatureFlag.StringFlag(
-        key = "site_api_base_url",
-        defaultValue = "",
-    )
-
-    /**
-     * Запасной адрес API сайта (https): вторая копия сервера на другом узле. К нему идут запросы к копии yani, если основной адрес
-     * не ответил. Пустой, не https или совпадающий с основным = запасного нет.
-     */
-    val siteApiFallbackBaseUrl = FeatureFlag.StringFlag(
-        key = "site_api_fallback_base_url",
-        defaultValue = "",
-    )
-
-    /** Токен подписи запросов к сайту. Пустой или совпадающий со встроенным = остаётся встроенный. */
-    val siteApiToken = FeatureFlag.StringFlag(
-        key = "site_api_token",
         defaultValue = "",
     )
 
@@ -80,6 +65,24 @@ object FeatureFlags {
     /** Описание изменений резервного APK. */
     val updateFallbackChangelog = FeatureFlag.StringFlag(
         key = "update_fallback_changelog",
+        defaultValue = "",
+    )
+
+    /**
+     * Переопределение базового URL статического S3/CDN-зеркала (`yummytv.s3MirrorBaseUrl`, `https://…` или `http://…`;
+     * допускается несколько URL через запятую). Пустое или некорректное значение = остаётся встроенное из сборки.
+     */
+    val s3MirrorBaseUrl = FeatureFlag.StringFlag(
+        key = "s3_mirror_base_url",
+        defaultValue = "",
+    )
+
+    /**
+     * Переопределение значения секретного WAF-заголовка для статического S3/R2-зеркала (`yummytv.s3MirrorToken`).
+     * Пустое значение = остаётся встроенное из сборки.
+     */
+    val s3MirrorToken = FeatureFlag.StringFlag(
+        key = "s3_mirror_token",
         defaultValue = "",
     )
 }

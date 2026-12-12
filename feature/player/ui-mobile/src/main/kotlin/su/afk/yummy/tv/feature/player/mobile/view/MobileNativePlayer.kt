@@ -58,6 +58,7 @@ import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.common.PlayerBlackBackdrop
 import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerDecoderCapabilityEffect
+import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerEpisodeEndController
 import su.afk.yummy.tv.feature.player.common.PlayerKeepScreenOnEffect
 import su.afk.yummy.tv.feature.player.common.PlayerLifecycleEffect
@@ -417,6 +418,11 @@ internal fun MobileNativePlayer(
         overlay.show()
     }
 
+    fun exitPlayer() {
+        endFlow.hideAll()
+        onEvent(PlayerState.Event.Back)
+    }
+
     // Объявлен раньше PlayerListenerEffect и MobilePlayerPipEffect, поэтому освобождается после них:
     // clearMediaItems()/stop() идут уже без слушателя, иначе пустой плейлист выглядит концом серии.
     PlayerLifecycleEffect(
@@ -671,7 +677,7 @@ internal fun MobileNativePlayer(
 
         // Keep every interactive layer above the viewport scrim and the TextureView.
         Box(Modifier.fillMaxSize().zIndex(20f)) {
-        if (state.showResolveLog) {
+        if (state.showVideoDiagnostics) {
             PlayerDiagnosticsOverlay(
                 player = player,
                 modifier = Modifier
@@ -1180,6 +1186,8 @@ internal fun MobileNativePlayer(
                 secondaryLabel = stringResource(R.string.player_watch_again),
                 onPrimary = episodeEnd::playNextEpisode,
                 onSecondary = ::watchAgain,
+                tertiaryLabel = stringResource(R.string.player_exit),
+                onTertiary = ::exitPlayer,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -1200,6 +1208,8 @@ internal fun MobileNativePlayer(
                     }
                 },
                 onSecondary = ::watchAgain,
+                tertiaryLabel = stringResource(R.string.player_exit),
+                onTertiary = ::exitPlayer,
                 modifier = Modifier.align(Alignment.Center),
             )
         }

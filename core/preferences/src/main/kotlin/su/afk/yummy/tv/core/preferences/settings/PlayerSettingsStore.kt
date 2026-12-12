@@ -67,7 +67,7 @@ interface PlayerSettingsStore {
     /** Стабилизация громкости (сжатие динамического диапазона аудио). */
     val volumeStabilizationEnabled: Flow<Boolean>
 
-    /** Улучшение картинки в плеере: выключено, резкость или Anime4K. */
+    /** Улучшение картинки в плеере: выключено, резкость или апскейл. */
     val videoEnhancementMode: Flow<VideoEnhancementMode>
 
     /** Не отключать улучшение картинки автоматически при дропе кадров. */
@@ -86,6 +86,9 @@ interface PlayerSettingsStore {
 
     /** Оформление субтитров: размер, цвет, фон, смещение по вертикали. */
     val playerSubtitleStyle: Flow<PlayerSubtitleStyleSettings>
+
+    /** Отображать оверлей с информацией о видео поверх плеера (работает при включённой записи логов). */
+    val playerDiagnosticsOverlayEnabled: Flow<Boolean>
 
     /** Озвучка, в которой тайтл смотрели в источнике 4K; `null`, если не запоминали. */
     fun anime4kDubbing(animeId: Int): Flow<String?>
@@ -141,6 +144,7 @@ interface PlayerSettingsStore {
     suspend fun setPlayerResizeMode(mode: PlayerResizeMode)
     suspend fun setPlayerZoomLevel(level: PlayerZoomLevel)
     suspend fun setPlayerSubtitleStyle(settings: PlayerSubtitleStyleSettings)
+    suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean)
 
     suspend fun setAnime4kDubbing(animeId: Int, dubbing: String)
 

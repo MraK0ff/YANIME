@@ -7,10 +7,12 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,6 +33,8 @@ import su.afk.yummy.tv.core.utils.system.BOOSTY_URL
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
+import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetRecentlyAiredScheduleUseCase
@@ -51,7 +55,6 @@ import su.afk.yummy.tv.feature.home.model.PromptSchedule
 import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
-import su.afk.yummy.tv.feature.home.utils.hasPlayableTarget
 import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
@@ -169,7 +172,7 @@ class HomeViewModel @Inject internal constructor(
     override fun onEvent(event: HomeState.Event) {
         when (event) {
             is HomeState.Event.AnimeSelected -> {
-                analytics.eventAnimeSelected(event.seriesId)
+                analytics.eventAnimeSelected(event.seriesId, event.animeName)
                 nav.navigate(detailsNavigator.getDetailsDest(event.seriesId))
             }
 
@@ -363,8 +366,12 @@ class HomeViewModel @Inject internal constructor(
             }
             applyHiddenRecommendations()
             if (recommendationHandler.setIgnored(animeId, hidden)) {
+                val animeName = rawFeed?.sections?.asSequence()
+                    ?.flatMap { it.items.asSequence() }
+                    ?.firstOrNull { it.action == HomeFeedItemAction.OpenSeries(animeId) }
+                    ?.title
                 if (hidden) {
-                    analytics.eventRecommendationHidden(animeId)
+                    analytics.eventRecommendationHidden(animeId, animeName)
                     setEffect(
                         HomeState.Effect.ShowRecommendationUndo(
                             message = stringProvider.get(R.string.home_recommendation_hidden),
@@ -372,7 +379,7 @@ class HomeViewModel @Inject internal constructor(
                         ),
                     )
                 } else {
-                    analytics.eventRecommendationRestored(animeId)
+                    analytics.eventRecommendationRestored(animeId, animeName)
                 }
                 setState { copy(pendingRecommendationIds = pendingRecommendationIds - animeId) }
             } else {
@@ -553,24 +560,22 @@ class HomeViewModel @Inject internal constructor(
 
     /** Перепроверяет объявление при старте и после каждого обновления фичефлагов. */
     private fun observeAnnouncement() {
-        checkAnnouncement()
-        announcementHandler.updates()
-            .onEach { checkAnnouncement() }
-            .launchIn(viewModelScope)
+        val updates = announcementHandler.updates()
+        viewModelScope.launch {
+            updates.onStart { emit(Unit) }.collectLatest { checkAnnouncement() }
+        }
     }
 
-    /** Показывает объявление, если оно включено и ещё не было прочитано. */
-    private fun checkAnnouncement() {
+    /** Пересчитывает показ по текущему конфигу, включая закрытие устаревшего объявления. */
+    private suspend fun checkAnnouncement() {
         setState { copy(statusMessage = announcementHandler.statusMessage()) }
-        viewModelScope.launch {
-            when (val result = announcementHandler.resolve()) {
-                HomeAnnouncementResult.Disabled -> setState { copy(announcement = null) }
-                HomeAnnouncementResult.AlreadySeen -> Unit
-                is HomeAnnouncementResult.Show -> {
-                    setState { copy(announcement = result.announcement) }
-                    updatePreviewChannelPrompt()
-                }
-            }
+        val announcement = when (val result = announcementHandler.resolve()) {
+            HomeAnnouncementResult.Disabled, HomeAnnouncementResult.AlreadySeen -> null
+            is HomeAnnouncementResult.Show -> result.announcement
+        }
+        if (currentState.announcement != announcement) {
+            setState { copy(announcement = announcement) }
+            updatePreviewChannelPrompt()
         }
     }
 

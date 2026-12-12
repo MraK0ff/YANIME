@@ -40,6 +40,7 @@ internal class PlayerSettingsHandler @Inject constructor(
     val playerSubtitleStyle: Flow<PlayerSubtitleStyleSettings> = settingsStore.playerSubtitleStyle
     val playerTimeDisplaySettings: Flow<PlayerTimeDisplaySettings> = settingsStore.playerTimeDisplaySettings
     val playerPlaybackSpeed: Flow<Float> = settingsStore.playerPlaybackSpeed
+    val playerDiagnosticsOverlayEnabled: Flow<Boolean> = settingsStore.playerDiagnosticsOverlayEnabled
 
     suspend fun savePictureInPictureEnabled(enabled: Boolean) {
         settingsStore.setPictureInPictureEnabled(enabled)

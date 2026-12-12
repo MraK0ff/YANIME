@@ -86,7 +86,7 @@ fun PlayerMobileScreen(
     effect: Flow<PlayerState.Effect>,
     onEvent: (PlayerState.Event) -> Unit,
 
-) {
+    ) {
     var showErrorBalancerSheet by rememberSaveable { mutableStateOf(false) }
     var showErrorDubbingSheet by rememberSaveable { mutableStateOf(false) }
     var showErrorQualitySheet by rememberSaveable { mutableStateOf(false) }
@@ -358,13 +358,21 @@ private fun ApplyPlayerOrientation(mode: PlayerOrientationMode) {
     val activity = remember(context) { MobilePlayerPipController.findActivity(context) }
 
     DisposableEffect(activity, mode) {
-        activity?.requestedOrientation = when (mode) {
+        val targetOrientation = when (mode) {
             PlayerOrientationMode.SYSTEM -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             PlayerOrientationMode.SENSOR_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             PlayerOrientationMode.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+        if (activity != null && activity.requestedOrientation != targetOrientation) {
+            activity.requestedOrientation = targetOrientation
+        }
         onDispose {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            if (activity != null &&
+                !activity.isFinishing &&
+                activity.requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            ) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
         }
     }
 }
@@ -387,8 +395,10 @@ private fun HideMobilePlayerSystemBars(hide: Boolean) {
         controller.hide(WindowInsetsCompat.Type.systemBars())
 
         onDispose {
-            controller.show(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior = previousBehavior
+            if (!activity.isFinishing) {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+                controller.systemBarsBehavior = previousBehavior
+            }
         }
     }
 }

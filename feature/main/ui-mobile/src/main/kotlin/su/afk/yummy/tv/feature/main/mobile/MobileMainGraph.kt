@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.main.mobile
 
-import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
@@ -28,10 +27,14 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryUserRatings
 import su.afk.yummy.tv.core.designsystem.locals.LocalNowMillis
 import su.afk.yummy.tv.core.designsystem.locals.LocalPosterCardSize
+import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
 import su.afk.yummy.tv.core.designsystem.onboarding.LocalOnboardingController
+import su.afk.yummy.tv.core.designsystem.onboarding.OnboardingSpotlightOverlay
 import su.afk.yummy.tv.core.designsystem.onboarding.rememberOnboardingController
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusRequester
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnabled
+import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalThemeOverride
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
@@ -51,6 +54,8 @@ import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.mobile.view.MobileMainScaffold
+import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
+import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,8 +69,13 @@ class MobileMainGraph @Inject internal constructor(
     private val catalogSearchOpener: ICatalogSearchOpener,
 ) : MainGraph {
 
+    fun resetForAccountChange() = navManager.resetAllRoots()
+
     @Composable
-    override fun MainGraph() {
+    override fun MainGraph() = MainGraph(overlay = {})
+
+    @Composable
+    fun MainGraph(overlay: @Composable () -> Unit) {
         val viewModel: MainViewModel = hiltViewModel()
         val currentDestination = navManager.backStack.lastOrNull()
         val atTabRoot = navManager.appBackStack.isEmpty() && navManager.backStack.size <= 1
@@ -114,6 +124,8 @@ class MobileMainGraph @Inject internal constructor(
                     LocalPosterCardSize provides state.posterCardSize,
                     LocalOnboardingController provides onboarding,
                     LocalIsOffline provides !state.isOnline,
+                    LocalYaniMirrorActive provides state.isYaniMirrorActive,
+                    LocalSeasonalThemeOverride provides state.seasonalThemeOverride,
                     LocalSeasonalDecorationsEnabled provides state.seasonalDecorationsEnabled,
                     LocalNowMillis provides appClock::nowMillis,
                     LocalLibraryListStatuses provides state.libraryListStatuses,
@@ -219,6 +231,9 @@ class MobileMainGraph @Inject internal constructor(
                         )
                     }
                 }
+                // Поверх всего окна, включая нижний бар: вырез подсвечивает вкладки.
+                OnboardingSpotlightOverlay(controller = onboarding)
+                overlay()
             }
         }
     }

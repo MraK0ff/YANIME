@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.core.model.settings
 
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+
 data class SettingsSnapshot(
     val appTheme: AppTheme,
     val backgroundStyle: BackgroundStyle,
@@ -19,6 +21,7 @@ data class SettingsSnapshot(
     val watchNextEnabled: Boolean,
     /** Размер кэша превью в мегабайтах. */
     val previewCacheSize: Int = 100,
+    val tvViewerPickerOnStart: Boolean = false,
     val autoSkipOpeningsEndings: Boolean,
     val autoSkipDelaySeconds: Int,
     val showOpeningOnTimeline: Boolean,
@@ -45,6 +48,7 @@ data class SettingsSnapshot(
     val contentLanguage: YaniContentLanguage,
     val seasonalDecorationsEnabled: Boolean = true,
     val accountShortcutsExpanded: Boolean = false,
+    val seasonalThemeOverride: SeasonalTheme? = null,
     val libraryTabOrder: List<LibraryTabKind> = LibraryTabKind.entries,
     val homeBlocks: List<HomeBlockConfig> = HomeBlockConfig.default,
     val detailsSections: List<DetailsSectionConfig> = DetailsSectionConfig.default,

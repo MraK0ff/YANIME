@@ -24,16 +24,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.common.utils.enabledHint
 import su.afk.yummy.tv.feature.settings.common.utils.hint
 import su.afk.yummy.tv.feature.settings.common.utils.icon
 import su.afk.yummy.tv.feature.settings.common.utils.label
 import su.afk.yummy.tv.feature.settings.common.utils.newEpisodesSourcesValue
+import su.afk.yummy.tv.feature.settings.common.view.rememberSeasonalThemePicker
 import su.afk.yummy.tv.feature.settings.mobile.model.SettingsMobilePicker
 import su.afk.yummy.tv.feature.settings.mobile.utils.hint
 import su.afk.yummy.tv.feature.settings.mobile.utils.label
@@ -43,7 +47,6 @@ import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileNavigationRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileOptionRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileToggleRow
-import su.afk.yummy.tv.feature.settings.common.utils.enabledHint
 import su.afk.yummy.tv.feature.settings.presentation.R
 
 @Composable
@@ -84,6 +87,8 @@ internal fun SettingsMobileAppearanceContent(
                 },
                 enabled = state.seasonalDecorationsEnabled,
                 onClick = { onEvent(SettingsState.Event.SeasonalDecorationsToggled) },
+                onLongClick = rememberSeasonalThemePicker(state.seasonalThemeOverride, onEvent),
+                modifier = Modifier.testTag("settings_seasonal_decorations"),
             )
             SettingsMobileToggleRow(
                 label = stringResource(R.string.settings_account_shortcuts_expanded),

@@ -46,6 +46,27 @@ internal class AccountAnalytics @Inject constructor(
     }
 
     /**
+     * Пользователь нажал вход по ключу доступа (passkey).
+     */
+    fun eventPasskeyLoginSelected() {
+        tracker.track(EVENT_PASSKEY_LOGIN_SELECTED)
+    }
+
+    /**
+     * Пользователь успешно авторизовался по ключу доступа (passkey).
+     */
+    fun eventPasskeyLoginSuccess() {
+        tracker.track(EVENT_PASSKEY_LOGIN_SUCCESS)
+    }
+
+    /**
+     * Вход по ключу доступа (passkey) завершился ошибкой.
+     */
+    fun eventPasskeyLoginFailure() {
+        tracker.track(EVENT_PASSKEY_LOGIN_FAILURE)
+    }
+
+    /**
      * Для авторизации пользователя потребовалась капча.
      *
      * Параметры: rejected.
@@ -53,7 +74,7 @@ internal class AccountAnalytics @Inject constructor(
     fun eventLoginCaptchaRequired(rejected: Boolean) {
         tracker.track(
             EVENT_LOGIN_CAPTCHA_REQUIRED,
-            analyticsParamsOf(PARAM_REJECTED to rejected)
+            analyticsParamsOf(PARAM_REJECTED to rejected),
         )
     }
 
@@ -81,15 +102,16 @@ internal class AccountAnalytics @Inject constructor(
     /**
      * Пользователь открыл уведомление о новом эпизоде.
      *
-     * Параметры: notification_id, anime_id.
+     * Параметры: notification_id, anime_id, anime_name.
      */
-    fun eventNotificationSelected(notification: ProfileNotification, animeId: Int) {
+    fun eventNotificationSelected(notification: ProfileNotification, animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_NOTIFICATION_SELECTED,
             analyticsParamsOf(
                 PARAM_NOTIFICATION_ID to notification.id,
                 PARAM_ANIME_ID to animeId,
-            )
+                PARAM_ANIME_NAME to animeName,
+            ),
         )
     }
 
@@ -101,7 +123,7 @@ internal class AccountAnalytics @Inject constructor(
     fun eventNotificationReadSelected(notificationId: Int) {
         tracker.track(
             EVENT_NOTIFICATION_READ_SELECTED,
-            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId)
+            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId),
         )
     }
 
@@ -120,12 +142,13 @@ internal class AccountAnalytics @Inject constructor(
     fun eventNotificationDeleteSelected(notificationId: Int) {
         tracker.track(
             EVENT_NOTIFICATION_DELETE_SELECTED,
-            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId)
+            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId),
         )
     }
 
     internal companion object {
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_NOTIFICATION_ID = "notification_id"
         private const val PARAM_REJECTED = "rejected"
         private const val PARAM_TAB = "tab"
@@ -135,6 +158,9 @@ internal class AccountAnalytics @Inject constructor(
         const val EVENT_LOGIN_SELECTED = "account_login_selected"
         const val EVENT_LOGIN_SUCCESS = "account_login_success"
         const val EVENT_LOGIN_FAILURE = "account_login_failure"
+        const val EVENT_PASSKEY_LOGIN_SELECTED = "account_passkey_login_selected"
+        const val EVENT_PASSKEY_LOGIN_SUCCESS = "account_passkey_login_success"
+        const val EVENT_PASSKEY_LOGIN_FAILURE = "account_passkey_login_failure"
         const val EVENT_LOGIN_CAPTCHA_REQUIRED = "account_login_captcha_required"
         const val EVENT_LOGOUT_SELECTED = "account_logout_selected"
         const val EVENT_REFRESH_PROFILE_SELECTED = "account_refresh_profile_selected"

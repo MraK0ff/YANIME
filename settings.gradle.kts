@@ -361,3 +361,7 @@ fun externalEnabled(name: String): Boolean =
 if (externalEnabled("tenrai")) {
     include(":external:tenrai")
 }
+
+if (externalEnabled("s3mirror")) {
+    include(":external:s3mirror")
+}

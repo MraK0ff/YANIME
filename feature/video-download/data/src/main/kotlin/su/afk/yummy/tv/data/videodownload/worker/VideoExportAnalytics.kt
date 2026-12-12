@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.data.videodownload.worker
 
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportSource
@@ -53,18 +54,20 @@ class VideoExportAnalytics @Inject constructor(
         )
     }
 
+    fun logRetryingWithSplitTracks(item: VideoDownloadItem, throwable: Throwable) {
+        tracker.log(PersistedLogTags.VIDEO_EXPORT, throwable) {
+            "Muxer timeout during single-pass export (${item.analyticsParamsSummary()}), retrying with split tracks"
+        }
+    }
+
     fun reportFailed(
         item: VideoDownloadItem,
         details: String,
         throwable: Throwable? = null,
     ) {
+        val message = "Video export failed (${item.analyticsParamsSummary()}): $details"
+        tracker.log(PersistedLogTags.VIDEO_EXPORT, throwable) { message }
         if (!reportedFailureIds.add(item.id)) return
-        val message = buildString {
-            append("Video export failed (")
-            append(item.analyticsParams().entries.joinToString { (key, value) -> "$key=$value" })
-            append("): ")
-            append(details)
-        }
         if (throwable is ExpectedExportException) {
             tracker.track(EVENT_FAILED_EXPECTED, analyticsParamsOf(PARAM_REASON to details))
             return
@@ -80,9 +83,13 @@ class VideoExportAnalytics @Inject constructor(
         tracker.track(EVENT_CANCELLED)
     }
 
+    private fun VideoDownloadItem.analyticsParamsSummary(): String =
+        analyticsParams().entries.joinToString { (key, value) -> "$key=$value" }
+
     private fun VideoDownloadItem.analyticsParams(): Map<String, String> = analyticsParamsOf(
         PARAM_DOWNLOAD_ID to id,
         PARAM_ANIME_ID to animeId,
+        PARAM_ANIME_NAME to animeTitle,
         PARAM_ANIME_TITLE to animeTitle,
         PARAM_EPISODE to episode,
         PARAM_DUBBING to dubbing,
@@ -105,6 +112,7 @@ class VideoExportAnalytics @Inject constructor(
         const val PARAM_BYTES = "bytes"
         const val PARAM_DOWNLOAD_ID = "download_id"
         const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         const val PARAM_ANIME_TITLE = "anime_title"
         const val PARAM_EPISODE = "episode"
         const val PARAM_DUBBING = "dubbing"

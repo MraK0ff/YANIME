@@ -108,6 +108,10 @@
     <string name="settings_watch_next_enabled">Синхронізується з TV Home</string>
     <string name="settings_account_shortcuts_expanded">Окремі кнопки в акаунті</string>
     <string name="settings_account_shortcuts_expanded_hint">Показувати «Пошук користувачів» і «Відкладений перегляд» окремими кнопками на вкладці акаунта</string>
+    <string name="settings_seasonal_auto">Автоматично (за датою)</string>
+    <string name="settings_seasonal_halloween">Гелловін</string>
+    <string name="settings_seasonal_new_year">Новий рік</string>
+    <string name="settings_seasonal_selected">Вибрано</string>
     <string name="settings_seasonal_decorations">Святкове оформлення</string>
     <string name="settings_seasonal_decorations_halloween">Оформлення до Гелловіну: з 20.10 по 02.11</string>
     <string name="settings_seasonal_decorations_new_year">Новорічне оформлення: з 15.12 по 10.01</string>
@@ -121,6 +125,8 @@
     <string name="settings_app_logs_recording_label">Запис логів</string>
     <string name="settings_app_logs_recording_enabled">Увімкнено. Логи записуються у файл, їх можна надіслати через «Поділитися логами»</string>
     <string name="settings_app_logs_recording_disabled">Вимкнено. Під час вимкнення записані логи видаляються</string>
+    <string name="settings_player_diagnostics_overlay_label">Показувати інформацію про відео</string>
+    <string name="settings_player_diagnostics_overlay_enabled">Поверх відео у плеєрі показуються буфер, кодек, бітрейт і система</string>
     <string name="settings_log_recording_confirm_title">Увімкнути запис логів?</string>
     <string name="settings_log_recording_confirm_message">Запис логів запрацює після перезапуску. Застосунок зараз закриється й відкриється знову.</string>
     <string name="settings_log_recording_confirm">Перезапустити</string>
@@ -192,6 +198,13 @@
     <string name="settings_volume_stabilization_label">Стабілізація гучності</string>
     <string name="settings_volume_stabilization_enabled">Вирівнює гучні й тихі сцени: тихі діалоги стають гучнішими, гучні моменти — тихішими</string>
     <string name="settings_volume_stabilization_disabled">Звук відтворюється з початковим динамічним діапазоном</string>
+    <string name="settings_video_enhancement_label">Покращення відео</string>
+    <string name="settings_video_enhancement_off">Вимк</string>
+    <string name="settings_video_enhancement_sharpen">Різкість</string>
+    <string name="settings_video_enhancement_quality">Апскейл</string>
+    <string name="settings_video_enhancement_hint">Різкість і Апскейл обробляють кадр на GPU: налаштування зображення телевізора (режим картинки, яскравість, колір) при цьому не діють</string>
+    <string name="settings_keep_video_enhancement_on_drops_title">Не вимикати покращення при дропі кадрів</string>
+    <string name="settings_keep_video_enhancement_on_drops_hint">Покращення відео лишається ввімкненим, навіть якщо пропускаються кадри. Автоматичного вимкнення не буде</string>
     <string name="settings_audio_focus_label">Вимкнути аудіофокус</string>
     <string name="settings_audio_focus_enabled">Плеєр не реагує на перехоплення фокусу іншими застосунками. Увімкніть, якщо відтворення саме ставиться на паузу</string>
     <string name="settings_audio_focus_disabled">Плеєр ставиться на паузу або приглушується, коли фокус забирають інші застосунки</string>
@@ -219,6 +232,8 @@
     <string name="settings_yani_application_token_hint">За замовчуванням використовується публічний токен. Вкажіть свій публічний токен із https://ru.yummyani.me/dev/applications, щоб замінити його.\nВін потрібен для авторизації застосунку та надсилається в заголовку X-Application. Усі запити API використовують JSON, включно з тілом запиту.</string>
     <string name="settings_yani_application_token_reset">Скинути токен</string>
     <string name="settings_yani_application_token_reset_hint">Повернутися до вбудованого публічного токена</string>
+    <string name="settings_yani_passkey_auth_label">Показувати вхід за ключем</string>
+    <string name="settings_yani_passkey_auth_hint">Наразі API не дозволяє стороннім застосункам авторизуватися таким чином.</string>
     <string name="settings_version_label">Версія</string>
     <string name="settings_session_storage_label">Сховище сесії</string>
     <string name="settings_session_storage_fallback">Запасне (Keystore недоступний)</string>
@@ -419,7 +434,6 @@
     <string name="settings_details_sections_hint">Оберіть і впорядкуйте розділи на сторінці аніме</string>
     <string name="settings_details_sections_tv_note">На ТВ інформація й опис залишаються в шапці; можна змінити лише їхню видимість</string>
     <string name="settings_section_sections_order">Розділи та порядок</string>
-    <string name="settings_video_enhancement_label">Покращення відео</string>
     <string name="settings_details_section_info">Інформація</string>
     <string name="settings_details_section_description">Опис</string>
     <string name="settings_details_section_screenshots">Скріншоти</string>
@@ -430,9 +444,6 @@
     <string name="settings_details_section_collections">Добірки</string>
     <string name="settings_details_section_reviews">Рецензії</string>
     <string name="settings_details_section_comments">Коментарі</string>
-    <string name="settings_video_enhancement_off">Вимк.</string>
-    <string name="settings_video_enhancement_sharpen">Різкість</string>
-    <string name="settings_video_enhancement_quality">Відновлення якості</string>
     <string name="settings_mobile_navigation_section">Мобільна навігація</string>
     <string name="settings_mobile_header_enabled">Глобальний Header</string>
     <string name="settings_mobile_header_enabled_hint">Показувати логотип, пошук, сповіщення та профіль угорі</string>
@@ -453,4 +464,11 @@
     <string name="settings_mobile_main_tabs_cancel">Скасувати</string>
     <string name="settings_mobile_main_tabs_reset">Скинути</string>
     <string name="settings_mobile_main_tab_community">Спільнота</string>
+    <string name="settings_section_anime_list">Список аніме</string>
+    <string name="settings_list_transfer_title">Імпорт та експорт списку</string>
+    <string name="settings_list_transfer_hint">Перенесення файлів списків Shikimori та MyAnimeList</string>
+    <string name="settings_mobile_navigation_bar_title">Нижня панель</string>
+    <string name="settings_mobile_navigation_bar_standard">Стандартна</string>
+    <string name="settings_mobile_navigation_bar_floating">Плавуча</string>
+    <string name="settings_tv_viewer_picker_on_start">Показувати вибір глядача під час запуску ТВ</string>
 </resources>

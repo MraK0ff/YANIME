@@ -33,19 +33,20 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             resValue("string", "search_suggest_authority", "$baseApplicationId.debug.search")
+
             isMinifyEnabled = false
         }
 
         release {
+            isDebuggable = false
             resValue("string", "search_suggest_authority", "$baseApplicationId.search")
+
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-
-            isDebuggable = false
         }
 
         // Релизная сборка (R8 + shrinkResources), но подписанная debug-ключом —
@@ -143,6 +144,8 @@ dependencies {
     findProject(":source:zedfilm:data")?.let { implementation(it) }
     // Необязательный источник «Tenrai» (пометки филлер/рекап): нет каталога external/tenrai, нет и зависимости.
     findProject(":external:tenrai")?.let { implementation(it) }
+    // Необязательный модуль «S3/CDN-зеркало»: нет каталога external/s3mirror, нет и зависимости.
+    findProject(":external:s3mirror")?.let { implementation(it) }
 
     implementation(project(":core:analytics"))
     implementation(project(":core:deeplink"))

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.home
 
-import su.afk.yummy.tv.core.common.coroutines.AppClock
 import androidx.navigation3.runtime.NavKey
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -19,28 +18,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
+import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
-import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
-import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
+import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
@@ -178,6 +179,7 @@ class HomeViewModelTest : BaseUnitTest() {
             featureToggleProvider = featureToggleProvider,
             featureToggleUpdateObserver = featureToggleUpdateObserver,
             analyticsTracker = analyticsTracker,
+            appVersionName = "1.31.0",
         ),
     )
 
@@ -186,7 +188,11 @@ class HomeViewModelTest : BaseUnitTest() {
     private fun feed(recommendations: List<Int> = listOf(1, 2)) = HomeFeed(
         heroItems = emptyList(),
         sections = listOf(
-            HomeFeedSection(HomeFeedSectionType.RECOMMENDATIONS, "For you", recommendations.map(::item)),
+            HomeFeedSection(
+                HomeFeedSectionType.RECOMMENDATIONS,
+                "For you",
+                recommendations.map { id -> item(id).copy(action = HomeFeedItemAction.OpenSeries(id)) },
+            ),
         ),
     )
 
@@ -341,7 +347,7 @@ class HomeViewModelTest : BaseUnitTest() {
         assertTrue(vm.currentState.pendingRecommendationIds.isEmpty())
         assertEquals(1, effects.size)
         assertTrue(effects.single() is Effect.ShowRecommendationUndo)
-        verify(exactly = 1) { analytics.eventRecommendationHidden(1) }
+        verify(exactly = 1) { analytics.eventRecommendationHidden(1, "Title 1") }
     }
 
     @Test
@@ -378,7 +384,7 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.RecommendationRestoreRequested(1))
 
         assertEquals(listOf(1, 2), vm.currentState.feed?.recommendationIds())
-        verify(exactly = 1) { analytics.eventRecommendationRestored(1) }
+        verify(exactly = 1) { analytics.eventRecommendationRestored(1, "Title 1") }
     }
 
     @Test
@@ -525,6 +531,47 @@ class HomeViewModelTest : BaseUnitTest() {
         every { featureToggleProvider.getString(FeatureFlags.announcementId) } returns "7"
         every { settingsStore.lastSeenAnnouncementId } returns flowOf("7")
         assertNull(createViewModel().currentState.announcement)
+    }
+
+    @Test
+    fun `targeted announcement follows config updates and remembers only user dismissal`() {
+        val activations = MutableStateFlow(1L)
+        every { featureToggleUpdateObserver.updates } returns activations
+        val seen = MutableStateFlow("")
+        every { settingsStore.lastSeenAnnouncementId } returns seen
+        coEvery { settingsStore.markAnnouncementSeen(any()) } coAnswers { seen.value = firstArg() }
+        var config = """{"id":"targeted","message":"Update","versionRule":"< 1.32.0"}"""
+        every { featureToggleProvider.getString(FeatureFlags.announcementV2) } answers { config }
+        every { featureToggleProvider.getString(FeatureFlags.announcementId) } returns "legacy"
+        every { featureToggleProvider.getString(FeatureFlags.announcementMessage) } returns "Everyone"
+
+        val vm = createViewModel()
+        assertEquals("targeted", vm.currentState.announcement?.id)
+
+        config = config.replace("1.32.0", "1.31.0")
+        activations.value++
+        assertNull(vm.currentState.announcement)
+        coVerify(exactly = 0) { settingsStore.markAnnouncementSeen(any()) }
+
+        config = "{invalid"
+        activations.value++
+        assertNull(vm.currentState.announcement)
+
+        config = """{"id":"targeted","message":"Update","versionRule":"= 1.31.0","title":"Version","button":"OK"}"""
+        activations.value++
+        assertEquals("Version", vm.currentState.announcement?.title)
+        assertEquals("OK", vm.currentState.announcement?.buttonText)
+        vm.setEvent(Event.AnnouncementDismissed)
+        assertEquals("targeted", seen.value)
+
+        activations.value++
+        assertNull(vm.currentState.announcement)
+        val recreated = createViewModel()
+        assertNull(recreated.currentState.announcement)
+
+        config = config.replace("targeted", "next")
+        activations.value++
+        assertEquals("next", recreated.currentState.announcement?.id)
     }
 
     @Test

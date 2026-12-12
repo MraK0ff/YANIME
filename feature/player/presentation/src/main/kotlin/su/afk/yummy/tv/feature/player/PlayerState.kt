@@ -80,6 +80,8 @@ class PlayerState {
         val resolveLog: ImmutableList<PlayerResolveLogEntry> = persistentListOf(),
         /** Лог шагов под спиннером — только при включённой «Записи логов»; иначе один текущий шаг. */
         val showResolveLog: Boolean = false,
+        /** Оверлей с информацией о видео поверх плеера — при включённой «Записи логов» и отдельном тогле. */
+        val showVideoDiagnostics: Boolean = false,
         val kodikBlockedError: String? = null,
         val resumeFromMs: Long = 0L,
         val playbackPositionMs: Long = 0L,
@@ -102,7 +104,7 @@ class PlayerState {
         val tvPlayerVolumeKeysEnabled: Boolean = false,
         val advancedPlayerVolumeEnabled: Boolean = false,
         val volumeStabilizationEnabled: Boolean = false,
-        /** Улучшение картинки: выключено, резкость или Anime4K. */
+        /** Улучшение картинки: выключено, резкость или апскейл. */
         val videoEnhancementMode: VideoEnhancementMode = VideoEnhancementMode.OFF,
         /** DynamicsProcessing есть только с API 28 — ниже тумблер стабилизации не показываем. */
         val volumeStabilizationSupported: Boolean = PlatformInfo.isAtLeastPie,
@@ -305,6 +307,10 @@ class PlayerState {
             val cause: String? = null,
             /** HTTP-код нестандартного ответа CDN, если ошибка пришла от HTTP-источника. */
             val httpStatusCode: Int? = null,
+            /** Маркер отказа CDN из заголовка `X-VD` (`session_blocked`, `client_blocked`, …). */
+            val xVd: String? = null,
+            /** Исходное исключение Media3 для сохранения стектрейса и `Caused by:` в репортах. */
+            val throwable: Throwable? = null,
         ) : Event
 
         /** Ошибка пришла на самом конце потока: UI уже завершает эпизод, ретраи не нужны. */

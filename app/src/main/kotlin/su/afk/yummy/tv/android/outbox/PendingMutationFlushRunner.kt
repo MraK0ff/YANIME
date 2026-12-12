@@ -1,11 +1,14 @@
 package su.afk.yummy.tv.android.outbox
 
 import io.ktor.client.plugins.ResponseException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.error.isNetworkError
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.outbox.AnimeIdPayload
 import su.afk.yummy.tv.core.storage.outbox.MarkWatchedPayload
 import su.afk.yummy.tv.core.storage.outbox.NotificationIdPayload
@@ -41,6 +44,7 @@ import javax.inject.Singleton
 @Singleton
 class PendingMutationFlushRunner @Inject constructor(
     private val outbox: PendingMutationOutbox,
+    private val settings: YaniAccountSettingsStore,
     private val saveVideoWatchProgress: SaveVideoWatchProgressUseCase,
     private val removeWatchedVideos: RemoveWatchedVideosUseCase,
     private val setAnimeList: SetAnimeListUseCase,
@@ -55,27 +59,57 @@ class PendingMutationFlushRunner @Inject constructor(
     private val deleteAllNotifications: DeleteAllNotificationsUseCase,
 ) : PendingMutationFlusher {
 
-    override suspend fun flush(): Boolean = flushLock.withLock { flushLocked() }
+    // Одноразовый и периодический воркеры могут запуститься одновременно.
+    private val flushLock = Mutex()
 
-    private suspend fun flushLocked(): Boolean {
-        for (entry in outbox.pending()) {
-            val applied = runSuspendCatching { apply(entry) }
-            val error = applied.exceptionOrNull()
-            when {
-                applied.isSuccess -> outbox.remove(entry.id)
-                error.isPermanentRejection() -> outbox.remove(entry.id)
-                error?.isNetworkError() == true -> return false
-                entry.attemptCount + 1 >= MAX_ATTEMPTS -> outbox.remove(entry.id)
-                else -> {
-                    outbox.recordAttemptFailure(entry.id)
-                    return false
-                }
-            }
+    override suspend fun flush(): Boolean = flushLock.withLock {
+        val (ownerId, entries) = AccountSessionLock.mutex.withLock {
+            val owner = settings.yaniUserId.first()
+            owner to if (owner > 0) outbox.pending() else emptyList()
         }
-        return true
+        // Последняя запись побеждает: после первой временной ошибки ждём следующего прогона.
+        for (entry in entries) {
+            if (entry.ownerId != ownerId) continue
+            val result = AccountSessionLock.mutex.withLock {
+                // Проверяем владельца под тем же замком, который защищает смену токена.
+                if (settings.yaniUserId.first() == ownerId) flushEntry(entry) else null
+            }
+            if (result == null) return true
+            if (!result) return false
+        }
+        true
     }
 
-    private fun Throwable?.isPermanentRejection(): Boolean {
+    private suspend fun flushEntry(entry: PendingMutationEntry): Boolean {
+        val error = runSuspendCatching { apply(entry) }.exceptionOrNull()
+        return when {
+            error == null || error.isPermanentRejection() -> {
+                outbox.remove(entry.id)
+                true
+            }
+
+            // Офлайн может длиться днями, поэтому не тратим попытки без сети.
+            error.isNetworkError() -> false
+
+            entry.attemptCount + 1 >= MAX_ATTEMPTS -> {
+                outbox.remove(entry.id)
+                true
+            }
+
+            else -> {
+                outbox.recordAttemptFailure(entry.id)
+                false
+            }
+        }
+    }
+
+    /**
+     * 4xx, кроме «повторить позже» (408/425/429) и 401: запрос заведомо не пройдёт и при повторе.
+     * 401 — не отказ по сути мутации, а проблема сессии (токен ещё не подхвачен, сбой авторизации
+     * на стороне сервера): запись оставляем и считаем попытку, чтобы не терять оценку или список.
+     * Повтор отправляется только под сессией владельца записи.
+     */
+    private fun Throwable.isPermanentRejection(): Boolean {
         val status = (this as? ResponseException)?.response?.status?.value ?: return false
         return status in 400..499 && status !in RETRYABLE_CLIENT_STATUSES
     }
@@ -130,6 +164,5 @@ class PendingMutationFlushRunner @Inject constructor(
     private companion object {
         const val MAX_ATTEMPTS = 8
         val RETRYABLE_CLIENT_STATUSES = setOf(401, 408, 425, 429)
-        val flushLock = Mutex()
     }
 }

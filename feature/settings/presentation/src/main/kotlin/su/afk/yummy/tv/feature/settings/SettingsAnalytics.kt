@@ -491,6 +491,14 @@ internal class SettingsAnalytics @Inject constructor(
         )
     }
 
+    /** Пользователь включил или выключил отображение информации о видео поверх плеера. */
+    fun eventPlayerDiagnosticsOverlayToggled(enabled: Boolean) {
+        tracker.track(
+            EVENT_PLAYER_DIAGNOSTICS_OVERLAY_TOGGLED,
+            analyticsParamsOf(PARAM_TARGET_STATE to enabled),
+        )
+    }
+
     internal companion object {
         private const val PARAM_ACTION = "action"
         private const val PARAM_DIRECTION = "direction"
@@ -572,5 +580,7 @@ internal class SettingsAnalytics @Inject constructor(
         const val EVENT_BETA_UPDATES_TOGGLED = "settings_beta_updates_toggled"
         const val EVENT_TORRENT_TOGGLED = "settings_torrent_toggled"
         const val EVENT_APP_LOG_RECORDING_TOGGLED = "settings_app_log_recording_toggled"
+        const val EVENT_PLAYER_DIAGNOSTICS_OVERLAY_TOGGLED =
+            "settings_player_diagnostics_overlay_toggled"
     }
 }

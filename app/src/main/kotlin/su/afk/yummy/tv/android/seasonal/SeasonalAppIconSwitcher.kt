@@ -6,8 +6,8 @@ import android.content.pm.PackageManager
 import androidx.lifecycle.LifecycleOwner
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
@@ -47,19 +47,17 @@ class SeasonalAppIconSwitcher @Inject constructor(
         super.start()
         scope.launch {
             runSuspendCatching {
-                combine(
-                    settingsStore.seasonalDecorationsEnabled,
-                    settingsStore.appTheme,
-                ) { seasonalEnabled, appTheme ->
-                    Selection(
-                        seasonalTheme = if (seasonalEnabled) {
-                            seasonalThemeAt(appClock.nowMillis())
-                        } else {
-                            SeasonalTheme.NONE
-                        },
-                        appTheme = appTheme,
-                    )
-                }
+                settingsStore.mainSettingsSnapshot
+                    .map { snapshot ->
+                        Selection(
+                            seasonalTheme = if (snapshot.seasonalDecorationsEnabled) {
+                                snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis())
+                            } else {
+                                SeasonalTheme.NONE
+                            },
+                            appTheme = snapshot.appTheme,
+                        )
+                    }
                     .distinctUntilChanged()
                     .collect { desiredSelection = it }
             }

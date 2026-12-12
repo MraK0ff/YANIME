@@ -4,6 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
+import su.afk.yummy.tv.core.analytics.utils.isReportableError
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.feature.player.handler.PlayerStreamResult
@@ -40,6 +41,11 @@ internal class PlayerAnalytics @Inject constructor(
     // source combo is reported; a successful resolve clears it so a later failure reports again.
     private var lastReportedStreamFailureSource: PlayerAnalyticsSource? = null
 
+    // Pressing "Retry" repeatedly on a blocked Alloha stream exhausts recovery each time at the
+    // same source/episode. Report the first exhaustion as non-fatal and downgrade duplicates to
+    // eventRecoveryGaveUp until playback starts again.
+    private var lastReportedAllohaExhaustedSource: PlayerAnalyticsSource? = null
+
     /** Отладочная диагностика плеера: пишется только debug-трекером, в прод-аналитику не уходит. */
     fun debugLog(message: () -> String) {
         tracker.log(DEBUG_LOG_TAG, message = message)
@@ -48,57 +54,57 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь открыл экран плеера.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventScreenOpened(animeId: Int) {
-        tracker.track(EVENT_SCREEN_OPENED, playerParams(animeId))
+    fun eventScreenOpened(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_SCREEN_OPENED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь повторил загрузку потока в плеере.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRetryStream(animeId: Int) {
-        tracker.track(EVENT_RETRY_STREAM_SELECTED, playerParams(animeId))
+    fun eventRetryStream(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_RETRY_STREAM_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь открыл оценку тайтла из плеера.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRateTitle(animeId: Int) {
-        tracker.track(EVENT_RATE_TITLE_SELECTED, playerParams(animeId))
+    fun eventRateTitle(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_RATE_TITLE_SELECTED, playerParams(animeId, animeName))
     }
 
     /** Пользователь открыл управление уведомлениями о новых сериях из плеера. */
-    fun eventManageSubscriptions(animeId: Int) {
-        tracker.track(EVENT_MANAGE_SUBSCRIPTIONS_SELECTED, playerParams(animeId))
+    fun eventManageSubscriptions(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_MANAGE_SUBSCRIPTIONS_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь открыл тайтл из плеера.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventOpenDetails(animeId: Int) {
-        tracker.track(EVENT_DETAILS_SELECTED, playerParams(animeId))
+    fun eventOpenDetails(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_DETAILS_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь перешел к предыдущему эпизоду в плеере.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventPrevEpisode(animeId: Int) {
-        tracker.track(EVENT_PREVIOUS_EPISODE_SELECTED, playerParams(animeId))
+    fun eventPrevEpisode(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_PREVIOUS_EPISODE_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь перешел к следующему эпизоду в плеере.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, source.
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, source.
      */
     fun eventNextEpisode(state: PlayerState.State, source: PlayerNextEpisodeSource) {
         tracker.track(
@@ -112,7 +118,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь досмотрел эпизод до watched-порога.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, position_ms,
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, position_ms,
      * duration_ms, has_next_episode.
      */
     fun eventEpisodeCompleted(state: PlayerState.State, positionMs: Long, durationMs: Long) {
@@ -129,7 +135,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь дошел до физического конца эпизода.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, position_ms,
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, position_ms,
      * duration_ms, has_next_episode.
      */
     fun eventEpisodeFullyCompleted(state: PlayerState.State, positionMs: Long, durationMs: Long) {
@@ -146,7 +152,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь выбрал озвучку в плеере.
      *
-     * Параметры: anime_id, video_id, episode, player, dubbing, index, position_ms.
+     * Параметры: anime_id, anime_name, video_id, episode, player, dubbing, index, position_ms.
      */
     fun eventDubbingSelected(state: PlayerState.State, index: Int, positionMs: Long) {
         tracker.track(
@@ -161,7 +167,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь выбрал балансер в плеере.
      *
-     * Параметры: anime_id, video_id, episode, player, dubbing, index, position_ms.
+     * Параметры: anime_id, anime_name, video_id, episode, player, dubbing, index, position_ms.
      */
     fun eventBalancerSelected(state: PlayerState.State, index: Int, positionMs: Long) {
         tracker.track(
@@ -176,48 +182,48 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь выбрал качество видео в плеере.
      *
-     * Параметры: anime_id, quality.
+     * Параметры: anime_id, anime_name, quality.
      */
-    fun eventQualitySelected(animeId: Int, quality: String) {
+    fun eventQualitySelected(animeId: Int, quality: String, animeName: String? = null) {
         tracker.track(
             EVENT_QUALITY_SELECTED,
-            playerParams(animeId) + analyticsParamsOf(PARAM_QUALITY to quality),
+            playerParams(animeId, animeName) + analyticsParamsOf(PARAM_QUALITY to quality),
         )
     }
 
     /**
      * Пользователь выбрал скорость воспроизведения в плеере.
      *
-     * Параметры: anime_id, speed.
+     * Параметры: anime_id, anime_name, speed.
      */
-    fun eventSpeedSelected(animeId: Int, speed: Float) {
+    fun eventSpeedSelected(animeId: Int, speed: Float, animeName: String? = null) {
         tracker.track(
             EVENT_SPEED_SELECTED,
-            playerParams(animeId) + analyticsParamsOf(PARAM_SPEED to speed),
+            playerParams(animeId, animeName) + analyticsParamsOf(PARAM_SPEED to speed),
         )
     }
 
     /**
      * Пользователь выбрал режим масштабирования видео в плеере.
      *
-     * Параметры: anime_id, mode.
+     * Параметры: anime_id, anime_name, mode.
      */
-    fun eventResizeModeSelected(animeId: Int, mode: PlayerResizeMode) {
+    fun eventResizeModeSelected(animeId: Int, mode: PlayerResizeMode, animeName: String? = null) {
         tracker.track(
             eventName = EVENT_RESIZE_MODE_SELECTED,
-            params = playerParams(animeId) + analyticsParamsOf(PARAM_MODE to mode.name.lowercase()),
+            params = playerParams(animeId, animeName) + analyticsParamsOf(PARAM_MODE to mode.name.lowercase()),
         )
     }
 
     /**
      * Пользователь выбрал уровень зума видео в плеере.
      *
-     * Параметры: anime_id, level.
+     * Параметры: anime_id, anime_name, level.
      */
-    fun eventZoomLevelSelected(animeId: Int, level: PlayerZoomLevel) {
+    fun eventZoomLevelSelected(animeId: Int, level: PlayerZoomLevel, animeName: String? = null) {
         tracker.track(
             eventName = EVENT_ZOOM_LEVEL_SELECTED,
-            params = playerParams(animeId) + analyticsParamsOf(PARAM_LEVEL to level.name.lowercase()),
+            params = playerParams(animeId, animeName) + analyticsParamsOf(PARAM_LEVEL to level.name.lowercase()),
         )
     }
 
@@ -239,9 +245,12 @@ internal class PlayerAnalytics @Inject constructor(
         sourceRefreshes: Int = 0,
         iframeChanged: Boolean = false,
         hostFailovers: Int = 0,
+        throwable: Throwable? = null,
     ) {
         // Ошибки сети — ожидаемый транзиентный кейс, не засоряем крэш-репортинг.
         if (errorCode in IGNORED_ERROR_CODES) return
+        // Истёкший временный URI-грант внешнего файлового менеджера — не баг приложения.
+        if (state.isLocalFile && errorType == SECURITY_EXCEPTION_TYPE) return
         val source = state.analyticsSource()
         val errorMessage = message.analyticsMessage()
         tracker.reportError(
@@ -264,10 +273,11 @@ internal class PlayerAnalytics @Inject constructor(
                     PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
                 ),
             ),
-            throwable = syntheticPlayerError(
-                eventName = EVENT_PLAYER_ERROR,
-                message = errorMessage ?: message,
-            ),
+            throwable = throwable?.takeIf { it.isReportableError() }
+                ?: syntheticPlayerError(
+                    eventName = EVENT_PLAYER_ERROR,
+                    message = errorMessage ?: message,
+                ),
         )
     }
 
@@ -291,7 +301,6 @@ internal class PlayerAnalytics @Inject constructor(
             EVENT_DECODER_ERROR,
             sourceParams(source) +
                 analyticsParamsOf(
-                    PARAM_ANIME_NAME to source.animeName,
                     PARAM_ERROR_CODE to errorCode,
                     PARAM_ERROR_TYPE to errorType,
                     PARAM_ERROR_MESSAGE to message.analyticsMessage(),
@@ -304,25 +313,160 @@ internal class PlayerAnalytics @Inject constructor(
     }
 
     /**
+     * Сбой инициализации аудиовыхода устройства (`ERROR_CODE_AUDIO_TRACK_INIT_FAILED` и др.).
+     * Это проблема системного AudioFlinger / HDMI-выхода приставки, а не баг приложения: обычное
+     * событие, а не non-fatal.
+     */
+    fun eventAudioOutputError(
+        state: PlayerState.State,
+        message: String,
+        errorCode: String?,
+        errorType: String?,
+        positionMs: Long,
+        errorCause: String? = null,
+    ) {
+        val source = state.analyticsSource()
+        tracker.track(
+            EVENT_AUDIO_OUTPUT_ERROR,
+            sourceParams(source) +
+                analyticsParamsOf(
+                    PARAM_ERROR_CODE to errorCode,
+                    PARAM_ERROR_TYPE to errorType,
+                    PARAM_ERROR_MESSAGE to message.analyticsMessage(),
+                    PARAM_ERROR_CAUSE to errorCause,
+                    PARAM_QUALITY to state.selectedQuality,
+                    PARAM_POSITION to positionMs.formatPlaybackTimecode(),
+                    PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
+                ),
+        )
+    }
+
+    /**
+     * Восстановление Alloha исчерпало попытки на живой сессии (обычно CDN 403).
+     * Первый отчёт по источнику идёт в non-fatal `player_error` (с `X-VD` и диагностикой сессии);
+     * повторные нажатия «Повторить» на той же серии до следующего успешного старта — в обычное
+     * событие `player_recovery_gave_up`, чтобы не плодить дубликаты в error-логах.
+     */
+    fun eventAllohaRecoveryExhausted(
+        state: PlayerState.State,
+        message: String,
+        errorType: String,
+        positionMs: Long,
+        retryAttempts: Int,
+        errorCause: String? = null,
+    ) {
+        val source = state.analyticsSource()
+        if (source == lastReportedAllohaExhaustedSource) {
+            eventRecoveryGaveUp(
+                state = state,
+                message = message,
+                errorType = errorType,
+                positionMs = positionMs,
+                retryAttempts = retryAttempts,
+                errorCause = errorCause,
+            )
+            return
+        }
+        lastReportedAllohaExhaustedSource = source
+        eventPlaybackError(
+            state = state,
+            message = message,
+            errorCode = null,
+            errorType = errorType,
+            positionMs = positionMs,
+            retryAttempts = retryAttempts,
+            errorCause = errorCause,
+        )
+    }
+
+    /**
+     * Восстановление Alloha исчерпало попытки, потому что свежая сессия не открывалась (resolve_failed).
+     * Сам сбой резолва уже учтён `player_stream_resolve_failed` (там же решено, ошибка это или состояние
+     * контента), поэтому здесь обычное событие, а не второй non-fatal на то же самое.
+     *
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, error_type,
+     * error_message, error_cause, retry_attempts, quality, position, position_ms.
+     */
+    fun eventRecoveryGaveUp(
+        state: PlayerState.State,
+        message: String,
+        errorType: String?,
+        positionMs: Long,
+        retryAttempts: Int,
+        errorCause: String? = null,
+    ) {
+        val source = state.analyticsSource()
+        tracker.track(
+            EVENT_RECOVERY_GAVE_UP,
+            sourceParams(source) +
+                analyticsParamsOf(
+                    PARAM_ERROR_TYPE to errorType,
+                    PARAM_ERROR_MESSAGE to message.analyticsMessage(),
+                    PARAM_ERROR_CAUSE to errorCause,
+                    PARAM_RETRY_ATTEMPTS to retryAttempts,
+                    PARAM_QUALITY to state.selectedQuality,
+                    PARAM_POSITION to positionMs.formatPlaybackTimecode(),
+                    PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
+                ),
+        )
+    }
+
+    /**
+     * Ошибка источника пришла на самом конце потока (битый или обрезанный последний сегмент) и принята
+     * за конец серии: пользователь её досмотрел, ретраи и экран ошибки ему не нужны.
+     *
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, error_code,
+     * error_message, error_cause, stream_host, quality, position, position_ms, duration_ms.
+     */
+    fun eventEndOfStreamError(
+        state: PlayerState.State,
+        errorCode: String?,
+        message: String,
+        errorCause: String?,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
+        val source = state.analyticsSource()
+        tracker.track(
+            EVENT_END_OF_STREAM_ERROR,
+            sourceParams(source) +
+                analyticsParamsOf(
+                    PARAM_ERROR_CODE to errorCode,
+                    PARAM_ERROR_MESSAGE to message.analyticsMessage(),
+                    PARAM_ERROR_CAUSE to errorCause,
+                    PARAM_STREAM_HOST to state.streamUrl?.streamHost(),
+                    PARAM_QUALITY to state.selectedQuality,
+                    PARAM_POSITION to positionMs.formatPlaybackTimecode(),
+                    PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
+                    PARAM_DURATION_MS to durationMs.coerceAtLeast(0L),
+                ),
+        )
+    }
+
+    /**
      * Пользователь сменил качество с экрана ошибки декодера.
      *
-     * Параметры: anime_id, quality (выбранное), from_quality.
+     * Параметры: anime_id, anime_name, quality (выбранное), from_quality.
      */
-    fun eventDecoderQualityChanged(animeId: Int, fromQuality: String?, quality: String) {
+    fun eventDecoderQualityChanged(animeId: Int, fromQuality: String?, quality: String, animeName: String? = null) {
         tracker.track(
             EVENT_DECODER_QUALITY_CHANGED,
-            playerParams(animeId) + analyticsParamsOf(
+            playerParams(animeId, animeName) + analyticsParamsOf(
                 PARAM_QUALITY to quality,
                 PARAM_FROM_QUALITY to fromQuality,
             ),
         )
     }
 
-    /** Плеер автоматически перешёл на качество ниже после ошибки воспроизведения. */
-    fun eventQualityAutoFallback(animeId: Int, fromQuality: String?, quality: String) {
+    /**
+     * Плеер сам перешёл на качество ниже после ошибки воспроизведения (выбор не пользователя).
+     *
+     * Параметры: anime_id, anime_name, quality (новое), from_quality.
+     */
+    fun eventQualityAutoFallback(animeId: Int, fromQuality: String?, quality: String, animeName: String? = null) {
         tracker.track(
             EVENT_QUALITY_AUTO_FALLBACK,
-            playerParams(animeId) + analyticsParamsOf(
+            playerParams(animeId, animeName) + analyticsParamsOf(
                 PARAM_QUALITY to quality,
                 PARAM_FROM_QUALITY to fromQuality,
             ),
@@ -361,7 +505,6 @@ internal class PlayerAnalytics @Inject constructor(
             tracker.track(
                 EVENT_STREAM_RESOLVE_FAILED,
                 sourceParams(source) +
-                    analyticsParamsOf(PARAM_ANIME_NAME to source.animeName) +
                     extras,
             )
             return
@@ -383,45 +526,20 @@ internal class PlayerAnalytics @Inject constructor(
     }
 
     /**
-     * Alloha исчерпал бюджет восстановления после того, как новая сессия не открылась.
-     * Это диагностическое событие, а не повторный non-fatal: исходная ошибка резолва уже учтена.
-     */
-    fun eventRecoveryGaveUp(
-        state: PlayerState.State,
-        message: String,
-        errorType: String,
-        positionMs: Long,
-        retryAttempts: Int,
-    ) {
-        val source = state.analyticsSource()
-        tracker.track(
-            EVENT_RECOVERY_GAVE_UP,
-            sourceParams(source) +
-                analyticsParamsOf(
-                    PARAM_ANIME_NAME to source.animeName,
-                    PARAM_ERROR_TYPE to errorType,
-                    PARAM_ERROR_MESSAGE to message.analyticsMessage(),
-                    PARAM_RETRY_ATTEMPTS to retryAttempts.coerceAtLeast(0),
-                    PARAM_POSITION to positionMs.formatPlaybackTimecode(),
-                    PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
-                ),
-        )
-    }
-
-    /**
      * Плеер запустил поток из выбранного источника.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing.
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing.
      */
     fun eventStreamStarted(state: PlayerState.State) {
         lastReportedStreamFailureSource = null
+        lastReportedAllohaExhaustedSource = null
         tracker.track(EVENT_STREAM_STARTED, sourceParams(state.analyticsSource()))
     }
 
     /**
      * Пользователь вручную пропустил opening/ending.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, skip_type,
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, skip_type,
      * from_ms, to_ms.
      */
     fun eventSkipSegmentSelected(
@@ -440,8 +558,11 @@ internal class PlayerAnalytics @Inject constructor(
         )
     }
 
-    private fun playerParams(animeId: Int): Map<String, String> =
-        analyticsParamsOf(PARAM_ANIME_ID to animeId.takeIf { it > 0 })
+    private fun playerParams(animeId: Int, animeName: String?): Map<String, String> =
+        analyticsParamsOf(
+            PARAM_ANIME_ID to animeId.takeIf { it > 0 },
+            PARAM_ANIME_NAME to animeName.takeIf { animeId > 0 },
+        )
 
     private fun PlayerState.State.analyticsSource(): PlayerAnalyticsSource =
         PlayerAnalyticsSource(
@@ -457,6 +578,7 @@ internal class PlayerAnalytics @Inject constructor(
     private fun sourceParams(source: PlayerAnalyticsSource): Map<String, String> =
         analyticsParamsOf(
             PARAM_ANIME_ID to source.animeId.takeIf { it > 0 },
+            PARAM_ANIME_NAME to source.animeName.takeIf { source.animeId > 0 },
             PARAM_VIDEO_ID to source.videoId.takeIf { it > 0 },
             PARAM_PLAYER_ID to source.playerId,
             PARAM_EPISODE to source.episode,
@@ -571,6 +693,9 @@ internal class PlayerAnalytics @Inject constructor(
             "ERROR_CODE_IO_BAD_HTTP_STATUS",
             // Таймаут операции плеера (медленная сеть или зависшая операция железа).
             "ERROR_CODE_TIMEOUT",
+            // Систему забрала аппаратный кодек (фон, другое приложение): повтор пересоздаёт его сам,
+            // а в error-лог такой отказ ничего не добавляет.
+            "ERROR_CODE_DECODING_RESOURCES_RECLAIMED",
         )
 
         // Причины «серия недоступна на источнике»: контентное состояние, не баг приложения —
@@ -580,6 +705,7 @@ internal class PlayerAnalytics @Inject constructor(
             PlayerStreamResult.REASON_UNAVAILABLE,
         )
 
+        const val SECURITY_EXCEPTION_TYPE = "SecurityException"
         const val EVENT_BALANCER_SELECTED = "player_balancer_selected"
         const val EVENT_DETAILS_SELECTED = "player_details_selected"
         const val EVENT_DUBBING_SELECTED = "player_dubbing_selected"
@@ -595,13 +721,15 @@ internal class PlayerAnalytics @Inject constructor(
         const val EVENT_EPISODE_FULLY_COMPLETED = "player_episode_fully_completed"
         const val EVENT_PLAYER_ERROR = "player_error"
         const val EVENT_DECODER_ERROR = "player_decoder_error"
+        const val EVENT_AUDIO_OUTPUT_ERROR = "player_audio_output_error"
+        const val EVENT_RECOVERY_GAVE_UP = "player_recovery_gave_up"
+        const val EVENT_END_OF_STREAM_ERROR = "player_end_of_stream_error"
         const val EVENT_DECODER_QUALITY_CHANGED = "player_decoder_quality_changed"
         const val EVENT_QUALITY_AUTO_FALLBACK = "player_quality_auto_fallback"
         const val EVENT_SKIP_SEGMENT_SELECTED = "player_skip_segment_selected"
         const val EVENT_SPEED_SELECTED = "player_speed_selected"
         const val EVENT_STREAM_STARTED = "player_stream_started"
         const val EVENT_STREAM_RESOLVE_FAILED = "player_stream_resolve_failed"
-        const val EVENT_RECOVERY_GAVE_UP = "player_recovery_gave_up"
         const val EVENT_ZOOM_LEVEL_SELECTED = "player_zoom_level_selected"
     }
 }

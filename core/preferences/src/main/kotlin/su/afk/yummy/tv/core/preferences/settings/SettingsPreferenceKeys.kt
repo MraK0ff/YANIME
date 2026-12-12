@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.preferences.settings
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -18,6 +19,7 @@ internal object SettingsPreferenceKeys {
     val newEpisodesSectionEnabledKey = booleanPreferencesKey("new_episodes_section_enabled")
     val seasonalDecorationsEnabledKey = booleanPreferencesKey("seasonal_decorations_enabled")
     val accountShortcutsExpandedKey = booleanPreferencesKey("account_shortcuts_expanded")
+    val seasonalThemeOverrideKey = stringPreferencesKey("seasonal_theme_override")
     val seasonalAnnouncedKey = stringPreferencesKey("seasonal_announced_key")
     val newEpisodesSourcesKey = stringSetPreferencesKey("new_episodes_sources")
     val showLibraryTitleYearKey = booleanPreferencesKey("show_library_title_year")
@@ -32,10 +34,13 @@ internal object SettingsPreferenceKeys {
     /** Улучшение видео не отключается автоматически из-за дропа кадров. */
     val keepVideoEnhancementOnFrameDropsKey =
         booleanPreferencesKey("keep_video_enhancement_on_frame_drops")
+    val tvViewerPickerOnStartKey = booleanPreferencesKey("tv_viewer_picker_on_start")
     val watchNextEnabledKey = booleanPreferencesKey("watch_next_enabled")
     val betaUpdatesEnabledKey = booleanPreferencesKey("beta_updates_enabled")
     val appLogRecordingEnabledKey = booleanPreferencesKey("app_log_recording_enabled")
     val previewCacheSizeKey = intPreferencesKey("preview_cache_size")
+    val playerDiagnosticsOverlayEnabledKey =
+        booleanPreferencesKey("player_diagnostics_overlay_enabled")
     val autoSkipOpeningsEndingsKey = booleanPreferencesKey("auto_skip_openings_endings")
     val autoSkipDelaySecondsKey = intPreferencesKey("auto_skip_delay_seconds")
     val showOpeningOnTimelineKey = booleanPreferencesKey("show_opening_on_timeline_enabled")
@@ -101,9 +106,11 @@ internal object SettingsPreferenceKeys {
     val mobileHeaderEnabledKey = booleanPreferencesKey("mobile_header_enabled")
     val mobileSearchFabEnabledKey = booleanPreferencesKey("mobile_search_fab_enabled")
     val mobileClassicBottomBarKey = booleanPreferencesKey("mobile_classic_bottom_bar")
+    val mobileNavigationBarStyleKey = stringPreferencesKey("mobile_navigation_bar_style")
     val mobileMainTabsOrderKey = stringPreferencesKey("mobile_main_tabs_order")
     val mobileMainTabsEnabledKey = stringPreferencesKey("mobile_main_tabs_enabled")
     val yaniApplicationTokenKey = stringPreferencesKey("yani_application_token")
+    val yaniPasskeyAuthVisibleKey = booleanPreferencesKey("yani_passkey_auth_visible")
     val yaniAccessTokenKey = stringPreferencesKey("yani_access_token")
     val yaniUserIdKey = intPreferencesKey("yani_user_id")
     val yaniNicknameKey = stringPreferencesKey("yani_nickname")
@@ -179,3 +186,6 @@ internal object SettingsPreferenceKeys {
     val torrentSortKey = stringPreferencesKey("torrent_sort")
     val torrentSortReversedKey = booleanPreferencesKey("torrent_sort_reversed")
 }
+
+internal fun Preferences.Key<Set<String>>.forAccountOwner(ownerId: Int): Preferences.Key<Set<String>> =
+    if (ownerId <= 0) this else stringSetPreferencesKey("${name}_user_$ownerId")

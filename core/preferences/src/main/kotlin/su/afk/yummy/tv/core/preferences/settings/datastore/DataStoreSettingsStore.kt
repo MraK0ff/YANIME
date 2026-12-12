@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.preferences.settings.datastore
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
@@ -30,11 +31,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.autoSkip
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.autoSkipOpeningsEndingsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.backgroundStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.navTransitionStyleKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.browserUserAgentProfileKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryContinueWatchingCardSizeKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.homeBlocksKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.detailsSectionsKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryTabOrderKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileClassicBottomBarKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerAutoBrightnessEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerBrightnessPercentKey
@@ -55,6 +52,9 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.titleCar
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.adaptiveVideoQualityEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.preferredVideoQualityKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.previewCacheSizeKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.seasonalThemeOverrideKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showCatalogTitleYearKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showEpisodeFlagsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showLibraryTitleYearKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showOpeningOnTimelineKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showCatalogTitleYearKey
@@ -64,6 +64,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.keepVide
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.autoManageLibraryListsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.suggestNextEpisodeOnWatchedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.tvPlayerVolumeKeysEnabledKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.tvViewerPickerOnStartKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.videoDownloadWifiOnlyKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.videoExportAutoEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.audioFocusDisabledKey
@@ -134,6 +135,7 @@ internal class DataStoreSettingsStore @Inject constructor(
                 PreferredVideoQuality.BEST,
             ),
             adaptiveVideoQualityEnabled = prefs[adaptiveVideoQualityEnabledKey] ?: true,
+            tvViewerPickerOnStart = prefs[tvViewerPickerOnStartKey] ?: false,
             watchNextEnabled = prefs[watchNextEnabledKey] ?: true,
             previewCacheSize = (prefs[previewCacheSizeKey] ?: 100).coerceIn(50, 500),
             autoSkipOpeningsEndings = prefs[autoSkipOpeningsEndingsKey] ?: true,
@@ -143,7 +145,7 @@ internal class DataStoreSettingsStore @Inject constructor(
             nextEpisodeSwitchDelaySeconds =
                 (prefs[nextEpisodeSwitchDelaySecondsKey] ?: 0).coerceIn(0, 30),
             playerControlsAutoHideSeconds =
-(prefs[playerControlsAutoHideSecondsKey] ?: (if (BuildConfig.DEBUG) 30000 else 2))
+                (prefs[playerControlsAutoHideSecondsKey] ?: (if (BuildConfig.DEBUG) 30000 else 2))
                     .coerceIn(1, 30000),
             pictureInPictureEnabled = prefs[pictureInPictureEnabledKey] ?: true,
             holdToConfirmEnabled = prefs[holdToConfirmEnabledKey] ?: true,
@@ -173,6 +175,7 @@ internal class DataStoreSettingsStore @Inject constructor(
             libraryTabOrder = prefs[libraryTabOrderKey].toLibraryTabOrder(),
             homeBlocks = prefs[homeBlocksKey].toHomeBlocks(prefs[newEpisodesSectionEnabledKey] ?: true),
             detailsSections = prefs[detailsSectionsKey].toDetailsSections(),
+            seasonalThemeOverride = SeasonalTheme.entries.firstOrNull { it.name == prefs[seasonalThemeOverrideKey] },
             seasonalDecorationsEnabled = prefs[seasonalDecorationsEnabledKey] ?: true,
             accountShortcutsExpanded = prefs[accountShortcutsExpandedKey] ?: false,
             mobilePlayerAutoBrightnessEnabled = prefs[mobilePlayerAutoBrightnessEnabledKey]
@@ -194,6 +197,7 @@ internal class DataStoreSettingsStore @Inject constructor(
             yaniNickname = prefs[yaniNicknameKey].orEmpty(),
             yaniAvatarUrl = prefs[yaniAvatarUrlKey].orEmpty(),
             yaniUnreadNotificationsCount = prefs[yaniUnreadNotificationsCountKey] ?: 0,
+            seasonalThemeOverride = SeasonalTheme.entries.firstOrNull { it.name == prefs[seasonalThemeOverrideKey] },
             seasonalDecorationsEnabled = prefs[seasonalDecorationsEnabledKey] ?: true,
             seasonalAnnouncedKey = prefs[seasonalAnnouncedKey].orEmpty(),
         )

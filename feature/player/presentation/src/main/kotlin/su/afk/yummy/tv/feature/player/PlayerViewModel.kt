@@ -68,6 +68,7 @@ import su.afk.yummy.tv.feature.player.utils.adaptiveQualityActive
 import su.afk.yummy.tv.feature.player.utils.artworkSource
 import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
 import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
+import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
 import su.afk.yummy.tv.feature.player.utils.lowerQualityLabel
 import su.afk.yummy.tv.feature.player.utils.preferredQualityForLabel
@@ -177,6 +178,9 @@ class PlayerViewModel @AssistedInject internal constructor(
 
         override fun streamErrorMessage(): String =
             sourceStreamHandler.playbackErrorMessage(strings.get(R.string.player_stream_error))
+
+        override fun allohaBlockedErrorMessage(): String =
+            strings.get(R.string.player_alloha_blocked_error)
     }
 
     /**
@@ -195,7 +199,8 @@ class PlayerViewModel @AssistedInject internal constructor(
     override fun createInitialState() = destinationStateMapper.toState(dest)
 
     init {
-        analytics.eventScreenOpened(dest.animeId)
+        viewModelScope.launch { playbackProgressHandler.bindAccount() }
+        analytics.eventScreenOpened(dest.animeId, dest.animeTitle)
         observeArtwork()
         observeConnectivityRestore()
         sourceBehaviors.forEach { it.attach(host) }
@@ -317,12 +322,12 @@ class PlayerViewModel @AssistedInject internal constructor(
                 preferences.dismissTvControlsTutorial(host)
 
             PlayerState.Event.OpenDetails -> {
-                analytics.eventOpenDetails(currentState.animeId)
+                analytics.eventOpenDetails(currentState.animeId, animeName = currentState.animeTitle)
                 navigation.openDetails(host)
             }
 
             PlayerState.Event.RetryStream -> {
-                analytics.eventRetryStream(currentState.animeId)
+                analytics.eventRetryStream(currentState.animeId, animeName = currentState.animeTitle)
                 // Ручной повтор - бюджет тихих повторов заново.
                 defaultSource.reset()
                 if (currentState.isExternalStream) {
@@ -350,12 +355,12 @@ class PlayerViewModel @AssistedInject internal constructor(
                 navigation.returnToDetailsAfterTvBackground(host)
 
             PlayerState.Event.RateTitle -> {
-                analytics.eventRateTitle(currentState.animeId)
+                analytics.eventRateTitle(currentState.animeId, animeName = currentState.animeTitle)
                 navigation.openRating(host)
             }
 
             PlayerState.Event.ManageSubscriptions -> {
-                analytics.eventManageSubscriptions(currentState.animeId)
+                analytics.eventManageSubscriptions(currentState.animeId, animeName = currentState.animeTitle)
                 navigation.openSubscriptions(host)
             }
 
@@ -378,6 +383,17 @@ class PlayerViewModel @AssistedInject internal constructor(
                         positionMs = errorPositionMs,
                         errorCause = event.cause,
                     )
+                } else if (event.errorCode.isAudioOutputErrorCode()) {
+                    // Сбой AudioTrack (AudioFlinger / HDMI-выход устройства) — не баг приложения:
+                    // обычное событие, не non-fatal.
+                    analytics.eventAudioOutputError(
+                        state = currentState,
+                        message = event.message,
+                        errorCode = event.errorCode,
+                        errorType = event.errorType,
+                        positionMs = errorPositionMs,
+                        errorCause = event.cause,
+                    )
                 } else {
                     analytics.eventPlaybackError(
                         state = currentState,
@@ -390,20 +406,28 @@ class PlayerViewModel @AssistedInject internal constructor(
                         sourceRefreshes = defaultSource.sourceRefreshes,
                         iframeChanged = defaultSource.iframeChanged,
                         hostFailovers = defaultSource.hostFailovers,
+                        throwable = event.throwable,
                     )
                 }
                 defaultSource.reset()
                 changePlayerHint.cancel()
                 // Скачанная серия читается без сети: ошибка тут — битый или неполный кэш, а не плеер.
-                val errorMessage = if (currentState.isOfflinePlayback && !currentState.isLocalFile) {
-                    strings.get(R.string.player_download_corrupted)
-                } else {
-                    sourceStreamHandler.playbackErrorMessage(
-                        message = event.message,
-                        errorCode = event.errorCode,
-                    )
+                // Локальный content:// с SecurityException — истёк временный грант от файлового менеджера.
+                val errorMessage = when {
+                    currentState.isOfflinePlayback && !currentState.isLocalFile ->
+                        strings.get(R.string.player_download_corrupted)
+
+                    currentState.isLocalFile && event.errorType == PlayerAnalytics.SECURITY_EXCEPTION_TYPE ->
+                        strings.get(R.string.player_local_file_access_denied)
+
+                    else ->
+                        sourceStreamHandler.playbackErrorMessage(
+                            message = event.message,
+                            errorCode = event.errorCode,
+                        )
                 }
-                val fallbackQuality = qualityFallbackTarget()
+                // Понижение качества видео не починит сбой AudioTrack на устройстве.
+                val fallbackQuality = if (event.errorCode.isAudioOutputErrorCode()) null else qualityFallbackTarget()
                 if (fallbackQuality != null) {
                     // После исчерпания тихих ретраев пробуем ближайшее качество ниже один раз за серию.
                     setState { copy(qualityFallbackEpisode = activeEpisode(currentState)) }
@@ -414,6 +438,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                     )
                     analytics.eventQualityAutoFallback(
                         animeId = currentState.animeId,
+                        animeName = currentState.animeTitle,
                         fromQuality = activeQuality(currentState),
                         quality = fallbackQuality,
                     )
@@ -456,7 +481,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             PlayerState.Event.PrevEpisode -> {
-                analytics.eventPrevEpisode(currentState.animeId)
+                analytics.eventPrevEpisode(currentState.animeId, animeName = currentState.animeTitle)
                 applySourceSelection(
                     sourceSelectionHandler.previousEpisode(currentState),
                     resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
@@ -589,7 +614,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                 if (event.quality == activeQuality(currentState)) return
                 // Ответ на уже отменённую адаптацией ситуацию: пользователь успел выбрать вручную.
                 if (event.auto && !adaptiveQualityActive(currentState)) return
-                analytics.eventQualitySelected(currentState.animeId, event.quality)
+                analytics.eventQualitySelected(currentState.animeId, event.quality, animeName = currentState.animeTitle)
                 val position = event.currentPosMs.coerceAtLeast(0L)
                 allohaSource.onQualitySelected(event.quality)
                 setState {
@@ -609,6 +634,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.ChangeQualityAfterError -> {
                 analytics.eventDecoderQualityChanged(
                     animeId = currentState.animeId,
+                    animeName = currentState.animeTitle,
                     fromQuality = activeQuality(currentState),
                     quality = event.quality,
                 )
@@ -685,14 +711,14 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.SpeedSelected -> {
                 val speed = event.speed.coerceAtLeast(0.1f)
                 if (speed == currentState.selectedSpeed) return
-                analytics.eventSpeedSelected(currentState.animeId, speed)
+                analytics.eventSpeedSelected(currentState.animeId, speed, animeName = currentState.animeTitle)
                 setState { copy(selectedSpeed = speed) }
                 preferences.savePlaybackSpeed(host, speed)
             }
 
             is PlayerState.Event.ResizeModeSelected -> {
                 if (event.mode == currentState.resizeMode) return
-                analytics.eventResizeModeSelected(currentState.animeId, event.mode)
+                analytics.eventResizeModeSelected(currentState.animeId, event.mode, animeName = currentState.animeTitle)
                 displaySettings.selectResizeMode(host, event.mode)
             }
 
@@ -700,7 +726,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                 preferences.selectOrientationMode(host, event.mode)
 
             is PlayerState.Event.ZoomLevelSelected -> {
-                analytics.eventZoomLevelSelected(currentState.animeId, event.level)
+                analytics.eventZoomLevelSelected(currentState.animeId, event.level, animeName = currentState.animeTitle)
                 displaySettings.selectZoomLevel(host, event.level)
             }
 

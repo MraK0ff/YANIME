@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.core.preferences.settings
 
 import kotlinx.coroutines.flow.Flow
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
@@ -85,6 +86,8 @@ interface AppearanceSettingsStore {
     suspend fun setHomeBlocks(blocks: List<HomeBlockConfig>)
     suspend fun setDetailsSections(sections: List<DetailsSectionConfig>)
     suspend fun setNewEpisodesSectionEnabled(enabled: Boolean)
+    suspend fun selectSeasonalTheme(theme: SeasonalTheme?)
+
     suspend fun setSeasonalDecorationsEnabled(enabled: Boolean)
     suspend fun setAccountShortcutsExpanded(expanded: Boolean)
 

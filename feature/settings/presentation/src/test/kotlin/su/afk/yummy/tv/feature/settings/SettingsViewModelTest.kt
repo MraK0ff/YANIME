@@ -19,7 +19,13 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
+import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
+import su.afk.yummy.tv.core.model.settings.TorrentIndexer
+import su.afk.yummy.tv.core.model.settings.TorrentIndexerCheckResult
+import su.afk.yummy.tv.core.model.settings.TorrentSettings
+import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
+import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
@@ -57,6 +63,7 @@ import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinatio
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.SettingsState.Effect
 import su.afk.yummy.tv.feature.settings.SettingsState.Event
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
@@ -89,9 +96,20 @@ class SettingsViewModelTest : BaseUnitTest() {
     private val snapshot = MutableStateFlow(snapshot())
     private val saveLastSearch = MutableStateFlow(false)
     private val betaUpdates = MutableStateFlow(false)
+    private val playerDiagnosticsOverlay = MutableStateFlow(false)
     private val storageMode = MutableStateFlow(TokenStorageMode.entries.first())
     private val exportDestination = MutableStateFlow<VideoExportDestination?>(null)
     private val downloadRepository: VideoDownloadRepository = mockk(relaxed = true)
+    private val libraryNavigator: ILibraryNavigator = mockk(relaxed = true)
+    private val torrServerChecker: TorrServerChecker = mockk()
+    private val torrentSettings = MutableStateFlow(
+        TorrentSettings(
+            enabled = true,
+            torrServerUrl = "http://192.168.1.5:8090",
+            jackettEnabled = true,
+            jackettUrl = "http://192.168.1.10:9117",
+        ),
+    )
 
     @Before
     fun setUp() {
@@ -105,19 +123,29 @@ class SettingsViewModelTest : BaseUnitTest() {
         every { settingsStore.saveLastSearchEnabled } returns saveLastSearch
         every { settingsStore.betaUpdatesEnabled } returns betaUpdates
         every { settingsStore.appLogRecordingEnabled } returns MutableStateFlow(false)
+        every { settingsStore.playerDiagnosticsOverlayEnabled } returns playerDiagnosticsOverlay
         every { yaniAuthPreferences.storageMode } returns storageMode
         every { tvIntegration.previewChannelBrowsable } returns MutableStateFlow(true)
         every { exportRepository.observeDestination() } returns exportDestination
         every { interfaceModePreferences.selectedMode } returns AppInterfaceMode.MOBILE
         every { interfaceLanguagePreferences.selectedLanguage } returns AppInterfaceLanguage.RUSSIAN
+        every { settingsStore.torrentSettings } returns torrentSettings
+        coEvery { torrServerChecker.check(any()) } returns TorrServerCheckResult.Ok("MatriX.136")
+        coEvery { torrServerChecker.checkIndexer(any(), TorrentIndexer.JACRED) } returns
+            TorrentIndexerCheckResult.Unreachable
+        coEvery { torrServerChecker.checkIndexer(any(), TorrentIndexer.JACKETT) } returns
+            TorrentIndexerCheckResult.Ok
         coEvery { cacheStorageInspector.inspect() } returns CacheStorageReport(entries = emptyList(), totalBytes = 1_024L)
         coEvery { analyticsDeviceIdProvider.deviceId() } returns "abcdefgh"
     }
 
-    private fun createViewModel() = SettingsViewModel(
+    private fun createViewModel(withTorrServerChecker: Boolean = false) = SettingsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         settingsStore = settingsStore,
+        appClock = object : AppClock {
+            override fun nowMillis() = 0L
+        },
         episodePushSettingsStore = episodePushSettingsStore,
         appLifecycleSettingsStore = appLifecycleSettingsStore,
         yaniAuthPreferences = yaniAuthPreferences,
@@ -126,6 +154,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         tvIntegration = tvIntegration,
         nav = nav,
         accountNavigator = accountNavigator,
+        libraryNavigator = libraryNavigator,
         analytics = analytics,
         observeVideoExportDestination = ObserveVideoExportDestinationUseCase(exportRepository),
         selectVideoExportDestination = SelectVideoExportDestinationUseCase(exportRepository),
@@ -136,7 +165,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         appLogExporter = appLogExporter,
         getAppReleaseHistory = GetAppReleaseHistoryUseCase(updateRepository),
         analyticsDeviceIdProvider = analyticsDeviceIdProvider,
-        torrServerChecker = java.util.Optional.empty(),
+        torrServerChecker = java.util.Optional.ofNullable(torrServerChecker.takeIf { withTorrServerChecker }),
         versionName = "1.0.0",
     )
 
@@ -334,6 +363,16 @@ class SettingsViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `passkey auth toggle is off by default and writes opposite value`() {
+        val vm = createViewModel()
+        assertFalse(vm.currentState.yaniPasskeyAuthVisible)
+
+        vm.setEvent(Event.YaniPasskeyAuthVisibleToggled)
+
+        coVerify(exactly = 1) { settingsStore.setYaniPasskeyAuthVisible(true) }
+    }
+
+    @Test
     fun `video export directory picker is requested`() = runTest {
         val vm = createViewModel()
         val effects = collectEmissions(vm.effect)
@@ -413,5 +452,86 @@ class SettingsViewModelTest : BaseUnitTest() {
         verify(exactly = 1) { nav.navigate(SettingsCategoryDestination(SettingsCategory.entries.first())) }
         verify(exactly = 1) { accountNavigator.getLocalAuthDest() }
         verify(exactly = 1) { nav.back() }
+    }
+
+    @Test
+    fun `connection check reports the server and every active indexer`() {
+        val vm = createViewModel(withTorrServerChecker = true)
+
+        vm.setEvent(Event.TorrServerCheckRequested)
+
+        assertEquals(
+            TorrServerCheckStatus.Done(
+                result = TorrServerCheckResult.Ok("MatriX.136"),
+                indexers = mapOf(
+                    TorrentIndexer.JACRED to TorrentIndexerCheckResult.Unreachable,
+                    TorrentIndexer.JACKETT to TorrentIndexerCheckResult.Ok,
+                ),
+            ),
+            vm.currentState.torrServerCheck,
+        )
+    }
+
+    @Test
+    fun `indexer without an address is not checked`() {
+        torrentSettings.value = torrentSettings.value.copy(jackettUrl = "")
+        val vm = createViewModel(withTorrServerChecker = true)
+
+        vm.setEvent(Event.TorrServerCheckRequested)
+
+        val status = vm.currentState.torrServerCheck as TorrServerCheckStatus.Done
+        assertEquals(setOf(TorrentIndexer.JACRED), status.indexers.keys)
+        coVerify(exactly = 0) { torrServerChecker.checkIndexer(any(), TorrentIndexer.JACKETT) }
+    }
+
+    @Test
+    fun `connection check is unavailable without a checker`() {
+        val vm = createViewModel()
+
+        vm.setEvent(Event.TorrServerCheckRequested)
+
+        assertFalse(vm.currentState.torrServerCheckAvailable)
+        assertEquals(TorrServerCheckStatus.Idle, vm.currentState.torrServerCheck)
+    }
+
+    @Test
+    fun `editing an indexer resets the previous check result`() {
+        val vm = createViewModel(withTorrServerChecker = true)
+        vm.setEvent(Event.TorrServerCheckRequested)
+
+        vm.setEvent(Event.TorrentSettingsChanged(vm.currentState.torrent.copy(jackettApiKey = "new-key")))
+
+        assertEquals(TorrServerCheckStatus.Idle, vm.currentState.torrServerCheck)
+    }
+
+    @Test
+    fun `changing the sort keeps the previous check result`() {
+        val vm = createViewModel(withTorrServerChecker = true)
+        vm.setEvent(Event.TorrServerCheckRequested)
+
+        vm.setEvent(Event.TorrentSettingsChanged(vm.currentState.torrent.copy(sortReversed = true)))
+
+        assertTrue(vm.currentState.torrServerCheck is TorrServerCheckStatus.Done)
+    }
+
+    @Test
+    fun `toggling player diagnostics overlay persists new value and tracks analytics`() {
+        val vm = createViewModel()
+
+        vm.setEvent(Event.PlayerDiagnosticsOverlayToggled)
+
+        coVerify(exactly = 1) { settingsStore.setPlayerDiagnosticsOverlayEnabled(true) }
+        verify(exactly = 1) { analytics.eventPlayerDiagnosticsOverlayToggled(true) }
+    }
+
+    @Test
+    fun `toggling enabled player diagnostics overlay turns it off`() {
+        playerDiagnosticsOverlay.value = true
+        val vm = createViewModel()
+
+        vm.setEvent(Event.PlayerDiagnosticsOverlayToggled)
+
+        coVerify(exactly = 1) { settingsStore.setPlayerDiagnosticsOverlayEnabled(false) }
+        verify(exactly = 1) { analytics.eventPlayerDiagnosticsOverlayToggled(false) }
     }
 }

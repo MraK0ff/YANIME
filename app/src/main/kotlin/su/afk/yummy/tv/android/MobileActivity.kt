@@ -10,7 +10,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -25,9 +24,8 @@ import su.afk.yummy.tv.android.shortcuts.AppShortcutsPublisher
 import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.designsystem.locals.LocalStaticBaseUrl
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
+import su.afk.yummy.tv.feature.account.mobile.chooser.MobileAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler
 import su.afk.yummy.tv.feature.main.mobile.MobileMainGraph
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileKeyboardShortcuts
@@ -38,9 +36,6 @@ class MobileActivity : ComponentActivity() {
 
     @Inject
     lateinit var mainGraph: MobileMainGraph
-
-    @Inject
-    lateinit var siteApiConfig: SiteApiConfig
 
     @Inject
     lateinit var deepLinkHandler: DeepLinkHandler
@@ -63,6 +58,9 @@ class MobileActivity : ComponentActivity() {
     @Inject
     lateinit var continueWatchingWidgetUpdater: ContinueWatchingWidgetUpdater
 
+    private var graphReady = false
+    private var pendingIntent: Intent? = null
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))
     }
@@ -75,17 +73,24 @@ class MobileActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
+        pendingIntent = intent
         setContent {
             // теги Compose видны UiAutomator как resource-id — на них опираются сценарии
             // baseline profile и бенчмарки (модуль :baselineprofile)
-            CompositionLocalProvider(LocalStaticBaseUrl provides siteApiConfig.staticBaseUrl) {
-                Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                    mainGraph.MainGraph()
-                }
+            Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                MobileAccountChooserHost(
+                    onPrepareGraph = { accountChanged ->
+                        graphReady = false
+                        if (accountChanged) mainGraph.resetForAccountChange()
+                    },
+                    onGraphReady = {
+                        graphReady = true
+                        pendingIntent?.let(::handleIncomingIntent)
+                        pendingIntent = null
+                    },
+                ) { overlay -> mainGraph.MainGraph(overlay) }
             }
         }
-
-        handleIncomingIntent(intent)
 
         // Ярлыки и виджет — только мобильный интерфейс; обновляются, пока открыто приложение.
         lifecycleScope.launch { appShortcutsPublisher.run() }
@@ -95,7 +100,7 @@ class MobileActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIncomingIntent(intent)
+        if (graphReady) handleIncomingIntent(intent) else pendingIntent = intent
     }
 
     private fun handleIncomingIntent(intent: Intent) {

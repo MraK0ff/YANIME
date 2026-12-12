@@ -11,6 +11,7 @@ internal fun SettingsMobileToggleRow(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     MobileSettingToggleRow(
         label = label,
@@ -18,5 +19,6 @@ internal fun SettingsMobileToggleRow(
         checked = enabled,
         onClick = onClick,
         modifier = modifier,
+        onLongClick = onLongClick,
     )
 }

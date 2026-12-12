@@ -22,10 +22,9 @@ import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.designsystem.focus.LocalTvKeyActivationDispatcher
-import su.afk.yummy.tv.core.designsystem.locals.LocalStaticBaseUrl
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
+import su.afk.yummy.tv.feature.account.chooser.TvAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler
 import su.afk.yummy.tv.feature.main.TvMainGraph
 import javax.inject.Inject
@@ -39,9 +38,6 @@ class TvActivity : ComponentActivity() {
 
     @Inject
     lateinit var mainGraph: TvMainGraph
-
-    @Inject
-    lateinit var siteApiConfig: SiteApiConfig
 
     @Inject
     lateinit var deepLinkHandler: DeepLinkHandler
@@ -58,6 +54,9 @@ class TvActivity : ComponentActivity() {
     @Inject
     lateinit var externalPlaybackIntentHandler: ExternalPlaybackIntentHandler
 
+    private var graphReady = false
+    private var pendingIntent: Intent? = null
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))
     }
@@ -68,21 +67,30 @@ class TvActivity : ComponentActivity() {
         enableEdgeToEdge()
         tvIntegration.bindBrowsableChannelRequests(this, lifecycleScope)
 
+        pendingIntent = intent
         setContent {
             // теги Compose видны UiAutomator как resource-id — на них опираются сценарии
             // baseline profile и бенчмарки (модуль :baselineprofile)
-            CompositionLocalProvider(
-                LocalStaticBaseUrl provides siteApiConfig.staticBaseUrl,
-                LocalTvKeyActivationDispatcher provides tvKeyActivationDispatcher,
-            ) {
-                Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                    mainGraph.MainGraph()
+            Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                CompositionLocalProvider(
+                    LocalTvKeyActivationDispatcher provides tvKeyActivationDispatcher,
+                ) {
+                    TvAccountChooserHost(
+                        onPrepareGraph = { accountChanged ->
+                            graphReady = false
+                            if (accountChanged) mainGraph.resetForAccountChange()
+                        },
+                        onGraphReady = {
+                            graphReady = true
+                            pendingIntent?.let(::handleIncomingIntent)
+                            pendingIntent = null
+                        },
+                    ) { mainGraph.MainGraph() }
                 }
             }
         }
 
         tvIntegration.start()
-        handleIncomingIntent(intent)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
@@ -106,7 +114,7 @@ class TvActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIncomingIntent(intent)
+        if (graphReady) handleIncomingIntent(intent) else pendingIntent = intent
     }
 
     // Android 12+: необработанный KEYCODE_CALL доходит до PhoneFallbackEventHandler, тот шлёт
@@ -135,6 +143,4 @@ class TvActivity : ComponentActivity() {
             }
         }
     }
-
-
 }

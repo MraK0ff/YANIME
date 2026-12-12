@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.source.anistar.data.network
 
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
@@ -10,7 +9,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
+import su.afk.yummy.tv.source.anistar.data.dto.AnistarMirrorResponseDto
 import su.afk.yummy.tv.source.anistar.data.utils.AnistarDiagnosticTrace
 import java.io.IOException
 import java.net.URI
@@ -21,16 +21,27 @@ import javax.inject.Inject
 /**
  * HTTP-клиент AniStar.
  *
- * Домен не зашит в список зеркал: он определяется через официальный bootstrap endpoint.
- * Последующие URL строятся относительно обнаруженного origin.
+ * Актуальное зеркало берётся из статического S3-зеркала (`availability/mirrors.json`), как в upstream.
+ * Если статические источники не подключены или не вернули домен, используется официальный
+ * bootstrap endpoint: домен не зашит в список зеркал, последующие URL строятся относительно
+ * обнаруженного origin.
  */
 internal class AnistarApi @Inject constructor(
     @param:UnauthenticatedJsonClient private val client: HttpClient,
-    @Suppress("unused") private val siteApiConfig: SiteApiConfig,
+    private val staticMirrorAvailabilitySources: Set<@JvmSuppressWildcards StaticMirrorAvailabilitySource> = emptySet(),
 ) {
     @Volatile
     private var cachedOrigin: CachedOrigin? = null
     private val originMutex = Mutex()
+
+    /** Зеркало AniStar из статического S3/CDN-зеркала (`availability/mirrors.json`). */
+    suspend fun getMirror(): AnistarMirrorResponseDto {
+        val staticMirror = staticMirrorAvailabilitySources.firstOrNull()
+        val mirror = staticMirror?.fetchMirrors()?.get("anistar")?.firstOrNull()
+        if (mirror != null) return AnistarMirrorResponseDto(mirror = mirror)
+        // Fallback на bootstrap-обнаружение домена, если статическое зеркало недоступно.
+        return AnistarMirrorResponseDto(mirror = resolveOrigin())
+    }
 
     suspend fun getMirrorUrls(): List<String> = listOf(resolveOrigin())
 

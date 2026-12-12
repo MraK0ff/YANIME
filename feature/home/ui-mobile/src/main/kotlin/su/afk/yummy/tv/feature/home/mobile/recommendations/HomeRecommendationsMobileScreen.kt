@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
@@ -70,7 +69,7 @@ fun HomeRecommendationsMobileScreen(
                             )
                         }
                     },
-                    onClick = { onEvent(HomeRecommendationsState.Event.AnimeSelected(item.id)) },
+                    onClick = { onEvent(HomeRecommendationsState.Event.AnimeSelected(item.id, item.title)) },
                 )
             }
         }

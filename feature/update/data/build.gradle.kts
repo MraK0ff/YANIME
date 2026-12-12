@@ -19,5 +19,5 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.kotlinx.serialization.json)
 
-    testImplementation(libs.bundles.unit.test.network)
+    testImplementation(project(":core:testing"))
 }

@@ -62,6 +62,7 @@ class SettingsState {
         val newEpisodesSectionEnabled: Boolean = true,
         val seasonalDecorationsEnabled: Boolean = true,
         val accountShortcutsExpanded: Boolean = false,
+        val seasonalThemeOverride: SeasonalTheme? = null,
         val seasonalTheme: SeasonalTheme = SeasonalTheme.NONE,
         val newEpisodesSources: Set<NewEpisodesSource> = NewEpisodesSource.DEFAULT,
         val showLibraryTitleYear: Boolean = false,
@@ -70,6 +71,7 @@ class SettingsState {
         val preferredVideoQuality: PreferredVideoQuality = PreferredVideoQuality.BEST,
         val adaptiveVideoQualityEnabled: Boolean = false,
         val isPreviewChannelBrowsable: Boolean = false,
+        val tvViewerPickerOnStart: Boolean = false,
         val watchNextEnabled: Boolean = true,
         val previewCacheSize: Int = 100,
         val autoSkipOpeningsEndings: Boolean = false,
@@ -97,7 +99,7 @@ class SettingsState {
         val advancedPlayerVolumeEnabled: Boolean = false,
         val mobilePlayerAutoBrightnessEnabled: Boolean = true,
         val volumeStabilizationEnabled: Boolean = false,
-        /** Улучшение картинки в плеере: выключено, резкость или Anime4K. */
+        /** Улучшение картинки в плеере: выключено, резкость или апскейл. */
         val videoEnhancementMode: VideoEnhancementMode = VideoEnhancementMode.OFF,
         /** Аудиофокус плеера отключён пользователем. */
         val audioFocusDisabled: Boolean = false,
@@ -108,6 +110,8 @@ class SettingsState {
         val videoExportAutoEnabled: Boolean = false,
         val videoDownloadWifiOnly: Boolean = false,
         val yaniApplicationToken: String = "",
+        /** Показывать вход и создание ключа доступа (Passkey) в мобильном аккаунте; по умолчанию выключено. */
+        val yaniPasskeyAuthVisible: Boolean = false,
         val contentLanguage: YaniContentLanguage = YaniContentLanguage.DEFAULT,
         val interfaceLanguage: AppInterfaceLanguage = AppInterfaceLanguage.DEFAULT,
         val libraryTabOrder: ImmutableList<LibraryTabKind> =
@@ -128,6 +132,8 @@ class SettingsState {
         val torrServerCheck: TorrServerCheckStatus = TorrServerCheckStatus.Idle,
         /** Запись логов приложения в файл включена; пока выключена — «Поделиться логами» скрыто. */
         val appLogRecordingEnabled: Boolean = false,
+        /** Показывать оверлей с информацией о видео поверх плеера (видим при включённой записи логов). */
+        val playerDiagnosticsOverlayEnabled: Boolean = false,
         /** Показан диалог: запись логов включится только после холодного перезапуска приложения. */
         val isLogRecordingRestartConfirmVisible: Boolean = false,
         /** Токен сессии хранится без AndroidKeyStore — прошивка не даёт им пользоваться. */
@@ -179,6 +185,7 @@ class SettingsState {
         data object MobileClassicBottomBarToggled : Event
         data class MobileMainTabsOrderChanged(val order: List<String>) : Event
         data class MobileMainTabsEnabledChanged(val enabled: Set<String>) : Event
+        data class SeasonalThemeSelected(val theme: SeasonalTheme?) : Event
 
         /** Пользователь включил или выключил блок новых серий на главной. */
         data object NewEpisodesSectionToggled : Event
@@ -211,6 +218,7 @@ class SettingsState {
         data object RequestPreviewChannelBrowsable : Event
 
         /** Пользователь переключил публикацию в Watch Next. */
+        data object TvViewerPickerOnStartToggled : Event
         data object WatchNextToggled : Event
 
         /** Пользователь выбрал размер кеша превью. */
@@ -298,6 +306,9 @@ class SettingsState {
         /** Пользователь изменил токен приложения Yani. */
         data class YaniApplicationTokenChanged(val token: String) : Event
 
+        /** Пользователь переключил отображение входа и создания ключа доступа (Passkey). */
+        data object YaniPasskeyAuthVisibleToggled : Event
+
         /** Пользователь выбрал язык интерфейса приложения; для применения нужен перезапуск. */
         data class InterfaceLanguageSelected(val language: AppInterfaceLanguage) : Event
 
@@ -361,6 +372,9 @@ class SettingsState {
         /** Передача сессии на ТВ по локальной сети. */
         data object LoginOnTvSelected : Event
 
+        /** Импорт и экспорт списков Shikimori/MyAnimeList. */
+        data object ListTransferSelected : Event
+
         data object VideoExportDirectorySelected : Event
 
         /** Пользователь переключил автоматическую выгрузку серии после скачивания. */
@@ -389,6 +403,9 @@ class SettingsState {
 
         /** Пользователь отказался от включения записи логов. */
         data object AppLogRecordingEnableDismissed : Event
+
+        /** Пользователь переключил отображение информации о видео поверх плеера. */
+        data object PlayerDiagnosticsOverlayToggled : Event
 
         /** Пользователь открыл «Что нового»: загрузить историю релизов, если её ещё нет. */
         data object ReleaseNotesRequested : Event

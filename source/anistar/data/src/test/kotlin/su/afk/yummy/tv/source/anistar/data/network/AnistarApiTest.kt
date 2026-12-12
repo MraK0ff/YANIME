@@ -7,17 +7,18 @@ import io.ktor.client.engine.mock.respondError
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import java.io.IOException
 
 class AnistarApiTest : BaseUnitTest() {
 
@@ -26,6 +27,7 @@ class AnistarApiTest : BaseUnitTest() {
     private fun api(
         status: HttpStatusCode = HttpStatusCode.OK,
         body: String = "{}",
+        staticMirrors: Set<StaticMirrorAvailabilitySource> = emptySet(),
     ): AnistarApi {
         val engine = MockEngine { request ->
             requests += request
@@ -43,7 +45,7 @@ class AnistarApiTest : BaseUnitTest() {
         val client = HttpClient(engine) {
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         }
-        return AnistarApi(client, SiteApiConfig())
+        return AnistarApi(client, staticMirrors)
     }
 
     @Test
@@ -56,6 +58,22 @@ class AnistarApiTest : BaseUnitTest() {
 
         assertEquals("https://mirror.astar.pw", resolved)
         assertEquals("https://v1.astar.pw/as_act.php", requests.single().url.toString())
+    }
+
+    @Test
+    fun `mirror is read from static mirror mirrors json`() = runTest {
+        val staticMirror = object : StaticMirrorAvailabilitySource {
+            override suspend fun fetchAvailabilityJson(malId: Int): String? = null
+            override suspend fun fetchMirrors(): Map<String, List<String>> =
+                mapOf("anistar" to listOf("https://s3-mirror.example"))
+        }
+        val dto = api(staticMirrors = setOf(staticMirror)).getMirror()
+        assertEquals("https://s3-mirror.example", dto.mirror)
+    }
+
+    @Test
+    fun `missing static mirror falls back to bootstrap and throws when it fails`() = runTest {
+        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { api().getMirror() } }
     }
 
     @Test

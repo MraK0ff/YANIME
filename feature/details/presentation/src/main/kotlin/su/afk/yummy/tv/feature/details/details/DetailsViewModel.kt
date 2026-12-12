@@ -7,6 +7,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -126,12 +129,13 @@ class DetailsViewModel @AssistedInject internal constructor(
      */
     private var pendingFavorite: Boolean? = null
     private var pendingSkeletonExtras = 2
+    private var loadJob: Job? = null
     private var localWatchProgress: List<AnimeWatchProgress> = emptyList()
     private var starredDubbings: Set<String> = emptySet()
     private var starredBalancers: Set<String> = emptySet()
 
     init {
-        analytics.eventDetailsScreenOpened(animeId)
+        analytics.eventDetailsScreenOpened(animeId, animeName = currentState.details?.title)
         load()
         observeSourceStars()
         appLifecycleSettingsStore.notificationPermissionRequested
@@ -247,27 +251,34 @@ class DetailsViewModel @AssistedInject internal constructor(
 
     override fun onEvent(event: DetailsState.Event) {
         when (event) {
+            DetailsState.Event.RefreshSelected -> refresh()
             DetailsState.Event.BackSelected -> nav.back()
             DetailsState.Event.ShareSelected -> shareAnime()
             DetailsState.Event.NewSearchSelected -> catalogSearchOpener.openSearch()
             DetailsState.Event.RandomAnimeSelected -> openRandomAnime()
             DetailsState.Event.RetrySelected -> {
-                analytics.eventDetailsRetry(animeId)
+                analytics.eventDetailsRetry(animeId, animeName = currentState.details?.title)
                 load()
             }
 
             DetailsState.Event.WatchSelected -> {
-                analytics.eventDetailsWatchSelected(animeId)
+                analytics.eventDetailsWatchSelected(animeId, animeName = currentState.details?.title)
                 onWatchSelected()
             }
 
             is DetailsState.Event.AnimeSelected -> {
-                analytics.eventDetailsAnimeSelected(animeId, event.seriesId)
+                val details = currentState.details
+                analytics.eventDetailsAnimeSelected(
+                    animeId = animeId,
+                    targetAnimeId = event.seriesId,
+                    animeName = details?.title,
+                    targetAnimeName = details?.viewingOrder?.firstOrNull { it.animeId == event.seriesId }?.title,
+                )
                 nav.navigate(detailsNavigator.getDetailsDest(event.seriesId))
             }
 
             is DetailsState.Event.BalancerConfirmed -> {
-                analytics.eventDetailsBalancerConfirmed(animeId, event.video)
+                analytics.eventDetailsBalancerConfirmed(animeId, event.video, animeName = currentState.details?.title)
                 setState { copy(pendingBalancerSelection = null) }
                 navigateToPlayer(event.video)
             }
@@ -326,7 +337,7 @@ class DetailsViewModel @AssistedInject internal constructor(
                 nav.navigate(detailsNavigator.getScreenshotsDest(animeId))
 
             is DetailsState.Event.ScreenshotSelected -> {
-                analytics.eventScreenshotsScreenshotSelected(animeId, event.index)
+                analytics.eventScreenshotsScreenshotSelected(animeId, event.index, animeName = currentState.details?.title)
                 openScreenshot(event.index)
             }
 
@@ -340,7 +351,7 @@ class DetailsViewModel @AssistedInject internal constructor(
                 nav.navigate(detailsNavigator.getCollectionsDest(animeId))
 
             DetailsState.Event.CommentsSelected -> {
-                analytics.eventDetailsCommentsSelected(animeId)
+                analytics.eventDetailsCommentsSelected(animeId, animeName = currentState.details?.title)
                 nav.navigate(commentsNavigator.getAnimeCommentsDest(animeId, currentState.details?.commentsCount))
             }
 
@@ -359,19 +370,19 @@ class DetailsViewModel @AssistedInject internal constructor(
 
             DetailsState.Event.LibraryListPickerDismissed -> setState { copy(showLibraryListPicker = false) }
             is DetailsState.Event.LibraryListSelected -> {
-                analytics.eventDetailsLibraryListSelected(animeId, event.list)
+                analytics.eventDetailsLibraryListSelected(animeId, event.list, animeName = currentState.details?.title)
                 viewModelScope.launch { addToLibrary(event.list) }
             }
 
             DetailsState.Event.PosterClicked -> {
-                analytics.eventDetailsPosterClicked(animeId)
+                analytics.eventDetailsPosterClicked(animeId, animeName = currentState.details?.title)
                 currentState.details?.poster?.fullscreenUrl()?.let { url ->
                     nav.navigate(imageViewNavigator(imageUrl = url))
                 }
             }
 
             DetailsState.Event.SubscriptionsRouteSelected -> {
-                analytics.eventDetailsSubscriptionsMobileSelected(animeId)
+                analytics.eventDetailsSubscriptionsMobileSelected(animeId, animeName = currentState.details?.title)
                 nav.navigate(
                     detailsNavigator.getSubscriptionsDest(
                         animeId,
@@ -380,7 +391,7 @@ class DetailsViewModel @AssistedInject internal constructor(
             }
 
             DetailsState.Event.SubscriptionsSelected -> {
-                analytics.eventDetailsSubscriptionsTvSelected(animeId)
+                analytics.eventDetailsSubscriptionsTvSelected(animeId, animeName = currentState.details?.title)
                 setState { copy(showSubscriptionsPicker = true) }
                 loadSubscriptionsForPicker()
             }
@@ -505,16 +516,57 @@ class DetailsViewModel @AssistedInject internal constructor(
     }
 
     private fun load() {
-        viewModelScope.launch {
-            loadDetails()
-            // Счётчик трейлеров приходит в деталях; остальные блоки от деталей не зависят.
-            loadTrailers()
+        loadJob?.cancel()
+        pendingSkeletonExtras = 2
+        loadJob = viewModelScope.launch {
+            supervisorScope {
+                launch {
+                    loadDetails()
+                    loadTrailers()
+                }
+                launch { loadRatingOverview() }
+                launch { loadCollections() }
+                launch { loadEpisodeFrames() }
+                launch { refreshLibraryState() }
+                launch { loadVideosIfCacheMissing() }
+            }
         }
-        viewModelScope.launch { loadRatingOverview() }
-        viewModelScope.launch { loadCollections() }
-        viewModelScope.launch { loadEpisodeFrames() }
-        viewModelScope.launch { refreshLibraryState() }
-        viewModelScope.launch { loadVideosIfCacheMissing() }
+    }
+
+    private fun refresh() {
+        if (currentState.isRefreshing || currentState.details == null) return
+        setState { copy(isRefreshing = true) }
+        val previousLoad = loadJob
+        loadJob = viewModelScope.launch {
+            try {
+                previousLoad?.cancelAndJoin()
+                setState { copy(isExtrasLoading = false) }
+                supervisorScope {
+                    launch {
+                        loadDetails(forceRefresh = true)
+                        launch {
+                            extrasHandler.refreshEpisodeFrames(animeId)
+                                .onSuccess { frames -> setState { copy(episodeFrames = frames) } }
+                        }
+                        extrasHandler.refreshTrailers(animeId, currentState.details?.trailersCount)
+                            .onSuccess { trailers -> setState { copy(trailers = trailers.toImmutableList()) } }
+                    }
+                    launch {
+                        extrasHandler.refreshRatingOverview(animeId)
+                            .onSuccess { overview -> setState { copy(ratingOverview = overview) } }
+                    }
+                    launch {
+                        extrasHandler.refreshCollections(animeId).onSuccess { collections ->
+                            setState { copy(collectionsBadge = collections.badge, collections = collections.items.toImmutableList()) }
+                        }
+                    }
+                    launch { refreshLibraryState(forceRefresh = true) }
+                    launch { refreshVideosFromNetwork() }
+                }
+            } finally {
+                setState { copy(isRefreshing = false) }
+            }
+        }
     }
 
     private suspend fun loadTrailers() {
@@ -570,11 +622,11 @@ class DetailsViewModel @AssistedInject internal constructor(
         )
     }
 
-    private suspend fun refreshLibraryState() {
+    private suspend fun refreshLibraryState(forceRefresh: Boolean = false) {
         if (!currentState.isSignedIn) return
         val libraryVersion = libraryMutationVersion
         val favoriteVersion = favoriteMutationVersion
-        libraryHandler.refreshAuthorizedState(animeId)
+        libraryHandler.refreshAuthorizedState(animeId, forceRefresh)
             .onSuccess { refreshed ->
                 setState {
                     var next = this
@@ -592,9 +644,9 @@ class DetailsViewModel @AssistedInject internal constructor(
             }
     }
 
-    private suspend fun loadDetails() {
+    private suspend fun loadDetails(forceRefresh: Boolean = false) {
         setState { copy(isLoading = true, error = null) }
-        screenDataHandler.loadDetails(animeId).fold(
+        screenDataHandler.loadDetails(animeId, forceRefresh).fold(
             onSuccess = { details ->
                 setState { copy(isLoading = false, details = details) }
                 screenDataHandler.refreshLibraryMetadata(
@@ -690,6 +742,10 @@ class DetailsViewModel @AssistedInject internal constructor(
                 if (currentState.isWatchLaunchPending) {
                     openInitialVideo(result.videos)
                 }
+            }.onFailure { error ->
+                if (currentState.videosState !is VideosUiState.Content) {
+                    setState { copy(videosState = VideosUiState.Error(UiText.Failure(error)), isWatchLaunchPending = false) }
+                }
             }
         } finally {
             setState { copy(isProgressRefreshing = false) }
@@ -724,7 +780,7 @@ class DetailsViewModel @AssistedInject internal constructor(
             VideosUiState.NotLoaded,
             VideosUiState.Empty,
             is VideosUiState.Error,
-            -> {
+                -> {
                 setState { copy(isWatchLaunchPending = true) }
                 viewModelScope.launch { loadVideos() }
             }
@@ -742,7 +798,7 @@ class DetailsViewModel @AssistedInject internal constructor(
             VideosUiState.NotLoaded,
             VideosUiState.Empty,
             is VideosUiState.Error,
-            -> viewModelScope.launch { loadVideos(loadSubscriptionsAfter = true) }
+                -> viewModelScope.launch { loadVideos(loadSubscriptionsAfter = true) }
 
             VideosUiState.Loading -> setState { copy(isSubscriptionsLoading = true) }
         }
@@ -795,6 +851,7 @@ class DetailsViewModel @AssistedInject internal constructor(
         val wasSubscribed = option.isSubscribed
         analytics.eventDetailsSubscriptionTvToggled(
             animeId = animeId,
+            animeName = currentState.details?.title,
             videoId = option.subscriptionVideoId,
             targetState = !wasSubscribed,
         )
@@ -888,6 +945,7 @@ class DetailsViewModel @AssistedInject internal constructor(
             .forEach { option ->
                 analytics.eventDetailsUnsupportedPlayerShown(
                     animeId = animeId,
+                    animeName = currentState.details?.title,
                     episode = picker.episodeNumber,
                     playerName = option.playerName,
                 )

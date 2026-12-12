@@ -41,6 +41,7 @@ import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinatio
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.mapper.buildReleaseNoteItems
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
@@ -72,6 +73,7 @@ class SettingsViewModel @Inject internal constructor(
     private val tvIntegration: ITvIntegration,
     private val nav: INavigationManager,
     private val accountNavigator: IAccountNavigator,
+    private val libraryNavigator: ILibraryNavigator,
     private val analytics: SettingsAnalytics,
     private val observeVideoExportDestination: ObserveVideoExportDestinationUseCase,
     private val selectVideoExportDestination: SelectVideoExportDestinationUseCase,
@@ -122,14 +124,16 @@ class SettingsViewModel @Inject internal constructor(
                         },
                         homeBlocks = snapshot.homeBlocks.toImmutableList(),
                         detailsSections = snapshot.detailsSections.toImmutableList(),
+                        seasonalThemeOverride = snapshot.seasonalThemeOverride,
                         seasonalDecorationsEnabled = snapshot.seasonalDecorationsEnabled,
                         accountShortcutsExpanded = snapshot.accountShortcutsExpanded,
-                        seasonalTheme = seasonalThemeAt(appClock.nowMillis()),
+                        seasonalTheme = snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis()),
                         newEpisodesSources = snapshot.newEpisodesSources,
                         showLibraryTitleYear = snapshot.showLibraryTitleYear,
                         libraryContinueWatchingCardSize = snapshot.libraryContinueWatchingCardSize,
                         preferredVideoQuality = snapshot.preferredVideoQuality,
                         adaptiveVideoQualityEnabled = snapshot.adaptiveVideoQualityEnabled,
+                        tvViewerPickerOnStart = snapshot.tvViewerPickerOnStart,
                         watchNextEnabled = snapshot.watchNextEnabled,
                         previewCacheSize = snapshot.previewCacheSize,
                         autoSkipOpeningsEndings = snapshot.autoSkipOpeningsEndings,
@@ -173,6 +177,9 @@ class SettingsViewModel @Inject internal constructor(
         settingsStore.playerSubtitleStyle
             .onEach { style -> setState { copy(subtitleStyle = style) } }
             .launchIn(viewModelScope)
+        settingsStore.yaniPasskeyAuthVisible
+            .onEach { visible -> setState { copy(yaniPasskeyAuthVisible = visible) } }
+            .launchIn(viewModelScope)
         settingsStore.mobilePlayerGestureTutorialDismissed
             .onEach { dismissed ->
                 setState { copy(mobilePlayerGestureTutorialDismissed = dismissed) }
@@ -204,6 +211,9 @@ class SettingsViewModel @Inject internal constructor(
         }
         settingsStore.appLogRecordingEnabled
             .onEach { enabled -> setState { copy(appLogRecordingEnabled = enabled) } }
+            .launchIn(viewModelScope)
+        settingsStore.playerDiagnosticsOverlayEnabled
+            .onEach { enabled -> setState { copy(playerDiagnosticsOverlayEnabled = enabled) } }
             .launchIn(viewModelScope)
         tvIntegration.previewChannelBrowsable
             .onEach { setState { copy(isPreviewChannelBrowsable = it) } }
@@ -289,6 +299,10 @@ class SettingsViewModel @Inject internal constructor(
             is SettingsState.Event.TitleCardLayoutSelected -> viewModelScope.launch {
                 analytics.eventTitleCardLayoutSelected(event.layout)
                 settingsStore.setTitleCardLayout(event.layout)
+            }
+
+            is SettingsState.Event.SeasonalThemeSelected -> viewModelScope.launch {
+                settingsStore.selectSeasonalTheme(event.theme)
             }
 
             SettingsState.Event.SeasonalDecorationsToggled -> viewModelScope.launch {
@@ -377,6 +391,10 @@ class SettingsViewModel @Inject internal constructor(
             SettingsState.Event.RequestPreviewChannelBrowsable -> {
                 analytics.eventRequestPreviewChannelBrowsable()
                 tvIntegration.requestPreviewChannelBrowsable()
+            }
+
+            SettingsState.Event.TvViewerPickerOnStartToggled -> viewModelScope.launch {
+                settingsStore.setTvViewerPickerOnStart(!currentState.tvViewerPickerOnStart)
             }
 
             SettingsState.Event.WatchNextToggled -> viewModelScope.launch {
@@ -559,6 +577,10 @@ class SettingsViewModel @Inject internal constructor(
                 }
             }
 
+            SettingsState.Event.YaniPasskeyAuthVisibleToggled -> viewModelScope.launch {
+                settingsStore.setYaniPasskeyAuthVisible(!currentState.yaniPasskeyAuthVisible)
+            }
+
             is SettingsState.Event.InterfaceLanguageSelected -> {
                 if (event.language == currentState.interfaceLanguage) return
                 interfaceLanguagePreferences.select(event.language)
@@ -649,6 +671,10 @@ class SettingsViewModel @Inject internal constructor(
                 nav.navigate(accountNavigator.getLocalAuthDest())
             }
 
+            SettingsState.Event.ListTransferSelected -> {
+                nav.navigate(libraryNavigator.getListTransferDest())
+            }
+
             SettingsState.Event.VideoExportDirectorySelected -> {
                 setEffect(SettingsState.Effect.OpenVideoExportDirectoryPicker)
             }
@@ -710,6 +736,12 @@ class SettingsViewModel @Inject internal constructor(
                 // Перезапуск — только после того, как флаг записан в DataStore.
                 settingsStore.setAppLogRecordingEnabled(true)
                 setEffect(SettingsState.Effect.ColdRestartApplication)
+            }
+
+            SettingsState.Event.PlayerDiagnosticsOverlayToggled -> viewModelScope.launch {
+                val enabled = !currentState.playerDiagnosticsOverlayEnabled
+                analytics.eventPlayerDiagnosticsOverlayToggled(enabled)
+                settingsStore.setPlayerDiagnosticsOverlayEnabled(enabled)
             }
 
             SettingsState.Event.ReleaseNotesRequested -> loadReleaseNotes()

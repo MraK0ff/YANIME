@@ -17,8 +17,10 @@
     <string name="player_quoted_message">«%1$s»</string>
     <string name="player_change_player">Змінити балансер</string>
     <string name="player_change_dubbing">Змінити озвучення</string>
-    <string name="player_stream_error">Не вдалося отримати відеопотік. Спробуйте змінити балансер або озвучення.</string>
-    <string name="player_decoder_error">Пристрій не зміг декодувати відео, спробуйте нижчу якість</string>
+    <string name="player_stream_error">Не вдалося отримати потік плеєра, спробуйте змінити плеєр або озвучення</string>
+    <string name="player_alloha_blocked_error">Плеєр Alloha обмежив відтворення — оберіть інший плеєр або озвучення</string>
+    <string name="player_decoder_error">Пристрій не зміг декодувати відео, спробуйте іншу якість або джерело</string>
+    <string name="player_audio_output_error">Не вдалося запустити звук на пристрої. Спробуйте перезапустити відтворення або перевірити аудіовихід</string>
     <string name="player_change_quality">Змінити якість</string>
     <string name="player_no_connection">Немає підключення до інтернету. Відтворення продовжиться, коли мережа з’явиться</string>
     <string name="player_recovery_hint_title">Не вдається відновити відтворення</string>
@@ -30,6 +32,7 @@
     <string name="player_region_blocked">Контент недоступний у цьому регіоні</string>
     <string name="player_download_missing">Завантажена серія відсутня в локальному кеші</string>
     <string name="player_download_corrupted">Завантажена серія пошкоджена або неповна. Видаліть її в «Завантаженнях» і завантажте знову</string>
+    <string name="player_local_file_access_denied">Немає доступу до файлу. Відкрийте його знову з файлового менеджера</string>
     <string name="player_local_file_title">Локальний файл</string>
     <string name="player_download_resolve_error">Не вдалося підготувати серію до завантаження</string>
     <string name="player_download_enqueue_error">Не вдалося поставити завантаження в чергу</string>
@@ -81,6 +84,7 @@
     <string name="player_manage_notifications">Підписатися</string>
     <string name="player_watch_next">Наступна серія</string>
     <string name="player_watch_again">Дивитися знову</string>
+    <string name="player_exit">Вийти</string>
     <string name="player_stay">Залишитися</string>
     <string name="player_tv_controls_tutorial_heading">Керування плеєром з пульта</string>
     <string name="player_tv_controls_tutorial_step">Крок %1$d із %2$d</string>
@@ -175,6 +179,12 @@
     <string name="player_subtitle_edge_outline">Контур</string>
     <string name="player_subtitle_edge_shadow">Тінь</string>
     <string name="player_volume_stabilization_title">Стабілізація гучності</string>
+    <string name="player_settings_section_video">Відео</string>
+    <string name="player_video_enhancement_title">Покращення відео</string>
+    <string name="player_video_enhancement_hint">Різкість — легка, Апскейл чистить лінії, але важчий</string>
+    <string name="player_video_enhancement_sharpen">Різкість</string>
+    <string name="player_video_enhancement_quality">Апскейл</string>
+    <string name="player_video_enhancement_picture_mode_hint">Різкість і Апскейл обробляють кадр на GPU: налаштування зображення телевізора (режим картинки, яскравість, колір) при цьому не діють</string>
     <string name="player_volume_stabilization_hint">Вирівнює гучні й тихі сцени</string>
     <string name="player_toggle_on">Увімк</string>
     <string name="player_toggle_off">Вимк</string>

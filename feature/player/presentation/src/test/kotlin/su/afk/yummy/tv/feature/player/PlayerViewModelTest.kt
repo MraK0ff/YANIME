@@ -30,7 +30,6 @@ import su.afk.yummy.tv.feature.player.delegate.PlayerOfflineSourceLoader
 import su.afk.yummy.tv.feature.player.delegate.PlayerPreferencesBinder
 import su.afk.yummy.tv.feature.player.handler.PlayerArtworkHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerDisplaySettingsHandler
-import su.afk.yummy.tv.feature.player.handler.PlayerEpisodeProgressHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerFinalEpisodeActionHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerLibraryAutoListHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerPlaybackProgressHandler
@@ -166,7 +165,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         assertEquals(STREAM_URL, state.streamUrl)
         assertEquals("720p", state.selectedQuality)
         assertFalse(state.showChangePlayerHint)
-        verify(exactly = 1) { analytics.eventScreenOpened(ANIME_ID) }
+        verify(exactly = 1) { analytics.eventScreenOpened(ANIME_ID, "Anime") }
         verify(exactly = 1) { allohaSource.attach(any()) }
         verify(exactly = 1) { defaultSource.attach(any()) }
         verify(exactly = 1) { preferences.bind(any()) }
@@ -293,8 +292,8 @@ class PlayerViewModelTest : BaseUnitTest() {
         assertNull(vm.currentState.playerError)
         assertEquals(1, vm.currentState.retryKey)
         assertEquals("fallback toast", (effects.single() as PlayerState.Effect.ShowToast).message)
-        verify(exactly = 1) { analytics.eventQualityAutoFallback(any(), "720p", "480p") }
-        verify(exactly = 0) { analytics.eventDecoderQualityChanged(any(), any(), any()) }
+        verify(exactly = 1) { analytics.eventQualityAutoFallback(any(), "720p", "480p", "Anime") }
+        verify(exactly = 0) { analytics.eventDecoderQualityChanged(any(), any(), any(), any()) }
 
         vm.setEvent(PlayerState.Event.PlaybackError(message = "boom", positionMs = 5_000L))
 
@@ -354,6 +353,55 @@ class PlayerViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `playback error of a local file with SecurityException says access was denied`() {
+        every { strings.get(R.string.player_local_file_access_denied) } returns "no access"
+        every { offlineSources.localFile(any(), "content://video", "Anime") } answers {
+            firstArg<PlayerState.State>().copy(isLocalFile = true, isOfflinePlayback = true)
+        }
+        val vm = createViewModel(dest(localFileUri = "content://video"))
+
+        vm.setEvent(
+            PlayerState.Event.PlaybackError(
+                message = "Source error",
+                errorCode = "ERROR_CODE_IO_UNSPECIFIED",
+                errorType = "SecurityException",
+            ),
+        )
+
+        assertEquals("no access", vm.currentState.playerError)
+    }
+
+    @Test
+    fun `playback error forwards original throwable to analytics`() {
+        val original = IllegalStateException("media3 failure")
+        val vm = createViewModel()
+
+        vm.setEvent(
+            PlayerState.Event.PlaybackError(
+                message = "Source error",
+                errorCode = "ERROR_CODE_IO_UNSPECIFIED",
+                throwable = original,
+            ),
+        )
+
+        verify(exactly = 1) {
+            analytics.eventPlaybackError(
+                state = any(),
+                message = "Source error",
+                errorCode = "ERROR_CODE_IO_UNSPECIFIED",
+                errorType = any(),
+                positionMs = any(),
+                retryAttempts = any(),
+                errorCause = any(),
+                sourceRefreshes = any(),
+                iframeChanged = any(),
+                hostFailovers = any(),
+                throwable = original,
+            )
+        }
+    }
+
+    @Test
     fun `decoder playback error is tracked as a plain event, not as an error report`() {
         val vm = createViewModel()
 
@@ -362,7 +410,24 @@ class PlayerViewModelTest : BaseUnitTest() {
         )
 
         verify(exactly = 1) { analytics.eventDecoderError(any(), any(), any(), any(), any(), any()) }
-        verify(exactly = 0) { analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `audio output error is tracked as a plain event and skips quality auto-fallback`() {
+        val vm = createViewModel()
+
+        vm.setEvent(
+            PlayerState.Event.PlaybackError(message = "AudioTrack init failed", errorCode = "ERROR_CODE_AUDIO_TRACK_INIT_FAILED"),
+        )
+
+        verify(exactly = 1) { analytics.eventAudioOutputError(any(), any(), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        verify(exactly = 0) { analytics.eventQualityAutoFallback(any(), any(), any(), any()) }
     }
 
     @Test
@@ -436,7 +501,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         coVerify(exactly = 2) {
             sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
-        verify(exactly = 1) { analytics.eventRetryStream(ANIME_ID) }
+        verify(exactly = 1) { analytics.eventRetryStream(ANIME_ID, "Anime") }
     }
 
     @Test
@@ -450,7 +515,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         offline.value = false
 
         assertEquals(1, vm.currentState.retryKey)
-        verify(exactly = 1) { analytics.eventRetryStream(ANIME_ID) }
+        verify(exactly = 1) { analytics.eventRetryStream(ANIME_ID, "Anime") }
     }
 
     @Test
@@ -461,7 +526,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         offline.value = false
 
         assertEquals(0, vm.currentState.retryKey)
-        verify(exactly = 0) { analytics.eventRetryStream(any()) }
+        verify(exactly = 0) { analytics.eventRetryStream(any(), any()) }
     }
 
     @Test
@@ -484,7 +549,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         vm.setEvent(PlayerState.Event.SpeedSelected(1.5f))
         vm.setEvent(PlayerState.Event.SpeedSelected(1.5f))
         assertEquals(1.5f, vm.currentState.selectedSpeed)
-        verify(exactly = 1) { analytics.eventSpeedSelected(ANIME_ID, 1.5f) }
+        verify(exactly = 1) { analytics.eventSpeedSelected(ANIME_ID, 1.5f, "Anime") }
         verify(exactly = 1) { preferences.savePlaybackSpeed(any(), 1.5f) }
 
         vm.setEvent(PlayerState.Event.SpeedSelected(0f))

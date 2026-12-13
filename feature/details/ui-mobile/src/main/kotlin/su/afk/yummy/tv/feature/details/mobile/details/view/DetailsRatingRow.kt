@@ -47,6 +47,7 @@ import su.afk.yummy.tv.feature.details.presentation.R
 @Composable
 internal fun DetailsRatingRow(
     details: AnimeDetails,
+    ageRating: String? = details.ageRating,
     modifier: Modifier = Modifier,
 ) {
     val average = details.rating.average
@@ -88,7 +89,7 @@ internal fun DetailsRatingRow(
             )
         }
     }
-    if (average == null && externalLabels.isEmpty() && details.ageRating.isNullOrBlank()) return
+    if (average == null && externalLabels.isEmpty() && ageRating.isNullOrBlank()) return
 
     var showExternalRatings by remember(externalLabels) { mutableStateOf(false) }
 
@@ -98,7 +99,7 @@ internal fun DetailsRatingRow(
     ) {
         DetailsAverageRating(
             rating = average,
-            ageRating = details.ageRating,
+            ageRating = ageRating,
             expandable = externalLabels.isNotEmpty(),
             onClick = { showExternalRatings = !showExternalRatings },
         )

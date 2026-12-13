@@ -66,6 +66,7 @@ import su.afk.yummy.tv.feature.player.utils.activeVideoId
 import su.afk.yummy.tv.feature.player.utils.adaptiveLimitLabel
 import su.afk.yummy.tv.feature.player.utils.adaptiveQualityActive
 import su.afk.yummy.tv.feature.player.utils.artworkSource
+import su.afk.yummy.tv.feature.player.utils.buildSyntheticHlsMasterUrl
 import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
 import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
 import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
@@ -117,6 +118,7 @@ class PlayerViewModel @AssistedInject internal constructor(
     private var activeDest: PlayerDestination = dest
 
     private var pendingDestinationResumeMs: Long? = dest.resumeFromMs.takeIf { it > 0L }
+    private var decoderStruggleWarned = false
     private var sourceGraphJob: Job? = null
     private var extractionJob: Job? = null
     private var finalEpisodeActionJob: Job? = null
@@ -181,6 +183,20 @@ class PlayerViewModel @AssistedInject internal constructor(
 
         override fun allohaBlockedErrorMessage(): String =
             strings.get(R.string.player_alloha_blocked_error)
+    }
+
+    /**
+     * В синтетическом master выбранное качество — только потолок для ABR, поток не пересоздаётся. Пользователь
+     * поднял лимит — поднимаем потолок сразу, а не ждём, пока адаптация сама решит повысить (это десятки секунд).
+     */
+    private fun raiseMasterCeiling(state: PlayerState.State, ceiling: Int, positionMs: Long) {
+        if (!adaptiveQualityActive(state)) return
+        val qualities = streamQualities(state)
+        if (state.streamQualityMap == null || buildSyntheticHlsMasterUrl(qualities) == null) return
+        val target = adaptiveLimitLabel(qualities.keys, ceiling) ?: return
+        if ((target.qualityHeight() ?: 0) > (activeQuality(state)?.qualityHeight() ?: 0)) {
+            onEvent(PlayerState.Event.QualitySelected(target, positionMs, auto = true))
+        }
     }
 
     /**
@@ -678,11 +694,19 @@ class PlayerViewModel @AssistedInject internal constructor(
                 val target = adaptiveLimitLabel(streamQualities(currentState).keys, ceiling)
                 if (target != null && (active?.qualityHeight() ?: 0) > ceiling) {
                     onEvent(PlayerState.Event.QualitySelected(target, event.currentPosMs, auto = true))
+                } else {
+                    raiseMasterCeiling(currentState, ceiling, event.currentPosMs)
                 }
             }
 
-            is PlayerState.Event.AdaptiveQualityLimitBestSelected ->
+            is PlayerState.Event.AdaptiveQualityLimitBestSelected -> {
                 preferences.setAdaptiveLimit(host, PreferredVideoQuality.BEST)
+                raiseMasterCeiling(
+                    currentState,
+                    QualityAdaptationPolicy.DEFAULT_CEILING_HEIGHT,
+                    currentState.playbackPositionMs,
+                )
+            }
 
             is PlayerState.Event.AdaptiveQualityToggled ->
                 preferences.setAdaptiveQuality(host, event.enabled)
@@ -696,7 +720,10 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             PlayerState.Event.DecoderMayStruggle -> {
-                setEffect(PlayerState.Effect.ShowToast("Декодер устройства может работать нестабильно с этим видео"))
+                // Одно предупреждение на экран плеера: смена серии/качества не должна повторять его.
+                if (decoderStruggleWarned) return
+                decoderStruggleWarned = true
+                setEffect(PlayerState.Effect.ShowToast(strings.get(R.string.player_toast_decoder_may_struggle)))
             }
 
             is PlayerState.Event.VideoEnhancementModeSelected ->

@@ -99,6 +99,9 @@ class DetailsState {
 
     /** Пользовательские действия на основном экране деталей аниме. */
     sealed interface Event : UiEvent {
+        /** Пользователь запросил обновление деталей. */
+        data object RefreshSelected : Event
+
         /** Пользователь нажал кнопку возврата. */
         data object BackSelected : Event
 

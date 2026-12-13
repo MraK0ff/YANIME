@@ -6,7 +6,7 @@ plugins {
     id("yummytv.android.application.baselineprofile")
 }
 
-val baseApplicationId = providers.gradleProperty("yanime.applicationId").get()
+val baseApplicationId = providers.gradleProperty("yummytv.applicationId").get()
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
 val appVersionCode = providers.gradleProperty("yummytv.versionCode").get().toInt()
 

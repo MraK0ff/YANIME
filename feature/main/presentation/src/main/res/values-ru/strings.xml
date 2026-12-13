@@ -4,18 +4,14 @@
     <string name="main_mobile_tab_profile">Профиль</string>
     <string name="main_tab_home">Главная</string>
     <string name="main_tab_news">Новости</string>
+    <string name="main_tab_community">Сообщество</string>
     <string name="main_tab_library">Библиотека</string>
     <string name="main_tab_history">История</string>
     <string name="main_tab_catalog">Каталог</string>
-    <string name="main_tab_downloads">Загрузки</string>
     <string name="main_tab_schedule">Расписание</string>
     <string name="main_tab_collections">Коллекции</string>
     <string name="main_settings_content_description">Настройки</string>
     <string name="main_account_content_description">Аккаунт</string>
-    <string name="main_header_search">Поиск</string>
-    <string name="main_header_notifications">Уведомления</string>
-    <string name="main_header_settings">Настройки</string>
-    <string name="main_header_profile">Профиль</string>
 
     <string name="main_onboarding_catalog_title">Каталог</string>
     <string name="main_onboarding_catalog_text">Ищите аниме по названию и фильтруйте по жанрам, сезонам, годам и статусу.</string>
@@ -25,8 +21,4 @@
     <string name="main_onboarding_library_text">Ваши списки: смотрю, в планах, просмотрено и избранное.</string>
     <string name="main_onboarding_account_title">Аккаунт</string>
     <string name="main_onboarding_account_text">Войдите, чтобы синхронизировать списки и прогресс. Здесь же настройки и уведомления.</string>
-    <string name="main_header_search_hint">Поиск аниме</string>
-    <string name="main_tab_community">Сообщество</string>
-    <string name="main_header_search_filters">Фильтры поиска</string>
-    <string name="main_header_clear_search">Очистить поиск</string>
 </resources>

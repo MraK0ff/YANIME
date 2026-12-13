@@ -27,6 +27,8 @@ from pathlib import Path
 
 UPSTREAM = "upstream/main"
 FORK = "main"
+# Окно "недавней активности" upstream для оценки риска конфликтов.
+UPSTREAM_ACTIVITY_SINCE = "6 months ago"
 OUT_DIR = Path("docs/upstream")
 
 
@@ -73,6 +75,17 @@ def churn_counts(base: str) -> Counter:
     return counts
 
 
+def upstream_activity_counts(since: str) -> Counter:
+    """Сколько коммитов upstream трогали каждый файл за период."""
+    raw = git("log", UPSTREAM, f"--since={since}", "--name-only", "--pretty=format:")
+    counts: Counter = Counter()
+    for line in raw.splitlines():
+        line = line.strip()
+        if line:
+            counts[line] += 1
+    return counts
+
+
 def numstat(base: str) -> dict[str, tuple[int, int]]:
     raw = git("diff", "--numstat", "-M", f"{base}..{FORK}")
     stats = {}
@@ -108,12 +121,22 @@ def main() -> int:
     entries = changed_files(base)
     churn = churn_counts(base)
     stats = numstat(base)
+    up_activity = upstream_activity_counts(UPSTREAM_ACTIVITY_SINCE)
 
     for e in entries:
         e["area"] = area(e["path"])
         e["churn_commits"] = churn.get(e["path"], 0)
         added, removed = stats.get(e["path"], (0, 0))
         e["lines_added"], e["lines_removed"] = added, removed
+        e["upstream_commits_6m"] = up_activity.get(e["path"], 0)
+        # Риск конфликта: upstream активно правит файл, а форк изменил
+        # существующие строки upstream (removed > 0). Чистые добавления
+        # (removed == 0) git сливает автоматически и почти не конфликтуют.
+        e["conflict_risk"] = (
+            e["upstream_commits_6m"] * max(e["lines_removed"], 1)
+            if e["class"] == "B"
+            else 0
+        )
 
     class_counts = Counter(e["class"] for e in entries)
     inventory = {
@@ -149,6 +172,11 @@ def main() -> int:
     )
 
     hot = sorted(entries, key=lambda e: e["churn_commits"], reverse=True)[:20]
+    risky = sorted(
+        (e for e in entries if e["conflict_risk"] > 0),
+        key=lambda e: e["conflict_risk"],
+        reverse=True,
+    )[:30]
     lines = [
         "# Инвентарь отличий YANIME от upstream YummyTV",
         "",
@@ -173,6 +201,22 @@ def main() -> int:
     }
     for klass in sorted(class_counts):
         lines.append(f"| {klass} | {desc.get(klass, '')} | {class_counts[klass]} |")
+
+    lines += [
+        "",
+        "## Топ-30 файлов по риску конфликта",
+        "",
+        "Риск = (коммиты upstream за 6 мес.) × (строки upstream, удалённые/изменённые форком).",
+        "Файлы, где форк только добавляет строки, сливаются автоматически и в топ не попадают.",
+        "",
+        "| Файл | Upstream/6мес | Удалено форком | Риск |",
+        "|---|---:|---:|---:|",
+    ]
+    for e in risky:
+        lines.append(
+            f"| `{e['path']}` | {e['upstream_commits_6m']} | {e['lines_removed']} | "
+            f"{e['conflict_risk']} |"
+        )
 
     lines += [
         "",

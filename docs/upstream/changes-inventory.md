@@ -1,19 +1,57 @@
 # Инвентарь отличий YANIME от upstream YummyTV
 
-Сгенерировано: 2026-12-13T06:09:27+00:00
-Merge-base: `1eee02a15` · upstream HEAD: `1eee02a15` · fork HEAD: `ff0bdab09`
+Сгенерировано: 2026-12-13T06:26:18+00:00
+Merge-base: `1eee02a15` · upstream HEAD: `1eee02a15` · fork HEAD: `5f9811497`
 
 Регенерация: `python3 scripts/upstream/inventory.py` (см. `docs/upstream-sync.md`).
 
 ## Сводка
 
-- Всего изменённых файлов: **704**
+- Всего изменённых файлов: **716**
 
 | Класс | Описание | Кол-во |
 |---|---|---:|
-| B | modified upstream file | 619 |
-| C | newly created custom file | 80 |
+| B | modified upstream file | 620 |
+| C | newly created custom file | 91 |
 | D | deleted upstream file | 5 |
+
+## Топ-30 файлов по риску конфликта
+
+Риск = (коммиты upstream за 6 мес.) × (строки upstream, удалённые/изменённые форком).
+Файлы, где форк только добавляет строки, сливаются автоматически и в топ не попадают.
+
+| Файл | Upstream/6мес | Удалено форком | Риск |
+|---|---:|---:|---:|
+| `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobileNativePlayer.kt` | 77 | 229 | 17633 |
+| `feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerViewModel.kt` | 117 | 85 | 9945 |
+| `feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/details/DetailsMobileScreen.kt` | 32 | 194 | 6208 |
+| `README.md` | 26 | 233 | 6058 |
+| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModel.kt` | 93 | 41 | 3813 |
+| `gradle.properties` | 136 | 25 | 3400 |
+| `feature/settings/presentation/src/main/res/values-ru/strings.xml` | 67 | 43 | 2881 |
+| `feature/settings/presentation/src/main/res/values/strings.xml` | 64 | 44 | 2816 |
+| `feature/settings/presentation/src/main/res/values-uk/strings.xml` | 65 | 38 | 2470 |
+| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsState.kt` | 88 | 26 | 2288 |
+| `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerOverlay.kt` | 13 | 172 | 2236 |
+| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsAnalytics.kt` | 53 | 32 | 1696 |
+| `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerBalancerSheet.kt` | 13 | 127 | 1651 |
+| `feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerState.kt` | 77 | 21 | 1617 |
+| `feature/player/presentation/src/main/res/values-ru/strings.xml` | 61 | 25 | 1525 |
+| `feature/settings/presentation/src/test/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModelTest.kt` | 27 | 55 | 1485 |
+| `feature/player/presentation/src/main/res/values/strings.xml` | 60 | 24 | 1440 |
+| `core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/datastore/DataStoreSettingsStore.kt` | 46 | 29 | 1334 |
+| `feature/schedule/presentation/src/main/kotlin/su/afk/yummy/tv/feature/schedule/ScheduleViewModel.kt` | 18 | 74 | 1332 |
+| `feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvExoPlayerView.kt` | 69 | 19 | 1311 |
+| `feature/home/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/home/mobile/HomeMobileScreen.kt` | 36 | 34 | 1224 |
+| `feature/main/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/main/mobile/MobileMainGraph.kt` | 33 | 37 | 1221 |
+| `app/src/main/AndroidManifest.xml` | 33 | 35 | 1155 |
+| `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerTopBar.kt` | 13 | 88 | 1144 |
+| `AGENTS.md` | 13 | 87 | 1131 |
+| `feature/player/presentation/src/main/res/values-uk/strings.xml` | 47 | 24 | 1128 |
+| `feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/details/view/DetailsMobileHero.kt` | 16 | 67 | 1072 |
+| `feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvPlayerPanelsHost.kt` | 20 | 49 | 980 |
+| `feature/settings/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/settings/common/utils/SettingsFormatters.kt` | 19 | 49 | 931 |
+| `feature/settings/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsTvScreen.kt` | 14 | 66 | 924 |
 
 ## Топ-20 файлов по churn (число коммитов форка, затрагивающих файл)
 
@@ -45,6 +83,7 @@ Merge-base: `1eee02a15` · upstream HEAD: `1eee02a15` · fork HEAD: `ff0bdab09`
 - `.circleci/config.yml`
 - `.github/scripts/update_release_history.py`
 - `.github/workflows/ci.yml`
+- `.github/workflows/upstream-sync.yml`
 - `app/src/main/kotlin/su/afk/yummy/tv/android/AndroidTvKeyActivationDispatcher.kt`
 - `app/src/main/kotlin/su/afk/yummy/tv/android/ExternalPlaybackIntentHandler.kt`
 - `app/src/main/res/drawable-nodpi/app_banner_image.webp`
@@ -87,6 +126,9 @@ Merge-base: `1eee02a15` · upstream HEAD: `1eee02a15` · fork HEAD: `ff0bdab09`
 - `docs/images/yanime-app-icon.svg`
 - `docs/material3-expressive.md`
 - `docs/technical-audit-2026-11-15.md`
+- `docs/upstream-sync.md`
+- `docs/upstream/changes-inventory.json`
+- `docs/upstream/changes-inventory.md`
 - `feature/details/presentation/src/main/kotlin/su/afk/yummy/tv/feature/details/model/AnimeTitleCategory.kt`
 - `feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/details/view/DetailsInfoBlock.kt`
 - `feature/details/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/details/episodes/view/EpisodeWatchFilterTvAction.kt`
@@ -114,6 +156,13 @@ Merge-base: `1eee02a15` · upstream HEAD: `1eee02a15` · fork HEAD: `ff0bdab09`
 - `feature/schedule/domain/src/main/kotlin/su/afk/yummy/tv/domain/schedule/model/AnimeEpisodeRelease.kt`
 - `feature/schedule/presentation/src/test/kotlin/su/afk/yummy/tv/feature/schedule/mapper/ScheduleTimelineMapperTest.kt`
 - `feature/schedule/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/schedule/mobile/view/ScheduleMobileFilterActions.kt`
+- `scripts/upstream/check.sh`
+- `scripts/upstream/fetch.sh`
+- `scripts/upstream/inventory.py`
+- `scripts/upstream/lib.sh`
+- `scripts/upstream/report.sh`
+- `scripts/upstream/sync.sh`
+- `scripts/upstream/validate.sh`
 - `site/assets/brand/app-icon.svg`
 - `source/anistar/data/src/main/kotlin/su/afk/yummy/tv/source/anistar/data/repository/AnistarCatalogRepository.kt`
 - `source/anistar/data/src/main/kotlin/su/afk/yummy/tv/source/anistar/data/source/AnistarTorrentSearchProvider.kt`

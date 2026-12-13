@@ -14,8 +14,11 @@ require_repo
 git remote get-url "$REMOTE" >/dev/null 2>&1 \
     || die "Remote '$REMOTE' не настроен."
 
-log "git fetch --prune --tags $REMOTE"
-git fetch --prune --tags "$REMOTE"
+# Теги upstream намеренно не забираются: namespace тегов YummyTV (v1.x)
+# пересекается с релизными тегами YANIME — `fetch --tags` падает на
+# "would clobber existing tag". Версии upstream определяются по коммитам.
+log "git fetch --prune $REMOTE"
+git fetch --prune "$REMOTE"
 
 log "Текущее состояние $REMOTE/$BRANCH:"
 git log -1 --format='  %h %s (%ci)' "$REMOTE/$BRANCH"

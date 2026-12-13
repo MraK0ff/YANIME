@@ -29,6 +29,11 @@ git remote add upstream https://github.com/Helandy/YummyTV.git   # если от
 git config rerere.enabled true    # повторные конфликты решаются автоматически
 ```
 
+> Теги upstream не синхронизируются: namespace `v1.x` YummyTV пересекается
+> с релизными тегами YANIME, `git fetch --tags upstream` падает на
+> «would clobber existing tag». Версии upstream определяются по коммитам
+> и `upstream_latest_subject`, а не по тегам.
+
 ## 3. Границы custom-кода
 
 - Новая функциональность — новыми файлами/модулями, а не правками upstream-кода,

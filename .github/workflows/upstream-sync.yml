@@ -50,7 +50,9 @@ jobs:
           set -euo pipefail
           git remote add upstream "$UPSTREAM_URL" 2>/dev/null || \
             git remote set-url upstream "$UPSTREAM_URL"
-          git fetch --prune --tags upstream
+          # Теги upstream не забираем: их namespace (v1.x) пересекается
+          # с релизными тегами форка — fetch --tags падает на clobber.
+          git fetch --prune upstream
 
       - name: Check for new upstream commits
         id: check

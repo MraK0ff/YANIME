@@ -67,6 +67,7 @@ import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.SettingsState.Effect
 import su.afk.yummy.tv.feature.settings.SettingsState.Event
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
+import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
 

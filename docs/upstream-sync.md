@@ -38,11 +38,13 @@ git config rerere.enabled true    # повторные конфликты реш
 
 - Новая функциональность — новыми файлами/модулями, а не правками upstream-кода,
   где это возможно (см. AGENTS.md §4).
-- **Строки**: fork-значения/добавления строк library-модулей живут в
+- **Строки**: изменённые fork-значения строк library-модулей живут в
   `app/src/main/res/<locale>/yanime_library_strings.xml` (override по имени
-  ресурса); library `strings.xml` идентичны upstream. После upstream-sync,
-  если появятся новые расхождения строк, можно повторить трансформацию:
-  `python3 scripts/upstream/extract_string_overrides.py` (сначала `--dry-run`).
+  ресурса); новые строки форка остаются в library-файлах дописанными к
+  upstream-версии. После upstream-sync можно повторить трансформацию:
+  `python3 scripts/upstream/extract_string_overrides.py --dry-run [fork-ref]`.
+  Важно: в override переносятся ТОЛЬКО изменённые значения — новые строки
+  обязаны остаться в library-модуле, иначе его R-класс их не увидит.
 - **Горячие точки конфликтов**: `docs/upstream/hotspots.md` — карта файлов,
   где fork глубоко изменил upstream-код, с правилом разрешения каждого.
 - Правки upstream-файлов должны быть минимальными и объяснимыми — они станут

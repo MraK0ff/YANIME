@@ -23,7 +23,7 @@ conflict_risk = (коммиты upstream за 6 мес.) × (строки upstre
 
 | Мера | Эффект |
 |---|---|
-| Строки library-модулей → `app/.../yanime_library_strings.xml` | 21 файл `strings.xml` восстановлен до upstream-версии (~640 override-элементов). Upstream больше не конфликтует с fork-правками строк. Скрипт: `scripts/upstream/extract_string_overrides.py` |
+| Строки library-модулей → `app/.../yanime_library_strings.xml` | Library `strings.xml` = upstream + fork-added в конце; изменённые значения (~185) — в app override. Upstream-правки существующих строк больше не конфликтуют; конфликты возможны только при правке тех же upstream-строк, которые форк добавил (редко). Скрипт: `scripts/upstream/extract_string_overrides.py` |
 | `yummytv.applicationId` вместо `yanime.applicationId` | `gradle.properties`, `app/build.gradle.kts`, `baselineprofile/build.gradle.kts` читают upstream-ключ; baselineprofile идентичен upstream. Возвращены inert-флаги `yummytv.source.*=true` |
 
 ## Оставшиеся горячие точки (топ по риску)

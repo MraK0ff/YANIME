@@ -3,14 +3,17 @@
      значения; новые строки форка остаются в самих library-файлах).
      Сгенерировано scripts/upstream/extract_string_overrides.py. -->
 <resources>
+    <string name="details_add_favorite">Favorite</string>
     <string name="details_add_library">Add to library</string>
     <string name="details_balancer_title">Episode %1$s · Balancer</string>
     <string name="details_mobile_download_balancer_empty">No balancers available</string>
     <string name="details_mobile_titles_alternative">Other</string>
+    <string name="details_rating_votes_short">%1$s user ratings</string>
     <string name="details_subscription_player">Balancer: %1$s</string>
     <string name="player_change_player">Change balancer</string>
     <string name="player_dubbing_unavailable">Sorry, the selected dubbing is unavailable on this balancer. Try another dubbing or balancer.</string>
     <string name="player_episode_other_balancer">Other balancer</string>
+    <string name="player_mobile_episode_number">Episode %1$s</string>
     <string name="player_mobile_track_settings_title">Dubbing and balancer</string>
     <string name="player_next_episode_missing_in_player">Episode %1$d isn\'t available on this balancer</string>
     <string name="player_next_episode_not_released">Episode %1$d isn’t available on any balancer yet</string>
@@ -35,16 +38,21 @@
     <string name="settings_background_light_hint">White background with dark text</string>
     <string name="settings_boosty_label">Support the original project</string>
     <string name="settings_community_telegram_label">Helandy community on Telegram</string>
+    <string name="settings_details_section_collections">Collections</string>
     <string name="settings_details_section_info">Information</string>
     <string name="settings_details_section_rating">Rating</string>
+    <string name="settings_details_section_screenshots">Screenshots</string>
     <string name="settings_details_section_similar">Similar titles</string>
     <string name="settings_details_sections_hint">Choose and reorder sections on the anime details screen</string>
     <string name="settings_details_sections_title">Details screen sections</string>
     <string name="settings_details_sections_tv_note">On TV, the information and description sections remain in the header; only visibility can be changed</string>
     <string name="settings_feedback_label">Report an issue with the original project</string>
+    <string name="settings_library_tab_favorites">Favorites</string>
     <string name="settings_list_transfer_hint">Transfer Shikimori and MyAnimeList list files</string>
     <string name="settings_list_transfer_title">Import and export list</string>
     <string name="settings_mobile_category_storage_hint">Preview cache, video export, cache size</string>
+    <string name="settings_mobile_navigation_bar_floating">Floating</string>
+    <string name="settings_mobile_navigation_bar_standard">Standard</string>
     <string name="settings_mobile_navigation_bar_title">Bottom navigation style</string>
     <string name="settings_picture_in_picture_enabled">Automatically open when leaving the app during playback</string>
     <string name="settings_picture_in_picture_label">Picture-in-Picture (PiP)</string>
@@ -59,6 +67,7 @@
     <string name="settings_show_catalog_title_year">Show title year in Catalog</string>
     <string name="settings_show_episode_flags">Show filler and recap marks on episodes</string>
     <string name="settings_show_library_title_year">Show title year in Library</string>
+    <string name="settings_theme_sunset">Sunset</string>
     <string name="settings_torrent_check_indexer_unauthorized">%1$s: authorization required</string>
     <string name="settings_torrent_check_indexer_unexpected">%1$s: unexpected response (HTTP %2$d)</string>
     <string name="settings_torrent_check_indexer_unreachable">%1$s: unavailable</string>

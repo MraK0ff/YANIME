@@ -28,6 +28,7 @@ class DetailsState {
     @Immutable
     data class State(
         val isLoading: Boolean = true,
+        val isRefreshing: Boolean = false,
         val details: AnimeDetails? = null,
         val videosState: VideosUiState = VideosUiState.NotLoaded,
         val error: UiText? = null,

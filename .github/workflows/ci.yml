@@ -324,6 +324,37 @@ jobs:
           name: yanime-apk
           path: release-apk
 
+      # Validate curated notes before creating/updating a public release.
+      # The history generator requires this entry; checking first avoids publishing
+      # a release that leaves the workflow red when its changelog is incomplete.
+      - name: Validate curated release notes
+        env:
+          YANIME_VERSION: ${{ needs.build.outputs.version_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ["YANIME_VERSION"]
+          path = Path("docs/changelog/yanime.json")
+          if not path.is_file():
+              raise SystemExit(f"::error::Missing curated changelog: {path}")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          releases = data.get("releases")
+          if not isinstance(releases, list):
+              raise SystemExit("::error::docs/changelog/yanime.json must contain a releases array")
+          matches = [item for item in releases if str(item.get("version", "")).strip() == version]
+          if len(matches) != 1:
+              raise SystemExit(f"::error::Expected exactly one curated changelog entry for YANIME {version}; found {len(matches)}")
+          notes = matches[0].get("notes")
+          if not isinstance(notes, list) or not notes or any(not isinstance(note, str) or not note.strip() for note in notes):
+              raise SystemExit(f"::error::YANIME {version} must have a non-empty notes array")
+          print(f"Validated {len(notes)} curated release notes for YANIME {version}.")
+          PY
+
       - name: Publish versioned YANIME release
         uses: softprops/action-gh-release@v2
         with:

@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-13T06:26:18+00:00",
+  "generated_at": "2026-12-13T15:54:23+00:00",
   "upstream": "upstream/main",
   "fork": "main",
   "merge_base": "1eee02a156bb9b68524a51bd23e623a3a8f073bf",
   "upstream_head": "1eee02a156bb9b68524a51bd23e623a3a8f073bf",
-  "fork_head": "5f9811497fcdbc044fab37666bf60d4141f63a98",
+  "fork_head": "7e22f5f8eb927976a9aca775817cdc7879040070",
   "legend": {
     "A": "unmodified upstream (не входит в diff)",
     "B": "modified upstream file",
@@ -14,10 +14,10 @@
     "J": "uncertain — требует ручной проверки"
   },
   "summary": {
-    "total_changed": 716,
+    "total_changed": 720,
     "by_class": {
-      "B": 620,
-      "C": 91,
+      "B": 617,
+      "C": 98,
       "D": 5
     },
     "by_area": {
@@ -29,24 +29,23 @@
       "AGENTS.md": 1,
       "README.en.md": 1,
       "README.md": 1,
-      "app": 63,
-      "baselineprofile": 1,
+      "app": 66,
       "core/deeplink": 2,
       "core/designsystem": 64,
       "core/model": 7,
       "core/navigation": 1,
       "core/preferences": 20,
-      "core/storage": 15,
+      "core/storage": 16,
       "core/tv": 3,
       "core/utils": 2,
-      "docs": 28,
+      "docs": 30,
       "feature/account": 31,
       "feature/bloggers": 6,
       "feature/catalog": 13,
       "feature/collection": 4,
       "feature/comments": 9,
       "feature/community": 2,
-      "feature/details": 69,
+      "feature/details": 68,
       "feature/faq": 2,
       "feature/glossary": 2,
       "feature/home": 46,
@@ -64,9 +63,8 @@
       "feature/video-download": 9,
       "feature/watch-later": 2,
       "feature/watching": 1,
-      "gradle": 1,
       "gradle.properties": 1,
-      "scripts": 7,
+      "scripts": 8,
       "settings.gradle.kts": 1,
       "site": 3,
       "source/anistar": 16,
@@ -93,8 +91,8 @@
       "churn_commits": 1,
       "lines_added": 2,
       "lines_removed": 2,
-      "upstream_commits_6m": 4,
-      "conflict_risk": 8
+      "upstream_commits_6m": 3,
+      "conflict_risk": 6
     },
     {
       "path": ".github/scripts/update_release_history.py",
@@ -181,8 +179,8 @@
       "churn_commits": 7,
       "lines_added": 199,
       "lines_removed": 87,
-      "upstream_commits_6m": 13,
-      "conflict_risk": 1131
+      "upstream_commits_6m": 12,
+      "conflict_risk": 1044
     },
     {
       "path": "README.en.md",
@@ -211,11 +209,11 @@
       "git_status": "M",
       "class": "B",
       "area": "app",
-      "churn_commits": 6,
-      "lines_added": 6,
-      "lines_removed": 7,
-      "upstream_commits_6m": 56,
-      "conflict_risk": 392
+      "churn_commits": 8,
+      "lines_added": 5,
+      "lines_removed": 6,
+      "upstream_commits_6m": 51,
+      "conflict_risk": 306
     },
     {
       "path": "app/src/main/AndroidManifest.xml",
@@ -225,8 +223,8 @@
       "churn_commits": 14,
       "lines_added": 278,
       "lines_removed": 35,
-      "upstream_commits_6m": 33,
-      "conflict_risk": 1155
+      "upstream_commits_6m": 32,
+      "conflict_risk": 1120
     },
     {
       "path": "app/src/main/ic_launcher-playstore.png",
@@ -280,8 +278,8 @@
       "churn_commits": 8,
       "lines_added": 25,
       "lines_removed": 1,
-      "upstream_commits_6m": 20,
-      "conflict_risk": 20
+      "upstream_commits_6m": 19,
+      "conflict_risk": 19
     },
     {
       "path": "app/src/main/kotlin/su/afk/yummy/tv/android/TvActivity.kt",
@@ -291,8 +289,8 @@
       "churn_commits": 7,
       "lines_added": 63,
       "lines_removed": 11,
-      "upstream_commits_6m": 17,
-      "conflict_risk": 187
+      "upstream_commits_6m": 16,
+      "conflict_risk": 176
     },
     {
       "path": "app/src/main/kotlin/su/afk/yummy/tv/android/appfunctions/BaseYummyTvAppFunctionService.kt",
@@ -841,8 +839,19 @@
       "churn_commits": 3,
       "lines_added": 5,
       "lines_removed": 3,
-      "upstream_commits_6m": 8,
-      "conflict_risk": 24
+      "upstream_commits_6m": 7,
+      "conflict_risk": 21
+    },
+    {
+      "path": "app/src/main/res/values-ru/yanime_library_strings.xml",
+      "git_status": "A",
+      "class": "C",
+      "area": "app",
+      "churn_commits": 2,
+      "lines_added": 71,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
     },
     {
       "path": "app/src/main/res/values-uk/strings.xml",
@@ -854,6 +863,17 @@
       "lines_removed": 3,
       "upstream_commits_6m": 5,
       "conflict_risk": 15
+    },
+    {
+      "path": "app/src/main/res/values-uk/yanime_library_strings.xml",
+      "git_status": "A",
+      "class": "C",
+      "area": "app",
+      "churn_commits": 2,
+      "lines_added": 64,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
     },
     {
       "path": "app/src/main/res/values/ic_launcher_background.xml",
@@ -874,8 +894,19 @@
       "churn_commits": 5,
       "lines_added": 5,
       "lines_removed": 3,
-      "upstream_commits_6m": 8,
-      "conflict_risk": 24
+      "upstream_commits_6m": 7,
+      "conflict_risk": 21
+    },
+    {
+      "path": "app/src/main/res/values/yanime_library_strings.xml",
+      "git_status": "A",
+      "class": "C",
+      "area": "app",
+      "churn_commits": 3,
+      "lines_added": 77,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
     },
     {
       "path": "app/src/main/res/xml/searchable.xml",
@@ -885,8 +916,8 @@
       "churn_commits": 1,
       "lines_added": 1,
       "lines_removed": 1,
-      "upstream_commits_6m": 1,
-      "conflict_risk": 1
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
     },
     {
       "path": "app/src/test/kotlin/su/afk/yummy/tv/android/outbox/PendingMutationFlushRunnerTest.kt",
@@ -898,17 +929,6 @@
       "lines_removed": 0,
       "upstream_commits_6m": 2,
       "conflict_risk": 2
-    },
-    {
-      "path": "baselineprofile/build.gradle.kts",
-      "git_status": "M",
-      "class": "B",
-      "area": "baselineprofile",
-      "churn_commits": 2,
-      "lines_added": 1,
-      "lines_removed": 1,
-      "upstream_commits_6m": 1,
-      "conflict_risk": 1
     },
     {
       "path": "core/deeplink/api/src/main/kotlin/su/afk/yummy/tv/core/deeplink/api/DeepLinkReference.kt",
@@ -1875,8 +1895,8 @@
       "churn_commits": 4,
       "lines_added": 2,
       "lines_removed": 1,
-      "upstream_commits_6m": 38,
-      "conflict_risk": 38
+      "upstream_commits_6m": 37,
+      "conflict_risk": 37
     },
     {
       "path": "core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/datastore/DataStoreAppearanceSettingsStore.kt",
@@ -1943,6 +1963,17 @@
       "lines_removed": 0,
       "upstream_commits_6m": 4,
       "conflict_risk": 4
+    },
+    {
+      "path": "core/storage/schemas/su.afk.yummy.tv.core.storage.db.AppDatabase/73.json",
+      "git_status": "A",
+      "class": "C",
+      "area": "core/storage",
+      "churn_commits": 1,
+      "lines_added": 5236,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
     },
     {
       "path": "core/storage/src/main/kotlin/su/afk/yummy/tv/core/storage/account/AccountNotificationsDao.kt",
@@ -2235,8 +2266,8 @@
       "git_status": "A",
       "class": "C",
       "area": "docs",
-      "churn_commits": 3,
-      "lines_added": 145,
+      "churn_commits": 4,
+      "lines_added": 159,
       "lines_removed": 0,
       "upstream_commits_6m": 0,
       "conflict_risk": 0
@@ -2433,8 +2464,8 @@
       "git_status": "A",
       "class": "C",
       "area": "docs",
-      "churn_commits": 2,
-      "lines_added": 150,
+      "churn_commits": 4,
+      "lines_added": 159,
       "lines_removed": 0,
       "upstream_commits_6m": 0,
       "conflict_risk": 0
@@ -2444,8 +2475,8 @@
       "git_status": "A",
       "class": "C",
       "area": "docs",
-      "churn_commits": 1,
-      "lines_added": 6412,
+      "churn_commits": 2,
+      "lines_added": 7954,
       "lines_removed": 0,
       "upstream_commits_6m": 0,
       "conflict_risk": 0
@@ -2455,8 +2486,30 @@
       "git_status": "A",
       "class": "C",
       "area": "docs",
+      "churn_commits": 2,
+      "lines_added": 181,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
+    },
+    {
+      "path": "docs/upstream/hotspots.md",
+      "git_status": "A",
+      "class": "C",
+      "area": "docs",
+      "churn_commits": 2,
+      "lines_added": 57,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
+    },
+    {
+      "path": "docs/upstream/missing-upstream-decls.md",
+      "git_status": "A",
+      "class": "C",
+      "area": "docs",
       "churn_commits": 1,
-      "lines_added": 132,
+      "lines_added": 273,
       "lines_removed": 0,
       "upstream_commits_6m": 0,
       "conflict_risk": 0
@@ -3195,8 +3248,8 @@
       "churn_commits": 2,
       "lines_added": 4,
       "lines_removed": 3,
-      "upstream_commits_6m": 16,
-      "conflict_risk": 48
+      "upstream_commits_6m": 15,
+      "conflict_risk": 45
     },
     {
       "path": "feature/details/data/src/main/kotlin/su/afk/yummy/tv/data/details/repository/YaniAnimeDetailsRepository.kt",
@@ -3280,11 +3333,11 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 4,
-      "lines_added": 0,
-      "lines_removed": 3,
+      "churn_commits": 6,
+      "lines_added": 2,
+      "lines_removed": 1,
       "upstream_commits_6m": 32,
-      "conflict_risk": 96
+      "conflict_risk": 32
     },
     {
       "path": "feature/details/presentation/src/main/kotlin/su/afk/yummy/tv/feature/details/details/handler/DetailsPlayerNavigationHandler.kt",
@@ -3294,19 +3347,8 @@
       "churn_commits": 1,
       "lines_added": 15,
       "lines_removed": 1,
-      "upstream_commits_6m": 12,
-      "conflict_risk": 12
-    },
-    {
-      "path": "feature/details/presentation/src/main/kotlin/su/afk/yummy/tv/feature/details/details/handler/DetailsScreenDataHandler.kt",
-      "git_status": "M",
-      "class": "B",
-      "area": "feature/details",
-      "churn_commits": 2,
-      "lines_added": 2,
-      "lines_removed": 2,
-      "upstream_commits_6m": 15,
-      "conflict_risk": 30
+      "upstream_commits_6m": 11,
+      "conflict_risk": 11
     },
     {
       "path": "feature/details/presentation/src/main/kotlin/su/afk/yummy/tv/feature/details/episodes/EpisodesViewModel.kt",
@@ -3316,8 +3358,8 @@
       "churn_commits": 6,
       "lines_added": 29,
       "lines_removed": 3,
-      "upstream_commits_6m": 67,
-      "conflict_risk": 201
+      "upstream_commits_6m": 64,
+      "conflict_risk": 192
     },
     {
       "path": "feature/details/presentation/src/main/kotlin/su/afk/yummy/tv/feature/details/model/AnimeTitleCategory.kt",
@@ -3357,33 +3399,33 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 14,
-      "lines_added": 14,
-      "lines_removed": 14,
+      "churn_commits": 17,
+      "lines_added": 10,
+      "lines_removed": 0,
       "upstream_commits_6m": 32,
-      "conflict_risk": 448
+      "conflict_risk": 32
     },
     {
       "path": "feature/details/presentation/src/main/res/values-uk/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 14,
-      "lines_added": 13,
-      "lines_removed": 13,
+      "churn_commits": 17,
+      "lines_added": 10,
+      "lines_removed": 0,
       "upstream_commits_6m": 25,
-      "conflict_risk": 325
+      "conflict_risk": 25
     },
     {
       "path": "feature/details/presentation/src/main/res/values/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 13,
-      "lines_added": 13,
-      "lines_removed": 13,
+      "churn_commits": 16,
+      "lines_added": 10,
+      "lines_removed": 0,
       "upstream_commits_6m": 32,
-      "conflict_risk": 416
+      "conflict_risk": 32
     },
     {
       "path": "feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/collections/CollectionsMobileScreen.kt",
@@ -3533,8 +3575,8 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 7,
-      "lines_added": 29,
+      "churn_commits": 8,
+      "lines_added": 30,
       "lines_removed": 13,
       "upstream_commits_6m": 10,
       "conflict_risk": 130
@@ -3742,22 +3784,22 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 12,
-      "lines_added": 9,
-      "lines_removed": 16,
+      "churn_commits": 13,
+      "lines_added": 10,
+      "lines_removed": 14,
       "upstream_commits_6m": 34,
-      "conflict_risk": 544
+      "conflict_risk": 476
     },
     {
       "path": "feature/details/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/details/details/view/DetailsMinimalBody.kt",
       "git_status": "M",
       "class": "B",
       "area": "feature/details",
-      "churn_commits": 6,
-      "lines_added": 46,
-      "lines_removed": 1,
+      "churn_commits": 7,
+      "lines_added": 47,
+      "lines_removed": 2,
       "upstream_commits_6m": 1,
-      "conflict_risk": 1
+      "conflict_risk": 2
     },
     {
       "path": "feature/details/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/details/details/view/DetailsSectionHeader.kt",
@@ -3932,8 +3974,8 @@
       "churn_commits": 1,
       "lines_added": 28,
       "lines_removed": 2,
-      "upstream_commits_6m": 14,
-      "conflict_risk": 28
+      "upstream_commits_6m": 13,
+      "conflict_risk": 26
     },
     {
       "path": "feature/details/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/details/view/common/RelatedTitleCardWidth.kt",
@@ -4009,8 +4051,8 @@
       "churn_commits": 1,
       "lines_added": 1,
       "lines_removed": 0,
-      "upstream_commits_6m": 12,
-      "conflict_risk": 12
+      "upstream_commits_6m": 11,
+      "conflict_risk": 11
     },
     {
       "path": "feature/home/data/src/main/kotlin/su/afk/yummy/tv/data/home/di/HomeDataModule.kt",
@@ -4020,8 +4062,8 @@
       "churn_commits": 2,
       "lines_added": 6,
       "lines_removed": 0,
-      "upstream_commits_6m": 16,
-      "conflict_risk": 16
+      "upstream_commits_6m": 15,
+      "conflict_risk": 15
     },
     {
       "path": "feature/home/data/src/main/kotlin/su/afk/yummy/tv/data/home/dto/YaniFeedDto.kt",
@@ -4185,8 +4227,8 @@
       "churn_commits": 3,
       "lines_added": 2,
       "lines_removed": 0,
-      "upstream_commits_6m": 25,
-      "conflict_risk": 25
+      "upstream_commits_6m": 22,
+      "conflict_risk": 22
     },
     {
       "path": "feature/home/presentation/src/main/kotlin/su/afk/yummy/tv/feature/home/HomeState.kt",
@@ -4196,8 +4238,8 @@
       "churn_commits": 7,
       "lines_added": 11,
       "lines_removed": 1,
-      "upstream_commits_6m": 34,
-      "conflict_risk": 34
+      "upstream_commits_6m": 33,
+      "conflict_risk": 33
     },
     {
       "path": "feature/home/presentation/src/main/kotlin/su/afk/yummy/tv/feature/home/HomeViewModel.kt",
@@ -4207,8 +4249,8 @@
       "churn_commits": 8,
       "lines_added": 149,
       "lines_removed": 4,
-      "upstream_commits_6m": 68,
-      "conflict_risk": 272
+      "upstream_commits_6m": 64,
+      "conflict_risk": 256
     },
     {
       "path": "feature/home/presentation/src/main/kotlin/su/afk/yummy/tv/feature/home/deeplink/ContinueWatchingDeepLinkResolver.kt",
@@ -4259,8 +4301,8 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/home",
-      "churn_commits": 4,
-      "lines_added": 15,
+      "churn_commits": 6,
+      "lines_added": 16,
       "lines_removed": 0,
       "upstream_commits_6m": 15,
       "conflict_risk": 15
@@ -4270,8 +4312,8 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/home",
-      "churn_commits": 4,
-      "lines_added": 15,
+      "churn_commits": 6,
+      "lines_added": 16,
       "lines_removed": 0,
       "upstream_commits_6m": 12,
       "conflict_risk": 12
@@ -4281,8 +4323,8 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/home",
-      "churn_commits": 4,
-      "lines_added": 15,
+      "churn_commits": 6,
+      "lines_added": 16,
       "lines_removed": 0,
       "upstream_commits_6m": 16,
       "conflict_risk": 16
@@ -4427,8 +4469,8 @@
       "churn_commits": 7,
       "lines_added": 26,
       "lines_removed": 19,
-      "upstream_commits_6m": 35,
-      "conflict_risk": 665
+      "upstream_commits_6m": 34,
+      "conflict_risk": 646
     },
     {
       "path": "feature/home/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/home/view/ContinueWatchingSection.kt",
@@ -4449,8 +4491,8 @@
       "churn_commits": 4,
       "lines_added": 7,
       "lines_removed": 3,
-      "upstream_commits_6m": 31,
-      "conflict_risk": 93
+      "upstream_commits_6m": 28,
+      "conflict_risk": 84
     },
     {
       "path": "feature/home/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/home/view/HomeFeedCard.kt",
@@ -4460,8 +4502,8 @@
       "churn_commits": 10,
       "lines_added": 15,
       "lines_removed": 11,
-      "upstream_commits_6m": 14,
-      "conflict_risk": 154
+      "upstream_commits_6m": 13,
+      "conflict_risk": 143
     },
     {
       "path": "feature/home/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/home/view/HomeSection.kt",
@@ -4471,8 +4513,8 @@
       "churn_commits": 1,
       "lines_added": 5,
       "lines_removed": 1,
-      "upstream_commits_6m": 15,
-      "conflict_risk": 15
+      "upstream_commits_6m": 14,
+      "conflict_risk": 14
     },
     {
       "path": "feature/home/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/home/view/HomeSectionHeader.kt",
@@ -4581,8 +4623,8 @@
       "churn_commits": 1,
       "lines_added": 2,
       "lines_removed": 1,
-      "upstream_commits_6m": 17,
-      "conflict_risk": 17
+      "upstream_commits_6m": 15,
+      "conflict_risk": 15
     },
     {
       "path": "feature/library/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/library/view/LibraryDeleteButton.kt",
@@ -4603,8 +4645,8 @@
       "churn_commits": 1,
       "lines_added": 5,
       "lines_removed": 1,
-      "upstream_commits_6m": 30,
-      "conflict_risk": 30
+      "upstream_commits_6m": 28,
+      "conflict_risk": 28
     },
     {
       "path": "feature/library/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/library/view/LibraryTopTabItem.kt",
@@ -4647,8 +4689,8 @@
       "churn_commits": 2,
       "lines_added": 2,
       "lines_removed": 0,
-      "upstream_commits_6m": 15,
-      "conflict_risk": 15
+      "upstream_commits_6m": 14,
+      "conflict_risk": 14
     },
     {
       "path": "feature/main/presentation/src/main/kotlin/su/afk/yummy/tv/feature/main/MainState.kt",
@@ -4658,8 +4700,8 @@
       "churn_commits": 7,
       "lines_added": 18,
       "lines_removed": 8,
-      "upstream_commits_6m": 24,
-      "conflict_risk": 192
+      "upstream_commits_6m": 23,
+      "conflict_risk": 184
     },
     {
       "path": "feature/main/presentation/src/main/kotlin/su/afk/yummy/tv/feature/main/MainViewModel.kt",
@@ -4669,8 +4711,8 @@
       "churn_commits": 8,
       "lines_added": 26,
       "lines_removed": 4,
-      "upstream_commits_6m": 39,
-      "conflict_risk": 156
+      "upstream_commits_6m": 38,
+      "conflict_risk": 152
     },
     {
       "path": "feature/main/presentation/src/main/kotlin/su/afk/yummy/tv/feature/main/di/RootTabsModule.kt",
@@ -4688,9 +4730,9 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/main",
-      "churn_commits": 5,
+      "churn_commits": 7,
       "lines_added": 9,
-      "lines_removed": 1,
+      "lines_removed": 0,
       "upstream_commits_6m": 6,
       "conflict_risk": 6
     },
@@ -4699,9 +4741,9 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/main",
-      "churn_commits": 4,
-      "lines_added": 8,
-      "lines_removed": 1,
+      "churn_commits": 6,
+      "lines_added": 9,
+      "lines_removed": 0,
       "upstream_commits_6m": 7,
       "conflict_risk": 7
     },
@@ -4710,9 +4752,9 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/main",
-      "churn_commits": 5,
+      "churn_commits": 7,
       "lines_added": 10,
-      "lines_removed": 1,
+      "lines_removed": 0,
       "upstream_commits_6m": 6,
       "conflict_risk": 6
     },
@@ -4735,8 +4777,8 @@
       "churn_commits": 1,
       "lines_added": 0,
       "lines_removed": 11,
-      "upstream_commits_6m": 17,
-      "conflict_risk": 187
+      "upstream_commits_6m": 16,
+      "conflict_risk": 176
     },
     {
       "path": "feature/main/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/main/mobile/MobileMainGraph.kt",
@@ -4845,8 +4887,8 @@
       "churn_commits": 3,
       "lines_added": 18,
       "lines_removed": 11,
-      "upstream_commits_6m": 33,
-      "conflict_risk": 363
+      "upstream_commits_6m": 32,
+      "conflict_risk": 352
     },
     {
       "path": "feature/main/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/main/model/TvMenuItems.kt",
@@ -4867,8 +4909,8 @@
       "churn_commits": 1,
       "lines_added": 3,
       "lines_removed": 2,
-      "upstream_commits_6m": 3,
-      "conflict_risk": 6
+      "upstream_commits_6m": 2,
+      "conflict_risk": 4
     },
     {
       "path": "feature/main/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/main/view/TvSideMenu.kt",
@@ -4878,8 +4920,8 @@
       "churn_commits": 1,
       "lines_added": 5,
       "lines_removed": 3,
-      "upstream_commits_6m": 10,
-      "conflict_risk": 30
+      "upstream_commits_6m": 9,
+      "conflict_risk": 27
     },
     {
       "path": "feature/main/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/main/view/TvSideMenuItem.kt",
@@ -4966,8 +5008,8 @@
       "churn_commits": 1,
       "lines_added": 2,
       "lines_removed": 0,
-      "upstream_commits_6m": 7,
-      "conflict_risk": 7
+      "upstream_commits_6m": 6,
+      "conflict_risk": 6
     },
     {
       "path": "feature/player/api/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerDestinationBuilder.kt",
@@ -4977,8 +5019,8 @@
       "churn_commits": 1,
       "lines_added": 5,
       "lines_removed": 5,
-      "upstream_commits_6m": 11,
-      "conflict_risk": 55
+      "upstream_commits_6m": 10,
+      "conflict_risk": 50
     },
     {
       "path": "feature/player/api/src/main/kotlin/su/afk/yummy/tv/feature/player/navigator/PlayerDestination.kt",
@@ -4988,8 +5030,8 @@
       "churn_commits": 3,
       "lines_added": 7,
       "lines_removed": 0,
-      "upstream_commits_6m": 10,
-      "conflict_risk": 10
+      "upstream_commits_6m": 9,
+      "conflict_risk": 9
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerState.kt",
@@ -4999,19 +5041,19 @@
       "churn_commits": 7,
       "lines_added": 25,
       "lines_removed": 21,
-      "upstream_commits_6m": 77,
-      "conflict_risk": 1617
+      "upstream_commits_6m": 76,
+      "conflict_risk": 1596
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerViewModel.kt",
       "git_status": "M",
       "class": "B",
       "area": "feature/player",
-      "churn_commits": 7,
-      "lines_added": 85,
-      "lines_removed": 85,
-      "upstream_commits_6m": 117,
-      "conflict_risk": 9945
+      "churn_commits": 8,
+      "lines_added": 83,
+      "lines_removed": 56,
+      "upstream_commits_6m": 114,
+      "conflict_risk": 6384
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/delegate/PlayerOfflineSourceLoader.kt",
@@ -5043,8 +5085,8 @@
       "churn_commits": 3,
       "lines_added": 10,
       "lines_removed": 2,
-      "upstream_commits_6m": 28,
-      "conflict_risk": 56
+      "upstream_commits_6m": 27,
+      "conflict_risk": 54
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/handler/PlayerSourceSelectionHandler.kt",
@@ -5054,8 +5096,8 @@
       "churn_commits": 1,
       "lines_added": 28,
       "lines_removed": 0,
-      "upstream_commits_6m": 13,
-      "conflict_risk": 13
+      "upstream_commits_6m": 11,
+      "conflict_risk": 11
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/mapper/PlayerDestinationStateMapper.kt",
@@ -5087,8 +5129,8 @@
       "churn_commits": 5,
       "lines_added": 11,
       "lines_removed": 7,
-      "upstream_commits_6m": 24,
-      "conflict_risk": 168
+      "upstream_commits_6m": 23,
+      "conflict_risk": 161
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/navigator/PlayerNavigator.kt",
@@ -5120,8 +5162,8 @@
       "churn_commits": 3,
       "lines_added": 3,
       "lines_removed": 3,
-      "upstream_commits_6m": 16,
-      "conflict_risk": 48
+      "upstream_commits_6m": 15,
+      "conflict_risk": 45
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/utils/QualityAdaptationPolicy.kt",
@@ -5139,33 +5181,33 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/player",
-      "churn_commits": 5,
-      "lines_added": 54,
-      "lines_removed": 25,
+      "churn_commits": 8,
+      "lines_added": 27,
+      "lines_removed": 0,
       "upstream_commits_6m": 61,
-      "conflict_risk": 1525
+      "conflict_risk": 61
     },
     {
       "path": "feature/player/presentation/src/main/res/values-uk/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/player",
-      "churn_commits": 5,
-      "lines_added": 53,
-      "lines_removed": 24,
+      "churn_commits": 8,
+      "lines_added": 27,
+      "lines_removed": 0,
       "upstream_commits_6m": 47,
-      "conflict_risk": 1128
+      "conflict_risk": 47
     },
     {
       "path": "feature/player/presentation/src/main/res/values/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/player",
-      "churn_commits": 5,
-      "lines_added": 53,
-      "lines_removed": 24,
+      "churn_commits": 8,
+      "lines_added": 27,
+      "lines_removed": 0,
       "upstream_commits_6m": 60,
-      "conflict_risk": 1440
+      "conflict_risk": 60
     },
     {
       "path": "feature/player/presentation/src/test/kotlin/su/afk/yummy/tv/feature/player/utils/QualityAdaptationPolicyTest.kt",
@@ -5557,11 +5599,11 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/player",
-      "churn_commits": 2,
+      "churn_commits": 3,
       "lines_added": 8,
-      "lines_removed": 25,
+      "lines_removed": 23,
       "upstream_commits_6m": 6,
-      "conflict_risk": 150
+      "conflict_risk": 138
     },
     {
       "path": "feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerEpisodeBadges.kt",
@@ -5956,8 +5998,8 @@
       "churn_commits": 1,
       "lines_added": 7,
       "lines_removed": 11,
-      "upstream_commits_6m": 35,
-      "conflict_risk": 385
+      "upstream_commits_6m": 34,
+      "conflict_risk": 374
     },
     {
       "path": "feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/model/PlayerControlFocusTarget.kt",
@@ -6272,33 +6314,33 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/playersetup",
-      "churn_commits": 3,
-      "lines_added": 25,
-      "lines_removed": 2,
+      "churn_commits": 5,
+      "lines_added": 24,
+      "lines_removed": 0,
       "upstream_commits_6m": 10,
-      "conflict_risk": 20
+      "conflict_risk": 10
     },
     {
       "path": "feature/playersetup/presentation/src/main/res/values-uk/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/playersetup",
-      "churn_commits": 3,
-      "lines_added": 25,
-      "lines_removed": 2,
+      "churn_commits": 5,
+      "lines_added": 24,
+      "lines_removed": 0,
       "upstream_commits_6m": 10,
-      "conflict_risk": 20
+      "conflict_risk": 10
     },
     {
       "path": "feature/playersetup/presentation/src/main/res/values/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/playersetup",
-      "churn_commits": 3,
-      "lines_added": 25,
-      "lines_removed": 2,
+      "churn_commits": 5,
+      "lines_added": 24,
+      "lines_removed": 0,
       "upstream_commits_6m": 10,
-      "conflict_risk": 20
+      "conflict_risk": 10
     },
     {
       "path": "feature/playersetup/presentation/src/test/kotlin/su/afk/yummy/tv/feature/playersetup/handler/PlayerSetupSettingsHandlerTest.kt",
@@ -6572,8 +6614,8 @@
       "churn_commits": 1,
       "lines_added": 1,
       "lines_removed": 0,
-      "upstream_commits_6m": 3,
-      "conflict_risk": 3
+      "upstream_commits_6m": 2,
+      "conflict_risk": 2
     },
     {
       "path": "feature/schedule/data/src/main/kotlin/su/afk/yummy/tv/data/schedule/di/ScheduleDataModule.kt",
@@ -6583,8 +6625,8 @@
       "churn_commits": 2,
       "lines_added": 11,
       "lines_removed": 3,
-      "upstream_commits_6m": 10,
-      "conflict_risk": 30
+      "upstream_commits_6m": 9,
+      "conflict_risk": 27
     },
     {
       "path": "feature/schedule/data/src/main/kotlin/su/afk/yummy/tv/data/schedule/repository/YaniScheduleRepository.kt",
@@ -6638,8 +6680,8 @@
       "churn_commits": 1,
       "lines_added": 1,
       "lines_removed": 0,
-      "upstream_commits_6m": 10,
-      "conflict_risk": 10
+      "upstream_commits_6m": 9,
+      "conflict_risk": 9
     },
     {
       "path": "feature/schedule/presentation/src/main/kotlin/su/afk/yummy/tv/feature/schedule/ScheduleState.kt",
@@ -6701,33 +6743,33 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/schedule",
-      "churn_commits": 1,
+      "churn_commits": 3,
       "lines_added": 5,
-      "lines_removed": 4,
+      "lines_removed": 0,
       "upstream_commits_6m": 3,
-      "conflict_risk": 12
+      "conflict_risk": 3
     },
     {
       "path": "feature/schedule/presentation/src/main/res/values-uk/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/schedule",
-      "churn_commits": 1,
+      "churn_commits": 3,
       "lines_added": 5,
-      "lines_removed": 4,
+      "lines_removed": 0,
       "upstream_commits_6m": 3,
-      "conflict_risk": 12
+      "conflict_risk": 3
     },
     {
       "path": "feature/schedule/presentation/src/main/res/values/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/schedule",
-      "churn_commits": 1,
+      "churn_commits": 3,
       "lines_added": 5,
-      "lines_removed": 4,
+      "lines_removed": 0,
       "upstream_commits_6m": 3,
-      "conflict_risk": 12
+      "conflict_risk": 3
     },
     {
       "path": "feature/schedule/presentation/src/test/kotlin/su/afk/yummy/tv/feature/schedule/ScheduleViewModelTest.kt",
@@ -6759,8 +6801,8 @@
       "churn_commits": 1,
       "lines_added": 2,
       "lines_removed": 1,
-      "upstream_commits_6m": 6,
-      "conflict_risk": 6
+      "upstream_commits_6m": 5,
+      "conflict_risk": 5
     },
     {
       "path": "feature/schedule/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/schedule/mobile/ScheduleMobileScreen.kt",
@@ -6902,8 +6944,8 @@
       "churn_commits": 7,
       "lines_added": 30,
       "lines_removed": 26,
-      "upstream_commits_6m": 88,
-      "conflict_risk": 2288
+      "upstream_commits_6m": 87,
+      "conflict_risk": 2262
     },
     {
       "path": "feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModel.kt",
@@ -6913,8 +6955,8 @@
       "churn_commits": 8,
       "lines_added": 68,
       "lines_removed": 41,
-      "upstream_commits_6m": 93,
-      "conflict_risk": 3813
+      "upstream_commits_6m": 91,
+      "conflict_risk": 3731
     },
     {
       "path": "feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/mapper/ReleaseNotesMapper.kt",
@@ -6943,44 +6985,44 @@
       "git_status": "M",
       "class": "B",
       "area": "feature/settings",
-      "churn_commits": 11,
-      "lines_added": 114,
-      "lines_removed": 43,
+      "churn_commits": 13,
+      "lines_added": 72,
+      "lines_removed": 0,
       "upstream_commits_6m": 67,
-      "conflict_risk": 2881
+      "conflict_risk": 67
     },
     {
       "path": "feature/settings/presentation/src/main/res/values-uk/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/settings",
-      "churn_commits": 8,
-      "lines_added": 109,
-      "lines_removed": 38,
+      "churn_commits": 10,
+      "lines_added": 72,
+      "lines_removed": 0,
       "upstream_commits_6m": 65,
-      "conflict_risk": 2470
+      "conflict_risk": 65
     },
     {
       "path": "feature/settings/presentation/src/main/res/values/strings.xml",
       "git_status": "M",
       "class": "B",
       "area": "feature/settings",
-      "churn_commits": 11,
-      "lines_added": 115,
-      "lines_removed": 44,
+      "churn_commits": 13,
+      "lines_added": 72,
+      "lines_removed": 0,
       "upstream_commits_6m": 64,
-      "conflict_risk": 2816
+      "conflict_risk": 64
     },
     {
       "path": "feature/settings/presentation/src/test/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModelTest.kt",
       "git_status": "M",
       "class": "B",
       "area": "feature/settings",
-      "churn_commits": 2,
+      "churn_commits": 3,
       "lines_added": 16,
-      "lines_removed": 55,
+      "lines_removed": 54,
       "upstream_commits_6m": 27,
-      "conflict_risk": 1485
+      "conflict_risk": 1458
     },
     {
       "path": "feature/settings/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/settings/common/utils/SettingsFormatters.kt",
@@ -7537,22 +7579,11 @@
       "git_status": "M",
       "class": "B",
       "area": "gradle.properties",
-      "churn_commits": 4,
+      "churn_commits": 5,
       "lines_added": 13,
-      "lines_removed": 25,
-      "upstream_commits_6m": 136,
-      "conflict_risk": 3400
-    },
-    {
-      "path": "gradle/libs.versions.toml",
-      "git_status": "M",
-      "class": "B",
-      "area": "gradle",
-      "churn_commits": 3,
-      "lines_added": 4,
-      "lines_removed": 5,
-      "upstream_commits_6m": 81,
-      "conflict_risk": 405
+      "lines_removed": 8,
+      "upstream_commits_6m": 135,
+      "conflict_risk": 1080
     },
     {
       "path": "scripts/upstream/check.sh",
@@ -7561,6 +7592,17 @@
       "area": "scripts",
       "churn_commits": 1,
       "lines_added": 47,
+      "lines_removed": 0,
+      "upstream_commits_6m": 0,
+      "conflict_risk": 0
+    },
+    {
+      "path": "scripts/upstream/extract_string_overrides.py",
+      "git_status": "A",
+      "class": "C",
+      "area": "scripts",
+      "churn_commits": 2,
+      "lines_added": 172,
       "lines_removed": 0,
       "upstream_commits_6m": 0,
       "conflict_risk": 0
@@ -7581,8 +7623,8 @@
       "git_status": "A",
       "class": "C",
       "area": "scripts",
-      "churn_commits": 1,
-      "lines_added": 214,
+      "churn_commits": 2,
+      "lines_added": 258,
       "lines_removed": 0,
       "upstream_commits_6m": 0,
       "conflict_risk": 0
@@ -7639,8 +7681,8 @@
       "churn_commits": 5,
       "lines_added": 10,
       "lines_removed": 1,
-      "upstream_commits_6m": 45,
-      "conflict_risk": 45
+      "upstream_commits_6m": 41,
+      "conflict_risk": 41
     },
     {
       "path": "site/assets/brand/app-icon.png",

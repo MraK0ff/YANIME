@@ -239,8 +239,8 @@ jobs:
       - name: Upload generated Room schema
         uses: actions/upload-artifact@v7
         with:
-          name: room-schema-74
-          path: core/storage/schemas/su.afk.yummy.tv.core.storage.db.AppDatabase/74.json
+          name: room-schema-75
+          path: core/storage/schemas/su.afk.yummy.tv.core.storage.db.AppDatabase/75.json
           if-no-files-found: ignore
           retention-days: 7
 

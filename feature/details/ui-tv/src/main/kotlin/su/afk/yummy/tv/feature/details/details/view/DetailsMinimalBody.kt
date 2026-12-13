@@ -393,7 +393,7 @@ private fun MinimalHero(
                     }
                 }
             }
-            HeroMetaRow(details)
+            HeroMetaRow(details, videosState)
             HeroEpisodesRow(details, videosState)
             val description = details.description.trim()
             if (description.isNotEmpty()) {

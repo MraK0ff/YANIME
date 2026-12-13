@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,6 +95,7 @@ internal fun DetailsHero(
     onCommentsSelected: () -> Unit,
     onReviewsSelected: () -> Unit,
     onBloggerVideosSelected: () -> Unit,
+    onInfoSelected: () -> Unit,
     /** Кубик «ещё случайный тайтл»; `null` — деталка открыта не из кубика каталога. */
     onRandomAnimeSelected: (() -> Unit)?,
     isRandomAnimeLoading: Boolean,
@@ -255,6 +257,7 @@ internal fun DetailsHero(
                                 .focusRequester(titleFocusRequester)
                                 .focusProperties { down = downFocusRequester }
                                 .focusable()
+                                .clickable(onClick = onInfoSelected)
                                 .onFocusChanged { fs -> titleFocused = fs.isFocused },
                         )
                         userRating?.let { userRating ->
@@ -268,7 +271,7 @@ internal fun DetailsHero(
                     }
 
                     HeroMetaRow(details, videosState)
-                    HeroEpisodesRow(details)
+                    HeroEpisodesRow(details, videosState)
 
                     DetailsButtonBar(
                         details = details,

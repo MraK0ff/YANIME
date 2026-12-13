@@ -272,4 +272,8 @@
     <string name="details_mobile_titles_romaji">Ромадзі</string>
     <string name="details_mobile_titles_russian">Російська</string>
     <string name="details_mobile_titles_ukrainian">Українська</string>
+    <string name="details_episode_average_duration">%1$d хв/еп</string>
+    <string name="details_original_title">Оригінальна назва: %1$s</string>
+    <string name="details_next_episode_release_with_countdown">Серія %1$d вийде %2$s · %3$s</string>
+    <string name="details_next_episode_release_unnumbered_with_countdown">Наступна серія вийде %1$s · %2$s</string>
 </resources>

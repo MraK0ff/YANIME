@@ -254,4 +254,31 @@
     <string name="player_diag_buffer">Буфер: %1$s с уперед, усього %2$s с, %3$s, play=%4$s</string>
     <string name="player_diag_video">Відео: %1$dx%2$d, %3$s Мбіт/с %4$s, пропущено %5$d, мережа %6$s Мбіт/с</string>
     <string name="player_diag_system">Пристрій: %1$s, Android %2$s (API %3$d), RAM %4$d/%5$d МБ, %6$s</string>
+
+    <string name="player_balancer_name_prefix">Балансер</string>
+    <string name="player_balancer_recommended">Рекомендований · %1$s</string>
+    <string name="player_menu_brightness_volume">Яскравість і гучність</string>
+    <string name="player_mobile_actions">Ще</string>
+    <string name="player_mobile_hold_to_switch_episode">Утримуйте для перемикання</string>
+    <string name="player_mobile_playback_settings_title">Налаштування плеєра</string>
+    <string name="player_problem_ticket">Не вдалося отримати доступ до 4K-озвучення</string>
+    <string name="player_resolve_asking_consent">Чекаємо ваш вибір…</string>
+    <string name="player_resolve_requesting_ticket">Запитуємо доступ…</string>
+    <string name="player_side_panel_close">Згорнути панель</string>
+    <string name="player_time_display_always">Завжди</string>
+    <string name="player_time_display_clock_value">Зараз · %1$s</string>
+    <string name="player_time_display_combine_clock_finish">Об’єднати системний час і час завершення серії</string>
+    <string name="player_time_display_combined">Час перегляду та тривалість відео</string>
+    <string name="player_time_display_controls">Коли панель керування активна</string>
+    <string name="player_time_display_duration">Тривалість відео</string>
+    <string name="player_time_display_elapsed">Час перегляду</string>
+    <string name="player_time_display_elapsed_value">Переглянуто · %1$s</string>
+    <string name="player_time_display_finish_at">Час завершення серії</string>
+    <string name="player_time_display_finish_value">Завершиться · %1$s</string>
+    <string name="player_time_display_never">Ніколи</string>
+    <string name="player_time_display_remaining">Час до кінця серії</string>
+    <string name="player_time_display_remaining_value">Залишилося · %1$s</string>
+    <string name="player_time_display_separate">Розділити час перегляду та тривалість відео</string>
+    <string name="player_time_display_system_clock">Системний час</string>
+    <string name="player_time_display_title">Час на екрані</string>
 </resources>

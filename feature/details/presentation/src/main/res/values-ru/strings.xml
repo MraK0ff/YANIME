@@ -266,4 +266,10 @@
     <string name="details_onboarding_episodes_text">Все серии с отметками просмотра. Здесь же можно выбрать озвучку для конкретной серии.</string>
     <string name="details_onboarding_subscriptions_title">Уведомления о сериях</string>
     <string name="details_onboarding_subscriptions_text">Подпишитесь на озвучку, чтобы узнавать о выходе новой серии.</string>
+
+    <string name="details_episode_duration_minutes">%1$d мин/эп</string>
+    <string name="details_mobile_titles_latin">Латиница</string>
+    <string name="details_mobile_titles_romaji">Ромадзи</string>
+    <string name="details_mobile_titles_russian">Русское</string>
+    <string name="details_mobile_titles_ukrainian">Украинское</string>
 </resources>

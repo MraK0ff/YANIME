@@ -254,4 +254,10 @@
     <string name="details_onboarding_episodes_text">All episodes with watch marks. Choose a dubbing for a specific episode here.</string>
     <string name="details_onboarding_subscriptions_title">New episode alerts</string>
     <string name="details_onboarding_subscriptions_text">Subscribe to a dubbing to get notified when a new episode comes out.</string>
+
+    <string name="details_episode_duration_minutes">%1$d min/ep</string>
+    <string name="details_mobile_titles_latin">Latin script</string>
+    <string name="details_mobile_titles_romaji">Romaji</string>
+    <string name="details_mobile_titles_russian">Russian</string>
+    <string name="details_mobile_titles_ukrainian">Ukrainian</string>
 </resources>

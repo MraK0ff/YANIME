@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""Выносит fork-изменения строк из library-модулей в override-файлы app-модуля.
+"""Выносит fork-ИЗМЕНЁННЫЕ строки из library-модулей в override-файлы app-модуля.
 
 Зачем: strings.xml presentation-модулей — один из главных источников
-конфликтов при sync с upstream (upstream активно правит те же строки,
-что и форк). Android позволяет app-модулю переопределять строковые
-ресурсы библиотек: достаточно объявить string с тем же именем в
-app/src/main/res/<locale>/.
+конфликтов при sync с upstream. Android позволяет app-модулю переопределять
+строковые ресурсы библиотек по имени — но ТОЛЬКО для имён, которые
+существуют в library-модуле: library-код компилируется против своего R-класса
+и не видит ресурсы app-модуля.
 
-Трансформация для каждого изменённого library strings.xml:
-  1. Сравнивает upstream-версию и fork-версию по имени ресурса.
-  2. Все отличающиеся элементы (<string>/<plurals>/<string-array>:
-     изменённые значения и добавленные форком) копируются в
-     app/src/main/res/<locale>/yanime_library_strings.xml.
-  3. Library-файл восстанавливается до upstream-версии — форк-диффа
-     в нём больше нет, будущие sync не конфликтуют по строкам.
+Поэтому трансформация разделяет отличия на два класса:
+
+  changed — имя есть и у upstream, но значение отличается:
+            элемент копируется в app/src/main/res/<locale>/yanime_library_strings.xml,
+            library-файл восстанавливается до upstream-версии.
+
+  added   — имя есть только у форка (новая строка):
+            элемент остаётся в library-файле (добавление в конец
+            upstream-файла сливается без конфликтов).
 
 Запуск из корня репозитория:
-  python3 scripts/upstream/extract_string_overrides.py [--dry-run]
+  python3 scripts/upstream/extract_string_overrides.py [--dry-run] [fork-ref]
+
+  fork-ref — откуда брать «форк-версию» файлов (по умолчанию HEAD;
+             при повторном прогоне после merge используй main).
 """
 
 from __future__ import annotations
@@ -33,9 +38,9 @@ UPSTREAM = "upstream/main"
 APP_RES = Path("app/src/main/res")
 OVERRIDE_FILE = "yanime_library_strings.xml"
 DRY_RUN = "--dry-run" in sys.argv
+_args = [a for a in sys.argv[1:] if a != "--dry-run"]
+FORK_REF = _args[0] if _args else "HEAD"
 
-# Элементы верхнего уровня с атрибутом name. DOTALL — значения бывают
-# многострочными; `</tag>` внутри значения встретиться не может.
 ELEM_RE = re.compile(
     r"<(string|plurals|string-array)\b[^>]*\bname=\"([^\"]+)\"[^>]*>.*?</\1>"
     r"|<(string|plurals|string-array)\b[^>]*\bname=\"([^\"]+)\"[^>]*/>",
@@ -51,7 +56,6 @@ def git(*args: str) -> str:
 
 
 def parse_elements(xml: str) -> dict[str, tuple[str, str]]:
-    """name -> (tag, raw_element_text)."""
     out = {}
     for m in ELEM_RE.finditer(xml):
         if m.group(1):
@@ -63,48 +67,75 @@ def parse_elements(xml: str) -> dict[str, tuple[str, str]]:
 
 
 def locale_dir(path: Path) -> str:
-    """values-ru/... -> values-ru; values/... -> values."""
     return path.parent.name
 
 
-def main() -> int:
-    changed = [
-        p for p in git("diff", "--name-only", f"{UPSTREAM}..HEAD").splitlines()
-        if p.endswith("strings.xml")
-        and "/res/values" in p
-        and not p.startswith("app/")
-    ]
+def library_strings_files() -> list[str]:
+    """Все library strings.xml, отличающиеся между upstream и fork-ref."""
+    out = []
+    for p in git("diff", "--name-only", f"{UPSTREAM}..{FORK_REF}").splitlines():
+        if (
+            p.endswith("strings.xml")
+            and "/res/values" in p
+            and not p.startswith("app/")
+        ):
+            out.append(p)
+    return sorted(set(out))
 
+
+def main() -> int:
     overrides: dict[str, list[str]] = {}
-    restored = []
-    for path_str in sorted(set(changed)):
+    appended: list[tuple[str, int]] = []
+    restored: list[tuple[str, int]] = []
+
+    for path_str in library_strings_files():
         p = Path(path_str)
+        if subprocess.run(
+            ["git", "cat-file", "-e", f"{UPSTREAM}:{path_str}"]
+        ).returncode != 0:
+            continue  # файл новый у форка — upstream-версии нет, трогать не нужно
         up_xml = git("show", f"{UPSTREAM}:{path_str}")
-        fork_xml = p.read_text(encoding="utf-8")
+        fork_xml = git("show", f"{FORK_REF}:{path_str}")
         up = parse_elements(up_xml)
         fork = parse_elements(fork_xml)
 
-        differing = {
+        changed = {
             name: raw
             for name, (tag, raw) in fork.items()
-            if name not in up or up[name][1] != raw
+            if name in up and up[name][1] != raw
         }
-        if not differing:
+        added = {
+            name: raw
+            for name, (tag, raw) in fork.items()
+            if name not in up
+        }
+        if not changed and not added:
             continue  # отличаются только комментарии/форматирование
 
         loc = locale_dir(p)
-        overrides.setdefault(loc, [])
-        overrides[loc].extend(differing.values())
-        restored.append((path_str, len(differing)))
+        overrides.setdefault(loc, []).extend(changed.values())
 
         if not DRY_RUN:
-            git("checkout", UPSTREAM, "--", path_str)
+            # upstream-версия + fork-added элементы в конец перед </resources>
+            base = up_xml
+            if "</resources>" in base:
+                insertion = "".join(
+                    "\n    " + e.replace("\n", "\n    ").rstrip()
+                    for e in sorted(added.values())
+                )
+                if insertion:
+                    base = base.replace("</resources>", insertion + "\n</resources>")
+            p.write_text(base, encoding="utf-8")
+        appended.append((path_str, len(added)))
+        restored.append((path_str, len(changed)))
 
     if DRY_RUN:
         for loc, elems in sorted(overrides.items()):
-            print(f"{loc}: {len(elems)} override-элементов")
+            print(f"{loc}: {len(elems)} override-элементов (changed)")
         for path_str, n in restored:
-            print(f"  restore {path_str} ({n} строк)")
+            print(f"  {path_str}: changed={n}")
+        for path_str, n in appended:
+            print(f"  {path_str}: added-kept={n}")
         return 0
 
     for loc, elems in sorted(overrides.items()):
@@ -113,18 +144,27 @@ def main() -> int:
         out = out_dir / OVERRIDE_FILE
         header = (
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-            "<!-- YANIME: переопределения строк library-модулей.\n"
-            "     Сгенерировано scripts/upstream/extract_string_overrides.py —\n"
-            "     не редактируйте вручную без причины: источник истины —\n"
-            "     значения в истории форка, upstream-версии файлов восстановлены. -->\n"
+            "<!-- YANIME: переопределения строк library-модулей (только изменённые\n"
+            "     значения; новые строки форка остаются в самих library-файлах).\n"
+            "     Сгенерировано scripts/upstream/extract_string_overrides.py. -->\n"
             "<resources>\n"
         )
         body = "\n".join("    " + e.replace("\n", "\n    ").rstrip() for e in sorted(elems))
         out.write_text(header + body + "\n</resources>\n", encoding="utf-8")
         print(f"{out}: {len(elems)} элементов")
 
+    # Локали без changed-строк: override-файл не нужен — удаляем, если был.
+    for loc_dir in APP_RES.glob("values*/" + OVERRIDE_FILE):
+        loc = loc_dir.parent.name
+        if loc not in overrides:
+            loc_dir.unlink()
+            print(f"removed empty {loc_dir}")
+
     for path_str, n in restored:
-        print(f"restored {path_str} ({n} отличающихся строк)")
+        print(f"{path_str}: changed={n} -> app override")
+    for path_str, n in appended:
+        if n:
+            print(f"{path_str}: added={n} -> kept in library")
     return 0
 
 

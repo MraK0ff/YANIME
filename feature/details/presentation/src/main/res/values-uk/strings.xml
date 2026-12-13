@@ -266,4 +266,10 @@
     <string name="details_onboarding_episodes_text">Усі серії з позначками перегляду. Тут же можна обрати озвучення для конкретної серії.</string>
     <string name="details_onboarding_subscriptions_title">Сповіщення про серії</string>
     <string name="details_onboarding_subscriptions_text">Підпишіться на озвучення, щоб дізнаватися про вихід нової серії.</string>
+
+    <string name="details_episode_duration_minutes">%1$d хв/сер</string>
+    <string name="details_mobile_titles_latin">Латиниця</string>
+    <string name="details_mobile_titles_romaji">Ромадзі</string>
+    <string name="details_mobile_titles_russian">Російська</string>
+    <string name="details_mobile_titles_ukrainian">Українська</string>
 </resources>

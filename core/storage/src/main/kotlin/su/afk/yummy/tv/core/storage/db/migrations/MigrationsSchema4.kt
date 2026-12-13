@@ -639,3 +639,48 @@ internal val MIGRATION_73_74 = object : Migration(73, 74) {
         )
     }
 }
+
+
+/** Completes the schema transition for installations that already recorded version 71. */
+internal val MIGRATION_71_72 = object : Migration(71, 72) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        repairHomeNewReleaseHistorySchema(db)
+    }
+}
+
+/** Re-applies the notification-cache repair for installs already marked as version 74. */
+internal val MIGRATION_74_75 = object : Migration(74, 75) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS account_notifications")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS account_notifications (
+                userId INTEGER NOT NULL,
+                language TEXT NOT NULL,
+                "limit" INTEGER NOT NULL,
+                "offset" INTEGER NOT NULL,
+                position INTEGER NOT NULL,
+                notificationId INTEGER NOT NULL,
+                dateSeconds INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                text TEXT NOT NULL,
+                clickUri TEXT NOT NULL,
+                type TEXT NOT NULL,
+                subType TEXT NOT NULL,
+                viewed INTEGER NOT NULL,
+                objectId INTEGER,
+                animeSlug TEXT,
+                isNewEpisode INTEGER NOT NULL,
+                linksJson TEXT NOT NULL DEFAULT '[]',
+                subjectTitle TEXT,
+                animeId INTEGER,
+                PRIMARY KEY(userId, language, "limit", "offset", position)
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_account_notifications_page " +
+                "ON account_notifications(userId, language, \"limit\", \"offset\")"
+        )
+    }
+}

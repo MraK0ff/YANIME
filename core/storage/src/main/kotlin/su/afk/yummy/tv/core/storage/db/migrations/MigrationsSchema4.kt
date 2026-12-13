@@ -641,16 +641,65 @@ internal val MIGRATION_73_74 = object : Migration(73, 74) {
 }
 
 
+/**
+ * Rebuilds the legacy library table with the account-scoped primary key.
+ * Pre-account-scoped rows are assigned to the default local owner (0).
+ */
+internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase) {
+    val hasOwnerId = db.query("PRAGMA table_info(library)").use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        generateSequence { if (cursor.moveToNext()) cursor.getString(nameIndex) else null }
+            .any { it == "ownerId" }
+    }
+    val ownerIdExpression = if (hasOwnerId) "ownerId" else "0"
+    db.execSQL("DROP TABLE IF EXISTS library_new")
+    db.execSQL(
+        """
+        CREATE TABLE library_new (
+            animeId INTEGER NOT NULL, title TEXT NOT NULL,
+            posterSmallUrl TEXT, posterMediumUrl TEXT, posterBigUrl TEXT,
+            posterFullsizeUrl TEXT, posterMegaUrl TEXT,
+            addedAt INTEGER NOT NULL, listId INTEGER NOT NULL,
+            isFavorite INTEGER NOT NULL, listUpdatedAt INTEGER NOT NULL,
+            favoriteUpdatedAt INTEGER NOT NULL, userRating INTEGER, year INTEGER,
+            rating REAL, nextEpisodeAtSeconds INTEGER, season TEXT, kind TEXT,
+            releaseStatus TEXT, ownerId INTEGER NOT NULL,
+            PRIMARY KEY(ownerId, animeId)
+        )
+        """.trimIndent()
+    )
+    db.execSQL(
+        """
+        INSERT INTO library_new (
+            animeId, title, posterSmallUrl, posterMediumUrl, posterBigUrl,
+            posterFullsizeUrl, posterMegaUrl, addedAt, listId, isFavorite,
+            listUpdatedAt, favoriteUpdatedAt, userRating, year, rating,
+            nextEpisodeAtSeconds, season, kind, releaseStatus, ownerId
+        )
+        SELECT animeId, title, posterSmallUrl, posterMediumUrl, posterBigUrl,
+            posterFullsizeUrl, posterMegaUrl, addedAt, listId, isFavorite,
+            listUpdatedAt, favoriteUpdatedAt, userRating, year, rating,
+            nextEpisodeAtSeconds, season, kind, releaseStatus, $ownerIdExpression
+        FROM library
+        """.trimIndent()
+    )
+    db.execSQL("DROP TABLE library")
+    db.execSQL("ALTER TABLE library_new RENAME TO library")
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_library_addedAt ON library(addedAt)")
+}
+
 /** Completes the schema transition for installations that already recorded version 71. */
 internal val MIGRATION_71_72 = object : Migration(71, 72) {
     override fun migrate(db: SupportSQLiteDatabase) {
         repairHomeNewReleaseHistorySchema(db)
+        repairLibraryOwnerSchema(db)
     }
 }
 
 /** Re-applies the notification-cache repair for installs already marked as version 74. */
 internal val MIGRATION_74_75 = object : Migration(74, 75) {
     override fun migrate(db: SupportSQLiteDatabase) {
+        repairLibraryOwnerSchema(db)
         db.execSQL("DROP TABLE IF EXISTS account_notifications")
         db.execSQL(
             """

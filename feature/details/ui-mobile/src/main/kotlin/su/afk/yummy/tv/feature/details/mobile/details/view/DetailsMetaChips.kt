@@ -26,14 +26,12 @@ internal fun DetailsMetaChips(
     val identityChips = buildList {
         details.year?.let { add(it.toString()) }
         details.type?.takeIf { it.isNotBlank() }?.let(::add)
+        details.status?.takeIf { it.isNotBlank() }?.let { add(it.replaceFirstChar(Char::uppercase)) }
     }
     val episodeChips = buildList {
         details.episodes?.formatAiredCount(details.status)?.let(::add)
         averageEpisodeDurationMinutes?.let { minutes ->
             add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
-        }
-        details.status?.takeIf { it.isNotBlank() }?.let {
-            add(it.replaceFirstChar(Char::uppercase))
         }
     }
     if (identityChips.isEmpty() && episodeChips.isEmpty()) return

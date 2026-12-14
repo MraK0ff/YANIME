@@ -159,8 +159,12 @@ internal fun DetailsMobileHero(
     val posterScale = when (layoutPreset) {
         1 -> 0.34f
         2 -> 0.50f
+        3 -> 0.38f
+        4 -> 0.32f
         else -> 0.42f
     }
+    val editorialAlignment = layoutPreset >= 3
+    val heroTextAlignment = if (editorialAlignment) TextAlign.Start else TextAlign.Center
     val posterWidth = (configuration.screenWidthDp.dp * posterScale).coerceIn(124.dp, 210.dp)
     val posterUrls = details.poster.posterUrls()
     // Длительность берём из уже загруженного списка Yani-видео, не запускаем отдельный запрос.
@@ -280,7 +284,7 @@ internal fun DetailsMobileHero(
                 .padding(top = topExtra)
                 .padding(horizontal = YummySpacing.Large)
                 .padding(top = YummySpacing.Section + YummySpacing.Large + 2.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = if (editorialAlignment) Alignment.Start else Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (layoutPreset == 1) 5.dp else 8.dp),
         ) {
             if (showPoster) FallbackAsyncImage(
@@ -309,7 +313,7 @@ internal fun DetailsMobileHero(
                     modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
+                    textAlign = heroTextAlignment,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -324,14 +328,17 @@ internal fun DetailsMobileHero(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(YummySpacing.XSmall, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        YummySpacing.XSmall,
+                        if (editorialAlignment) Alignment.Start else Alignment.CenterHorizontally,
+                    ),
                 ) {
                     Text(
                         text = title,
                         modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                        textAlign = heroTextAlignment,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -353,7 +360,7 @@ internal fun DetailsMobileHero(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
+                    textAlign = heroTextAlignment,
                 )
             }
             if (showMetadata) DetailsMetaChips(details, averageEpisodeDurationMinutes)
@@ -388,7 +395,7 @@ internal fun DetailsMobileHero(
                         }
                     }
                     Text("Макет страницы", style = MaterialTheme.typography.titleSmall)
-                    listOf("Классический", "Компактный", "Крупный постер").forEachIndexed { index, label ->
+                    listOf("Классический", "Компактный", "Крупный постер", "Редакционный", "Минималистичный").forEachIndexed { index, label ->
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable { layoutPreset = index },
                             verticalAlignment = Alignment.CenterVertically,

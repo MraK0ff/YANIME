@@ -688,11 +688,62 @@ internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase) {
     db.execSQL("CREATE INDEX IF NOT EXISTS index_library_addedAt ON library(addedAt)")
 }
 
+/**
+ * Rebuilds legacy watch progress with the account-scoped composite primary key.
+ * Rows from pre-account-scoped databases are assigned to the default local owner (0).
+ */
+internal fun repairWatchProgressOwnerSchema(db: SupportSQLiteDatabase) {
+    val hasOwnerId = db.query("PRAGMA table_info(watch_progress)").use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        generateSequence { if (cursor.moveToNext()) cursor.getString(nameIndex) else null }
+            .any { it == "ownerId" }
+    }
+    val ownerIdExpression = if (hasOwnerId) "ownerId" else "0"
+    db.execSQL("DROP TABLE IF EXISTS watch_progress_new")
+    db.execSQL(
+        """
+        CREATE TABLE watch_progress_new (
+            animeId INTEGER NOT NULL,
+            episode TEXT NOT NULL,
+            videoId INTEGER NOT NULL,
+            episodeUrl TEXT NOT NULL,
+            positionMs INTEGER NOT NULL,
+            durationMs INTEGER NOT NULL,
+            updatedAt INTEGER NOT NULL,
+            animeTitle TEXT NOT NULL,
+            posterUrl TEXT NOT NULL,
+            playerName TEXT NOT NULL,
+            dubbing TEXT NOT NULL,
+            screenshotUrl TEXT NOT NULL,
+            ownerId INTEGER NOT NULL,
+            PRIMARY KEY(ownerId, animeId, episode)
+        )
+        """.trimIndent()
+    )
+    db.execSQL(
+        """
+        INSERT INTO watch_progress_new (
+            animeId, episode, videoId, episodeUrl, positionMs, durationMs,
+            updatedAt, animeTitle, posterUrl, playerName, dubbing, screenshotUrl, ownerId
+        )
+        SELECT animeId, episode, videoId, episodeUrl, positionMs, durationMs,
+            updatedAt, animeTitle, posterUrl, playerName, dubbing, screenshotUrl, $ownerIdExpression
+        FROM watch_progress
+        """.trimIndent()
+    )
+    db.execSQL("DROP TABLE watch_progress")
+    db.execSQL("ALTER TABLE watch_progress_new RENAME TO watch_progress")
+    db.execSQL(
+        "CREATE INDEX IF NOT EXISTS index_watch_progress_updatedAt ON watch_progress(updatedAt)"
+    )
+}
+
 /** Completes the schema transition for installations that already recorded version 71. */
 internal val MIGRATION_71_72 = object : Migration(71, 72) {
     override fun migrate(db: SupportSQLiteDatabase) {
         repairHomeNewReleaseHistorySchema(db)
         repairLibraryOwnerSchema(db)
+        repairWatchProgressOwnerSchema(db)
     }
 }
 
@@ -700,6 +751,7 @@ internal val MIGRATION_71_72 = object : Migration(71, 72) {
 internal val MIGRATION_74_75 = object : Migration(74, 75) {
     override fun migrate(db: SupportSQLiteDatabase) {
         repairLibraryOwnerSchema(db)
+        repairWatchProgressOwnerSchema(db)
         db.execSQL("DROP TABLE IF EXISTS account_notifications")
         db.execSQL(
             """

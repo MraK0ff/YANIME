@@ -645,13 +645,13 @@ internal val MIGRATION_73_74 = object : Migration(73, 74) {
  * Rebuilds the legacy library table with the account-scoped primary key.
  * Pre-account-scoped rows are assigned to the default local owner (0).
  */
-internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase) {
+internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int = 0) {
     val hasOwnerId = db.query("PRAGMA table_info(library)").use { cursor ->
         val nameIndex = cursor.getColumnIndexOrThrow("name")
         generateSequence { if (cursor.moveToNext()) cursor.getString(nameIndex) else null }
             .any { it == "ownerId" }
     }
-    val ownerIdExpression = if (hasOwnerId) "ownerId" else "0"
+    val ownerIdExpression = if (hasOwnerId) "ownerId" else fallbackOwnerId.coerceAtLeast(0).toString()
     db.execSQL("DROP TABLE IF EXISTS library_new")
     db.execSQL(
         """
@@ -692,13 +692,13 @@ internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase) {
  * Rebuilds legacy watch progress with the account-scoped composite primary key.
  * Rows from pre-account-scoped databases are assigned to the default local owner (0).
  */
-internal fun repairWatchProgressOwnerSchema(db: SupportSQLiteDatabase) {
+internal fun repairWatchProgressOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int = 0) {
     val hasOwnerId = db.query("PRAGMA table_info(watch_progress)").use { cursor ->
         val nameIndex = cursor.getColumnIndexOrThrow("name")
         generateSequence { if (cursor.moveToNext()) cursor.getString(nameIndex) else null }
             .any { it == "ownerId" }
     }
-    val ownerIdExpression = if (hasOwnerId) "ownerId" else "0"
+    val ownerIdExpression = if (hasOwnerId) "ownerId" else fallbackOwnerId.coerceAtLeast(0).toString()
     db.execSQL("DROP TABLE IF EXISTS watch_progress_new")
     db.execSQL(
         """
@@ -738,12 +738,84 @@ internal fun repairWatchProgressOwnerSchema(db: SupportSQLiteDatabase) {
     )
 }
 
-/** Completes the schema transition for installations that already recorded version 71. */
-internal val MIGRATION_71_72 = object : Migration(71, 72) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-        repairHomeNewReleaseHistorySchema(db)
-        repairLibraryOwnerSchema(db)
-        repairWatchProgressOwnerSchema(db)
+/**
+ * Repairs all remaining account-scoped local tables for installations whose 71→72
+ * migration was skipped or only partially applied before they reached version 74.
+ */
+internal fun repairWatchLaterOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int) {
+    val hasOwnerId = db.hasColumn("watch_later", "ownerId")
+    val ownerExpression = if (hasOwnerId) "ownerId" else fallbackOwnerId.coerceAtLeast(0).toString()
+    db.execSQL("DROP TABLE IF EXISTS watch_later_new")
+    db.execSQL(
+        """
+        CREATE TABLE watch_later_new (
+            animeId INTEGER NOT NULL,
+            episode TEXT NOT NULL,
+            animeTitle TEXT NOT NULL,
+            posterUrl TEXT NOT NULL,
+            screenshotUrl TEXT NOT NULL,
+            addedAt INTEGER NOT NULL,
+            ownerId INTEGER NOT NULL,
+            PRIMARY KEY(ownerId, animeId, episode)
+        )
+        """.trimIndent()
+    )
+    db.execSQL(
+        """
+        INSERT INTO watch_later_new (
+            animeId, episode, animeTitle, posterUrl, screenshotUrl, addedAt, ownerId
+        )
+        SELECT animeId, episode, animeTitle, posterUrl, screenshotUrl, addedAt, $ownerExpression
+        FROM watch_later
+        """.trimIndent()
+    )
+    db.execSQL("DROP TABLE watch_later")
+    db.execSQL("ALTER TABLE watch_later_new RENAME TO watch_later")
+    db.execSQL("CREATE INDEX IF NOT EXISTS index_watch_later_addedAt ON watch_later(addedAt)")
+}
+
+internal fun repairContinueWatchingSuppressionsOwnerSchema(
+    db: SupportSQLiteDatabase,
+    fallbackOwnerId: Int,
+) {
+    val hasOwnerId = db.hasColumn("continue_watching_suppressions", "ownerId")
+    val ownerExpression = if (hasOwnerId) "ownerId" else fallbackOwnerId.coerceAtLeast(0).toString()
+    db.execSQL("DROP TABLE IF EXISTS continue_watching_suppressions_new")
+    db.execSQL(
+        """
+        CREATE TABLE continue_watching_suppressions_new (
+            animeId INTEGER NOT NULL,
+            suppressedAt INTEGER NOT NULL,
+            ownerId INTEGER NOT NULL,
+            PRIMARY KEY(ownerId, animeId)
+        )
+        """.trimIndent()
+    )
+    db.execSQL(
+        """
+        INSERT INTO continue_watching_suppressions_new (animeId, suppressedAt, ownerId)
+        SELECT animeId, suppressedAt, $ownerExpression
+        FROM continue_watching_suppressions
+        """.trimIndent()
+    )
+    db.execSQL("DROP TABLE continue_watching_suppressions")
+    db.execSQL(
+        "ALTER TABLE continue_watching_suppressions_new RENAME TO continue_watching_suppressions"
+    )
+    db.execSQL(
+        "CREATE INDEX IF NOT EXISTS index_continue_watching_suppressions_suppressedAt " +
+            "ON continue_watching_suppressions(suppressedAt)"
+    )
+}
+
+internal fun repairPendingMutationsOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int) {
+    if (!db.hasColumn("pending_mutations", "ownerId")) {
+        db.execSQL(
+            "ALTER TABLE pending_mutations ADD COLUMN ownerId INTEGER NOT NULL DEFAULT 0"
+        )
+        if (fallbackOwnerId > 0) {
+            db.execSQL("UPDATE pending_mutations SET ownerId = ?", arrayOf(fallbackOwnerId))
+        }
     }
 }
 

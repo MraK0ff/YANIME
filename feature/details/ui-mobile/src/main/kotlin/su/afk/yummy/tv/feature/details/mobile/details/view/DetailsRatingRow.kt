@@ -49,6 +49,7 @@ internal fun DetailsRatingRow(
     details: AnimeDetails,
     ageRating: String? = details.ageRating,
     modifier: Modifier = Modifier,
+    style: Int = 0,
 ) {
     val average = details.rating.average
     val externalLabels = buildList {
@@ -95,13 +96,14 @@ internal fun DetailsRatingRow(
 
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (style == 1) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         DetailsAverageRating(
             rating = average,
             ageRating = ageRating,
             expandable = externalLabels.isNotEmpty(),
             onClick = { showExternalRatings = !showExternalRatings },
+            style = style,
         )
         // Отступ над чипами живёт внутри анимируемого контента: spacedBy у Column добавлял его
         // скачком в начале раскрытия и убирал скачком в конце сворачивания.
@@ -131,14 +133,28 @@ private fun DetailsAverageRating(
     ageRating: String?,
     expandable: Boolean,
     onClick: () -> Unit,
+    style: Int,
 ) {
     val color = rating?.toRatingTextColor()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = expandable, onClick = onClick),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            .clip(RoundedCornerShape(if (style == 2) 50 else 12.dp))
+            .then(
+                if (style == 2) Modifier.background(
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    RoundedCornerShape(50),
+                ) else Modifier
+            )
+            .clickable(enabled = expandable, onClick = onClick)
+            .padding(
+                horizontal = if (style == 2) 12.dp else 0.dp,
+                vertical = if (style == 2) 6.dp else 2.dp,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(
+            8.dp,
+            if (style == 1) Alignment.Start else Alignment.CenterHorizontally,
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (rating != null) {
@@ -146,11 +162,11 @@ private fun DetailsAverageRating(
                 imageVector = Icons.Filled.Star,
                 contentDescription = null,
                 tint = color ?: Color(0xFFFF8A00),
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(if (style == 2) 20.dp else 28.dp),
             )
             Text(
                 text = rating.formatRating(),
-                style = MaterialTheme.typography.titleLarge,
+                style = if (style == 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                 color = color ?: MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )

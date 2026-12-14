@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import su.afk.yummy.tv.core.designsystem.components.toRatingTextColor
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.mobile.details.model.RatingLabel
+import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
 import su.afk.yummy.tv.feature.details.presentation.R
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -90,7 +92,7 @@ internal fun DetailsRatingRow(
             )
         }
     }
-    if (average == null && externalLabels.isEmpty() && ageRating.isNullOrBlank()) return
+    if (average == null && externalLabels.isEmpty() && ageRating.isNullOrBlank() && details.views == null) return
 
     var showExternalRatings by remember(externalLabels) { mutableStateOf(false) }
 
@@ -101,6 +103,7 @@ internal fun DetailsRatingRow(
         DetailsAverageRating(
             rating = average,
             ageRating = ageRating,
+            views = details.views?.formatViews(),
             expandable = externalLabels.isNotEmpty(),
             onClick = { showExternalRatings = !showExternalRatings },
             style = style,

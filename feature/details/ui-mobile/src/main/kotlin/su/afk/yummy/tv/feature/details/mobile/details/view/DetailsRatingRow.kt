@@ -134,6 +134,7 @@ internal fun DetailsRatingRow(
 private fun DetailsAverageRating(
     rating: Double?,
     ageRating: String?,
+    views: String?,
     expandable: Boolean,
     onClick: () -> Unit,
     style: Int,
@@ -184,6 +185,28 @@ private fun DetailsAverageRating(
                     .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), RoundedCornerShape(5.dp))
                     .padding(horizontal = 7.dp, vertical = 3.dp),
             )
+        }
+        views?.let { label ->
+            Row(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), RoundedCornerShape(50))
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Visibility,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

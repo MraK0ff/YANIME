@@ -16,6 +16,23 @@ internal fun migration71to72(ownerId: () -> Int) = object : Migration(71, 72) {
     }
 }
 
+/**
+ * Repairs every table introduced by the account-scoped storage transition for installs
+ * already at version 74. Existing owner IDs are retained; legacy rows receive the active
+ * local account ID, matching the original 71→72 ownership migration.
+ */
+internal fun migration74to75(ownerId: () -> Int) = object : Migration(74, 75) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val owner = ownerId().coerceAtLeast(0)
+        repairLibraryOwnerSchema(db, owner)
+        repairWatchProgressOwnerSchema(db, owner)
+        repairWatchLaterOwnerSchema(db, owner)
+        repairContinueWatchingSuppressionsOwnerSchema(db, owner)
+        repairPendingMutationsOwnerSchema(db, owner)
+        MIGRATION_74_75.migrate(db)
+    }
+}
+
 /** Делит локальные данные по аккаунтам, сохраняя записи предыдущей схемы. */
 internal fun accountOwnershipMigration(ownerId: () -> Int) = object : Migration(71, 72) {
     override fun migrate(db: SupportSQLiteDatabase) {

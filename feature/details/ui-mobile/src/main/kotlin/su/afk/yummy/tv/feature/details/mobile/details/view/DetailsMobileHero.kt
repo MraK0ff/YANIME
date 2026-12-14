@@ -298,7 +298,6 @@ internal fun DetailsMobileHero(
                     .clickable(onClick = onPosterClick),
             )
             ratingContent()
-            metadataContent()
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -350,6 +349,7 @@ internal fun DetailsMobileHero(
                     }
                 }
             }
+            metadataContent()
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,

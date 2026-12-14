@@ -842,6 +842,10 @@ internal fun MobileNativePlayer(
                     selectedSubtitleTrackIndex = trackMenu.selectedSubtitleIndex,
                     showSubtitleTracks = trackMenu.showSubtitleChoice,
                     subtitleStyle = state.subtitleStyle,
+                    subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
+                    activeExternalSubtitleId = state.activeExternalSubtitle?.id,
+                    openSubtitlesAvailable = state.openSubtitlesAvailable,
+                    openSubtitles = state.openSubtitles,
                     resizeMode = state.resizeMode,
                     orientationMode = state.playerOrientationMode,
                     autoBrightness = gestures.autoBrightness,
@@ -895,6 +899,23 @@ internal fun MobileNativePlayer(
                         trackMenu.selectSubtitle(index, player.currentPosition.coerceAtLeast(0L), onEvent)
                     },
                     onSubtitleStyleChange = { onEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
+                    onSubtitleSyncOffsetChange = { onEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it)) },
+                    onOpenSubtitlesOpened = { onEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
+                    onOpenSubtitlesLanguageChange = { onEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
+                    onOpenSubtitlesQueryChange = { onEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
+                    onOpenSubtitlesSeasonChange = { onEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
+                    onOpenSubtitlesEpisodeChange = { onEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
+                    onOpenSubtitlesMediaTypeChange = { onEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
+                    onOpenSubtitlesCandidateSelected = { onEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
+                    onOpenSubtitlesSearchSubmit = { onEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
+                    onOpenSubtitlesTrackSelected = { item ->
+                        onEvent(
+                            PlayerState.Event.OpenSubtitlesTrackSelected(
+                                item = item,
+                                currentPosMs = player.currentPosition.coerceAtLeast(0L),
+                            ),
+                        )
+                    },
                     onResizeModeSelected = { onEvent(PlayerState.Event.ResizeModeSelected(it)) },
                     onOrientationModeSelected = { onEvent(PlayerState.Event.OrientationModeSelected(it)) },
                     onAutoBrightnessChange = { gestures.setAutoBrightness(it) },

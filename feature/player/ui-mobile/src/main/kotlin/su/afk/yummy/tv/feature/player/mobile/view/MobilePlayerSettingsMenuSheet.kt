@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -83,6 +84,7 @@ internal fun MobilePlayerSettingsMenuSheet(
         MobilePlayerSettingsPage.Orientation -> stringResource(R.string.player_mobile_orientation)
         MobilePlayerSettingsPage.TimeDisplay -> stringResource(R.string.player_time_display_title)
         MobilePlayerSettingsPage.CastAndPip -> stringResource(R.string.player_menu_cast_pip)
+        MobilePlayerSettingsPage.OpenSubtitles -> stringResource(R.string.player_opensubtitles_title)
     }
     BaseBottomSheet(
         onDismissRequest = onDismiss,
@@ -133,11 +135,42 @@ internal fun MobilePlayerSettingsMenuSheet(
                         onTrackSelected = actions.onSubtitleTrackSelected,
                     )
                 }
+                if (model.openSubtitlesAvailable) {
+                    MobilePlayerMenuRow(
+                        icon = Icons.Filled.Search,
+                        label = stringResource(R.string.player_opensubtitles_find_action),
+                        trailing = MobilePlayerMenuRowTrailing.Navigate(
+                            model.openSubtitles.language.uppercase().takeIf { it.isNotBlank() },
+                        ),
+                        onClick = {
+                            actions.onOpenSubtitlesOpened()
+                            navigate(MobilePlayerSettingsPage.OpenSubtitles)
+                        },
+                    )
+                }
+                MobilePlayerSubtitleSyncSection(
+                    offsetMs = model.subtitleSyncOffsetMs,
+                    onOffsetChange = actions.onSubtitleSyncOffsetChange,
+                )
                 MobilePlayerSubtitleStyleSection(
                     style = model.subtitleStyle,
                     onStyleChange = actions.onSubtitleStyleChange,
                 )
             }
+
+            MobilePlayerSettingsPage.OpenSubtitles -> MobilePlayerOpenSubtitlesPage(
+                state = model.openSubtitles,
+                activeExternalSubtitleId = model.activeExternalSubtitleId,
+                onLanguageChange = actions.onOpenSubtitlesLanguageChange,
+                onQueryChange = actions.onOpenSubtitlesQueryChange,
+                onSeasonChange = actions.onOpenSubtitlesSeasonChange,
+                onEpisodeChange = actions.onOpenSubtitlesEpisodeChange,
+                onMediaTypeChange = actions.onOpenSubtitlesMediaTypeChange,
+                onCandidateSelected = actions.onOpenSubtitlesCandidateSelected,
+                onSearchSubmit = actions.onOpenSubtitlesSearchSubmit,
+                onItemSelected = actions.onOpenSubtitlesTrackSelected,
+                onBack = goBack,
+            )
 
             MobilePlayerSettingsPage.AudioTrack -> Column(modifier = Modifier.fillMaxWidth()) {
                 MobilePlayerMenuPageHeader(
@@ -311,12 +344,16 @@ private fun MobilePlayerMenuRoot(
                 onClick = { onNavigate(MobilePlayerSettingsPage.AudioTrack) },
             )
         }
-        if (model.showSubtitleTracks) {
+        if (model.showSubtitleTracks || model.openSubtitlesAvailable) {
             MobilePlayerMenuRow(
                 icon = Icons.Filled.Subtitles,
                 label = stringResource(R.string.player_menu_subtitles),
                 trailing = MobilePlayerMenuRowTrailing.Navigate(
-                    model.subtitleTrackNames.getOrNull(model.selectedSubtitleTrackIndex),
+                    if (model.showSubtitleTracks) {
+                        model.subtitleTrackNames.getOrNull(model.selectedSubtitleTrackIndex)
+                    } else {
+                        stringResource(R.string.player_subtitles_off)
+                    },
                 ),
                 onClick = { onNavigate(MobilePlayerSettingsPage.Subtitles) },
             )

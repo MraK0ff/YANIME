@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.core.preferences.settings
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.PlayerMobileVideoTransformSettings
@@ -87,6 +88,10 @@ interface PlayerSettingsStore {
     /** Оформление субтитров: размер, цвет, фон, смещение по вертикали. */
     val playerSubtitleStyle: Flow<PlayerSubtitleStyleSettings>
 
+    /** Предпочитаемый язык поиска субтитров в OpenSubtitles (по умолчанию `ru`). */
+    val openSubtitlesLanguage: Flow<String>
+        get() = flowOf(DEFAULT_OPEN_SUBTITLES_LANGUAGE)
+
     /** Отображать оверлей с информацией о видео поверх плеера (работает при включённой записи логов). */
     val playerDiagnosticsOverlayEnabled: Flow<Boolean>
 
@@ -144,6 +149,7 @@ interface PlayerSettingsStore {
     suspend fun setPlayerResizeMode(mode: PlayerResizeMode)
     suspend fun setPlayerZoomLevel(level: PlayerZoomLevel)
     suspend fun setPlayerSubtitleStyle(settings: PlayerSubtitleStyleSettings)
+    suspend fun setOpenSubtitlesLanguage(language: String) {}
     suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean)
 
     suspend fun setAnime4kDubbing(animeId: Int, dubbing: String)
@@ -161,4 +167,8 @@ interface PlayerSettingsStore {
         playerName: String,
         settings: PlayerMobileVideoTransformSettings,
     )
+
+    companion object {
+        const val DEFAULT_OPEN_SUBTITLES_LANGUAGE = "ru"
+    }
 }

@@ -38,6 +38,7 @@ import su.afk.yummy.tv.feature.player.common.PlayerBlackBackdrop
 import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerBufferingIndicator
 import su.afk.yummy.tv.feature.player.common.PlayerDecoderCapabilityEffect
+import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerEpisodeEndController
 import su.afk.yummy.tv.feature.player.common.PlayerKeepScreenOnEffect
 import su.afk.yummy.tv.feature.player.common.PlayerLifecycleEffect
@@ -77,6 +78,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerControlFocusTarget
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.model.TvPlayerExitState
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.model.rememberTvPlayerFocusRequesters
@@ -632,6 +634,30 @@ internal fun TvExoPlayerView(
             timeDisplaySettings = state.timeDisplaySettings,
             volumePercent = playerVolumePercent,
             showVolume = advancedVolumeEnabled,
+            subtitleStyle = state.subtitleStyle,
+            subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
+            activeExternalSubtitleId = state.activeExternalSubtitle?.id,
+            openSubtitlesAvailable = state.openSubtitlesAvailable,
+            openSubtitles = state.openSubtitles,
+            openSubtitlesActions = TvOpenSubtitlesActions(
+                onOpened = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
+                onLanguageChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
+                onQueryChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
+                onSeasonChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
+                onEpisodeChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
+                onMediaTypeChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
+                onCandidateSelected = { onPlayerEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
+                onSearchSubmit = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
+                onItemSelected = { item ->
+                    onPlayerEvent(
+                        PlayerState.Event.OpenSubtitlesTrackSelected(
+                            item = item,
+                            currentPosMs = player.currentPosition.coerceAtLeast(0L),
+                        ),
+                    )
+                    onInteraction()
+                },
+            ),
             showStabilization = state.volumeStabilizationSupported,
             stabilizationEnabled = state.volumeStabilizationEnabled,
             adaptiveQualityEnabled = playback.adaptiveQuality,
@@ -672,6 +698,11 @@ internal fun TvExoPlayerView(
                 onInteraction()
             },
             onVolumeChange = { volumeController.setPercent(it) },
+            onSubtitleStyleChange = { onPlayerEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
+            onSubtitleSyncOffsetChange = {
+                onPlayerEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it))
+                onInteraction()
+            },
             onStabilizationChange = { onPlayerEvent(PlayerState.Event.VolumeStabilizationToggled(it)) },
             videoEnhancementMode = state.videoEnhancementMode,
             onVideoEnhancementModeChange = { onPlayerEvent(PlayerState.Event.VideoEnhancementModeSelected(it)) },

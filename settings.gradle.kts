@@ -319,6 +319,11 @@ if (sourceEnabled("anilibria") && sourceEnabled("availability")) {
     include(":source:anilibria:data")
 }
 
+if (sourceEnabled("collaps") && sourceEnabled("availability")) {
+    include(":source:collaps:domain")
+    include(":source:collaps:data")
+}
+
 // Экстракторы iframe-балансеров yani (контракт и общая часть — :feature:player:extractor).
 // Нет каталога или false — ссылка такого балансера получает PlayerStreamResolveResult.Unsupported.
 if (sourceEnabled("kodik")) {
@@ -364,4 +369,8 @@ if (externalEnabled("tenrai")) {
 
 if (externalEnabled("s3mirror")) {
     include(":external:s3mirror")
+}
+
+if (externalEnabled("opensubtitles")) {
+    include(":external:opensubtitles")
 }

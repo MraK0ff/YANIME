@@ -5,6 +5,10 @@ import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesCandidateTitle
+import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesItem
+import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesMediaType
+import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 
 /** Всё, что единое меню настроек показывает: значения пунктов и доступность необязательных. */
 internal data class MobilePlayerSettingsMenuModel(
@@ -34,6 +38,10 @@ internal data class MobilePlayerSettingsMenuModel(
     val selectedSubtitleTrackIndex: Int,
     val showSubtitleTracks: Boolean,
     val subtitleStyle: PlayerSubtitleStyleSettings,
+    val subtitleSyncOffsetMs: Long,
+    val activeExternalSubtitleId: String?,
+    val openSubtitlesAvailable: Boolean,
+    val openSubtitles: OpenSubtitlesUiState,
     val resizeMode: PlayerResizeMode,
     val orientationMode: PlayerOrientationMode,
     val autoBrightness: Boolean,
@@ -63,6 +71,16 @@ internal class MobilePlayerSettingsMenuActions(
     val onBalancerSelected: (Int) -> Unit,
     val onSubtitleTrackSelected: (Int) -> Unit,
     val onSubtitleStyleChange: (PlayerSubtitleStyleSettings) -> Unit,
+    val onSubtitleSyncOffsetChange: (Long) -> Unit,
+    val onOpenSubtitlesOpened: () -> Unit,
+    val onOpenSubtitlesLanguageChange: (String) -> Unit,
+    val onOpenSubtitlesQueryChange: (String) -> Unit,
+    val onOpenSubtitlesSeasonChange: (Int) -> Unit,
+    val onOpenSubtitlesEpisodeChange: (Int) -> Unit,
+    val onOpenSubtitlesMediaTypeChange: (OpenSubtitlesMediaType) -> Unit,
+    val onOpenSubtitlesCandidateSelected: (OpenSubtitlesCandidateTitle) -> Unit,
+    val onOpenSubtitlesSearchSubmit: () -> Unit,
+    val onOpenSubtitlesTrackSelected: (OpenSubtitlesItem) -> Unit,
     val onResizeModeSelected: (PlayerResizeMode) -> Unit,
     val onOrientationModeSelected: (PlayerOrientationMode) -> Unit,
     val onAutoBrightnessChange: (Boolean) -> Unit,

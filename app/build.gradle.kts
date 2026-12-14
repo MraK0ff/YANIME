@@ -126,6 +126,8 @@ dependencies {
     findProject(":source:amedia:data")?.let { implementation(it) }
     // Необязательный источник «AniLibria»: нет каталога source/anilibria, нет и зависимости.
     findProject(":source:anilibria:data")?.let { implementation(it) }
+    // Необязательный источник «Collaps» (нужен source/availability): нет каталога, нет и зависимости.
+    findProject(":source:collaps:data")?.let { implementation(it) }
     // Необязательный экстрактор балансера «Kodik»: нет каталога source/kodik, нет и зависимости.
     findProject(":source:kodik:data")?.let { implementation(it) }
     // Необязательный экстрактор балансера «Alloha»: нет каталога source/alloha, нет и зависимости.
@@ -146,6 +148,8 @@ dependencies {
     findProject(":external:tenrai")?.let { implementation(it) }
     // Необязательный модуль «S3/CDN-зеркало»: нет каталога external/s3mirror, нет и зависимости.
     findProject(":external:s3mirror")?.let { implementation(it) }
+    // Необязательный модуль «OpenSubtitles» (поиск субтитров): нет каталога external/opensubtitles, нет и зависимости.
+    findProject(":external:opensubtitles")?.let { implementation(it) }
 
     implementation(project(":core:analytics"))
     implementation(project(":core:deeplink"))

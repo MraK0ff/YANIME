@@ -16,6 +16,8 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +52,9 @@ internal fun DetailsPrimaryActions(
     onWatchSelected: () -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
+    onSubscriptionsSelected: () -> Unit,
+    onSubscriptionsLockedSelected: () -> Unit,
+    isSignedIn: Boolean,
     modifier: Modifier = Modifier,
     style: Int = 0,
     watchOnBottom: Boolean = false,

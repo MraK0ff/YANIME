@@ -51,18 +51,19 @@ internal fun DetailsPrimaryActions(
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Int = 0,
 ) {
     val watchLabel = state.watchLabel(details)
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(YummySpacing.Small),
+        verticalArrangement = Arrangement.spacedBy(if (style == 1) 4.dp else YummySpacing.Small),
     ) {
         Button(
             onClick = onWatchSelected,
             enabled = !state.isWatchDataLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(if (style == 1) 44.dp else if (style == 2) 56.dp else 50.dp)
                 .seasonalButtonDecor()
                 .testTag("watch_button")
                 .onboardingTarget(MOBILE_DETAILS_WATCH_TARGET),
@@ -98,7 +99,7 @@ internal fun DetailsPrimaryActions(
                         modifier = Modifier
                             .weight(1f)
                             .animateWidth(interactionSource)
-                            .heightIn(min = YummySpacing.TouchTarget),
+                            .heightIn(min = if (style == 1) 44.dp else YummySpacing.TouchTarget),
                     ) {
                         Icon(
                             imageVector = if (state.isInLibrary) {

@@ -1,11 +1,34 @@
 package su.afk.yummy.tv.feature.details.mobile.details.view
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.graphics.Color as AndroidColor
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.ui.graphics.toArgb
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,7 +104,62 @@ internal fun DetailsMobileHero(
     topExtra: Dp = 0.dp,
 ) {
     val configuration = LocalConfiguration.current
-    val posterWidth = (configuration.screenWidthDp.dp * 0.42f).coerceIn(142.dp, 190.dp)
+    var showExperiments by rememberSaveable { mutableStateOf(false) }
+    var layoutPreset by rememberSaveable { mutableIntStateOf(0) }
+    var statusBarFix by rememberSaveable { mutableIntStateOf(0) }
+    var showPoster by rememberSaveable { mutableStateOf(true) }
+    var showRating by rememberSaveable { mutableStateOf(true) }
+    var showTitle by rememberSaveable { mutableStateOf(true) }
+    var showOriginalTitle by rememberSaveable { mutableStateOf(true) }
+    var showReleaseInfo by rememberSaveable { mutableStateOf(true) }
+    var showMetadata by rememberSaveable { mutableStateOf(true) }
+    var showPrimaryActions by rememberSaveable { mutableStateOf(true) }
+
+    val view = LocalView.current
+    val window = remember(view) { view.context.findActivity()?.window }
+    val backgroundArgb = MaterialTheme.colorScheme.background.toArgb()
+    SideEffect {
+        window?.let { target ->
+            when (statusBarFix) {
+                0 -> {
+                    WindowCompat.setDecorFitsSystemWindows(target, false)
+                    target.statusBarColor = AndroidColor.TRANSPARENT
+                    WindowInsetsControllerCompat(target, view).isAppearanceLightStatusBars = false
+                }
+                1 -> {
+                    WindowCompat.setDecorFitsSystemWindows(target, false)
+                    target.statusBarColor = backgroundArgb
+                    WindowInsetsControllerCompat(target, view).isAppearanceLightStatusBars = false
+                }
+                2 -> {
+                    WindowCompat.setDecorFitsSystemWindows(target, false)
+                    target.statusBarColor = AndroidColor.TRANSPARENT
+                    WindowInsetsControllerCompat(target, view).isAppearanceLightStatusBars = true
+                }
+                else -> {
+                    WindowCompat.setDecorFitsSystemWindows(target, true)
+                    target.statusBarColor = backgroundArgb
+                    WindowInsetsControllerCompat(target, view).isAppearanceLightStatusBars = false
+                }
+            }
+        }
+    }
+    DisposableEffect(window) {
+        onDispose {
+            window?.let { target ->
+                WindowCompat.setDecorFitsSystemWindows(target, false)
+                target.statusBarColor = AndroidColor.TRANSPARENT
+                WindowInsetsControllerCompat(target, view).isAppearanceLightStatusBars = false
+            }
+        }
+    }
+
+    val posterScale = when (layoutPreset) {
+        1 -> 0.34f
+        2 -> 0.50f
+        else -> 0.42f
+    }
+    val posterWidth = (configuration.screenWidthDp.dp * posterScale).coerceIn(124.dp, 210.dp)
     val posterUrls = details.poster.posterUrls()
     // Длительность берём из уже загруженного списка Yani-видео, не запускаем отдельный запрос.
     // remember не даёт повторно группировать тысячи озвучек при каждом изменении состояния экрана.
@@ -148,6 +226,15 @@ internal fun DetailsMobileHero(
                 )
             }
             IconButton(
+                onClick = { showExperiments = true },
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Tune,
+                    contentDescription = "Настроить вид страницы",
+                )
+            }
+            IconButton(
                 onClick = onNewSearch,
                 modifier = Modifier.size(YummySpacing.TouchTarget + YummySpacing.XSmall),
             ) {
@@ -192,9 +279,9 @@ internal fun DetailsMobileHero(
                 .padding(horizontal = YummySpacing.Large)
                 .padding(top = YummySpacing.Section + YummySpacing.Large + 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (layoutPreset == 1) 5.dp else 8.dp),
         ) {
-            FallbackAsyncImage(
+            if (showPoster) FallbackAsyncImage(
                 models = posterUrls,
                 contentDescription = details.title,
                 contentScale = ContentScale.Crop,
@@ -205,12 +292,12 @@ internal fun DetailsMobileHero(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onPosterClick),
             )
-            DetailsRatingRow(
+            if (showRating) DetailsRatingRow(
                 details = details,
                 ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel(),
                 modifier = Modifier.padding(bottom = 2.dp),
             )
-            Row(
+            if (showTitle) Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Top,
@@ -231,7 +318,7 @@ internal fun DetailsMobileHero(
             val groupedTitles = otherTitles.groupTitlesByScript()
             val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.Romaji }?.second?.firstOrNull()
                 ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
-            originalTitle?.let { title ->
+            if (showOriginalTitle) originalTitle?.let { title ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -258,7 +345,7 @@ internal fun DetailsMobileHero(
                     }
                 }
             }
-            details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
+            if (showReleaseInfo) details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
                     style = MaterialTheme.typography.bodyMedium,
@@ -267,8 +354,8 @@ internal fun DetailsMobileHero(
                     textAlign = TextAlign.Center,
                 )
             }
-            DetailsMetaChips(details, averageEpisodeDurationMinutes)
-            DetailsPrimaryActions(
+            if (showMetadata) DetailsMetaChips(details, averageEpisodeDurationMinutes)
+            if (showPrimaryActions) DetailsPrimaryActions(
                 state = state,
                 details = details,
                 onWatchSelected = onWatchSelected,
@@ -278,4 +365,65 @@ internal fun DetailsMobileHero(
             )
         }
     }
+
+    if (showExperiments) {
+        AlertDialog(
+            onDismissRequest = { showExperiments = false },
+            title = { Text("Эксперименты страницы") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Исправление статус-бара", style = MaterialTheme.typography.titleSmall)
+                    listOf("Прозрачный edge-to-edge", "Сплошной фон edge-to-edge", "Прозрачный со светлыми иконками", "Legacy system fitting").forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { statusBarFix = index },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = statusBarFix == index, onClick = { statusBarFix = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text("Макет страницы", style = MaterialTheme.typography.titleSmall)
+                    listOf("Классический", "Компактный", "Крупный постер").forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { layoutPreset = index },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = layoutPreset == index, onClick = { layoutPreset = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text("Модули", style = MaterialTheme.typography.titleSmall)
+                    ExperimentToggle("Постер", showPoster) { showPoster = it }
+                    ExperimentToggle("Рейтинг и возраст", showRating) { showRating = it }
+                    ExperimentToggle("Название", showTitle) { showTitle = it }
+                    ExperimentToggle("Оригинальное название", showOriginalTitle) { showOriginalTitle = it }
+                    ExperimentToggle("Информация о выходе", showReleaseInfo) { showReleaseInfo = it }
+                    ExperimentToggle("Плашки и длительность", showMetadata) { showMetadata = it }
+                    ExperimentToggle("Кнопка просмотра", showPrimaryActions) { showPrimaryActions = it }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showExperiments = false }) { Text("Готово") }
+            },
+        )
+    }
+
+}
+
+
+@Composable
+private fun ExperimentToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

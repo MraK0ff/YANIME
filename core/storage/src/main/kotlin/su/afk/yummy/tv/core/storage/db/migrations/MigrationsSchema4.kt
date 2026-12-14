@@ -857,8 +857,6 @@ internal fun repairPendingMutationsOwnerSchema(db: SupportSQLiteDatabase, fallba
 /** Re-applies the notification-cache repair for installs already marked as version 74. */
 internal val MIGRATION_74_75 = object : Migration(74, 75) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        repairLibraryOwnerSchema(db)
-        repairWatchProgressOwnerSchema(db)
         db.execSQL("DROP TABLE IF EXISTS account_notifications")
         db.execSQL(
             """

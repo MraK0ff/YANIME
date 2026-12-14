@@ -24,6 +24,7 @@ internal fun migration71to72(ownerId: () -> Int) = object : Migration(71, 72) {
 internal fun migration74to75(ownerId: () -> Int) = object : Migration(74, 75) {
     override fun migrate(db: SupportSQLiteDatabase) {
         val owner = ownerId().coerceAtLeast(0)
+        repairHomeNewReleaseHistorySchema(db)
         repairLibraryOwnerSchema(db, owner)
         repairWatchProgressOwnerSchema(db, owner)
         repairWatchLaterOwnerSchema(db, owner)

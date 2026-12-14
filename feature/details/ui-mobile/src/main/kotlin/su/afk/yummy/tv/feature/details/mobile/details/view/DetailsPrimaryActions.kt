@@ -52,12 +52,10 @@ internal fun DetailsPrimaryActions(
     onFavoriteToggle: () -> Unit,
     modifier: Modifier = Modifier,
     style: Int = 0,
+    watchOnBottom: Boolean = false,
 ) {
     val watchLabel = state.watchLabel(details)
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(if (style == 1) 4.dp else YummySpacing.Small),
-    ) {
+    val watchButton: @Composable () -> Unit = {
         Button(
             onClick = onWatchSelected,
             enabled = !state.isWatchDataLoading,
@@ -76,6 +74,12 @@ internal fun DetailsPrimaryActions(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(if (style == 1) 4.dp else YummySpacing.Small),
+    ) {
+        if (!watchOnBottom) watchButton()
         val libraryStatusColor = state.libraryList?.takeIf { state.isInLibrary }?.statusColor()
         ButtonGroup(
             overflowIndicator = {},
@@ -136,7 +140,7 @@ internal fun DetailsPrimaryActions(
                         modifier = Modifier
                             .weight(1f)
                             .animateWidth(interactionSource)
-                            .heightIn(min = YummySpacing.TouchTarget),
+                            .heightIn(min = if (style == 1) 44.dp else if (style == 2) 60.dp else YummySpacing.TouchTarget),
                     ) {
                         Icon(
                             imageVector = if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
@@ -153,5 +157,6 @@ internal fun DetailsPrimaryActions(
                 menuContent = {},
             )
         }
+        if (watchOnBottom) watchButton()
     }
 }

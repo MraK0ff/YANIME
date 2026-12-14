@@ -102,6 +102,9 @@ internal fun TvPlayerSettingsOptionsPage(
             }
         }
 
+        // OpenSubtitles перехватывается в TvPlayerSettingsPanel до этой страницы.
+        TvPlayerSettingsPage.OpenSubtitles -> Unit
+
         TvPlayerSettingsPage.SubtitleTrack -> {
             val selectedIndex = selectedSubtitleTrackIndex
             subtitleTrackNames.forEachIndexed { index, label ->

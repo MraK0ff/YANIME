@@ -225,7 +225,7 @@ internal fun <T> MobileMainScaffold(
                                             Modifier
                                         },
                                     )
-                                    .consumeWindowInsets(WindowInsets.statusBars),
+                                    .consumeWindowInsets(if (contentDrawsBehindStatusBar) WindowInsets(0.dp) else WindowInsets.statusBars),
                             ) {
                                 content()
                                 if (showSeasonalOverlay) SeasonalOverlay()

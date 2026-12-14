@@ -813,9 +813,10 @@ internal fun repairPendingMutationsOwnerSchema(db: SupportSQLiteDatabase, fallba
         db.execSQL(
             "ALTER TABLE pending_mutations ADD COLUMN ownerId INTEGER NOT NULL DEFAULT 0"
         )
-        if (fallbackOwnerId > 0) {
-            db.execSQL("UPDATE pending_mutations SET ownerId = ?", arrayOf(fallbackOwnerId))
-        }
+        db.execSQL(
+            "UPDATE pending_mutations SET ownerId = ?",
+            arrayOf(if (fallbackOwnerId > 0) fallbackOwnerId else -1),
+        )
     }
 }
 

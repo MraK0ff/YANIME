@@ -23,7 +23,12 @@ private fun String.isOngoingAnimeStatus(): Boolean =
         contains("airing", ignoreCase = true) || contains("виход", ignoreCase = true)
 
 @Composable
-internal fun DetailsMetaChips(\n    details: AnimeDetails,\n    averageEpisodeDurationMinutes: Int? = null,\n    alignmentStyle: Int = 0,\n    chipStyle: Int = 0,\n) {
+internal fun DetailsMetaChips(
+    details: AnimeDetails,
+    averageEpisodeDurationMinutes: Int? = null,
+    alignmentStyle: Int = 0,
+    chipStyle: Int = 0,
+) {
     val episodeCount = details.episodes?.formatAiredCount(details.status)
     val chips = buildList {
         details.year?.let { add(it.toString()) }
@@ -53,12 +58,16 @@ internal fun DetailsMetaChips(\n    details: AnimeDetails,\n    averageEpisodeDu
         status?.let {
             DetailsChip(
                 label = it.replaceFirstChar { first -> first.uppercase() },
-                textColor = if (it.isOngoingAnimeStatus()) MaterialTheme.colorScheme.primary else null,\n                style = chipStyle,\n            )
+                textColor = if (it.isOngoingAnimeStatus()) MaterialTheme.colorScheme.primary else null,
+                style = chipStyle,
+            )
         }
         details.views?.let { views ->
             DetailsChip(
                 label = views.formatViews(),
-                icon = Icons.Filled.Visibility,\n                style = chipStyle,\n            )
+                icon = Icons.Filled.Visibility,
+                style = chipStyle,
+            )
         }
     }
 }

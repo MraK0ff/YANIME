@@ -643,7 +643,7 @@ internal val MIGRATION_73_74 = object : Migration(73, 74) {
 
 /**
  * Rebuilds the legacy library table with the account-scoped primary key.
- * Pre-account-scoped rows are assigned to the default local owner (0).
+ * Pre-account-scoped rows are assigned to the active local owner.
  */
 internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int = 0) {
     val hasOwnerId = db.query("PRAGMA table_info(library)").use { cursor ->
@@ -690,7 +690,7 @@ internal fun repairLibraryOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId
 
 /**
  * Rebuilds legacy watch progress with the account-scoped composite primary key.
- * Rows from pre-account-scoped databases are assigned to the default local owner (0).
+ * Rows from pre-account-scoped databases are assigned to the active local owner.
  */
 internal fun repairWatchProgressOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int = 0) {
     val hasOwnerId = db.query("PRAGMA table_info(watch_progress)").use { cursor ->
@@ -809,15 +809,47 @@ internal fun repairContinueWatchingSuppressionsOwnerSchema(
 }
 
 internal fun repairPendingMutationsOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int) {
-    if (!db.hasColumn("pending_mutations", "ownerId")) {
-        db.execSQL(
-            "ALTER TABLE pending_mutations ADD COLUMN ownerId INTEGER NOT NULL DEFAULT 0"
-        )
-        db.execSQL(
-            "UPDATE pending_mutations SET ownerId = ?",
-            arrayOf(if (fallbackOwnerId > 0) fallbackOwnerId else -1),
-        )
+    val ownerColumn = db.query("PRAGMA table_info(pending_mutations)").use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        val defaultIndex = cursor.getColumnIndexOrThrow("dflt_value")
+        var defaultValue: String? = null
+        while (cursor.moveToNext()) {
+            if (cursor.getString(nameIndex) == "ownerId") {
+                defaultValue = if (cursor.isNull(defaultIndex)) null else cursor.getString(defaultIndex)
+                break
+            }
+        }
+        defaultValue
     }
+    if (ownerColumn == "0") return
+
+    val ownerExpression = if (ownerColumn == null) {
+        (if (fallbackOwnerId > 0) fallbackOwnerId else -1).toString()
+    } else {
+        "ownerId"
+    }
+    db.execSQL("DROP TABLE IF EXISTS pending_mutations_new")
+    db.execSQL(
+        """
+        CREATE TABLE pending_mutations_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            type TEXT NOT NULL,
+            payloadJson TEXT NOT NULL,
+            createdAt INTEGER NOT NULL,
+            attemptCount INTEGER NOT NULL,
+            ownerId INTEGER NOT NULL DEFAULT 0
+        )
+        """.trimIndent()
+    )
+    db.execSQL(
+        """
+        INSERT INTO pending_mutations_new (id, type, payloadJson, createdAt, attemptCount, ownerId)
+        SELECT id, type, payloadJson, createdAt, attemptCount, $ownerExpression
+        FROM pending_mutations
+        """.trimIndent()
+    )
+    db.execSQL("DROP TABLE pending_mutations")
+    db.execSQL("ALTER TABLE pending_mutations_new RENAME TO pending_mutations")
 }
 
 /** Re-applies the notification-cache repair for installs already marked as version 74. */

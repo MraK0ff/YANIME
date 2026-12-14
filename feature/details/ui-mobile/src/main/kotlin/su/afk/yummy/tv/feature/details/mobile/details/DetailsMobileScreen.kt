@@ -203,6 +203,10 @@ fun DetailsMobileScreen(
                         onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
                         onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                         onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
+                        onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsRouteSelected) },
+                        onSubscriptionsLockedSelected = {
+                            onEvent(DetailsState.Event.SubscriptionsSignInPromptSelected)
+                        },
                         topExtra = with(LocalDensity.current) { bannerHeightPx.toDp() },
                     )
                     Box(
@@ -218,10 +222,6 @@ fun DetailsMobileScreen(
             item(key = "actions", contentType = "details_actions") {
                 DetailsSecondaryActions(
                     state = state,
-                    onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsRouteSelected) },
-                    onSubscriptionsLockedSelected = {
-                        onEvent(DetailsState.Event.SubscriptionsSignInPromptSelected)
-                    },
                     onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,14 +23,25 @@ internal fun DetailsChip(
     icon: ImageVector? = null,
     textColor: Color? = null,
     backgroundColor: Color? = null,
+    style: Int = 0,
 ) {
+    val chipShape = when (style) {
+        1 -> RoundedCornerShape(50)
+        2 -> RoundedCornerShape(6.dp)
+        else -> YummyShapeTokens.Compact
+    }
     Row(
         modifier = Modifier
             .background(
-                color = backgroundColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f),
-                shape = YummyShapeTokens.Compact,
+                color = backgroundColor ?: MaterialTheme.colorScheme.onSurface.copy(
+                    alpha = if (style == 2) 0.08f else 0.13f,
+                ),
+                shape = chipShape,
             )
-            .padding(horizontal = YummySpacing.Small, vertical = YummySpacing.XSmall),
+            .padding(
+                horizontal = if (style == 2) YummySpacing.XSmall else YummySpacing.Small,
+                vertical = if (style == 2) 3.dp else YummySpacing.XSmall,
+            ),
         horizontalArrangement = Arrangement.spacedBy(YummySpacing.XSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.graphics.Color as AndroidColor
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
@@ -19,8 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.compose.ui.graphics.toArgb
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -301,7 +298,7 @@ internal fun DetailsMobileHero(
                 .padding(top = topExtra)
                 .padding(horizontal = YummySpacing.Large)
                 .padding(top = YummySpacing.Section + YummySpacing.Large + 2.dp),
-            horizontalAlignment = if (editorialAlignment) Alignment.Start else Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FallbackAsyncImage(
@@ -375,7 +372,7 @@ internal fun DetailsMobileHero(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
-                    textAlign = heroTextAlignment,
+                    textAlign = TextAlign.Center,
                 )
             }
             if (contentOrderStyle == 3) actionsContent()
@@ -469,16 +466,6 @@ internal fun DetailsMobileHero(
 }
 
 
-@Composable
-private fun ExperimentToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-    }
-}
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

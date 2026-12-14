@@ -139,7 +139,7 @@ private fun DetailsAverageRating(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(if (style == 2) 50 else 12.dp))
+            .clip(if (style == 2) RoundedCornerShape(50) else RoundedCornerShape(12.dp))
             .then(
                 if (style == 2) Modifier.background(
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),

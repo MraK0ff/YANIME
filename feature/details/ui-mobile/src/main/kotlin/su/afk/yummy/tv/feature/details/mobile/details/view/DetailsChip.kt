@@ -26,22 +26,18 @@ internal fun DetailsChip(
     backgroundColor: Color? = null,
     style: Int = 0,
 ) {
-    val chipShape = when (style) {
-        1 -> RoundedCornerShape(50)
-        2 -> RoundedCornerShape(6.dp)
-        else -> YummyShapeTokens.Compact
-    }
+    val chipShape = RoundedCornerShape(50)
     Row(
         modifier = Modifier
             .background(
                 color = backgroundColor ?: MaterialTheme.colorScheme.onSurface.copy(
-                    alpha = if (style == 2) 0.08f else 0.13f,
+                    alpha = 0.08f,
                 ),
                 shape = chipShape,
             )
             .padding(
-                horizontal = if (style == 2) YummySpacing.XSmall else YummySpacing.Small,
-                vertical = if (style == 2) 3.dp else YummySpacing.XSmall,
+                horizontal = YummySpacing.XSmall,
+                vertical = 3.dp,
             ),
         horizontalArrangement = Arrangement.spacedBy(YummySpacing.XSmall),
         verticalAlignment = Alignment.CenterVertically,

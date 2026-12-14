@@ -49,6 +49,8 @@ import su.afk.yummy.tv.feature.main.MainState
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.api.MainGraph
 import su.afk.yummy.tv.feature.main.mobile.model.mobileMenuItems
+import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
+import su.afk.yummy.tv.feature.details.navigator.DetailsFullDestination
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavTransitionSpec
@@ -178,7 +180,11 @@ class MobileMainGraph @Inject internal constructor(
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,
                         overlayHeader = false,
-                        contentDrawsBehindStatusBar = isProfileRoot,
+                        // Детальная страница сама рисует размытый постер под статус-баром.
+                        // Не добавляем над ней системный top inset в корневом Scaffold.
+                        contentDrawsBehindStatusBar = isProfileRoot ||
+                            currentDestination is DetailsDestination ||
+                            currentDestination is DetailsFullDestination,
                         headerAvatarUrl = if (state.isYaniSignedIn) state.yaniAvatarUrl else "",
                         unreadNotificationsCount = state.unreadNotificationsCount,
                         searchQuery = catalogSearchQuery,

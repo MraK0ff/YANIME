@@ -811,19 +811,23 @@ internal fun repairContinueWatchingSuppressionsOwnerSchema(
 internal fun repairPendingMutationsOwnerSchema(db: SupportSQLiteDatabase, fallbackOwnerId: Int) {
     val ownerColumn = db.query("PRAGMA table_info(pending_mutations)").use { cursor ->
         val nameIndex = cursor.getColumnIndexOrThrow("name")
+        val typeIndex = cursor.getColumnIndexOrThrow("type")
+        val notNullIndex = cursor.getColumnIndexOrThrow("notnull")
         val defaultIndex = cursor.getColumnIndexOrThrow("dflt_value")
         var hasOwnerId = false
-        var defaultValue: String? = null
+        var isValid = false
         while (cursor.moveToNext()) {
             if (cursor.getString(nameIndex) == "ownerId") {
                 hasOwnerId = true
-                defaultValue = if (cursor.isNull(defaultIndex)) null else cursor.getString(defaultIndex)
+                val defaultValue = if (cursor.isNull(defaultIndex)) null else cursor.getString(defaultIndex)
+                isValid = cursor.getString(typeIndex).equals("INTEGER", ignoreCase = true) &&
+                    cursor.getInt(notNullIndex) == 1 && defaultValue == "0"
                 break
             }
         }
-        hasOwnerId to defaultValue
+        hasOwnerId to isValid
     }
-    if (ownerColumn.first && ownerColumn.second == "0") return
+    if (ownerColumn.second) return
 
     val ownerExpression = if (ownerColumn.first) {
         "ownerId"

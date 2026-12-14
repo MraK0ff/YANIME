@@ -108,9 +108,9 @@ fun MobilePosterCard(
                             .align(Alignment.TopStart)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(topStart = 18.dp, bottomEnd = 5.dp),
+                                RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
-                            .padding(horizontal = YummySpacing.Small, vertical = YummySpacing.XSmall),
+                            .padding(horizontal = YummySpacing.Small - 2.dp, vertical = 2.dp),
                     )
                 }
                 rating?.takeIf { it > 0.0 }?.let { value ->

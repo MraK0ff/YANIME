@@ -200,7 +200,7 @@ fun DetailsMobileScreen(
                         onNewSearch = { onEvent(DetailsState.Event.NewSearchSelected) },
                         onPosterClick = { onEvent(DetailsState.Event.PosterClicked) },
                         onInfoClick = { onEvent(DetailsState.Event.InfoSelected) },
-                        onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
+                        onWatchSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
                         onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                         onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                         onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsRouteSelected) },
@@ -218,13 +218,6 @@ fun DetailsMobileScreen(
                         OfflineBanner(isOffline = isOffline)
                     }
                 }
-            }
-            item(key = "actions", contentType = "details_actions") {
-                DetailsSecondaryActions(
-                    state = state,
-                    onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
             }
             val hasRelations = details.studios.any { it.title.isNotBlank() } ||
                 details.creators.any { it.title.isNotBlank() } ||

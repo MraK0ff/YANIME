@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Visibility
@@ -31,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -143,18 +140,8 @@ private fun DetailsAverageRating(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (style == 2) RoundedCornerShape(50) else RoundedCornerShape(12.dp))
-            .then(
-                if (style == 2) Modifier.background(
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    RoundedCornerShape(50),
-                ) else Modifier
-            )
             .clickable(enabled = expandable, onClick = onClick)
-            .padding(
-                horizontal = if (style == 2) 12.dp else 0.dp,
-                vertical = if (style == 2) 6.dp else 2.dp,
-            ),
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(
             8.dp,
             if (style == 1) Alignment.Start else Alignment.CenterHorizontally,
@@ -182,15 +169,13 @@ private fun DetailsAverageRating(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
-                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), RoundedCornerShape(5.dp))
-                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape)
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
             )
         }
         views?.let { label ->
             Row(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), RoundedCornerShape(50))
-                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                modifier = Modifier,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

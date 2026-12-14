@@ -27,13 +27,16 @@ internal fun DetailsMetaChips(details: AnimeDetails, averageEpisodeDurationMinut
     val chips = buildList {
         details.year?.let { add(it.toString()) }
         details.type?.takeIf { it.isNotBlank() }?.let { add(it) }
-        details.episodes?.formatAiredCount(details.status)?.let(::add)
+        episodeCount?.let(::add)
         averageEpisodeDurationMinutes?.let { minutes ->
             add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
         }
     }
+    val episodeCount = details.episodes?.formatAiredCount(details.status)
     val status = details.status?.takeIf { it.isNotBlank() }
-    if (chips.isEmpty() && details.views == null && status == null) return
+    if (chips.isEmpty() && episodeCount == null && averageEpisodeDurationMinutes == null &&
+        details.views == null && status == null
+    ) return
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),

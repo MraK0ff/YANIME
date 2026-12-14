@@ -4,10 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Color as AndroidColor
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -32,8 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
@@ -104,21 +98,13 @@ internal fun DetailsMobileHero(
     topExtra: Dp = 0.dp,
 ) {
     val configuration = LocalConfiguration.current
-    var showExperiments by rememberSaveable { mutableStateOf(false) }
-    var statusBarFix by rememberSaveable { mutableIntStateOf(0) }
-    var ratingStyle by rememberSaveable { mutableIntStateOf(0) }
-    var actionStyle by rememberSaveable { mutableIntStateOf(0) }
-    var watchOnBottom by rememberSaveable { mutableStateOf(false) }
-    var chipStyle by rememberSaveable { mutableIntStateOf(0) }
-    var metadataAlignmentStyle by rememberSaveable { mutableIntStateOf(0) }
-    var contentOrderStyle by rememberSaveable { mutableIntStateOf(0) }
 
     val view = LocalView.current
     val window = remember(view) { view.context.findActivity()?.window }
     val backgroundArgb = MaterialTheme.colorScheme.background.toArgb()
     SideEffect {
         window?.let { target ->
-            when (statusBarFix) {
+            when (0) {
                 0 -> {
                     WindowCompat.setDecorFitsSystemWindows(target, false)
                     target.statusBarColor = AndroidColor.TRANSPARENT
@@ -179,15 +165,15 @@ internal fun DetailsMobileHero(
             details = details,
             ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel(),
             modifier = Modifier.padding(bottom = 2.dp),
-            style = ratingStyle,
+            style = 2,
         )
     }
     val metadataContent: @Composable () -> Unit = {
         DetailsMetaChips(
             details = details,
             averageEpisodeDurationMinutes = averageEpisodeDurationMinutes,
-            alignmentStyle = metadataAlignmentStyle,
-            chipStyle = chipStyle,
+            alignmentStyle = 0,
+            chipStyle = 1,
         )
     }
     val actionsContent: @Composable () -> Unit = {
@@ -197,8 +183,8 @@ internal fun DetailsMobileHero(
             onWatchSelected = onWatchSelected,
             onLibraryToggle = onLibraryToggle,
             onFavoriteToggle = onFavoriteToggle,
-            style = actionStyle,
-            watchOnBottom = watchOnBottom,
+            style = 1,
+            watchOnBottom = false,
             modifier = Modifier.padding(top = YummySpacing.Small - 2.dp, bottom = YummySpacing.Medium),
         )
     }
@@ -246,15 +232,6 @@ internal fun DetailsMobileHero(
                     rating = userRating,
                     textStyle = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(end = YummySpacing.XSmall),
-                )
-            }
-            IconButton(
-                onClick = { showExperiments = true },
-                modifier = Modifier.size(44.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Tune,
-                    contentDescription = "Настроить вид страницы",
                 )
             }
             IconButton(
@@ -315,8 +292,8 @@ internal fun DetailsMobileHero(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onPosterClick),
             )
-            if (contentOrderStyle == 1) metadataContent()
-            if (contentOrderStyle != 2) ratingContent()
+            ratingContent()
+            metadataContent()
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -325,7 +302,7 @@ internal fun DetailsMobileHero(
                 Text(
                     text = details.title,
                     modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     maxLines = 3,
@@ -368,7 +345,6 @@ internal fun DetailsMobileHero(
                     }
                 }
             }
-            if (contentOrderStyle == 2) ratingContent()
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
@@ -378,106 +354,11 @@ internal fun DetailsMobileHero(
                     textAlign = TextAlign.Center,
                 )
             }
-            if (contentOrderStyle == 3) actionsContent()
-            if (contentOrderStyle != 1) metadataContent()
-            if (contentOrderStyle != 3) actionsContent()
+            actionsContent()
         }
     }
 
-    if (showExperiments) {
-        AlertDialog(
-            onDismissRequest = { showExperiments = false },
-            title = { Text("Эксперименты страницы") },
-            text = {
-                Column(
-                    modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text("Исправление статус-бара", style = MaterialTheme.typography.titleSmall)
-                    listOf("Прозрачный edge-to-edge", "Сплошной фон edge-to-edge", "Прозрачный со светлыми иконками", "Legacy system fitting").forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { statusBarFix = index },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = statusBarFix == index, onClick = { statusBarFix = index })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                    Text("Рейтинг и возраст", style = MaterialTheme.typography.titleSmall)
-                    listOf("По центру", "Слева", "Компактная плашка").forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { ratingStyle = index },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = ratingStyle == index, onClick = { ratingStyle = index })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                    Text("Кнопки просмотра, библиотеки и избранного", style = MaterialTheme.typography.titleSmall)
-                    listOf("Стандартные", "Компактные", "Увеличенные").forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { actionStyle = index },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = actionStyle == index, onClick = { actionStyle = index })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                    Text("Расположение кнопки просмотра", style = MaterialTheme.typography.titleSmall)
-                    listOf("Просмотр сверху", "Просмотр снизу").forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { watchOnBottom = index == 1 },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = watchOnBottom == (index == 1), onClick = { watchOnBottom = index == 1 })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                    Text("Стиль плашек", style = MaterialTheme.typography.titleSmall)
-                    listOf("Стандартные", "Капсулы", "Минималистичные").forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { chipStyle = index },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = chipStyle == index, onClick = { chipStyle = index })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                    Text("Расположение плашек и длительности", style = MaterialTheme.typography.titleSmall)
-                    listOf("По центру", "Слева", "Равномерно").forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { metadataAlignmentStyle = index },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = metadataAlignmentStyle == index, onClick = { metadataAlignmentStyle = index })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                    Text("Порядок основных блоков", style = MaterialTheme.typography.titleSmall)
-                    listOf(
-                        "Классический: рейтинг → плашки → кнопки",
-                        "Плашки выше рейтинга",
-                        "Рейтинг под названием",
-                        "Кнопки выше плашек",
-                    ).forEachIndexed { index, label ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { contentOrderStyle = index },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = contentOrderStyle == index, onClick = { contentOrderStyle = index })
-                            Text(label, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showExperiments = false }) { Text("Готово") }
-            },
-        )
-    }
-
 }
-
 
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

@@ -812,21 +812,23 @@ internal fun repairPendingMutationsOwnerSchema(db: SupportSQLiteDatabase, fallba
     val ownerColumn = db.query("PRAGMA table_info(pending_mutations)").use { cursor ->
         val nameIndex = cursor.getColumnIndexOrThrow("name")
         val defaultIndex = cursor.getColumnIndexOrThrow("dflt_value")
+        var hasOwnerId = false
         var defaultValue: String? = null
         while (cursor.moveToNext()) {
             if (cursor.getString(nameIndex) == "ownerId") {
+                hasOwnerId = true
                 defaultValue = if (cursor.isNull(defaultIndex)) null else cursor.getString(defaultIndex)
                 break
             }
         }
-        defaultValue
+        hasOwnerId to defaultValue
     }
-    if (ownerColumn == "0") return
+    if (ownerColumn.first && ownerColumn.second == "0") return
 
-    val ownerExpression = if (ownerColumn == null) {
-        (if (fallbackOwnerId > 0) fallbackOwnerId else -1).toString()
-    } else {
+    val ownerExpression = if (ownerColumn.first) {
         "ownerId"
+    } else {
+        (if (fallbackOwnerId > 0) fallbackOwnerId else -1).toString()
     }
     db.execSQL("DROP TABLE IF EXISTS pending_mutations_new")
     db.execSQL(

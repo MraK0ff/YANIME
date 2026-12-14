@@ -23,7 +23,7 @@ private fun String.isOngoingAnimeStatus(): Boolean =
         contains("airing", ignoreCase = true) || contains("виход", ignoreCase = true)
 
 @Composable
-internal fun DetailsMetaChips(details: AnimeDetails, averageEpisodeDurationMinutes: Int? = null) {
+internal fun DetailsMetaChips(\n    details: AnimeDetails,\n    averageEpisodeDurationMinutes: Int? = null,\n    alignmentStyle: Int = 0,\n    chipStyle: Int = 0,\n) {
     val episodeCount = details.episodes?.formatAiredCount(details.status)
     val chips = buildList {
         details.year?.let { add(it.toString()) }
@@ -40,23 +40,25 @@ internal fun DetailsMetaChips(details: AnimeDetails, averageEpisodeDurationMinut
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally),
+        horizontalArrangement = when (alignmentStyle) {
+            1 -> Arrangement.spacedBy(YummySpacing.Small, Alignment.Start)
+            2 -> Arrangement.SpaceBetween
+            else -> Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally)
+        },
         verticalArrangement = Arrangement.spacedBy(YummySpacing.Small),
     ) {
         chips.forEach { chip ->
-            DetailsChip(label = chip)
+            DetailsChip(label = chip, style = chipStyle)
         }
         status?.let {
             DetailsChip(
                 label = it.replaceFirstChar { first -> first.uppercase() },
-                textColor = if (it.isOngoingAnimeStatus()) MaterialTheme.colorScheme.primary else null,
-            )
+                textColor = if (it.isOngoingAnimeStatus()) MaterialTheme.colorScheme.primary else null,\n                style = chipStyle,\n            )
         }
         details.views?.let { views ->
             DetailsChip(
                 label = views.formatViews(),
-                icon = Icons.Filled.Visibility,
-            )
+                icon = Icons.Filled.Visibility,\n                style = chipStyle,\n            )
         }
     }
 }

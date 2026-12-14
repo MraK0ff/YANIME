@@ -107,15 +107,12 @@ internal fun DetailsMobileHero(
 ) {
     val configuration = LocalConfiguration.current
     var showExperiments by rememberSaveable { mutableStateOf(false) }
-    var layoutPreset by rememberSaveable { mutableIntStateOf(0) }
     var statusBarFix by rememberSaveable { mutableIntStateOf(0) }
-    var showPoster by rememberSaveable { mutableStateOf(true) }
-    var showRating by rememberSaveable { mutableStateOf(true) }
-    var showTitle by rememberSaveable { mutableStateOf(true) }
-    var showOriginalTitle by rememberSaveable { mutableStateOf(true) }
-    var showReleaseInfo by rememberSaveable { mutableStateOf(true) }
-    var showMetadata by rememberSaveable { mutableStateOf(true) }
-    var showPrimaryActions by rememberSaveable { mutableStateOf(true) }
+    var ratingStyle by rememberSaveable { mutableIntStateOf(0) }
+    var actionStyle by rememberSaveable { mutableIntStateOf(0) }
+    var chipStyle by rememberSaveable { mutableIntStateOf(0) }
+    var metadataAlignmentStyle by rememberSaveable { mutableIntStateOf(0) }
+    var contentOrderStyle by rememberSaveable { mutableIntStateOf(0) }
 
     val view = LocalView.current
     val window = remember(view) { view.context.findActivity()?.window }
@@ -156,16 +153,8 @@ internal fun DetailsMobileHero(
         }
     }
 
-    val posterScale = when (layoutPreset) {
-        1 -> 0.34f
-        2 -> 0.50f
-        3 -> 0.38f
-        4 -> 0.32f
-        else -> 0.42f
-    }
-    val editorialAlignment = layoutPreset >= 3
-    val heroTextAlignment = if (editorialAlignment) TextAlign.Start else TextAlign.Center
-    val posterWidth = (configuration.screenWidthDp.dp * posterScale).coerceIn(124.dp, 210.dp)
+    // Базовый макет остаётся классическим; экспериментируются только стиль и порядок модулей.
+    val posterWidth = (configuration.screenWidthDp.dp * 0.42f).coerceIn(142.dp, 190.dp)
     val posterUrls = details.poster.posterUrls()
     // Длительность берём из уже загруженного списка Yani-видео, не запускаем отдельный запрос.
     // remember не даёт повторно группировать тысячи озвучек при каждом изменении состояния экрана.
@@ -184,6 +173,34 @@ internal fun DetailsMobileHero(
                 ?.div(60.0)
                 ?.roundToInt()
         }
+    }
+
+    val ratingContent: @Composable () -> Unit = {
+        DetailsRatingRow(
+            details = details,
+            ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel(),
+            modifier = Modifier.padding(bottom = 2.dp),
+            style = ratingStyle,
+        )
+    }
+    val metadataContent: @Composable () -> Unit = {
+        DetailsMetaChips(
+            details = details,
+            averageEpisodeDurationMinutes = averageEpisodeDurationMinutes,
+            alignmentStyle = metadataAlignmentStyle,
+            chipStyle = chipStyle,
+        )
+    }
+    val actionsContent: @Composable () -> Unit = {
+        DetailsPrimaryActions(
+            state = state,
+            details = details,
+            onWatchSelected = onWatchSelected,
+            onLibraryToggle = onLibraryToggle,
+            onFavoriteToggle = onFavoriteToggle,
+            style = actionStyle,
+            modifier = Modifier.padding(top = YummySpacing.Small - 2.dp, bottom = YummySpacing.Medium),
+        )
     }
 
     Box(
@@ -285,9 +302,9 @@ internal fun DetailsMobileHero(
                 .padding(horizontal = YummySpacing.Large)
                 .padding(top = YummySpacing.Section + YummySpacing.Large + 2.dp),
             horizontalAlignment = if (editorialAlignment) Alignment.Start else Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (layoutPreset == 1) 5.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (showPoster) FallbackAsyncImage(
+            FallbackAsyncImage(
                 models = posterUrls,
                 contentDescription = details.title,
                 contentScale = ContentScale.Crop,
@@ -298,12 +315,9 @@ internal fun DetailsMobileHero(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onPosterClick),
             )
-            if (showRating) DetailsRatingRow(
-                details = details,
-                ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel(),
-                modifier = Modifier.padding(bottom = 2.dp),
-            )
-            if (showTitle) Row(
+            if (contentOrderStyle == 1) metadataContent()
+            if (contentOrderStyle != 2) ratingContent()
+            Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Top,
@@ -313,7 +327,7 @@ internal fun DetailsMobileHero(
                     modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = heroTextAlignment,
+                    textAlign = TextAlign.Center,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -324,13 +338,13 @@ internal fun DetailsMobileHero(
             val groupedTitles = otherTitles.groupTitlesByScript()
             val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.Romaji }?.second?.firstOrNull()
                 ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
-            if (showOriginalTitle) originalTitle?.let { title ->
+            originalTitle?.let { title ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(
                         YummySpacing.XSmall,
-                        if (editorialAlignment) Alignment.Start else Alignment.CenterHorizontally,
+                        Alignment.CenterHorizontally,
                     ),
                 ) {
                     Text(
@@ -338,7 +352,7 @@ internal fun DetailsMobileHero(
                         modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = heroTextAlignment,
+                        textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -354,7 +368,8 @@ internal fun DetailsMobileHero(
                     }
                 }
             }
-            if (showReleaseInfo) details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
+            if (contentOrderStyle == 2) ratingContent()
+            details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
                     style = MaterialTheme.typography.bodyMedium,
@@ -363,15 +378,9 @@ internal fun DetailsMobileHero(
                     textAlign = heroTextAlignment,
                 )
             }
-            if (showMetadata) DetailsMetaChips(details, averageEpisodeDurationMinutes)
-            if (showPrimaryActions) DetailsPrimaryActions(
-                state = state,
-                details = details,
-                onWatchSelected = onWatchSelected,
-                onLibraryToggle = onLibraryToggle,
-                onFavoriteToggle = onFavoriteToggle,
-                modifier = Modifier.padding(top = YummySpacing.Small - 2.dp, bottom = YummySpacing.Medium),
-            )
+            if (contentOrderStyle == 3) actionsContent()
+            if (contentOrderStyle != 1) metadataContent()
+            if (contentOrderStyle != 3) actionsContent()
         }
     }
 
@@ -394,24 +403,61 @@ internal fun DetailsMobileHero(
                             Text(label, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    Text("Макет страницы", style = MaterialTheme.typography.titleSmall)
-                    listOf("Классический", "Компактный", "Крупный постер", "Редакционный", "Минималистичный").forEachIndexed { index, label ->
+                    Text("Рейтинг и возраст", style = MaterialTheme.typography.titleSmall)
+                    listOf("По центру", "Слева", "Компактная плашка").forEachIndexed { index, label ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().clickable { layoutPreset = index },
+                            modifier = Modifier.fillMaxWidth().clickable { ratingStyle = index },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            RadioButton(selected = layoutPreset == index, onClick = { layoutPreset = index })
+                            RadioButton(selected = ratingStyle == index, onClick = { ratingStyle = index })
                             Text(label, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    Text("Модули", style = MaterialTheme.typography.titleSmall)
-                    ExperimentToggle("Постер", showPoster) { showPoster = it }
-                    ExperimentToggle("Рейтинг и возраст", showRating) { showRating = it }
-                    ExperimentToggle("Название", showTitle) { showTitle = it }
-                    ExperimentToggle("Оригинальное название", showOriginalTitle) { showOriginalTitle = it }
-                    ExperimentToggle("Информация о выходе", showReleaseInfo) { showReleaseInfo = it }
-                    ExperimentToggle("Плашки и длительность", showMetadata) { showMetadata = it }
-                    ExperimentToggle("Кнопка просмотра", showPrimaryActions) { showPrimaryActions = it }
+                    Text("Кнопки просмотра, библиотеки и избранного", style = MaterialTheme.typography.titleSmall)
+                    listOf("Стандартные", "Компактные", "Увеличенные").forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { actionStyle = index },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = actionStyle == index, onClick = { actionStyle = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text("Стиль плашек", style = MaterialTheme.typography.titleSmall)
+                    listOf("Стандартные", "Капсулы", "Минималистичные").forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { chipStyle = index },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = chipStyle == index, onClick = { chipStyle = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text("Расположение плашек и длительности", style = MaterialTheme.typography.titleSmall)
+                    listOf("По центру", "Слева", "Равномерно").forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { metadataAlignmentStyle = index },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = metadataAlignmentStyle == index, onClick = { metadataAlignmentStyle = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text("Порядок основных блоков", style = MaterialTheme.typography.titleSmall)
+                    listOf(
+                        "Классический: рейтинг → плашки → кнопки",
+                        "Плашки выше рейтинга",
+                        "Рейтинг под названием",
+                        "Кнопки выше плашек",
+                    ).forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { contentOrderStyle = index },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = contentOrderStyle == index, onClick = { contentOrderStyle = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
             },
             confirmButton = {

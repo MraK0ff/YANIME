@@ -6,6 +6,7 @@ import su.afk.yummy.tv.core.designsystem.seasonal.seasonalButtonDecor
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,14 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.utils.libraryLabel
-import su.afk.yummy.tv.feature.details.mobile.details.utils.watchLabel
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.utils.statusColor
@@ -97,6 +96,7 @@ internal fun DetailsPrimaryActions(
                     FilledTonalButton(
                         onClick = onLibraryToggle,
                         interactionSource = interactionSource,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         colors = if (libraryStatusColor != null) {
                             ButtonDefaults.filledTonalButtonColors(
                                 containerColor = libraryStatusColor.copy(alpha = 0.18f),
@@ -111,6 +111,7 @@ internal fun DetailsPrimaryActions(
                             .heightIn(min = if (style == 1) 44.dp else if (style == 2) 60.dp else YummySpacing.TouchTarget),
                     ) {
                         Icon(
+                            modifier = Modifier.width(18.dp),
                             imageVector = if (state.isInLibrary) {
                                 (state.libraryList ?: UserAnimeList.WATCHING).statusIcon()
                             } else {
@@ -118,7 +119,7 @@ internal fun DetailsPrimaryActions(
                             },
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(4.dp))
                         Text(
                             text = state.libraryLabel(),
                             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
@@ -136,6 +137,7 @@ internal fun DetailsPrimaryActions(
                     FilledTonalButton(
                         onClick = onFavoriteToggle,
                         interactionSource = interactionSource,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         colors = if (state.isFavorite) {
                             ButtonDefaults.filledTonalButtonColors(
                                 containerColor = YummySemanticColors.StatusFavorite.copy(alpha = 0.18f),
@@ -150,6 +152,7 @@ internal fun DetailsPrimaryActions(
                             .heightIn(min = if (style == 1) 44.dp else if (style == 2) 60.dp else YummySpacing.TouchTarget),
                     ) {
                         Icon(
+                            modifier = Modifier.width(18.dp),
                             imageVector = if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                             contentDescription = null,
                         )
@@ -169,11 +172,13 @@ internal fun DetailsPrimaryActions(
                 buttonGroupContent = {
                     FilledTonalButton(
                         onClick = if (isSignedIn) onSubscriptionsSelected else onSubscriptionsLockedSelected,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = if (style == 1) 44.dp else YummySpacing.TouchTarget),
                     ) {
                         Icon(
+                            modifier = Modifier.width(18.dp),
                             imageVector = if (isSignedIn) Icons.Filled.Notifications else Icons.Filled.Lock,
                             contentDescription = null,
                         )

@@ -18,7 +18,6 @@ import su.afk.yummy.tv.feature.settings.common.utils.yanime.hint
 import su.afk.yummy.tv.feature.settings.common.view.rememberSeasonalThemePicker
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.presentation.R
-import su.afk.yummy.tv.feature.settings.utils.hint
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.utils.yanime.hint
 import su.afk.yummy.tv.feature.settings.view.SettingsBlockGap

@@ -108,6 +108,7 @@ internal fun DetailsMobileHero(
     var statusBarFix by rememberSaveable { mutableIntStateOf(0) }
     var ratingStyle by rememberSaveable { mutableIntStateOf(0) }
     var actionStyle by rememberSaveable { mutableIntStateOf(0) }
+    var watchOnBottom by rememberSaveable { mutableStateOf(false) }
     var chipStyle by rememberSaveable { mutableIntStateOf(0) }
     var metadataAlignmentStyle by rememberSaveable { mutableIntStateOf(0) }
     var contentOrderStyle by rememberSaveable { mutableIntStateOf(0) }
@@ -197,6 +198,7 @@ internal fun DetailsMobileHero(
             onLibraryToggle = onLibraryToggle,
             onFavoriteToggle = onFavoriteToggle,
             style = actionStyle,
+            watchOnBottom = watchOnBottom,
             modifier = Modifier.padding(top = YummySpacing.Small - 2.dp, bottom = YummySpacing.Medium),
         )
     }
@@ -418,6 +420,16 @@ internal fun DetailsMobileHero(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = actionStyle == index, onClick = { actionStyle = index })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text("Расположение кнопки просмотра", style = MaterialTheme.typography.titleSmall)
+                    listOf("Просмотр сверху", "Просмотр снизу").forEachIndexed { index, label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { watchOnBottom = index == 1 },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = watchOnBottom == (index == 1), onClick = { watchOnBottom = index == 1 })
                             Text(label, style = MaterialTheme.typography.bodyMedium)
                         }
                     }

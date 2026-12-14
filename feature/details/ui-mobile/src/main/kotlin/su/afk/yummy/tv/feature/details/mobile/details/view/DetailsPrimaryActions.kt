@@ -161,6 +161,28 @@ internal fun DetailsPrimaryActions(
                 },
                 menuContent = {},
             )
+            customItem(
+                buttonGroupContent = {
+                    FilledTonalButton(
+                        onClick = if (isSignedIn) onSubscriptionsSelected else onSubscriptionsLockedSelected,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = if (style == 1) 44.dp else YummySpacing.TouchTarget),
+                    ) {
+                        Icon(
+                            imageVector = if (isSignedIn) Icons.Filled.Notifications else Icons.Filled.Lock,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.details_subscriptions),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                },
+                menuContent = {},
+            )
         }
         if (watchOnBottom) watchButton()
     }

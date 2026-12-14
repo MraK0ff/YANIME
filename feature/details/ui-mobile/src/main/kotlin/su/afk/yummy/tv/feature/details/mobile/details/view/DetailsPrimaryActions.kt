@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
@@ -59,11 +60,10 @@ internal fun DetailsPrimaryActions(
     style: Int = 0,
     watchOnBottom: Boolean = false,
 ) {
-    val watchLabel = state.watchLabel(details)
+    val watchLabel = stringResource(R.string.details_watch)
     val watchButton: @Composable () -> Unit = {
         Button(
             onClick = onWatchSelected,
-            enabled = !state.isWatchDataLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (style == 1) 44.dp else if (style == 2) 56.dp else 50.dp)
@@ -121,8 +121,10 @@ internal fun DetailsPrimaryActions(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = state.libraryLabel(),
+                            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
                         )
                     }
                 },
@@ -154,8 +156,10 @@ internal fun DetailsPrimaryActions(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.details_add_favorite),
+                            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
                         )
                     }
                 },
@@ -176,8 +180,10 @@ internal fun DetailsPrimaryActions(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.details_subscriptions),
+                            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
                         )
                     }
                 },

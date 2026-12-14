@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.details.mobile.details.view
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.graphics.Color as AndroidColor
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -65,22 +62,12 @@ import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredCount
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatNextEpisodeRelease
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.mobile.details.view.yanime.findActivity
+import su.afk.yummy.tv.feature.details.mobile.details.view.yanime.toAgeRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
-
-/** Converts source age classifications into the compact label used by the app. */
-private fun String.toAgeRatingLabel(): String = when (trim().uppercase()) {
-    "G", "ALL", "TV-Y", "TV-G" -> "0+"
-    "PG", "TV-PG" -> "6+"
-    "PG-13" -> "13+"
-    "TV-14" -> "14+"
-    "R", "R+" -> "17+"
-    "RX", "NC-17", "TV-MA" -> "18+"
-    else -> Regex("\\d+").find(this)?.value?.let { "$it+" } ?: trim()
-}
 
 @Composable
 internal fun DetailsMobileHero(
@@ -363,11 +350,4 @@ internal fun DetailsMobileHero(
         }
     }
 
-}
-
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

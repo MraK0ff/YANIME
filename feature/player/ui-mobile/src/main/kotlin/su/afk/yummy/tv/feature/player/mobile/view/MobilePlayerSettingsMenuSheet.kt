@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuActions
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuModel
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsPage
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerPanelDragTitle
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /**

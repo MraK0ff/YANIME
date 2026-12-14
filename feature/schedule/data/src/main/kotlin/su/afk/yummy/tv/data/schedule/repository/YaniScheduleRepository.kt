@@ -5,10 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
@@ -18,6 +16,14 @@ import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
 import su.afk.yummy.tv.core.storage.schedule.AnimeScheduleStorage
 import su.afk.yummy.tv.core.storage.schedule.isFresh
 import su.afk.yummy.tv.data.schedule.network.YaniScheduleApi
+import su.afk.yummy.tv.data.schedule.repository.yanime.EPISODE_RELEASE_HISTORY_KEY
+import su.afk.yummy.tv.data.schedule.repository.yanime.EpisodeReleaseHistoryDocument
+import su.afk.yummy.tv.data.schedule.repository.yanime.EpisodeReleaseHistoryEntry
+import su.afk.yummy.tv.data.schedule.repository.yanime.FEED_POLL_INTERVAL_MS
+import su.afk.yummy.tv.data.schedule.repository.yanime.RELEASE_HISTORY_TTL_MS
+import su.afk.yummy.tv.data.schedule.repository.yanime.releaseHistoryJson
+import su.afk.yummy.tv.data.schedule.repository.yanime.withAvailableEpisodeCounts
+import su.afk.yummy.tv.data.schedule.repository.yanime.withVideoReleaseHistory
 import su.afk.yummy.tv.data.home.network.YaniHomeApi
 import su.afk.yummy.tv.data.home.mapper.toAnimeEpisodeReleases
 import su.afk.yummy.tv.data.schedule.storage.mapper.toAnimeScheduleCache
@@ -27,45 +33,6 @@ import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 import su.afk.yummy.tv.data.schedule.storage.mapper.toScheduleDays as toStoredScheduleDays
 
 private const val SCHEDULE_TTL_MS = 60 * 60 * 1000L
-private const val FEED_POLL_INTERVAL_MS = 60 * 1000L
-private const val EPISODE_RELEASE_HISTORY_KEY = "yummyanime:episode-release-history:v1"
-private val RELEASE_HISTORY_TTL_MS = Long.MAX_VALUE
-private val releaseHistoryJson = Json { ignoreUnknownKeys = true }
-
-@Serializable
-private data class EpisodeReleaseHistoryDocument(
-    val releases: List<EpisodeReleaseHistoryEntry> = emptyList(),
-)
-
-@Serializable
-private data class EpisodeReleaseHistoryEntry(
-    val animeId: Int,
-    val episodeNumber: Int,
-    val firstVideoAtSeconds: Long,
-    val firstVideoId: Int,
-    val title: String = "",
-    val posterUrl: String? = null,
-) {
-    fun toDomain() = AnimeEpisodeRelease(
-        animeId = animeId,
-        episodeNumber = episodeNumber,
-        firstVideoAtSeconds = firstVideoAtSeconds,
-        firstVideoId = firstVideoId,
-        title = title,
-        posterUrl = posterUrl,
-    )
-
-    companion object {
-        fun fromDomain(release: AnimeEpisodeRelease) = EpisodeReleaseHistoryEntry(
-            animeId = release.animeId,
-            episodeNumber = release.episodeNumber,
-            firstVideoAtSeconds = release.firstVideoAtSeconds,
-            firstVideoId = release.firstVideoId,
-            title = release.title,
-            posterUrl = release.posterUrl,
-        )
-    }
-}
 
 class YaniScheduleRepository(
     private val api: YaniScheduleApi,
@@ -171,34 +138,5 @@ class YaniScheduleRepository(
             encode = { releaseHistoryJson.encodeToString(EpisodeReleaseHistoryDocument(it.map(EpisodeReleaseHistoryEntry::fromDomain))) },
             fetch = { releases },
         )
-    }
-
-    private fun List<AnimeScheduleDay>.withAvailableEpisodeCounts(
-        counts: Map<Int, Int>,
-    ): List<AnimeScheduleDay> =
-        map { day ->
-            day.copy(
-                items = day.items.map { item ->
-                    item.copy(
-                        availableEpisodeCount = counts[item.animeId]?.takeIf { it > 0 },
-                    )
-                },
-            )
-        }
-
-    private fun List<AnimeScheduleDay>.withVideoReleaseHistory(
-        releases: List<AnimeEpisodeRelease>,
-    ): List<AnimeScheduleDay> {
-        if (releases.isEmpty()) return this
-        val byAnime = releases.groupBy { it.animeId }
-        val existingIds = flatMap { it.items }.mapTo(mutableSetOf()) { it.animeId }
-        val updated = map { day ->
-            day.copy(items = day.items.map { item ->
-                item.copy(videoReleases = byAnime[item.animeId].orEmpty().sortedBy { it.firstVideoAtSeconds })
-            })
-        }
-        // Feed history enriches schedule entries only. It must never inject unrelated titles
-        // (old catalog videos, specials, re-uploads) into the release calendar.
-        return updated
     }
 }

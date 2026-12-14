@@ -94,7 +94,7 @@ import su.afk.yummy.tv.feature.player.mobile.model.rememberMobilePlayerSettingsS
 import su.afk.yummy.tv.feature.player.common.rememberPlayerSleepTimer
 import su.afk.yummy.tv.feature.player.common.rememberPlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.service.rememberPlayerMediaController
-import su.afk.yummy.tv.feature.player.common.service.setTimelineScrubbingMode
+import su.afk.yummy.tv.feature.player.common.service.yanime.setTimelineScrubbingMode
 import su.afk.yummy.tv.feature.player.common.utils.hasOtherSource
 import su.afk.yummy.tv.feature.player.common.utils.isVisible
 import su.afk.yummy.tv.feature.player.common.utils.playerContentScale
@@ -123,6 +123,9 @@ import su.afk.yummy.tv.feature.player.mobile.utils.toGesturePercentText
 import su.afk.yummy.tv.feature.player.mobile.utils.toMobilePlayerKeyAction
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.player.mobile.view.tutorial.MobilePlayerGestureTutorial
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerBackButton
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerLockButton
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.playerQualityButtonLabel
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource

@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.ListStatusBadge
-import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.model.anime.posterUrls
@@ -39,6 +34,7 @@ import su.afk.yummy.tv.feature.schedule.model.ScheduleReleaseUi
 import su.afk.yummy.tv.feature.schedule.presentation.R
 import su.afk.yummy.tv.feature.schedule.utils.remainingText
 import su.afk.yummy.tv.feature.schedule.utils.timeLabel
+import su.afk.yummy.tv.feature.schedule.mobile.view.yanime.FavoriteScheduleBadge
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -132,14 +128,4 @@ internal fun ScheduleMobileReleaseCard(
             }
         }
     }
-}
-
-@Composable
-private fun FavoriteScheduleBadge() {
-    Icon(
-        imageVector = Icons.Filled.Favorite,
-        contentDescription = stringResource(R.string.schedule_favorite),
-        tint = YummySemanticColors.StatusFavorite,
-        modifier = Modifier.size(16.dp),
-    )
 }

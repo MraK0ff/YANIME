@@ -9,6 +9,7 @@ import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.feature.home.utils.yanime.withRecentReleaseMetadata
 
 class HomeViewModelUtilsTest : BaseUnitTest() {
 

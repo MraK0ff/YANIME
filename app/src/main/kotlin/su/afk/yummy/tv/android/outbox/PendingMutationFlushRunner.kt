@@ -11,7 +11,6 @@ import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.outbox.AnimeIdPayload
 import su.afk.yummy.tv.core.storage.outbox.MarkWatchedPayload
-import su.afk.yummy.tv.core.storage.outbox.NotificationIdPayload
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationEntry
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationTypes
@@ -20,6 +19,7 @@ import su.afk.yummy.tv.core.storage.outbox.SetFavoritePayload
 import su.afk.yummy.tv.core.storage.outbox.SetListPayload
 import su.afk.yummy.tv.core.storage.outbox.SetRatingPayload
 import su.afk.yummy.tv.core.storage.outbox.VoteReviewPayload
+import su.afk.yummy.tv.core.storage.outbox.yanime.NotificationIdPayload
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.account.usecase.DeleteAllNotificationsUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteAnimeRatingUseCase

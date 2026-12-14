@@ -36,6 +36,8 @@ import su.afk.yummy.tv.feature.playersetup.PlayerSetupState
 import su.afk.yummy.tv.feature.playersetup.presentation.R
 import su.afk.yummy.tv.feature.playersetup.tv.utils.next
 import su.afk.yummy.tv.feature.playersetup.tv.utils.setupLabel
+import su.afk.yummy.tv.feature.playersetup.tv.utils.yanime.next
+import su.afk.yummy.tv.feature.playersetup.tv.utils.yanime.setupLabel
 import su.afk.yummy.tv.feature.playersetup.tv.view.PlayerSetupTvButton
 import su.afk.yummy.tv.feature.playersetup.tv.view.PlayerSetupTvChoiceRow
 import su.afk.yummy.tv.feature.playersetup.tv.view.PlayerSetupTvToggleRow

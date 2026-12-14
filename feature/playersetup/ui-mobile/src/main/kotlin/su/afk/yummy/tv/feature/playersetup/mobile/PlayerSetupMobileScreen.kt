@@ -45,6 +45,7 @@ import su.afk.yummy.tv.feature.playersetup.mobile.model.PlayerSetupMobilePickerO
 import su.afk.yummy.tv.feature.playersetup.mobile.utils.setupHint
 import su.afk.yummy.tv.feature.playersetup.mobile.utils.setupIcon
 import su.afk.yummy.tv.feature.playersetup.mobile.utils.setupLabel
+import su.afk.yummy.tv.feature.playersetup.mobile.utils.yanime.setupLabel
 import su.afk.yummy.tv.feature.playersetup.mobile.view.PlayerSetupMobileOptionRow
 import su.afk.yummy.tv.feature.playersetup.mobile.view.PlayerSetupMobilePickerSheet
 import su.afk.yummy.tv.feature.playersetup.mobile.view.PlayerSetupMobileSection

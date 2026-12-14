@@ -7,6 +7,7 @@ import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
 import su.afk.yummy.tv.feature.player.PlayerSkips
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.mapper.yanime.balancerPreferenceRank
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
@@ -195,17 +196,4 @@ fun PlayerState.State.toPlayerPlaybackUiState(
             ?: resumeFromMs.takeIf { it > 0L }
             ?: 0L,
     )
-}
-
-
-/** Preference-based fallback order, not a claim about measured stream quality or uptime. */
-private fun balancerPreferenceRank(name: String): Int? {
-    val normalized = name.lowercase().replace(" ", "").replace("-", "")
-    return when {
-        "anilibria" in normalized -> 0
-        "cvh" in normalized -> 1
-        "kodik" in normalized -> 2
-        "aniboom" in normalized -> 3
-        else -> null
-    }
 }

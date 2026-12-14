@@ -42,7 +42,7 @@ import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestination
 import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.library.ILibraryNavigator
-import su.afk.yummy.tv.feature.settings.mapper.buildReleaseNoteItems
+import su.afk.yummy.tv.feature.settings.mapper.yanime.buildReleaseNoteItems
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination

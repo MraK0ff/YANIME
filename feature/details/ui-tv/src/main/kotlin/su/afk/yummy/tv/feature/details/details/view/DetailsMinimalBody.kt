@@ -73,7 +73,7 @@ import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
-import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
+import su.afk.yummy.tv.feature.details.utils.yanime.toAgeRatingLabel
 
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной

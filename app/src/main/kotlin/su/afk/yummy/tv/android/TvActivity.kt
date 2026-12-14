@@ -8,20 +8,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import dagger.hilt.android.AndroidEntryPoint
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
+import su.afk.yummy.tv.android.yanime.TvKeyActivationDispatcherProvider
+import su.afk.yummy.tv.android.yanime.observeInterfaceLanguageChangesRecreate
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.designsystem.focus.LocalTvKeyActivationDispatcher
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.feature.account.chooser.TvAccountChooserHost
@@ -63,7 +59,7 @@ class TvActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        observeInterfaceLanguageChanges()
+        observeInterfaceLanguageChangesRecreate()
         enableEdgeToEdge()
         tvIntegration.bindBrowsableChannelRequests(this, lifecycleScope)
 
@@ -72,9 +68,7 @@ class TvActivity : ComponentActivity() {
             // теги Compose видны UiAutomator как resource-id — на них опираются сценарии
             // baseline profile и бенчмарки (модуль :baselineprofile)
             Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                CompositionLocalProvider(
-                    LocalTvKeyActivationDispatcher provides tvKeyActivationDispatcher,
-                ) {
+                TvKeyActivationDispatcherProvider(tvKeyActivationDispatcher) {
                     TvAccountChooserHost(
                         onPrepareGraph = { accountChanged ->
                             graphReady = false
@@ -133,14 +127,4 @@ class TvActivity : ComponentActivity() {
         }
     }
 
-    private fun observeInterfaceLanguageChanges() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AppInterfaceLanguageContext.languageChanges.collect {
-                    // Обновляется только Activity: процесс и состояние навигации сохраняются.
-                    recreate()
-                }
-            }
-        }
-    }
 }

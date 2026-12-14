@@ -47,14 +47,6 @@ internal fun AnimeEpisodes.rememberReleaseCountdown(): EpisodeReleaseCountdown? 
     return releaseCountdown(nextDateEpochSeconds, nowEpochSeconds)
 }
 
-/** Число уже вышедших серий без обратного отсчёта до следующей. */
-@Composable
-internal fun AnimeEpisodes.formatAiredCount(status: String? = null): String? {
-    val airedCount = aired ?: (if (status.isReleasedAnimeStatus()) count else null) ?: return null
-    val totalCount = count?.toString() ?: stringResource(R.string.details_unknown_count)
-    return stringResource(R.string.details_aired_progress, airedCount, totalCount)
-}
-
 /** «Серия 8 — пт, 18:00»; `null`, если даты нет или серия уже вышла. */
 @Composable
 internal fun AnimeEpisodes.formatNextEpisodeRelease(): String? {

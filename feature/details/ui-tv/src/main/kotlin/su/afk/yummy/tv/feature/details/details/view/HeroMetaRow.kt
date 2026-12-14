@@ -22,6 +22,7 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.utils.formatViews
+import su.afk.yummy.tv.feature.details.details.view.yanime.isOngoingAnimeStatus
 
 /** Мета одной строкой через «·»: год, тип, статус, просмотры; возрастной рейтинг — единственная плашка. */
 @Composable
@@ -98,9 +99,5 @@ internal fun HeroMetaRow(details: AnimeDetails, videosState: VideosUiState) {
         }
     }
 }
-
-private fun String.isOngoingAnimeStatus(): Boolean =
-    contains("ongoing", ignoreCase = true) || contains("онгоинг", ignoreCase = true) ||
-        contains("airing", ignoreCase = true) || contains("виход", ignoreCase = true)
 
 private const val META_SEPARATOR = "·"

@@ -69,6 +69,8 @@ import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
 import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
+import su.afk.yummy.tv.feature.home.yanime.seriesIdOrNull
+import su.afk.yummy.tv.feature.home.yanime.toWholeEpisodeNumberOrNull
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
@@ -386,14 +388,6 @@ class HomeViewModel @Inject internal constructor(
             )
         }
     }
-
-    private fun HomeFeedItem.seriesIdOrNull(): Int? =
-        (action as? HomeFeedItemAction.OpenSeries)?.seriesId?.takeIf { it > 0 }
-
-    private fun String.toWholeEpisodeNumberOrNull(): Int? =
-        trim().toDoubleOrNull()
-            ?.takeIf { it.isFinite() && it > 0.0 && it % 1.0 == 0.0 }
-            ?.toInt()
 
     private fun visibleContinueWatching(hiddenIds: Set<Int>) =
         rawContinueWatching.filterNot { it.animeId in hiddenIds }.toImmutableList()

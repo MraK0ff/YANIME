@@ -77,13 +77,6 @@ data class AnimeIdPayload(val animeId: Int) {
     }
 }
 
-data class NotificationIdPayload(val notificationId: Int) {
-    fun encode(): String = notificationId.toString()
-    companion object {
-        fun decode(payload: String): NotificationIdPayload = NotificationIdPayload(payload.toInt())
-    }
-}
-
 data class SetFavoritePayload(val animeId: Int, val favorite: Boolean) {
     fun encode(): String = "$animeId|$favorite"
 

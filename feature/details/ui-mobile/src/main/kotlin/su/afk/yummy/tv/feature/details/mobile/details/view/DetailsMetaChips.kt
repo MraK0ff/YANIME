@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredCount
+import su.afk.yummy.tv.feature.details.mobile.details.utils.yanime.formatAiredCount
 import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
 
 @OptIn(ExperimentalLayoutApi::class)

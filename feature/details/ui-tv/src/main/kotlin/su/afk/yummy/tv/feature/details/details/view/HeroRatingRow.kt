@@ -14,7 +14,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.details.model.ExternalRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R
-import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
+import su.afk.yummy.tv.feature.details.utils.yanime.toAgeRatingLabel
 
 /** Рейтинг yani крупной звездой, внешние — следом; без разделителей, чтобы перенос строки не оставлял висящих точек. */
 @Composable

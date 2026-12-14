@@ -9,20 +9,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.core.view.WindowCompat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.android.shortcuts.AppShortcutsPublisher
 import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
+import su.afk.yummy.tv.android.yanime.applyTransparentSystemBars
+import su.afk.yummy.tv.android.yanime.observeInterfaceLanguageChangesRecreate
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
@@ -68,20 +66,13 @@ class MobileActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        observeInterfaceLanguageChanges()
+        observeInterfaceLanguageChangesRecreate()
         // тёмные бары до первой композиции; YummyTvTheme затем подстраивает иконки под выбранный фон
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
-        // Явно оставляем окно edge-to-edge: статус-бар должен показывать размытый фон hero,
-        // а не отдельную чёрную полосу над Compose-контентом на прошивках с legacy decor fitting.
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        @Suppress("DEPRECATION")
-        run {
-            window.statusBarColor = Color.TRANSPARENT
-            window.navigationBarColor = Color.TRANSPARENT
-        }
+        applyTransparentSystemBars()
         pendingIntent = intent
         setContent {
             // теги Compose видны UiAutomator как resource-id — на них опираются сценарии
@@ -129,17 +120,5 @@ class MobileActivity : ComponentActivity() {
         keyCode == KeyEvent.KEYCODE_CALL ||
             keyboardShortcuts.handle(event, onBack = onBackPressedDispatcher::onBackPressed) ||
             super.onKeyDown(keyCode, event)
-
-    private fun observeInterfaceLanguageChanges() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AppInterfaceLanguageContext.languageChanges.collect {
-                    // Обновляется только Activity: процесс и состояние навигации сохраняются.
-                    recreate()
-                }
-            }
-        }
-    }
-
 
 }

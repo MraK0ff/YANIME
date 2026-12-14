@@ -195,5 +195,12 @@
 
 - upstream — remote `upstream` (https://github.com/Helandy/YummyTV), форк — `origin` (MraK0ff/YANIME). Никогда не мержите upstream напрямую в `main`: только через ветки `upstream-sync/*` и PR.
 - Процедура, скрипты (`scripts/upstream/`), CI-workflow и правила разрешения конфликтов описаны в `docs/upstream-sync.md` — прочитайте его перед любым merge upstream.
-- `git rerere.enabled` должен быть включён; после каждого sync обновляйте инвентарь `python3 scripts/upstream/inventory.py`.
+- `git rerere.enabled` должен быть включён; после каждого sync обновляйте инвентарь `python3 scripts/upstream/inventory.py` и классификацию `python3 scripts/upstream/file_classes.py`.
 - Конфликты при sync — ожидаемое состояние, а не ошибка: разрешайте их осознанно, сохраняя функциональность форка, и не автоматизируйте выбор «ours/theirs» без анализа.
+
+### 15.1 Форк-код и overlay-стратегия
+
+- Форк — это «upstream + надстройка»: никогда не терять обновления upstream. Правила размещения кода, patch points, DI-интеграция и политика «upstream-wins» описаны в `docs/upstream/overlay-strategy.md` — прочитайте его перед добавлением новой форк-функциональности.
+- Новый форк-код по умолчанию размещается вне upstream-файлов: отдельные модули, подпакет `.yanime`, Hilt-биндинги, override-ресурсы. Правка upstream-файла — крайняя мера и должна быть минимальным помеченным patch point (`// YANIME:`).
+- Upstream-функциональность не удаляется: форк-фичи отключаются настройками/флагами, а не удалением кода. Если upstream реализовал аналог нашей фичи — сравниваем подходы и оставляем лучшую реализацию.
+- Классификация изменённых файлов (`docs/upstream/file-classes.md`): NEW/ADDITIVE сливаются легко, MIXED разбирается точечно, REWRITE считается форк-файлом с ручным портированием upstream-изменений.

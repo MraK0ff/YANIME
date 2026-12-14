@@ -44,7 +44,7 @@ import su.afk.yummy.tv.domain.account.model.commentSubjectTitle
 import su.afk.yummy.tv.domain.account.model.hasOpenAction
 import su.afk.yummy.tv.domain.account.model.isExpandable
 import su.afk.yummy.tv.feature.account.mobile.account.utils.buildNotificationText
-import su.afk.yummy.tv.feature.account.mobile.account.utils.notificationBodyWithoutRepeatedTitle
+import su.afk.yummy.tv.feature.account.mobile.account.utils.yanime.notificationBodyWithoutRepeatedTitle
 import su.afk.yummy.tv.feature.account.mobile.account.utils.notificationTypeIcon
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.common.utils.formatDate

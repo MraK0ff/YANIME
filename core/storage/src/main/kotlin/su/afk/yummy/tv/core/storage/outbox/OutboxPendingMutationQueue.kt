@@ -3,6 +3,7 @@ package su.afk.yummy.tv.core.storage.outbox
 import su.afk.yummy.tv.core.model.error.isRetryableMutationFailure
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.storage.outbox.yanime.NotificationIdPayload
 
 /** [PendingMutationQueue] поверх [PendingMutationOutbox]: кодирует мутацию и запускает досылку. */
 internal class OutboxPendingMutationQueue(

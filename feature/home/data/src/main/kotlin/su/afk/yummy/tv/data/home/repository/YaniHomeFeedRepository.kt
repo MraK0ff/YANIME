@@ -22,8 +22,6 @@ import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.home.HomeFeedCache
 import su.afk.yummy.tv.core.storage.home.HomeFeedStorage
-import su.afk.yummy.tv.core.storage.home.HomeNewReleaseEntry
-import su.afk.yummy.tv.core.storage.home.HOME_FEED_CONTAINER_NEW_RELEASES
 import su.afk.yummy.tv.core.storage.home.isFresh
 import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
@@ -31,6 +29,8 @@ import su.afk.yummy.tv.data.home.mapper.LocalFeedContext
 import su.afk.yummy.tv.data.home.mapper.localContinueWatchingItems
 import su.afk.yummy.tv.data.home.mapper.withLocalOverrides
 import su.afk.yummy.tv.data.home.network.YaniHomeApi
+import su.afk.yummy.tv.data.home.repository.yanime.toLegacyReleaseHistory
+import su.afk.yummy.tv.data.home.repository.yanime.toWholeEpisodeNumberOrNull
 import su.afk.yummy.tv.data.home.utils.YaniNewReleaseTracker
 import su.afk.yummy.tv.data.home.storage.mapper.toHomeContinueWatchingItem
 import su.afk.yummy.tv.data.home.storage.mapper.toHomeFeedCache
@@ -44,57 +44,9 @@ import su.afk.yummy.tv.data.home.release.ReleaseHistoryStore
 import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 import su.afk.yummy.tv.data.home.storage.mapper.toHomeFeed as toStoredHomeFeed
 
-
-/**
- * The old cache had one card per anime but no episode number. Convert it into a zero-episode
- * baseline so the first history-aware poll enriches it without producing false new-release moves.
- */
-private fun HomeFeedCache?.toLegacyReleaseHistory(now: Long): List<HomeNewReleaseEntry> {
-    val baselineAt = this?.cachedAt?.takeIf { it > 0L } ?: now
-    return this?.items
-        .orEmpty()
-        .asSequence()
-        .filter { it.container == HOME_FEED_CONTAINER_NEW_RELEASES }
-        .sortedBy { it.position }
-        .distinctBy { it.itemId }
-        .mapIndexed { index, item ->
-            HomeNewReleaseEntry(
-                animeId = item.itemId,
-                title = item.title,
-                animeUrl = "",
-                description = item.description,
-                episodeNumber = 0,
-                episodeTitle = "",
-                videoId = null,
-                dubTitle = item.dubbing.takeIf(String::isNotBlank),
-                playerTitle = item.playerName.takeIf(String::isNotBlank),
-                posterSmallUrl = item.posterSmallUrl,
-                posterMediumUrl = item.posterMediumUrl,
-                posterBigUrl = item.posterBigUrl,
-                posterFullsizeUrl = item.posterFullsizeUrl,
-                posterMegaUrl = item.posterMegaUrl,
-                firstSeenAt = baselineAt,
-                lastDetectedAt = baselineAt,
-                lastUpdatedAt = 0L,
-                position = index,
-            )
-        }
-        .toList()
-}
-
 private const val FEED_TTL_MS = 60 * 1000L
 private const val FEED_CACHE_SIGNATURE_VERSION = "cw-local1"
 private const val TAG = "YaniHomeFeed"
-
-/**
- * Returns a whole episode number only for plain numeric episode labels.
- * Fractional specials (for example "7.5") must not be counted as episode 7.
- */
-private fun String.toWholeEpisodeNumberOrNull(): Int? {
-    val number = trim().toDoubleOrNull() ?: return null
-    if (!number.isFinite() || number <= 0.0 || number % 1.0 != 0.0) return null
-    return number.toInt()
-}
 
 class YaniHomeFeedRepository(
     private val api: YaniHomeApi,

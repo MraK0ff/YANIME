@@ -12,11 +12,9 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import su.afk.yummy.tv.android.InterfaceRouterActivity
+import su.afk.yummy.tv.android.yanime.appfunctions.YummyTvAppFunctionDependencies
 import su.afk.yummy.tv.android.appfunctions.model.AnimeDetailsResult
 import su.afk.yummy.tv.android.appfunctions.model.AnimeMatch
 import su.afk.yummy.tv.android.appfunctions.model.AnimeScheduleDayResult
@@ -27,15 +25,6 @@ import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 
-
-@EntryPoint
-@InstallIn(SingletonComponent::class)
-interface YummyTvAppFunctionDependencies {
-    fun searchUseCase(): SearchUseCase
-    fun getAnimeDetailsUseCase(): GetAnimeDetailsUseCase
-    fun getAnimeScheduleUseCase(): GetAnimeScheduleUseCase
-    fun observeContinueWatchingUseCase(): ObserveContinueWatchingUseCase
-}
 
 @RequiresApi(36)
 @AppFunctionServiceEntryPoint(

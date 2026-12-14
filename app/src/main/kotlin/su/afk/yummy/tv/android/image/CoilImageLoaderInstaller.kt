@@ -13,10 +13,8 @@ import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
+import su.afk.yummy.tv.android.yanime.image.readPreviewCacheSizeMb
 import su.afk.yummy.tv.core.network.okHttpKtorClient
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
@@ -71,7 +69,7 @@ class CoilImageLoaderInstaller @Inject constructor(
                 .diskCache {
                     DiskCache.Builder()
                         .directory(context.cacheDir.resolve(IMAGE_CACHE_DIR_NAME))
-                        .maxSizeBytes(readPreviewCacheSizeMb().toLong() * 1024L * 1024L)
+                        .maxSizeBytes(settingsStore.readPreviewCacheSizeMb().toLong() * 1024L * 1024L)
                         .build()
                 }
                 .components {
@@ -99,22 +97,11 @@ class CoilImageLoaderInstaller @Inject constructor(
         }
     }
 
-    /**
-     * Coil создаёт дисковый кэш лениво и не на main, поэтому здесь можно дождаться DataStore.
-     * Снапшот [CacheSettingsStore.currentPreviewCacheSize] на холодном старте ещё не заполнен
-     * и отдал бы значение по умолчанию вместо выбранного пользователем.
-     */
-    private fun readPreviewCacheSizeMb(): Int =
-        runBlocking {
-            withTimeoutOrNull(CACHE_SIZE_READ_TIMEOUT_MS) { settingsStore.previewCacheSize.first() }
-        } ?: settingsStore.currentPreviewCacheSize
-
     private fun isLowRamDevice(): Boolean =
         (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
 
     private companion object {
         const val IMAGE_CACHE_DIR_NAME = "image_cache"
-        const val CACHE_SIZE_READ_TIMEOUT_MS = 1_000L
         const val MEMORY_CACHE_PERCENT = 0.15
         const val LOW_RAM_MEMORY_CACHE_PERCENT = 0.10
     }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -18,6 +17,7 @@ import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 import su.afk.yummy.tv.feature.player.common.PlayerSubtitleStyleOptions
 import su.afk.yummy.tv.feature.player.common.icon
 import su.afk.yummy.tv.feature.player.common.label
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerSubtitleStyleLabel
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Настройка размера, положения, цвета и фона субтитров в общей странице настроек. */
@@ -80,13 +80,4 @@ internal fun MobilePlayerSubtitleStyleSection(
             )
         }
     }
-}
-
-@Composable
-private fun MobilePlayerSubtitleStyleLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
 }

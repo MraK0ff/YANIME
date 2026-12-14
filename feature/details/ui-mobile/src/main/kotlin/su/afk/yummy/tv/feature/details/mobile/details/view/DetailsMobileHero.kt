@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -82,17 +83,24 @@ internal fun DetailsMobileHero(
     val configuration = LocalConfiguration.current
     val posterWidth = (configuration.screenWidthDp.dp * 0.42f).coerceIn(142.dp, 190.dp)
     val posterUrls = details.poster.posterUrls()
-    val averageEpisodeDurationMinutes = (state.videosState as? VideosUiState.Content)
-        ?.videos
-        ?.groupBy { it.episode.episodeGroupKey() }
-        ?.values
-        ?.mapNotNull { group ->
-            group.firstNotNullOfOrNull { it.durationSeconds?.takeIf { duration -> duration > 0 } }
+    // Длительность берём из уже загруженного списка Yani-видео, не запускаем отдельный запрос.
+    // remember не даёт повторно группировать тысячи озвучек при каждом изменении состояния экрана.
+    val averageEpisodeDurationMinutes = remember(state.videosState) {
+        val videos = (state.videosState as? VideosUiState.Content)?.videos.orEmpty()
+        if (videos.isEmpty()) {
+            null
+        } else {
+            val durationByEpisode = HashMap<String, Int>()
+            videos.forEach { video ->
+                val duration = video.durationSeconds?.takeIf { it > 0 } ?: return@forEach
+                durationByEpisode.putIfAbsent(video.episode.episodeGroupKey(), duration)
+            }
+            durationByEpisode.values.takeIf { it.isNotEmpty() }
+                ?.average()
+                ?.div(60.0)
+                ?.roundToInt()
         }
-        ?.takeIf { it.isNotEmpty() }
-        ?.average()
-        ?.div(60.0)
-        ?.roundToInt()
+    }
 
     Box(
         modifier = Modifier
@@ -250,15 +258,6 @@ internal fun DetailsMobileHero(
                     }
                 }
             }
-            val episodeMeta = buildList {
-                details.episodes?.formatAiredCount(details.status)?.let(::add)
-                averageEpisodeDurationMinutes?.let { minutes ->
-                    add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
-                }
-            }
-            if (episodeMeta.isNotEmpty()) {
-                DetailsChip(label = episodeMeta.joinToString(" · "))
-            }
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
@@ -268,7 +267,7 @@ internal fun DetailsMobileHero(
                     textAlign = TextAlign.Center,
                 )
             }
-            DetailsMetaChips(details)
+            DetailsMetaChips(details, averageEpisodeDurationMinutes)
             DetailsPrimaryActions(
                 state = state,
                 details = details,

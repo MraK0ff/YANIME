@@ -103,7 +103,7 @@ internal fun DetailsPrimaryActions(
                         modifier = Modifier
                             .weight(1f)
                             .animateWidth(interactionSource)
-                            .heightIn(min = if (style == 1) 44.dp else YummySpacing.TouchTarget),
+                            .heightIn(min = if (style == 1) 44.dp else if (style == 2) 60.dp else YummySpacing.TouchTarget),
                     ) {
                         Icon(
                             imageVector = if (state.isInLibrary) {

@@ -94,6 +94,8 @@ internal fun DetailsMobileHero(
     onWatchSelected: () -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
+    onSubscriptionsSelected: () -> Unit,
+    onSubscriptionsLockedSelected: () -> Unit,
     /** Высота плашки поверх шапки: контент сдвигается вниз, фон остаётся под статус-баром. */
     topExtra: Dp = 0.dp,
 ) {
@@ -183,6 +185,9 @@ internal fun DetailsMobileHero(
             onWatchSelected = onWatchSelected,
             onLibraryToggle = onLibraryToggle,
             onFavoriteToggle = onFavoriteToggle,
+            onSubscriptionsSelected = onSubscriptionsSelected,
+            onSubscriptionsLockedSelected = onSubscriptionsLockedSelected,
+            isSignedIn = state.isSignedIn,
             style = 1,
             watchOnBottom = false,
             modifier = Modifier.padding(top = YummySpacing.Small - 2.dp, bottom = YummySpacing.Medium),

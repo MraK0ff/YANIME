@@ -337,7 +337,7 @@ internal fun DetailsMobileHero(
                 }
             }
             metadataContent()
-            details.episodes?.formatNextEpisodeRelease(availableEpisodeLabels)?.let { nextEpisode ->
+            details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
                     style = MaterialTheme.typography.bodyMedium,

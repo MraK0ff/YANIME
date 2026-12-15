@@ -713,8 +713,6 @@
 | `core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/seasonal/SeasonalAvatarWreath.kt` | 19 | 0 | 0 |
 | `core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/theme/YummyMotion.kt` | 41 | 0 | 0 |
 | `core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/theme/YummySpacing.kt` | 24 | 0 | 0 |
-| `core/model/src/main/kotlin/su/afk/yummy/tv/core/model/settings/MobileHeaderScrollStyle.kt` | 18 | 0 | 0 |
-| `core/model/src/main/kotlin/su/afk/yummy/tv/core/model/settings/MobileTabSwitchStyle.kt` | 20 | 0 | 0 |
 | `core/model/src/main/kotlin/su/afk/yummy/tv/core/model/settings/PlayerTimeDisplaySettings.kt` | 48 | 0 | 0 |
 | `core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/device/DeviceTypeDetector.kt` | 50 | 0 | 0 |
 | `core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/CacheSettingsStore.kt` | 12 | 0 | 0 |

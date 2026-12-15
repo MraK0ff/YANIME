@@ -41,6 +41,7 @@ import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecorBadge
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
@@ -145,6 +146,7 @@ internal fun HomeFeedCard(
                                 seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
+                            .seasonalCardDecorBadge(animeId ?: item.id)
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }

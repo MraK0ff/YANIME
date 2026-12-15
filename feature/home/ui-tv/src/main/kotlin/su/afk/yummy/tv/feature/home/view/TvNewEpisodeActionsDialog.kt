@@ -107,7 +107,9 @@ internal fun TvNewEpisodeActionsDialog(
                         )
                     }
                     TvRetryButton(
-                        text = stringResource(R.string.home_episode_action_add_to_list),
+                        text = currentList?.let {
+                            stringResource(R.string.home_episode_action_in_list, stringResource(it.labelRes))
+                        } ?: stringResource(R.string.home_episode_action_add_to_list),
                         onClick = { choosingList = true },
                         modifier = Modifier.focusRequester(firstActionFocus),
                     )

@@ -16,9 +16,7 @@ import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
@@ -55,8 +53,6 @@ class SettingsState {
         val mobileSearchFabEnabled: Boolean = false,
         val mobileClassicBottomBar: Boolean = false,
         val mobileNavigationBarStyle: MobileNavigationBarStyle = MobileNavigationBarStyle.FLOATING,
-        val mobileTabSwitchStyle: MobileTabSwitchStyle = MobileTabSwitchStyle.EXPAND,
-        val mobileHeaderScrollStyle: MobileHeaderScrollStyle = MobileHeaderScrollStyle.SLIDE_FADE,
         val mobileMainTabsOrder: List<String> = AppearanceSettingsStore.defaultMobileMainTabsOrder,
         val mobileMainTabsEnabled: Set<String> = AppearanceSettingsStore.defaultMobileMainTabsEnabled,
         val posterCardSize: PosterCardSize = PosterCardSize.STANDARD,
@@ -167,8 +163,6 @@ class SettingsState {
         data class BackgroundStyleSelected(val style: BackgroundStyle) : Event
         data class NavTransitionStyleSelected(val style: NavTransitionStyle) : Event
         data class MobileNavigationBarStyleSelected(val style: MobileNavigationBarStyle) : Event
-        data class MobileTabSwitchStyleSelected(val style: MobileTabSwitchStyle) : Event
-        data class MobileHeaderScrollStyleSelected(val style: MobileHeaderScrollStyle) : Event
 
         /** Пользователь выбрал качество постеров. */
 

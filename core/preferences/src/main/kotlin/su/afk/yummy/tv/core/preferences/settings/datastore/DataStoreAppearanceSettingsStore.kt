@@ -11,10 +11,8 @@ import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
-import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
@@ -33,9 +31,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryS
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.librarySortKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryTabOrderKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.minimalDetailsKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileHeaderScrollStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileNavigationBarStyleKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileTabSwitchStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.navTransitionStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.newEpisodesSectionEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.accountShortcutsExpandedKey
@@ -104,10 +100,6 @@ internal class DataStoreAppearanceSettingsStore @Inject constructor(
     override val mobileHeaderEnabled: Flow<Boolean> = store.boolean(mobileHeaderEnabledKey, true)
     override val mobileSearchFabEnabled: Flow<Boolean> = store.boolean(mobileSearchFabEnabledKey, false)
     override val mobileClassicBottomBar: Flow<Boolean> = store.boolean(mobileClassicBottomBarKey, false)
-    override val mobileTabSwitchStyle: Flow<MobileTabSwitchStyle> =
-        store.enumFlow(mobileTabSwitchStyleKey, MobileTabSwitchStyle.EXPAND)
-    override val mobileHeaderScrollStyle: Flow<MobileHeaderScrollStyle> =
-        store.enumFlow(mobileHeaderScrollStyleKey, MobileHeaderScrollStyle.SLIDE_FADE)
     override val mobileMainTabsOrder: Flow<List<String>> = store.data.map { prefs ->
         val stored = prefs[mobileMainTabsOrderKey].orEmpty().split(',').filter(String::isNotBlank)
         (stored + AppearanceSettingsStore.defaultMobileMainTabsOrder).distinct()
@@ -194,12 +186,6 @@ internal class DataStoreAppearanceSettingsStore @Inject constructor(
 
     override suspend fun setMobileClassicBottomBar(enabled: Boolean) =
         store.setBoolean(mobileClassicBottomBarKey, enabled)
-
-    override suspend fun setMobileTabSwitchStyle(style: MobileTabSwitchStyle) =
-        store.setEnum(mobileTabSwitchStyleKey, style)
-
-    override suspend fun setMobileHeaderScrollStyle(style: MobileHeaderScrollStyle) =
-        store.setEnum(mobileHeaderScrollStyleKey, style)
 
     override suspend fun setMobileMainTabsOrder(order: List<String>) {
         val normalized = (order + AppearanceSettingsStore.defaultMobileMainTabsOrder).distinct()

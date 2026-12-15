@@ -176,8 +176,6 @@ class MobileMainGraph @Inject internal constructor(
                         // может схлопнуться от вертикального свайпа её содержимого.
                         keepHeaderVisible = false,
                         classicBottomBar = state.mobileNavigationBarStyle == su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle.STANDARD,
-                        tabSwitchStyle = state.mobileTabSwitchStyle,
-                        headerScrollStyle = state.mobileHeaderScrollStyle,
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,
                         overlayHeader = false,
@@ -220,16 +218,16 @@ class MobileMainGraph @Inject internal constructor(
                             extraSceneStrategies = listOf(
                                 rememberMobileListDetailSceneStrategy(currentDestination),
                             ),
-                            transitionSpec = remember(state.navTransitionStyle, state.mobileTabSwitchStyle, atTabRoot) {
+                            transitionSpec = remember(state.navTransitionStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    mobileTabSwitchTransitionSpec(state.mobileTabSwitchStyle)
+                                    mobileTabSwitchTransitionSpec()
                                 } else {
                                     mobileNavTransitionSpec(state.navTransitionStyle)
                                 }
                             },
-                            popTransitionSpec = remember(state.navTransitionStyle, state.mobileTabSwitchStyle, atTabRoot) {
+                            popTransitionSpec = remember(state.navTransitionStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    mobileTabSwitchPopTransitionSpec(state.mobileTabSwitchStyle)
+                                    mobileTabSwitchPopTransitionSpec()
                                 } else {
                                     mobileNavPopTransitionSpec(state.navTransitionStyle)
                                 }

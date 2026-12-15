@@ -46,6 +46,7 @@ import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.mobile.input.onSecondaryClick
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecorBadge
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
@@ -114,6 +115,9 @@ fun MobilePosterCard(
                                 seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
+                            // Снег/паутина ложатся на капсулу под текстом: плашка остаётся
+                            // в оформлении, но номер серии читается.
+                            .seasonalCardDecorBadge(animeId ?: posterUrls.firstOrNull().hashCode())
                             .padding(horizontal = YummySpacing.Small - 2.dp, vertical = 2.dp),
                     )
                 }

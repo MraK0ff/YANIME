@@ -399,24 +399,6 @@
     <string name="settings_mobile_navigation_bar_title">Нижня панель</string>
     <string name="settings_mobile_navigation_bar_standard">Стандартна</string>
     <string name="settings_mobile_navigation_bar_floating">Плавуча</string>
-    <string name="settings_mobile_tab_switch_title">Перемикання вкладок</string>
-    <string name="settings_mobile_tab_switch_expand">Розширення</string>
-    <string name="settings_mobile_tab_switch_expand_hint">Вибрана вкладка розширюється, контент змінюється миттєво</string>
-    <string name="settings_mobile_tab_switch_pill">Пілюля</string>
-    <string name="settings_mobile_tab_switch_pill_hint">Індикатор-пілюля плавно переїжджає до вибраної вкладки, контент проявляється</string>
-    <string name="settings_mobile_tab_switch_pop">Стрибок</string>
-    <string name="settings_mobile_tab_switch_pop_hint">Іконка вибраної вкладки підстрибує, контент проявляється з легким масштабом</string>
-    <string name="settings_mobile_tab_switch_slide">Слайд</string>
-    <string name="settings_mobile_tab_switch_slide_hint">Контент слайдиться між вкладками, вибрана вкладка розширюється</string>
-    <string name="settings_mobile_header_scroll_title">Шапка під час прокручування</string>
-    <string name="settings_mobile_header_scroll_slide_fade">Слайд + згасання</string>
-    <string name="settings_mobile_header_scroll_slide_fade_hint">Шапка з’їжджає вгору і гасне під час прокручування вниз</string>
-    <string name="settings_mobile_header_scroll_fade">Згасання</string>
-    <string name="settings_mobile_header_scroll_fade_hint">Шапка лише проявляється і гасне, без зсуву</string>
-    <string name="settings_mobile_header_scroll_slide">Слайд</string>
-    <string name="settings_mobile_header_scroll_slide_hint">Шапка лише зсувається вгору і вниз, без згасання</string>
-    <string name="settings_mobile_header_scroll_instant">Миттєво</string>
-    <string name="settings_mobile_header_scroll_instant_hint">Шапка ховається і з’являється миттєво, без анімації</string>
     <string name="settings_tv_viewer_picker_on_start">Показувати вибір глядача під час запуску ТВ</string>
 
     <string name="settings_about_fork_hint">Повідомлення про помилки та пропозиції для YANIME</string>

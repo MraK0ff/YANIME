@@ -73,7 +73,10 @@ fun NewYearGarland(modifier: Modifier = Modifier, height: Dp = GarlandHeight, ed
             .height(height)
             .drawWithCache {
                 val segmentWidth = SegmentWidth.toPx()
-                val sag = size.height * 0.45f
+                // Глубина провисания чуть разная у каждого сегмента: гирлянда выглядит
+                // живой, а не повторяющейся штамповкой.
+                fun segmentPeak(segment: Int) =
+                    size.height * (0.34f + 0.16f * (((segment * 37 + 11) % 10) / 10f))
                 val bulbRadius = 2.6.dp.toPx()
                 val glowRadius = bulbRadius * 2.1f
                 val socketSize = Size(bulbRadius, bulbRadius * 0.9f)
@@ -87,7 +90,7 @@ fun NewYearGarland(modifier: Modifier = Modifier, height: Dp = GarlandHeight, ed
                 for (segment in 0 until segments) {
                     val x0 = inset + segment * step
                     val x1 = x0 + step
-                    val control = Offset((x0 + x1) / 2f, sag * 2f)
+                    val control = Offset((x0 + x1) / 2f, segmentPeak(segment) * 2f)
                     wirePath.moveTo(x0, 0f)
                     wirePath.quadraticTo(control.x, control.y, x1, 0f)
                     for (i in 1..BulbsPerSegment) {

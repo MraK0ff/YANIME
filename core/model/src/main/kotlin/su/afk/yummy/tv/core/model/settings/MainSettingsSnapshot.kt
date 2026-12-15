@@ -7,8 +7,6 @@ data class MainSettingsSnapshot(
     val backgroundStyle: BackgroundStyle,
     val navTransitionStyle: NavTransitionStyle = NavTransitionStyle.FADE_SCALE,
     val mobileNavigationBarStyle: MobileNavigationBarStyle = MobileNavigationBarStyle.STANDARD,
-    val mobileTabSwitchStyle: MobileTabSwitchStyle = MobileTabSwitchStyle.EXPAND,
-    val mobileHeaderScrollStyle: MobileHeaderScrollStyle = MobileHeaderScrollStyle.SLIDE_FADE,
     val posterCardSize: PosterCardSize,
     val yaniNickname: String,
     val yaniAvatarUrl: String,

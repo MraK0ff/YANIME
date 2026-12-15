@@ -101,20 +101,6 @@ internal fun SettingsMobileAppearanceContent(
                 value = state.mobileNavigationBarStyle.label(),
                 onClick = { onPickerRequested(SettingsMobilePicker.MOBILE_NAVIGATION_BAR) },
             )
-            SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_mobile_tab_switch_title),
-                value = state.mobileTabSwitchStyle.label(),
-                hint = state.mobileTabSwitchStyle.hint(),
-                onClick = { onPickerRequested(SettingsMobilePicker.MOBILE_TAB_SWITCH) },
-            )
-            if (state.mobileHeaderEnabled) {
-                SettingsMobileOptionRow(
-                    label = stringResource(R.string.settings_mobile_header_scroll_title),
-                    value = state.mobileHeaderScrollStyle.label(),
-                    hint = state.mobileHeaderScrollStyle.hint(),
-                    onClick = { onPickerRequested(SettingsMobilePicker.MOBILE_HEADER_SCROLL) },
-                )
-            }
             SettingsMobileNavigationRow(
                 label = stringResource(R.string.settings_mobile_main_tabs_customize),
                 hint = stringResource(R.string.settings_mobile_main_tabs_customize_hint),

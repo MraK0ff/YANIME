@@ -5,13 +5,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.isDynamicColorSupported
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
-import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
 import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
@@ -138,46 +136,6 @@ fun NavTransitionStyle.hint(): String = stringResource(
         NavTransitionStyle.SLIDE -> R.string.settings_nav_transition_slide_hint
         NavTransitionStyle.FADE_SCALE -> R.string.settings_nav_transition_fade_scale_hint
         NavTransitionStyle.NONE -> R.string.settings_nav_transition_none_hint
-    },
-)
-
-@Composable
-fun MobileTabSwitchStyle.label(): String = stringResource(
-    when (this) {
-        MobileTabSwitchStyle.EXPAND -> R.string.settings_mobile_tab_switch_expand
-        MobileTabSwitchStyle.PILL -> R.string.settings_mobile_tab_switch_pill
-        MobileTabSwitchStyle.POP -> R.string.settings_mobile_tab_switch_pop
-        MobileTabSwitchStyle.SLIDE -> R.string.settings_mobile_tab_switch_slide
-    },
-)
-
-@Composable
-fun MobileTabSwitchStyle.hint(): String = stringResource(
-    when (this) {
-        MobileTabSwitchStyle.EXPAND -> R.string.settings_mobile_tab_switch_expand_hint
-        MobileTabSwitchStyle.PILL -> R.string.settings_mobile_tab_switch_pill_hint
-        MobileTabSwitchStyle.POP -> R.string.settings_mobile_tab_switch_pop_hint
-        MobileTabSwitchStyle.SLIDE -> R.string.settings_mobile_tab_switch_slide_hint
-    },
-)
-
-@Composable
-fun MobileHeaderScrollStyle.label(): String = stringResource(
-    when (this) {
-        MobileHeaderScrollStyle.SLIDE_FADE -> R.string.settings_mobile_header_scroll_slide_fade
-        MobileHeaderScrollStyle.FADE -> R.string.settings_mobile_header_scroll_fade
-        MobileHeaderScrollStyle.SLIDE -> R.string.settings_mobile_header_scroll_slide
-        MobileHeaderScrollStyle.INSTANT -> R.string.settings_mobile_header_scroll_instant
-    },
-)
-
-@Composable
-fun MobileHeaderScrollStyle.hint(): String = stringResource(
-    when (this) {
-        MobileHeaderScrollStyle.SLIDE_FADE -> R.string.settings_mobile_header_scroll_slide_fade_hint
-        MobileHeaderScrollStyle.FADE -> R.string.settings_mobile_header_scroll_fade_hint
-        MobileHeaderScrollStyle.SLIDE -> R.string.settings_mobile_header_scroll_slide_hint
-        MobileHeaderScrollStyle.INSTANT -> R.string.settings_mobile_header_scroll_instant_hint
     },
 )
 

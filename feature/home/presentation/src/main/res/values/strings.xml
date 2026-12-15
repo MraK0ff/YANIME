@@ -56,6 +56,7 @@
 
     <string name="home_episode_action_add_favorite">Add to favorites</string>
     <string name="home_episode_action_add_to_list">Add to list</string>
+    <string name="home_episode_action_in_list">In list: %1$s</string>
     <string name="home_episode_action_episode">Episode %1$d</string>
     <string name="home_episode_action_error">Could not complete the action</string>
     <string name="home_episode_action_mark_watched">Mark this episode as watched</string>

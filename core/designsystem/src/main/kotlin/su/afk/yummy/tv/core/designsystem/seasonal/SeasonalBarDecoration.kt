@@ -13,6 +13,8 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
  *  чтобы гирлянда/паутина не свисали за пределы видимой кромки.
  * @param avoidFraction позиция активной вкладки 0..1 по ширине бара (центр слота): тематические
  *  предметы (котёл) смещаются, чтобы не перекрывать её.
+ * @param cornerRadius радиус скругления бара-капсулы: декор вжимается от кромок не меньше, чем
+ *  на эту величину, чтобы не свисать над скруглёнными углами.
  */
 @Composable
 fun SeasonalBarDecoration(
@@ -20,17 +22,19 @@ fun SeasonalBarDecoration(
     height: Dp? = null,
     edgeInset: Dp = 0.dp,
     avoidFraction: Float? = null,
+    cornerRadius: Dp = 0.dp,
 ) {
+    val inset = if (cornerRadius > edgeInset) cornerRadius else edgeInset
     when (rememberSeasonalTheme()) {
         SeasonalTheme.NEW_YEAR -> NewYearGarland(
             modifier,
             height = height ?: GarlandHeight,
-            edgeInset = edgeInset,
+            edgeInset = inset,
         )
         SeasonalTheme.HALLOWEEN -> HalloweenBarDecoration(
             modifier,
             height = height ?: HalloweenDecorationHeight,
-            edgeInset = edgeInset,
+            edgeInset = inset,
             avoidFraction = avoidFraction,
         )
         SeasonalTheme.NONE -> Unit

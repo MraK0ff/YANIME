@@ -98,6 +98,7 @@ internal fun <T> MobileFloatingNavigationBar(
                 edgeInset = 8.dp,
                 avoidFraction = selectedIndex.takeIf { it >= 0 }
                     ?.let { (it + 0.5f) / menuItems.size },
+                cornerRadius = (MobileBottomBarDefaults.BarHeight - 8.dp) * 0.5f,
             )
             Row(modifier = Modifier.fillMaxSize().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                 menuItems.forEachIndexed { index, item ->

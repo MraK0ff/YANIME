@@ -2,15 +2,9 @@ package su.afk.yummy.tv.feature.main.mobile.view
 
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalNavigationBarItemColors
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
@@ -56,18 +50,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalBarDecoration
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.feature.main.mobile.model.MobileMenuItem
 import su.afk.yummy.tv.feature.main.mobile.utils.mobileMainTabTargetId
 import su.afk.yummy.tv.feature.main.presentation.R
@@ -79,7 +73,6 @@ internal fun <T> MobileMainNavigationBar(
     containerColor: Color,
     upFocusRequester: FocusRequester?,
     classicStyle: Boolean = false,
-    tabSwitchStyle: MobileTabSwitchStyle = MobileTabSwitchStyle.EXPAND,
     searchFabEnabled: Boolean = true,
     catalogFabEnabled: Boolean = false,
     onSearchSelected: () -> Unit,
@@ -88,6 +81,10 @@ internal fun <T> MobileMainNavigationBar(
 ) {
     val orderedItems = remember(menuItems) { menuItems }
     val isClassic = classicStyle
+    val density = LocalDensity.current
+    // У капсулы контентные слоты уже на 6 dp уже самой панели: якоря свайпа считаем
+    // по видимым центрам вкладок, чтобы пилюля точно следовала за пальцем.
+    val contentInsetPx = if (isClassic) 0f else with(density) { 6.dp.toPx() }
     // Если экран не является вкладкой (например, CATALOG), ставим drag state в центр:
     // это не выбирает вкладку, но позволяет свайпать в обе стороны.
     val selectedItemIndex = orderedItems.indexOfFirst { it.destination == selectedDestination }
@@ -104,9 +101,10 @@ internal fun <T> MobileMainNavigationBar(
             val destinationCount = orderedItems.size
             if (destinationCount > 0 && measuredSize.width > 0) {
                 val slotCount = destinationCount + if (isClassic && searchFabEnabled) 1 else 0
+                val innerWidth = (measuredSize.width - contentInsetPx * 2f).coerceAtLeast(1f)
                 val anchors = DraggableAnchors {
                     orderedItems.indices.forEach { index ->
-                        val anchor = measuredSize.width.toFloat() *
+                        val anchor = contentInsetPx + innerWidth *
                             (index + 0.5f) / slotCount.coerceAtLeast(1)
                         index at anchor
                     }
@@ -241,7 +239,7 @@ internal fun <T> MobileMainNavigationBar(
                 }
             }
 
-        } else if (tabSwitchStyle == MobileTabSwitchStyle.PILL) {
+        } else {
             Row(
                 modifier = Modifier.align(Alignment.BottomCenter),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -253,6 +251,7 @@ internal fun <T> MobileMainNavigationBar(
                         hasSelectedDestination = hasSelectedDestination,
                         dragState = dragState,
                         dragModifier = dragModifier,
+                        contentInsetPx = contentInsetPx,
                         upFocusRequester = upFocusRequester,
                         onDestinationSelected = onDestinationSelected,
                     )
@@ -260,110 +259,7 @@ internal fun <T> MobileMainNavigationBar(
                         Modifier.align(Alignment.TopCenter),
                         edgeInset = 18.dp,
                         avoidFraction = seasonalAvoidFraction,
-                    )
-                }
-
-                if (actionEnabled) {
-                    FloatingActionButton(
-                        onClick = onAction,
-                        modifier = Modifier.size(56.dp),
-                        shape = CircleShape,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Icon(actionIcon, contentDescription = actionDescription, modifier = Modifier.size(24.dp))
-                    }
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box {
-                    Surface(
-                        modifier = Modifier.height(64.dp).then(dragModifier),
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        tonalElevation = 0.dp,
-                        shadowElevation = 2.dp,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            orderedItems.forEachIndexed { index, item ->
-                                val selected = hasSelectedDestination && index == dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
-                                val itemShape = CircleShape
-                                Box(
-                                    modifier = Modifier
-                                        .then(
-                                            if (selected) Modifier
-                                                .height(48.dp)
-                                                .background(MaterialTheme.colorScheme.secondaryContainer, itemShape)
-                                                .clickable { onDestinationSelected(item.destination) }
-                                                .padding(horizontal = 10.dp)
-                                            else Modifier
-                                                .size(48.dp)
-                                                .background(Color.Transparent, itemShape)
-                                                .clickable { onDestinationSelected(item.destination) },
-                                        )
-                                        .onboardingTarget(mobileMainTabTargetId(item.destination))
-                                        .testTag("main_tab")
-                                        .focusProperties {
-                                            upFocusRequester?.takeIf { selected }?.let { up = it }
-                                        }
-                                        .animateContentSize(animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        val iconScale by animateFloatAsState(
-                                            targetValue = if (selected && tabSwitchStyle == MobileTabSwitchStyle.POP) 1.15f else 1f,
-                                            animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessMedium,
-                                            ),
-                                            label = "tab icon scale",
-                                        )
-                                        Box(
-                                            modifier = Modifier.graphicsLayer {
-                                                scaleX = iconScale
-                                                scaleY = iconScale
-                                            },
-                                        ) {
-                                            MobileMainNavigationIcon(item, selected)
-                                        }
-                                        AnimatedVisibility(
-                                            visible = selected,
-                                            enter = fadeIn(animationSpec = tween(160)),
-                                            exit = fadeOut(animationSpec = tween(120)),
-                                        ) {
-                                            Text(
-                                                text = item.label,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Clip,
-                                                fontSize = 12.sp,
-                                                lineHeight = 16.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    SeasonalBarDecoration(
-                        Modifier.align(Alignment.TopCenter),
-                        edgeInset = 18.dp,
-                        avoidFraction = seasonalAvoidFraction,
+                        cornerRadius = 24.dp,
                     )
                 }
 
@@ -391,9 +287,9 @@ internal fun <T> MobileMainNavigationBar(
 }
 
 /**
- * Вариант панели «Пилюля»: все вкладки занимают равные слоты, а индикатор-пилюля
- * с пружинной анимацией переезжает под выбранную. Подпись видна только у выбранной
- * вкладки и появляется проявлением, не меняя ширину слота.
+ * Панель «Пилюля»: все вкладки занимают равные слоты, а индикатор-пилюля стоит
+ * точно под пальцем во время свайпа и замирает на выбранной вкладке. Подпись видна
+ * только у выбранной вкладки и появляется проявлением, не меняя ширину слота.
  */
 @Composable
 private fun <T> MobilePillNavigationBarContent(
@@ -401,33 +297,26 @@ private fun <T> MobilePillNavigationBarContent(
     hasSelectedDestination: Boolean,
     dragState: AnchoredDraggableState<Int>,
     dragModifier: Modifier,
+    contentInsetPx: Float,
     upFocusRequester: FocusRequester?,
     onDestinationSelected: (T) -> Unit,
 ) {
     val density = LocalDensity.current
-    var rowWidthPx by remember { mutableStateOf(0) }
-    val slotWidth = with(density) {
-        (rowWidthPx / orderedItems.size.coerceAtLeast(1)).toDp()
-    }
+    var barWidthPx by remember { mutableStateOf(0) }
+    val slotWidthPx = ((barWidthPx - contentInsetPx * 2f) /
+        orderedItems.size.coerceAtLeast(1)).coerceAtLeast(1f)
+    val slotWidth = with(density) { slotWidthPx.toDp() }
     val selectedIndex = if (orderedItems.isEmpty()) {
         0
     } else {
         dragState.currentValue.coerceIn(0, orderedItems.lastIndex)
     }
-    val showPill = hasSelectedDestination && orderedItems.isNotEmpty()
-    val pillOffset by animateDpAsState(
-        targetValue = if (showPill) slotWidth * selectedIndex else 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "tab pill offset",
-    )
+    val showPill = hasSelectedDestination && orderedItems.isNotEmpty() && barWidthPx > 0
     Surface(
         modifier = Modifier
             .height(64.dp)
             .then(dragModifier)
-            .onSizeChanged { rowWidthPx = it.width },
+            .onSizeChanged { barWidthPx = it.width },
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -438,7 +327,14 @@ private fun <T> MobilePillNavigationBarContent(
             if (showPill) {
                 Box(
                     modifier = Modifier
-                        .offset(x = pillOffset)
+                        // Пилюля повторяет смещение свайпа 1:1: во время перетаскивания
+                        // она находится под пальцем, после settle — точно в слоте вкладки.
+                        .offset {
+                            IntOffset(
+                                (dragState.offset - contentInsetPx - slotWidthPx / 2f).roundToInt(),
+                                0,
+                            )
+                        }
                         .width(slotWidth)
                         .height(48.dp)
                         .clip(RoundedCornerShape(18.dp))

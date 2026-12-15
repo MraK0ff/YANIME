@@ -15,7 +15,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
 
 private typealias NavTransitionSpec = AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform
@@ -85,39 +84,14 @@ internal fun mobileNavPopTransitionSpec(style: NavTransitionStyle): NavTransitio
     }
 }
 
-/** Переход между корневыми вкладками в стиле [style]; [MobileTabSwitchStyle.EXPAND] — мгновенная смена. */
-internal fun mobileTabSwitchTransitionSpec(style: MobileTabSwitchStyle): NavTransitionSpec = when (style) {
-    MobileTabSwitchStyle.EXPAND -> {
-        { EnterTransition.None togetherWith ExitTransition.None }
-    }
-
-    MobileTabSwitchStyle.PILL -> {
-        {
-            fadeIn(tween(MOBILE_TAB_FADE_MILLIS)) togetherWith
-                fadeOut(tween(MOBILE_TAB_FADE_OUT_MILLIS))
-        }
-    }
-
-    MobileTabSwitchStyle.POP -> mobileNavTransitionSpec(NavTransitionStyle.FADE_SCALE)
-    MobileTabSwitchStyle.SLIDE -> mobileNavTransitionSpec(NavTransitionStyle.SLIDE)
+/** Переход между корневыми вкладками: контент мягко проявляется, панель сама ведёт пилюлю. */
+internal fun mobileTabSwitchTransitionSpec(): NavTransitionSpec = {
+    fadeIn(tween(MOBILE_TAB_FADE_MILLIS)) togetherWith
+        fadeOut(tween(MOBILE_TAB_FADE_OUT_MILLIS))
 }
 
-/** Обратный переход между корневыми вкладками в стиле [style]. */
-internal fun mobileTabSwitchPopTransitionSpec(style: MobileTabSwitchStyle): NavTransitionSpec = when (style) {
-    MobileTabSwitchStyle.EXPAND -> {
-        { EnterTransition.None togetherWith ExitTransition.None }
-    }
-
-    MobileTabSwitchStyle.PILL -> {
-        {
-            fadeIn(tween(MOBILE_TAB_FADE_MILLIS)) togetherWith
-                fadeOut(tween(MOBILE_TAB_FADE_OUT_MILLIS))
-        }
-    }
-
-    MobileTabSwitchStyle.POP -> mobileNavPopTransitionSpec(NavTransitionStyle.FADE_SCALE)
-    MobileTabSwitchStyle.SLIDE -> mobileNavPopTransitionSpec(NavTransitionStyle.SLIDE)
-}
+/** Обратный переход между корневыми вкладками. */
+internal fun mobileTabSwitchPopTransitionSpec(): NavTransitionSpec = mobileTabSwitchTransitionSpec()
 
 private const val MOBILE_NAV_TRANSITION_MILLIS = 300
 private const val MOBILE_NAV_SLIDE_MILLIS = 260

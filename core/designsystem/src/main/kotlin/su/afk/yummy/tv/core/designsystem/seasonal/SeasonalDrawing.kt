@@ -35,19 +35,19 @@ private val BowKnot = Color(0xFFE53935)
 private val WreathBase = Color(0xFF14452A)
 // Венок — внешняя рамка вокруг аватарки: все размеры заданы долями от [size] (стороны квадрата).
 // Аватарка вписана в квадрат (радиус 0.5·size), кольцо и листья выходят за её край.
-private const val WreathRingFraction = 0.55f
-private const val WreathStrokeFraction = 0.024f
+private const val WreathRingFraction = 0.53f
+private const val WreathStrokeFraction = 0.02f
 private const val WreathBerryRadiusFraction = 0.02f
 private const val WreathBerryGlowFraction = 0.006f
-private const val WreathBowScale = 0.0032f
+private const val WreathBowScale = 0.0028f
 private val BowLoopOuter = listOf(8f to -17f, 27f to -14f, 24f to 1f, 22f to 10f, 9f to 6f)
 private val BowLoopInner = listOf(7f to -9f, 16f to -8f, 17f to -1f, 14f to 3f, 7f to 3f)
 private val WreathBerryAngles = listOf(-60, 15, 100, 190, 235)
-private val WreathBerrySpots = listOf(0f to 0.0, 0.02f to 0.07, -0.015f to 0.06)
+private val WreathBerrySpots = listOf(0f to 0.0, 0.015f to 0.07, -0.015f to 0.06)
 private val WreathLayers = listOf(
-    WreathLayer(26, 0.0, -0.5, -0.012f, 0.055f, 0.016f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
-    WreathLayer(26, PI / 26.0, 0.5, 0.012f, 0.05f, 0.015f, listOf(Color(0xFF2E8B45), Color(0xFF37984D), Color(0xFF43A55A))),
-    WreathLayer(20, PI / 20.0, -0.25, 0f, 0.04f, 0.012f, listOf(Color(0xFF5CBF73), Color(0xFF4FB068))),
+    WreathLayer(26, 0.0, -0.5, -0.02f, 0.055f, 0.016f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
+    WreathLayer(26, PI / 26.0, 0.5, 0.0f, 0.05f, 0.015f, listOf(Color(0xFF2E8B45), Color(0xFF37984D), Color(0xFF43A55A))),
+    WreathLayer(20, PI / 20.0, -0.25, 0.015f, 0.04f, 0.013f, listOf(Color(0xFF5CBF73), Color(0xFF4FB068))),
 )
 
 /** Паутина из угла [corner]: [direction] 1 — вправо от угла, -1 — влево. */
@@ -96,7 +96,7 @@ internal fun DrawScope.drawPumpkin(base: Offset, size: Float, alpha: Float = 1f)
  * Снежный сугроб вдоль верхней кромки: к краям плавно сходит на нет, нижняя линия волнистая.
  * [inset] отступает от краёв (скруглённые углы кнопок).
  */
-internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
+internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f, color: Color = SnowColor) {
     val width = size.width - inset * 2f
     if (width <= 0f) return
     val step = (capHeight * 0.75f).coerceAtLeast(1f)
@@ -116,13 +116,14 @@ internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
         lineTo(inset + width, 0f)
         close()
     }
-    drawPath(path, SnowColor)
+    drawPath(path, color)
 }
 
 /**
- * Новогодний венок вокруг круглой аватарки размера [size]: внешняя рамка — кольцо чуть шире вписанной
- * в квадрат окружности, два слоя заострённых хвойных листьев, кластеры ягод и бант внизу. Кольцо и листья
- * выходят за границы квадрата [size] (родитель должен оставлять запас), хвосты банта — тоже.
+ * Новогодний венок вокруг круглой аватарки размера [size]: внешняя рамка — кольцо, которое почти
+ * касается края аватарки (зазор ~1–2% размера, без воздушной прослойки), два слоя заострённых
+ * хвойных листьев, кластеры ягод и бант внизу. Кольцо и листья выходят за границы квадрата [size]
+ * (родитель должен оставлять запас), хвосты банта — тоже.
  */
 internal fun DrawScope.drawNewYearWreath(size: Float) {
     val center = Offset(size / 2f, size / 2f)

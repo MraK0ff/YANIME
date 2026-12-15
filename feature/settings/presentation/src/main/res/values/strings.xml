@@ -402,24 +402,6 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_mobile_navigation_bar_title">Bottom navigation</string>
     <string name="settings_mobile_navigation_bar_standard">Standard</string>
     <string name="settings_mobile_navigation_bar_floating">Floating</string>
-    <string name="settings_mobile_tab_switch_title">Tab switching</string>
-    <string name="settings_mobile_tab_switch_expand">Expand</string>
-    <string name="settings_mobile_tab_switch_expand_hint">Selected tab expands, content changes instantly</string>
-    <string name="settings_mobile_tab_switch_pill">Pill</string>
-    <string name="settings_mobile_tab_switch_pill_hint">Indicator pill slides to the selected tab, content fades in</string>
-    <string name="settings_mobile_tab_switch_pop">Pop</string>
-    <string name="settings_mobile_tab_switch_pop_hint">Selected icon pops, content fades in with a slight zoom</string>
-    <string name="settings_mobile_tab_switch_slide">Slide</string>
-    <string name="settings_mobile_tab_switch_slide_hint">Content slides between tabs, selected tab expands</string>
-    <string name="settings_mobile_header_scroll_title">Header on scroll</string>
-    <string name="settings_mobile_header_scroll_slide_fade">Slide + fade</string>
-    <string name="settings_mobile_header_scroll_slide_fade_hint">Header slides up and fades away while scrolling down</string>
-    <string name="settings_mobile_header_scroll_fade">Fade</string>
-    <string name="settings_mobile_header_scroll_fade_hint">Header only fades in and out without moving</string>
-    <string name="settings_mobile_header_scroll_slide">Slide</string>
-    <string name="settings_mobile_header_scroll_slide_hint">Header only slides up and down without fading</string>
-    <string name="settings_mobile_header_scroll_instant">Instant</string>
-    <string name="settings_mobile_header_scroll_instant_hint">Header hides and appears instantly without animation</string>
     <string name="settings_tv_viewer_picker_on_start">Show viewer picker when TV app starts</string>
 
     <string name="settings_about_fork_hint"></string>

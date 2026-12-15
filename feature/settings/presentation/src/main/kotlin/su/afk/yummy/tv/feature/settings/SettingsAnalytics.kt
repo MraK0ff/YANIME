@@ -5,8 +5,6 @@ import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
@@ -67,30 +65,6 @@ internal class SettingsAnalytics @Inject constructor(
     fun eventNavTransitionStyleSelected(style: NavTransitionStyle) {
         tracker.track(
             EVENT_NAV_TRANSITION_STYLE_SELECTED,
-            analyticsParamsOf(PARAM_VALUE to style.name.lowercase()),
-        )
-    }
-
-    /**
-     * Пользователь изменил стиль переключения вкладок нижней навигации.
-     *
-     * Параметры: value.
-     */
-    fun eventMobileTabSwitchStyleSelected(style: MobileTabSwitchStyle) {
-        tracker.track(
-            EVENT_MOBILE_TAB_SWITCH_STYLE_SELECTED,
-            analyticsParamsOf(PARAM_VALUE to style.name.lowercase()),
-        )
-    }
-
-    /**
-     * Пользователь изменил стиль скрытия header при прокрутке.
-     *
-     * Параметры: value.
-     */
-    fun eventMobileHeaderScrollStyleSelected(style: MobileHeaderScrollStyle) {
-        tracker.track(
-            EVENT_MOBILE_HEADER_SCROLL_STYLE_SELECTED,
             analyticsParamsOf(PARAM_VALUE to style.name.lowercase()),
         )
     }
@@ -540,10 +514,6 @@ internal class SettingsAnalytics @Inject constructor(
         const val EVENT_APP_THEME_SELECTED = "settings_app_theme_selected"
         const val EVENT_BACKGROUND_STYLE_SELECTED = "settings_background_style_selected"
         const val EVENT_NAV_TRANSITION_STYLE_SELECTED = "settings_nav_transition_style_selected"
-        const val EVENT_MOBILE_TAB_SWITCH_STYLE_SELECTED =
-            "settings_mobile_tab_switch_style_selected"
-        const val EVENT_MOBILE_HEADER_SCROLL_STYLE_SELECTED =
-            "settings_mobile_header_scroll_style_selected"
         const val EVENT_AUTO_SKIP_OPENINGS_ENDINGS_TOGGLED =
             "settings_auto_skip_openings_endings_toggled"
         const val EVENT_AUTO_SKIP_DELAY_CHANGED = "settings_auto_skip_delay_changed"

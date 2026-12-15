@@ -11,8 +11,6 @@ import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
-import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
@@ -41,8 +39,6 @@ interface AppearanceSettingsStore {
     val mobileHeaderEnabled: Flow<Boolean>
     val mobileSearchFabEnabled: Flow<Boolean>
     val mobileClassicBottomBar: Flow<Boolean>
-    val mobileTabSwitchStyle: Flow<MobileTabSwitchStyle>
-    val mobileHeaderScrollStyle: Flow<MobileHeaderScrollStyle>
     val mobileMainTabsOrder: Flow<List<String>>
     val mobileMainTabsEnabled: Flow<Set<String>>
 
@@ -84,8 +80,6 @@ interface AppearanceSettingsStore {
     suspend fun setMobileHeaderEnabled(enabled: Boolean)
     suspend fun setMobileSearchFabEnabled(enabled: Boolean)
     suspend fun setMobileClassicBottomBar(enabled: Boolean)
-    suspend fun setMobileTabSwitchStyle(style: MobileTabSwitchStyle)
-    suspend fun setMobileHeaderScrollStyle(style: MobileHeaderScrollStyle)
     suspend fun setMobileMainTabsOrder(order: List<String>)
     suspend fun setMobileMainTabsEnabled(enabled: Set<String>)
     suspend fun setLibraryTabOrder(order: List<LibraryTabKind>)

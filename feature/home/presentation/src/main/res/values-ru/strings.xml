@@ -55,6 +55,7 @@
 
     <string name="home_episode_action_add_favorite">Добавить в любимое</string>
     <string name="home_episode_action_add_to_list">Добавить в список</string>
+    <string name="home_episode_action_in_list">В списке: %1$s</string>
     <string name="home_episode_action_episode">Серия %1$d</string>
     <string name="home_episode_action_error">Не удалось выполнить действие</string>
     <string name="home_episode_action_mark_watched">Отметить просмотренным</string>

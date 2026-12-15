@@ -115,6 +115,8 @@ class SettingsViewModel @Inject internal constructor(
                         appTheme = snapshot.appTheme,
                         backgroundStyle = snapshot.backgroundStyle,
                         navTransitionStyle = snapshot.navTransitionStyle,
+                        mobileTabSwitchStyle = snapshot.mobileTabSwitchStyle,
+                        mobileHeaderScrollStyle = snapshot.mobileHeaderScrollStyle,
                         posterCardSize = snapshot.posterCardSize,
                         titleCardLayout = snapshot.titleCardLayout,
                         showCatalogTitleYear = snapshot.showCatalogTitleYear,
@@ -321,6 +323,14 @@ class SettingsViewModel @Inject internal constructor(
             }
             is SettingsState.Event.MobileNavigationBarStyleSelected -> viewModelScope.launch {
                 settingsStore.setMobileClassicBottomBar(event.style == MobileNavigationBarStyle.STANDARD)
+            }
+            is SettingsState.Event.MobileTabSwitchStyleSelected -> viewModelScope.launch {
+                analytics.eventMobileTabSwitchStyleSelected(event.style)
+                settingsStore.setMobileTabSwitchStyle(event.style)
+            }
+            is SettingsState.Event.MobileHeaderScrollStyleSelected -> viewModelScope.launch {
+                analytics.eventMobileHeaderScrollStyleSelected(event.style)
+                settingsStore.setMobileHeaderScrollStyle(event.style)
             }
             SettingsState.Event.MobileClassicBottomBarToggled -> viewModelScope.launch {
                 settingsStore.setMobileClassicBottomBar(!currentState.mobileClassicBottomBar)

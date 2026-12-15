@@ -108,6 +108,8 @@ internal object SettingsPreferenceKeys {
     val mobileSearchFabEnabledKey = booleanPreferencesKey("mobile_search_fab_enabled")
     val mobileClassicBottomBarKey = booleanPreferencesKey("mobile_classic_bottom_bar")
     val mobileNavigationBarStyleKey = stringPreferencesKey("mobile_navigation_bar_style")
+    val mobileTabSwitchStyleKey = stringPreferencesKey("mobile_tab_switch_style")
+    val mobileHeaderScrollStyleKey = stringPreferencesKey("mobile_header_scroll_style")
     val mobileMainTabsOrderKey = stringPreferencesKey("mobile_main_tabs_order")
     val mobileMainTabsEnabledKey = stringPreferencesKey("mobile_main_tabs_enabled")
     val yaniApplicationTokenKey = stringPreferencesKey("yani_application_token")

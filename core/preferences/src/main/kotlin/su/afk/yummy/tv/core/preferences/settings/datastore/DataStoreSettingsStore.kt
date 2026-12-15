@@ -9,7 +9,9 @@ import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.MainSettingsSnapshot
+import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
+import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
@@ -37,6 +39,8 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.detailsS
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.navTransitionStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryContinueWatchingCardSizeKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileClassicBottomBarKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileHeaderScrollStyleKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileTabSwitchStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerAutoBrightnessEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerBrightnessPercentKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.newEpisodesSectionEnabledKey
@@ -122,6 +126,11 @@ internal class DataStoreSettingsStore @Inject constructor(
             } else {
                 MobileNavigationBarStyle.FLOATING
             },
+            mobileTabSwitchStyle = prefs.enum(mobileTabSwitchStyleKey, MobileTabSwitchStyle.EXPAND),
+            mobileHeaderScrollStyle = prefs.enum(
+                mobileHeaderScrollStyleKey,
+                MobileHeaderScrollStyle.SLIDE_FADE,
+            ),
             posterCardSize = prefs.enum(posterCardSizeKey, PosterCardSize.STANDARD),
             titleCardLayout = prefs.enum(titleCardLayoutKey, TitleCardLayout.TILE),
             showCatalogTitleYear = prefs[showCatalogTitleYearKey] ?: false,
@@ -197,6 +206,11 @@ internal class DataStoreSettingsStore @Inject constructor(
             } else {
                 MobileNavigationBarStyle.FLOATING
             },
+            mobileTabSwitchStyle = prefs.enum(mobileTabSwitchStyleKey, MobileTabSwitchStyle.EXPAND),
+            mobileHeaderScrollStyle = prefs.enum(
+                mobileHeaderScrollStyleKey,
+                MobileHeaderScrollStyle.SLIDE_FADE,
+            ),
             posterCardSize = prefs.enum(posterCardSizeKey, PosterCardSize.STANDARD),
             yaniNickname = prefs[yaniNicknameKey].orEmpty(),
             yaniAvatarUrl = prefs[yaniAvatarUrlKey].orEmpty(),

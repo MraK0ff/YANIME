@@ -3,10 +3,15 @@ package su.afk.yummy.tv.feature.settings.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
+import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.common.utils.detailsText
 import su.afk.yummy.tv.feature.settings.common.utils.label
@@ -15,6 +20,7 @@ import su.afk.yummy.tv.feature.settings.mobile.model.SettingsMobilePicker
 import su.afk.yummy.tv.feature.settings.mobile.utils.hint
 import su.afk.yummy.tv.feature.settings.mobile.utils.icon
 import su.afk.yummy.tv.feature.settings.mobile.utils.label
+import su.afk.yummy.tv.feature.settings.mobile.view.MobileAudioFocusConfirmationDialog
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileActionRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileOptionRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
@@ -95,6 +101,17 @@ internal fun SettingsMobilePlayerContent(
                 hint = state.playerOrientationMode.hint(),
                 onClick = { onPickerRequested(SettingsMobilePicker.PLAYER_ORIENTATION) },
             )
+            val enhancementModes = VideoEnhancementMode.entries
+            SettingsMobileSliderRow(
+                label = stringResource(R.string.settings_video_enhancement_label),
+                valueLabel = { enhancementModes[it].label() },
+                value = enhancementModes.indexOf(state.videoEnhancementMode).coerceAtLeast(0),
+                valueRange = 0..enhancementModes.lastIndex,
+                enabled = true,
+                onValueCommitted = {
+                    onEvent(SettingsState.Event.VideoEnhancementModeSelected(enhancementModes[it]))
+                },
+            )
         }
         SettingsMobileSection(title = stringResource(R.string.settings_tv_section_sound)) {
             SettingsMobileToggleRow(
@@ -117,6 +134,32 @@ internal fun SettingsMobilePlayerContent(
                     },
                     enabled = state.volumeStabilizationEnabled,
                     onClick = { onEvent(SettingsState.Event.VolumeStabilizationToggled) },
+                )
+            }
+            var audioFocusConfirmVisible by remember { mutableStateOf(false) }
+            SettingsMobileToggleRow(
+                label = stringResource(R.string.settings_audio_focus_label),
+                hint = if (state.audioFocusDisabled) {
+                    stringResource(R.string.settings_audio_focus_enabled)
+                } else {
+                    stringResource(R.string.settings_audio_focus_disabled)
+                },
+                enabled = state.audioFocusDisabled,
+                onClick = {
+                    if (state.audioFocusDisabled) {
+                        onEvent(SettingsState.Event.AudioFocusToggled)
+                    } else {
+                        audioFocusConfirmVisible = true
+                    }
+                },
+            )
+            if (audioFocusConfirmVisible) {
+                MobileAudioFocusConfirmationDialog(
+                    onConfirm = {
+                        audioFocusConfirmVisible = false
+                        onEvent(SettingsState.Event.AudioFocusToggled)
+                    },
+                    onDismiss = { audioFocusConfirmVisible = false },
                 )
             }
         }

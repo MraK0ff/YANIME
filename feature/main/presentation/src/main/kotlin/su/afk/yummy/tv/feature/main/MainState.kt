@@ -5,7 +5,9 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
+import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
+import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
@@ -22,6 +24,8 @@ class MainState {
         val backgroundStyle: BackgroundStyle = BackgroundStyle.AMOLED,
         val navTransitionStyle: NavTransitionStyle = NavTransitionStyle.FADE_SCALE,
         val mobileNavigationBarStyle: MobileNavigationBarStyle = MobileNavigationBarStyle.FLOATING,
+        val mobileTabSwitchStyle: MobileTabSwitchStyle = MobileTabSwitchStyle.EXPAND,
+        val mobileHeaderScrollStyle: MobileHeaderScrollStyle = MobileHeaderScrollStyle.SLIDE_FADE,
         val mobileHeaderEnabled: Boolean = true,
         val mobileSearchFabEnabled: Boolean = false,
         val mobileClassicBottomBar: Boolean = false,

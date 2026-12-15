@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subtitles
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import kotlinx.coroutines.launch
+import su.afk.yummy.tv.feature.player.common.utils.label
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuActions
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuModel
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsPage
@@ -277,20 +279,6 @@ internal fun MobilePlayerSettingsMenuSheet(
                     onClick = { navigate(MobilePlayerSettingsPage.Orientation) },
                 )
                 MobilePlayerMenuRow(
-                    label = stringResource(R.string.player_video_enhancement_title),
-                    subtitle = stringResource(R.string.player_video_enhancement_hint),
-                    trailing = MobilePlayerMenuRowTrailing.Navigate(
-                        value = stringResource(
-                            when (model.videoEnhancementMode) {
-                                su.afk.yummy.tv.core.model.settings.VideoEnhancementMode.OFF -> R.string.player_toggle_off
-                                su.afk.yummy.tv.core.model.settings.VideoEnhancementMode.SHARPEN -> R.string.player_video_enhancement_sharpen
-                                su.afk.yummy.tv.core.model.settings.VideoEnhancementMode.QUALITY -> R.string.player_video_enhancement_quality
-                            },
-                        ),
-                    ),
-                    onClick = { navigate(MobilePlayerSettingsPage.VideoEnhancement) },
-                )
-                MobilePlayerMenuRow(
                     icon = Icons.Filled.BrightnessMedium,
                     label = stringResource(R.string.player_brightness_auto_title),
                     subtitle = stringResource(R.string.player_brightness_auto_hint),
@@ -395,6 +383,12 @@ private fun MobilePlayerMenuRoot(
             label = stringResource(R.string.player_menu_brightness_volume),
             trailing = MobilePlayerMenuRowTrailing.Navigate(),
             onClick = { onNavigate(MobilePlayerSettingsPage.Display) },
+        )
+        MobilePlayerMenuRow(
+            icon = Icons.Filled.HighQuality,
+            label = stringResource(R.string.player_video_enhancement_title),
+            trailing = MobilePlayerMenuRowTrailing.Navigate(model.videoEnhancementMode.label()),
+            onClick = { onNavigate(MobilePlayerSettingsPage.VideoEnhancement) },
         )
         if (model.showPictureInPicture || model.showCast) {
             MobilePlayerMenuRow(

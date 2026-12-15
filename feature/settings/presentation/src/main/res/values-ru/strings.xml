@@ -399,6 +399,24 @@
     <string name="settings_mobile_navigation_bar_title">Нижняя панель</string>
     <string name="settings_mobile_navigation_bar_standard">Стандартная</string>
     <string name="settings_mobile_navigation_bar_floating">Плавающая</string>
+    <string name="settings_mobile_tab_switch_title">Переключение вкладок</string>
+    <string name="settings_mobile_tab_switch_expand">Расширение</string>
+    <string name="settings_mobile_tab_switch_expand_hint">Выбранная вкладка расширяется, контент меняется мгновенно</string>
+    <string name="settings_mobile_tab_switch_pill">Пилюля</string>
+    <string name="settings_mobile_tab_switch_pill_hint">Индикатор-пилюля плавно переезжает к выбранной вкладке, контент проявляется</string>
+    <string name="settings_mobile_tab_switch_pop">Прыжок</string>
+    <string name="settings_mobile_tab_switch_pop_hint">Иконка выбранной вкладки подпрыгивает, контент проявляется с лёгким масштабом</string>
+    <string name="settings_mobile_tab_switch_slide">Слайд</string>
+    <string name="settings_mobile_tab_switch_slide_hint">Контент слайдится между вкладками, выбранная вкладка расширяется</string>
+    <string name="settings_mobile_header_scroll_title">Шапка при прокрутке</string>
+    <string name="settings_mobile_header_scroll_slide_fade">Слайд + затухание</string>
+    <string name="settings_mobile_header_scroll_slide_fade_hint">Шапка уезжает вверх и гаснет при прокрутке вниз</string>
+    <string name="settings_mobile_header_scroll_fade">Затухание</string>
+    <string name="settings_mobile_header_scroll_fade_hint">Шапка только проявляется и гаснет, без сдвига</string>
+    <string name="settings_mobile_header_scroll_slide">Слайд</string>
+    <string name="settings_mobile_header_scroll_slide_hint">Шапка только сдвигается вверх и вниз, без затухания</string>
+    <string name="settings_mobile_header_scroll_instant">Мгновенно</string>
+    <string name="settings_mobile_header_scroll_instant_hint">Шапка скрывается и появляется мгновенно, без анимации</string>
     <string name="settings_tv_viewer_picker_on_start">Показывать выбор зрителя при запуске ТВ</string>
 
     <string name="settings_about_fork_hint"></string>

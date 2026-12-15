@@ -10,6 +10,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
+import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
+import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
@@ -122,6 +124,40 @@ internal fun SettingsMobileDialogsHost(
             onDismiss = { dialogs.activePicker = null },
             onSelected = {
                 onEvent(SettingsState.Event.MobileNavigationBarStyleSelected(it))
+                dialogs.activePicker = null
+            },
+        )
+
+        SettingsMobilePicker.MOBILE_TAB_SWITCH -> SettingsMobilePickerSheet(
+            title = stringResource(R.string.settings_mobile_tab_switch_title),
+            selectedValue = state.mobileTabSwitchStyle,
+            options = MobileTabSwitchStyle.entries.map {
+                SettingsMobilePickerOption(
+                    it,
+                    it.label(),
+                    it.hint(),
+                )
+            },
+            onDismiss = { dialogs.activePicker = null },
+            onSelected = {
+                onEvent(SettingsState.Event.MobileTabSwitchStyleSelected(it))
+                dialogs.activePicker = null
+            },
+        )
+
+        SettingsMobilePicker.MOBILE_HEADER_SCROLL -> SettingsMobilePickerSheet(
+            title = stringResource(R.string.settings_mobile_header_scroll_title),
+            selectedValue = state.mobileHeaderScrollStyle,
+            options = MobileHeaderScrollStyle.entries.map {
+                SettingsMobilePickerOption(
+                    it,
+                    it.label(),
+                    it.hint(),
+                )
+            },
+            onDismiss = { dialogs.activePicker = null },
+            onSelected = {
+                onEvent(SettingsState.Event.MobileHeaderScrollStyleSelected(it))
                 dialogs.activePicker = null
             },
         )

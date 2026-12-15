@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.PI
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -37,6 +38,7 @@ private class Flake(
     val radiusPx: Float,
     val alpha: Float,
     val wind: Float,
+    var horizontalVelocity: Float,
     val swayAmplitudePx: Float,
     val swayFrequency: Float,
     val phase: Float,
@@ -64,9 +66,10 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
                 speed = speed,
                 radiusPx = with(density) { (0.55f + depth * 1.9f).dp.toPx() },
                 alpha = 0.16f + depth * 0.62f,
-                wind = (random.nextFloat() - 0.5f) * (0.018f + depth * 0.05f),
-                swayAmplitudePx = with(density) { (1.5f + depth * 12f).dp.toPx() },
-                swayFrequency = 0.35f + random.nextFloat() * 0.8f,
+                wind = (random.nextFloat() - 0.5f) * (0.006f + depth * 0.012f),
+                horizontalVelocity = (random.nextFloat() - 0.5f) * (0.006f + depth * 0.012f),
+                swayAmplitudePx = with(density) { (1.2f + depth * 3.2f).dp.toPx() },
+                swayFrequency = 0.12f + random.nextFloat() * 0.22f,
                 phase = random.nextFloat() * TwoPi,
                 depth = depth,
             )
@@ -89,8 +92,9 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
         val elapsed = now / NanosPerSecond
         val width = size.width
         val height = size.height
-        val windGust = sin(elapsed * 0.19f) * 0.012f +
-            sin(elapsed * 0.071f + 1.4f) * 0.008f
+        // Ветер меняется медленно; частицы имеют инерцию и не разворачиваются мгновенно.
+        val windGust = sin(elapsed * 0.055f) * 0.0035f +
+            sin(elapsed * 0.021f + 1.4f) * 0.002f
 
         for (flake in flakes) {
             flake.age += delta
@@ -103,13 +107,15 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
 
             // Падение с небольшой инерцией ветра и медленным боковым покачиванием.
             flake.y += flake.speed * delta
-            flake.x += (flake.wind + windGust * (0.35f + flake.depth)) * delta
+            val targetWind = flake.wind + windGust * (0.35f + flake.depth)
+            val windResponse = (1f - exp(-delta / 2.8f))
+            flake.horizontalVelocity += (targetWind - flake.horizontalVelocity) * windResponse
+            flake.x += flake.horizontalVelocity * delta
             if (flake.x < -0.08f) flake.x += 1.16f
             if (flake.x > 1.08f) flake.x -= 1.16f
 
             val sway = sin(elapsed * flake.swayFrequency + flake.phase) * flake.swayAmplitudePx
-            val longWave = sin(elapsed * 0.16f + flake.phase * 1.7f) * flake.swayAmplitudePx * 0.2f
-            val x = flake.x * width + sway + longWave
+            val x = flake.x * width + sway
             val y = flake.y * height
             val lifeProgress = (flake.age / flake.lifetime).coerceIn(0f, 1f)
             val fadeIn = (lifeProgress / 0.12f).coerceIn(0f, 1f)

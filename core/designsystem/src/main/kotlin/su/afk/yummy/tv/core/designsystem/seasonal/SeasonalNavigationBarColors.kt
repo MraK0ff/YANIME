@@ -25,6 +25,7 @@ fun seasonalNavigationBarItemColors(): NavigationBarItemColors = when (rememberS
 @Composable
 fun seasonalNavigationRailItemColors(): NavigationRailItemColors = when (rememberSeasonalTheme()) {
     SeasonalTheme.HALLOWEEN -> NavigationRailItemDefaults.colors(indicatorColor = HalloweenIndicator)
+    SeasonalTheme.CHRISTMAS -> NavigationRailItemDefaults.colors(indicatorColor = ChristmasIndicator)
     SeasonalTheme.NEW_YEAR -> NavigationRailItemDefaults.colors(indicatorColor = NewYearIndicator)
     SeasonalTheme.NONE -> NavigationRailItemDefaults.colors()
 }

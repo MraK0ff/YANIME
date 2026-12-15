@@ -149,6 +149,23 @@ fun MobilePosterCard(
                         shape = RoundedCornerShape(topEnd = 18.dp, bottomStart = 5.dp),
                     )
                 }
+                if (animeId?.let { it in LocalLibraryFavoriteAnimeIds.current } == true) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(YummySpacing.Small)
+                            .size(28.dp)
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Favorite,
+                            contentDescription = null,
+                            tint = YummySemanticColors.StatusFavorite,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }
                 Box(
                     Modifier
@@ -178,14 +195,6 @@ fun MobilePosterCard(
                         style = currentMobilePosterTitleStyle(),
                         fontWeight = currentMobilePosterTitleWeight(),
                     )
-                    if (animeId?.let { it in LocalLibraryFavoriteAnimeIds.current } == true) {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = null,
-                            tint = YummySemanticColors.StatusFavorite,
-                            modifier = Modifier.padding(start = 4.dp).size(16.dp),
-                        )
-                    }
                 }
                 if (!subtitle.isNullOrBlank()) {
                     Spacer(Modifier.height(YummySpacing.XSmall))

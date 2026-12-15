@@ -31,11 +31,13 @@ class ExternalPlaybackIntentHandler @Inject constructor() {
             .firstOrNull { uri -> isSupportedMediaUri(context, uri, intent.type) }
             ?: return false
 
-        val title = intent.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString()
-            ?.takeIf(String::isNotBlank)
-            ?: intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()
-                ?.takeIf(String::isNotBlank)
-            ?: displayName(context, candidate)?.let { it.substringBeforeLast('.', it) }.orEmpty()
+        val title = sequenceOf(
+            intent.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString(),
+            intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString(),
+            displayName(context, candidate)?.let { it.substringBeforeLast('.', it) },
+        ).mapNotNull { it?.takeIf(String::isNotBlank) }
+            .firstOrNull { !isMeaninglessMediaTitle(it) }
+            .orEmpty()
 
         val headers = extractHeaders(intent)
         // The URL being played, not the originating page, defines the default Referer.
@@ -193,6 +195,15 @@ class ExternalPlaybackIntentHandler @Inject constructor() {
         return host == "an-media.org" || host.endsWith(".an-media.org")
     }
 
+    /** Названия-пустышки из внешних плееров: «720», «index», «video» и т.п. — в UI они только мусорят. */
+    private fun isMeaninglessMediaTitle(title: String): Boolean {
+        val text = title.trim()
+        if (text.isEmpty()) return true
+        val withoutQualitySuffix = text.removeSuffix("p").removeSuffix("P").trim()
+        if (withoutQualitySuffix.length in 3..4 && withoutQualitySuffix.all(Char::isDigit)) return true
+        return MEANINGLESS_TITLES.any { it.equals(text, ignoreCase = true) }
+    }
+
     private fun displayName(context: Context, uri: Uri): String? {
         if (uri.scheme != CONTENT_RESOLVER_SCHEME) {
             return uri.lastPathSegment
@@ -241,5 +252,8 @@ class ExternalPlaybackIntentHandler @Inject constructor() {
         val HEADER_NAME = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
         const val ANISTAR_CDN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"
         val URL_PATTERN = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)
+        val MEANINGLESS_TITLES = setOf(
+            "index", "video", "movie", "stream", "untitled", "media", "file", "play",
+        )
     }
 }

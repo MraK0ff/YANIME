@@ -8,6 +8,6 @@ internal fun playerQualityButtonLabel(
     adaptiveLimitBest: Boolean,
 ): String {
     val raw = (if (adaptiveQuality && !adaptiveLimitBest) adaptiveLimitQuality else activeQuality).orEmpty()
-    val compact = raw.replace(" ", "").removeSuffix("p").removeSuffix("P").ifBlank { "AUTO" }
-    return if (compact == "AUTO") compact else "${compact}p"
+    val compact = raw.replace(" ", "").removeSuffix("p").removeSuffix("P")
+    return if (compact.isBlank() || compact.equals("auto", ignoreCase = true)) "AUTO" else "${compact}p"
 }

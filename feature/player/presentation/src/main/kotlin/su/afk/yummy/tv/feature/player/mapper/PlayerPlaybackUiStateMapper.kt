@@ -109,6 +109,8 @@ fun PlayerState.State.toPlayerPlaybackUiState(
     }
     val canChangePlayer = balancerNames.size > 1
     val canChangeDubbing = displayedDubbingNames.size > 1
+    // У внешнего файла/потока нет данных о качествах: не показываем кнопку и метку «auto».
+    val externalPlayback = isLocalFile || isExternalStream
 
     return PlayerPlaybackUiState(
         activeIframeUrl = activeIframeUrl(this),
@@ -177,8 +179,8 @@ fun PlayerState.State.toPlayerPlaybackUiState(
         currentBalancerIndex = availableBalancerIndices.indexOf(selection.balancerIndex)
             .takeIf { it >= 0 }
             ?: 0,
-        qualityLabels = qualities.keys.toImmutableList(),
-        activeQuality = activeQuality,
+        qualityLabels = if (externalPlayback) persistentListOf() else qualities.keys.toImmutableList(),
+        activeQuality = activeQuality.takeUnless { externalPlayback },
         adaptiveQuality = adaptiveQualityActive(this),
         adaptiveCeilingHeight = adaptiveCeilingHeight,
         adaptiveLimitLabel = adaptiveLimitLabel(qualities.keys, adaptiveCeilingHeight),

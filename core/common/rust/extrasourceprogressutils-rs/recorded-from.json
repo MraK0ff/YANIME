@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/kotlin/su/afk/yummy/tv/core/common/player/ExtraSourceProgressUtils.kt",
+  "files": 1,
+  "fingerprint": "5a4fde7305881748",
+  "file_sha256": {
+    "src/main/kotlin/su/afk/yummy/tv/core/common/player/ExtraSourceProgressUtils.kt": "510c1c8ee3e29b89005545015a099783e59dc61c8773a4099d3b1e1fcdcd3061"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 250,
+  "cases_hash": "f658f94c735b2d5f",
+  "generated": 250,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"17.0.19\" 2026-04-21"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:\\Users\\wajtb\\YANIME\\core\\common\\rust\\extrasourceprogressutils-rs"
+    ],
+    "cwd": "."
+  }
+}

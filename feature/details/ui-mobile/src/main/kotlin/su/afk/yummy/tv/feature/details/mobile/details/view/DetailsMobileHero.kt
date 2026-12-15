@@ -314,14 +314,24 @@ internal fun DetailsMobileHero(
             val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.Romaji }?.second?.firstOrNull()
                 ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
             originalTitle?.let { title ->
+                var visibleOriginalTitle by remember(title) { mutableStateOf(title) }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                 ) {
                     Text(
-                        text = title,
+                        text = visibleOriginalTitle,
                         modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
+                        onTextLayout = { layout ->
+                            if (layout.hasVisualOverflow) {
+                                val visibleEnd = layout.getLineEnd(layout.lineCount - 1, visibleEnd = true)
+                                val candidate = title.take(visibleEnd).trimEnd { it in ".,:;!?—–-…" }
+                                if (candidate.isNotBlank() && candidate.length < visibleOriginalTitle.length) {
+                                    visibleOriginalTitle = candidate
+                                }
+                            }
+                        },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Праздничный декор для новогодней иконки: снежинки по углам и золотая звезда сверху. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="220"
+    android:viewportHeight="220">
+    <!-- Снежинка: три пересекающиеся линии + центр. -->
+    <group android:translateX="18" android:translateY="18">
+        <path
+            android:pathData="M10,0 L10,20 M0,10 L20,10 M3,3 L17,17 M17,3 L3,17"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M10,10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"
+            android:fillColor="#FFD54F" />
+    </group>
+    <group android:translateX="176" android:translateY="26">
+        <path
+            android:pathData="M8,0 L8,16 M0,8 L16,8 M2.5,2.5 L13.5,13.5 M13.5,2.5 L2.5,13.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M8,8m-1.6,0a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0"
+            android:fillColor="#FFD54F" />
+    </group>
+    <group android:translateX="30" android:translateY="160">
+        <path
+            android:pathData="M8,0 L8,16 M0,8 L16,8 M2.5,2.5 L13.5,13.5 M13.5,2.5 L2.5,13.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M8,8m-1.6,0a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0"
+            android:fillColor="#FFD54F" />
+    </group>
+    <group android:translateX="168" android:translateY="168">
+        <path
+            android:pathData="M10,0 L10,20 M0,10 L20,10 M3,3 L17,17 M17,3 L3,17"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M10,10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"
+            android:fillColor="#FFD54F" />
+    </group>
+    <!-- Золотая звезда над логотипом. -->
+    <path
+        android:pathData="M110,14 L113.5,23 L123,23.5 L115.8,29.5 L118.3,39 L110,33.5 L101.7,39 L104.2,29.5 L97,23.5 L106.5,23 Z"
+        android:fillColor="#FFD54F" />
+</vector>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="220"
-    android:viewportHeight="220">
-    <path android:fillColor="#252629" android:fillType="evenOdd" android:pathData="M114.20,134.42 130.99,134.42 174.87,85.45 155.79,85.45 142.69,100.97 138.24,95.63 134.30,91.43 129.59,86.85 127.94,85.58 111.27,85.45 113.69,87.10 117.38,90.79 134.68,111.53Z M54.03,97.15 55.30,96.90 99.44,96.90 101.48,97.66 102.75,98.93 103.26,100.33 103.00,101.99 101.73,103.51 100.33,104.28 99.19,104.53 54.79,104.53 49.58,120.94 45.00,134.42 62.55,134.42 68.28,116.61 68.66,116.23 76.16,116.23 92.57,134.42 111.65,134.42 95.50,116.61 95.50,116.36 102.88,116.11 105.93,115.47 108.09,114.71 110.13,113.69 112.29,112.16 113.94,110.51 115.60,108.22 116.49,106.44 117.50,102.75 117.63,99.95 117.38,98.04 116.61,95.50 115.60,93.46 114.32,91.68 112.29,89.65 110.13,88.12 107.20,86.72 104.53,85.96 100.84,85.45 62.55,85.45Z" />
-</vector>
+<!-- YANIME лиса + хэллоуин-декор: полумесяц и летучие мыши по углам. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+    <item android:drawable="@drawable/ic_launcher_halloween_decor" />
+</layer-list>

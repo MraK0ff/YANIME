@@ -1,0 +1,40 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\wajtb\\YANIME\\feature\\home\\domain\\src\\main\\kotlin\\su\\afk\\yummy\\tv\\domain\\home\\utils",
+  "unit": "LibraryEpisodePushKeys.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "libraryepisodepushkeys-rs",
+  "exports": [
+    {
+      "name": "libraryEpisodeKey",
+      "file": "LibraryEpisodePushKeys.kt",
+      "line": 4,
+      "params": [
+        {
+          "name": "animeId",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "episodeNumber",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.domain.home.utils.LibraryEpisodePushKeysKt.libraryEpisodeKey(Int animeId, Int episodeNumber)"
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

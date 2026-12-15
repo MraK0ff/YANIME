@@ -1,0 +1,47 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\wajtb\\YANIME\\feature\\account\\domain\\src\\main\\kotlin\\su\\afk\\yummy\\tv\\domain\\account\\utils",
+  "unit": "LocalAuthPairingPayloadUtils.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "localauthpairingpayloadutils-rs",
+  "exports": [
+    {
+      "name": "encodeLocalAuthPairingPayload",
+      "file": "LocalAuthPairingPayloadUtils.kt",
+      "line": 15,
+      "params": [
+        {
+          "name": "deviceId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.domain.account.utils.LocalAuthPairingPayloadUtilsKt.encodeLocalAuthPairingPayload(String deviceId, String code)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "parseLocalAuthPairingPayload",
+      "file": "LocalAuthPairingPayloadUtils.kt",
+      "line": 20,
+      "reason": "uses the class `LocalAuthPairingPayload`"
+    }
+  ]
+}

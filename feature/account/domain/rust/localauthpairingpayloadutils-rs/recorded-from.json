@@ -1,0 +1,42 @@
+{
+  "unit": "LocalAuthPairingPayloadUtils.kt",
+  "files": 1,
+  "fingerprint": "4ec7ba299867632a",
+  "file_sha256": {
+    "LocalAuthPairingPayloadUtils.kt": "50ac47456e0e68f3b47eb2e73f2f06ec56477fd458fbd5063fc12ceb42474190"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 234,
+  "cases_hash": "1e579ab609afe5b2",
+  "generated": 234,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"21.0.10\" 2026-01-20"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "."
+    ],
+    "cwd": "."
+  }
+}

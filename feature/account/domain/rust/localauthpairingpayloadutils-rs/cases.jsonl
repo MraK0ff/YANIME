@@ -1,0 +1,234 @@
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","AME"],"ok":"yanime://pair?d=key_name-1&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","straße"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".leading","a"],"ok":"yanime://pair?d=.leading&c=a","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","hello world"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=hello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","ünïcödé"],"ok":"yanime://pair?d=Hello+World&c=%C3%BCn%C3%AFc%C3%B6d%C3%A9","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ΣΊΣΥΦΟΣ","ΦΟ"],"ok":"yanime://pair?d=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3&c=%CE%A6%CE%9F","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["aabc","Hello World{name} has {count} items"],"ok":"yanime://pair?d=aabc&c=Hello+World%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Σ","ΣΊΣΥΦΟΣ"],"ok":"yanime://pair?d=%CE%A3&c=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a.b.c{name} has {count} items","AME} HAS {COUNT} ITEM"],"ok":"yanime://pair?d=a.b.c%7Bname%7D+has+%7Bcount%7D+items&c=AME%7D+HAS+%7BCOUNT%7D+ITEM","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts","abc"],"ok":"yanime://pair?d=src%2Fa%2Fb.ts&c=abc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["straße","HELLO"],"ok":"yanime://pair?d=stra%C3%9Fe&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello Worldé","rlde"],"ok":"yanime://pair?d=Hello+Worlde%CC%81&c=rlde","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello","straße"],"ok":"yanime://pair?d=hello&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["  padded  ","hello"],"ok":"yanime://pair?d=++padded++&c=hello","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..bhello world","a:b:c"],"ok":"yanime://pair?d=a..bhello+world&c=a%3Ab%3Ac","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a","a..b  padded  "],"ok":"yanime://pair?d=a&c=a..b++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["me} has {count} items","{name} has {count} items"],"ok":"yanime://pair?d=me%7D+has+%7Bcount%7D+items&c=%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparated","trailing."],"ok":"yanime://pair?d=tab%09separated&c=trailing.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mix","HELLO"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["line1\nline2.leading","a.b.c"],"ok":"yanime://pair?d=line1%0Aline2.leading&c=a.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=Hello+World&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO","abc"],"ok":"yanime://pair?d=HELLO&c=abc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello","LLO"],"ok":"yanime://pair?d=hello&c=LLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparatedé","b\tseparatede"],"ok":"yanime://pair?d=tab%09separatede%CC%81&c=b%09separatede","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["aa:b:c",":c"],"ok":"yanime://pair?d=aa%3Ab%3Ac&c=%3Ac","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["moji \ud83d\udc4d","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=moji+%F0%9F%91%8D&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["",".leading"],"ok":"yanime://pair?d=&c=.leading","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a\ud83d\ude00b\ud83d\ude00c","\ud83d\ude00"],"ok":"yanime://pair?d=a%F0%9F%98%80b%F0%9F%98%80c&c=%F0%9F%98%80","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts",":trailing."],"ok":"yanime://pair?d=src%2Fa%2Fb.ts&c=%3Atrailing.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00","key_name-1é"],"ok":"yanime://pair?d=%F0%9F%98%80&c=key_name-1e%CC%81","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a","a"],"ok":"yanime://pair?d=a&c=a","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.Hello World","日本語のテキストa..b"],"ok":"yanime://pair?d=trailing.Hello+World&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88a..b","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.ab","trailing.ab"],"ok":"yanime://pair?d=trailing.ab&c=trailing.ab","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["é","hello world"],"ok":"yanime://pair?d=e%CC%81&c=hello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","rld"],"ok":"yanime://pair?d=Hello+World&c=rld","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","hello"],"ok":"yanime://pair?d=key_name-1&c=hello","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..b","line1\nline2a"],"ok":"yanime://pair?d=a..b&c=line1%0Aline2a","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["./x/**/*.json","/X"],"ok":"yanime://pair?d=.%2Fx%2F**%2F*.json&c=%2FX","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[":","Hello World"],"ok":"yanime://pair?d=%3A&c=Hello+World","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello","src/a/b.ts.leading"],"ok":"yanime://pair?d=hello&c=src%2Fa%2Fb.ts.leading","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ab","a:b:c日本語のテキスト"],"ok":"yanime://pair?d=ab&c=a%3Ab%3Ac%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ing.emoji ","trailing.emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=ing.emoji+&c=trailing.emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparated:","ünïcödé"],"ok":"yanime://pair?d=tab%09separated%3A&c=%C3%BCn%C3%AFc%C3%B6d%C3%A9","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a:b:c日本語のテキスト","HELLO"],"ok":"yanime://pair?d=a%3Ab%3Ac%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ΣΊΣΥΦΟΣ","src/a/b.ts"],"ok":"yanime://pair?d=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3&c=src%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a.b.c","src/a/b.ts"],"ok":"yanime://pair?d=a.b.c&c=src%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts.leading","hello world"],"ok":"yanime://pair?d=src%2Fa%2Fb.ts.leading&c=hello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ünïcödé./x/**/*.json","\ud83d\ude00"],"ok":"yanime://pair?d=%C3%BCn%C3%AFc%C3%B6d%C3%A9.%2Fx%2F**%2F*.json&c=%F0%9F%98%80","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mix","a.b.c"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix&c=a.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[" Wor","Hello World"],"ok":"yanime://pair?d=+Wor&c=Hello+World","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","aemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=aemoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mix","日本語のテキスト"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a\ud83d\ude00b\ud83d\ude00c日本語のテキスト",""],"ok":"yanime://pair?d=a%F0%9F%98%80b%F0%9F%98%80c%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&c=","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparated","./x/**/*.json"],"ok":"yanime://pair?d=tab%09separated&c=.%2Fx%2F**%2F*.json","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a.b.c","a.b.c"],"ok":"yanime://pair?d=a.b.c&c=a.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","src/a/b.ts"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=src%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a","İstanbul"],"ok":"yanime://pair?d=a&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["it","a.b.c{name} has {count} items"],"ok":"yanime://pair?d=it&c=a.b.c%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","{name} has {count} items"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["straße",""],"ok":"yanime://pair?d=stra%C3%9Fe&c=","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ΣΊΣΥΦΟΣ","ns:key.path"],"ok":"yanime://pair?d=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3&c=ns%3Akey.path","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["é","./x/**/*.json"],"ok":"yanime://pair?d=e%CC%81&c=.%2Fx%2F**%2F*.json","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ns:key.path","E"],"ok":"yanime://pair?d=ns%3Akey.path&c=E","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello world日本語のテキスト","a"],"ok":"yanime://pair?d=hello+world%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&c=a","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparateda","ab\tsepara"],"ok":"yanime://pair?d=tab%09separateda&c=ab%09separa","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".leading","a..b"],"ok":"yanime://pair?d=.leading&c=a..b","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ΣΊΣΥΦΟΣ","Σ"],"ok":"yanime://pair?d=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3&c=%CE%A3","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} itemsİstanbul","src/a/b.tssrc/a/b.ts"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items%C4%B0stanbul&c=src%2Fa%2Fb.tssrc%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts","HELLO"],"ok":"yanime://pair?d=src%2Fa%2Fb.ts&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["./x/**/*.json",":"],"ok":"yanime://pair?d=.%2Fx%2F**%2F*.json&c=%3A","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","HELLO"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello","\ud83d\ude00"],"ok":"yanime://pair?d=hello&c=%F0%9F%98%80","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","straße"],"ok":"yanime://pair?d=Hello+World&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mix",".leadinga\ud83d\ude00b\ud83d\ude00c"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix&c=.leadinga%F0%9F%98%80b%F0%9F%98%80c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts","ts"],"ok":"yanime://pair?d=src%2Fa%2Fb.ts&c=ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO","L"],"ok":"yanime://pair?d=HELLO&c=L","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a:b:c","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=a%3Ab%3Ac&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ns:key.path","﻿bom"],"ok":"yanime://pair?d=ns%3Akey.path&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00","hello world"],"ok":"yanime://pair?d=%F0%9F%98%80&c=hello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparateda..b","ab\tseparateda.."],"ok":"yanime://pair?d=tab%09separateda..b&c=ab%09separateda..","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["./x/**/*.json","a:b:c"],"ok":"yanime://pair?d=.%2Fx%2F**%2F*.json&c=a%3Ab%3Ac","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ünïcödé","line1\nline2"],"ok":"yanime://pair?d=%C3%BCn%C3%AFc%C3%B6d%C3%A9&c=line1%0Aline2","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[":İstanbul","日本語のテキスト"],"ok":"yanime://pair?d=%3A%C4%B0stanbul&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparated","  padded  "],"ok":"yanime://pair?d=tab%09separated&c=++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO","a  padded  "],"ok":"yanime://pair?d=HELLO&c=a++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..b","abc"],"ok":"yanime://pair?d=a..b&c=abc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["  padded  ","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=++padded++&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["İstanbul","./x/**/*.json"],"ok":"yanime://pair?d=%C4%B0stanbul&c=.%2Fx%2F**%2F*.json","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a\ud83d\ude00b\ud83d\ude00c","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=a%F0%9F%98%80b%F0%9F%98%80c&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","a\ud83d\ude00b\ud83d\ude00c日本語のテキスト"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=a%F0%9F%98%80b%F0%9F%98%80c%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts","  padded  "],"ok":"yanime://pair?d=src%2Fa%2Fb.ts&c=++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","a.b.c"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=a.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","é"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=e%CC%81","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".leading\ud83d\ude00","{name} has {count} items"],"ok":"yanime://pair?d=.leading%F0%9F%98%80&c=%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["as {","{name} has {count} items"],"ok":"yanime://pair?d=as+%7B&c=%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mixhello world","key_name-1"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mixhello+world&c=key_name-1","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00","\ud83d\ude00"],"ok":"yanime://pair?d=%F0%9F%98%80&c=%F0%9F%98%80","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a:b:c","straße"],"ok":"yanime://pair?d=a%3Ab%3Ac&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[":",""],"ok":"yanime://pair?d=%3A&c=","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".leading","trailing."],"ok":"yanime://pair?d=.leading&c=trailing.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ts","src/a/b.ts"],"ok":"yanime://pair?d=ts&c=src%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mixabc","HELLO"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mixabc&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello world","HELLO"],"ok":"yanime://pair?d=hello+world&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ab","abc"],"ok":"yanime://pair?d=ab&c=abc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} itemskey_name-1","./x/**/*.json"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+itemskey_name-1&c=.%2Fx%2F**%2F*.json","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","日本語のテキストns:key.path"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88ns%3Akey.path","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a.b.c","é"],"ok":"yanime://pair?d=a.b.c&c=e%CC%81","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparated","a.b.chello world"],"ok":"yanime://pair?d=tab%09separated&c=a.b.chello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparatedtab\tseparated","HELLO"],"ok":"yanime://pair?d=tab%09separatedtab%09separated&c=HELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00","ΣΊΣΥΦΟΣa\ud83d\ude00b\ud83d\ude00c"],"ok":"yanime://pair?d=%F0%9F%98%80&c=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3a%F0%9F%98%80b%F0%9F%98%80c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World",":"],"ok":"yanime://pair?d=Hello+World&c=%3A","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.","İstanbul./x/**/*.json"],"ok":"yanime://pair?d=trailing.&c=%C4%B0stanbul.%2Fx%2F**%2F*.json","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["h","ns:key.path"],"ok":"yanime://pair?d=h&c=ns%3Akey.path","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparated",":a:b:c"],"ok":"yanime://pair?d=tab%09separated&c=%3Aa%3Ab%3Ac","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ab","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=ab&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00","ünïcödé"],"ok":"yanime://pair?d=%F0%9F%98%80&c=%C3%BCn%C3%AFc%C3%B6d%C3%A9","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["A\ud83d\ude00B","a\ud83d\ude00b\ud83d\ude00c"],"ok":"yanime://pair?d=A%F0%9F%98%80B&c=a%F0%9F%98%80b%F0%9F%98%80c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ns:key.path","hello world"],"ok":"yanime://pair?d=ns%3Akey.path&c=hello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","trailing."],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=trailing.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ns:key.pathİstanbul","hello worldabc"],"ok":"yanime://pair?d=ns%3Akey.path%C4%B0stanbul&c=hello+worldabc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.","İstanbul"],"ok":"yanime://pair?d=trailing.&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["tab\tseparatedhello world","ab"],"ok":"yanime://pair?d=tab%09separatedhello+world&c=ab","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..b","a:b:cHELLO"],"ok":"yanime://pair?d=a..b&c=a%3Ab%3AcHELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..b﻿bom","tab\tseparated"],"ok":"yanime://pair?d=a..b%EF%BB%BFbom&c=tab%09separated","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a","﻿bomHELLO"],"ok":"yanime://pair?d=a&c=%EF%BB%BFbomHELLO","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","İstanbul"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["abc","  padded  "],"ok":"yanime://pair?d=abc&c=++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello world:","a.b.ctrailing."],"ok":"yanime://pair?d=hello+world%3A&c=a.b.ctrailing.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["name","key_name-1"],"ok":"yanime://pair?d=name&c=key_name-1","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00a\ud83d\ude00b\ud83d\ude00c","\ud83d\ude00"],"ok":"yanime://pair?d=%F0%9F%98%80a%F0%9F%98%80b%F0%9F%98%80c&c=%F0%9F%98%80","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a:b:cé","a"],"ok":"yanime://pair?d=a%3Ab%3Ace%CC%81&c=a","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["abc.leading","straße"],"ok":"yanime://pair?d=abc.leading&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","日本語のテキスト"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\ude00","é"],"ok":"yanime://pair?d=%F0%9F%98%80&c=e%CC%81","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["","Hello WorldΣΊΣΥΦΟΣ"],"ok":"yanime://pair?d=&c=Hello+World%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","﻿bom"],"ok":"yanime://pair?d=Hello+World&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ading",".leading"],"ok":"yanime://pair?d=ading&c=.leading","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["é","İstanbul"],"ok":"yanime://pair?d=e%CC%81&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.","emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"yanime://pair?d=trailing.&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["B","ns:key.patha.b.c"],"ok":"yanime://pair?d=B&c=ns%3Akey.patha.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ORL","Hello World"],"ok":"yanime://pair?d=ORL&c=Hello+World","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".leading","a.b.c"],"ok":"yanime://pair?d=.leading&c=a.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".","trailing.a..b"],"ok":"yanime://pair?d=.&c=trailing.a..b","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["..","a..b"],"ok":"yanime://pair?d=..&c=a..b","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["","ab"],"ok":"yanime://pair?d=&c=ab","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ine1\nli","trailing.line1\nline2"],"ok":"yanime://pair?d=ine1%0Ali&c=trailing.line1%0Aline2","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mix","oji \ud83d\udc4d"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix&c=oji+%F0%9F%91%8D","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["é","straße"],"ok":"yanime://pair?d=e%CC%81&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO","straße"],"ok":"yanime://pair?d=HELLO&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..b","B"],"ok":"yanime://pair?d=a..b&c=B","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ünïcödé","İstanbul"],"ok":"yanime://pair?d=%C3%BCn%C3%AFc%C3%B6d%C3%A9&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["日本語のテキスト",".leadingkey_name-1"],"ok":"yanime://pair?d=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&c=.leadingkey_name-1","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a\ud83d\ude00b\ud83d\ude00c","  padded  "],"ok":"yanime://pair?d=a%F0%9F%98%80b%F0%9F%98%80c&c=++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello world","hello"],"ok":"yanime://pair?d=hello+world&c=hello","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","hello:"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=hello%3A","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.","ab"],"ok":"yanime://pair?d=trailing.&c=ab","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","llo "],"ok":"yanime://pair?d=Hello+World&c=llo+","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a..b","日本語のテキスト"],"ok":"yanime://pair?d=a..b&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","日本語のテキスト"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO","trailing."],"ok":"yanime://pair?d=HELLO&c=trailing.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a","ab"],"ok":"yanime://pair?d=a&c=ab","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello world","emoji \ud83d\udc4d\ud83c\udffd mixhello world"],"ok":"yanime://pair?d=hello+world&c=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mixhello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["loe","helloé"],"ok":"yanime://pair?d=loe&c=helloe%CC%81","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["","src/a/b.ts"],"ok":"yanime://pair?d=&c=src%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","./x/**/*.jsonsrc/a/b.ts"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=.%2Fx%2F**%2F*.jsonsrc%2Fa%2Fb.ts","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["  padded  日本語のテキスト","key_name-1"],"ok":"yanime://pair?d=++padded++%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&c=key_name-1","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["./x/**/*.json","﻿bom"],"ok":"yanime://pair?d=.%2Fx%2F**%2F*.json&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a:b:c","./x/**/*.jsonünïcödé"],"ok":"yanime://pair?d=a%3Ab%3Ac&c=.%2Fx%2F**%2F*.json%C3%BCn%C3%AFc%C3%B6d%C3%A9","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[".leading","é./x/**/*.json"],"ok":"yanime://pair?d=.leading&c=e%CC%81.%2Fx%2F**%2F*.json","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO﻿bom","a:b:c"],"ok":"yanime://pair?d=HELLO%EF%BB%BFbom&c=a%3Ab%3Ac","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["src/a/b.ts","﻿bom"],"ok":"yanime://pair?d=src%2Fa%2Fb.ts&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ab","{name} has {count} items"],"ok":"yanime://pair?d=ab&c=%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["trailing.é","ng."],"ok":"yanime://pair?d=trailing.e%CC%81&c=ng.","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[":",":"],"ok":"yanime://pair?d=%3A&c=%3A","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["helloa",":"],"ok":"yanime://pair?d=helloa&c=%3A","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ab","﻿bomabc"],"ok":"yanime://pair?d=ab&c=%EF%BB%BFbomabc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a","a.b.c"],"ok":"yanime://pair?d=a&c=a.b.c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLO","a\ud83d\ude00b\ud83d\ude00c"],"ok":"yanime://pair?d=HELLO&c=a%F0%9F%98%80b%F0%9F%98%80c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["日本語のテキスト",":"],"ok":"yanime://pair?d=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&c=%3A","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ns:key.pathHello World","ello Worl"],"ok":"yanime://pair?d=ns%3Akey.pathHello+World&c=ello+Worl","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["","ΣΊΣΥΦΟΣ"],"ok":"yanime://pair?d=&c=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ΣΊΣΥΦΟΣ","hello world"],"ok":"yanime://pair?d=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3&c=hello+world","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["o","﻿bom"],"ok":"yanime://pair?d=o&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["bo","﻿bom"],"ok":"yanime://pair?d=bo&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a.b.chello","日本語のテキスト"],"ok":"yanime://pair?d=a.b.chello&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["İstanbula",""],"ok":"yanime://pair?d=%C4%B0stanbula&c=","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","abc"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=abc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":[" ","  padded  "],"ok":"yanime://pair?d=+&c=++padded++","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["abc{name} has {count} items","日本語のテキスト"],"ok":"yanime://pair?d=abc%7Bname%7D+has+%7Bcount%7D+items&c=%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["{name} has {count} items","tab\tseparated"],"ok":"yanime://pair?d=%7Bname%7D+has+%7Bcount%7D+items&c=tab%09separated","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a.b.c","\ud83d\ude00"],"ok":"yanime://pair?d=a.b.c&c=%F0%9F%98%80","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["Hello World","{name} has {count} items"],"ok":"yanime://pair?d=Hello+World&c=%7Bname%7D+has+%7Bcount%7D+items","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["HELLOabc","hello"],"ok":"yanime://pair?d=HELLOabc&c=hello","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["abc","bc"],"ok":"yanime://pair?d=abc&c=bc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["emoji \ud83d\udc4d\ud83c\udffd mix","İstanbul"],"ok":"yanime://pair?d=emoji+%F0%9F%91%8D%F0%9F%8F%BD+mix&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["straße","line1\nline2"],"ok":"yanime://pair?d=stra%C3%9Fe&c=line1%0Aline2","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["hello world","Hello World"],"ok":"yanime://pair?d=hello+world&c=Hello+World","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","-"],"ok":"yanime://pair?d=key_name-1&c=-","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["abc","c"],"ok":"yanime://pair?d=abc&c=c","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","tab\tseparated"],"ok":"yanime://pair?d=key_name-1&c=tab%09separated","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["héllo wörld","AME"],"ok":"yanime://pair?d=h%C3%A9llo+w%C3%B6rld&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\udc4d\ud83c\udffd thumbs","AME"],"ok":"yanime://pair?d=%F0%9F%91%8D%F0%9F%8F%BD+thumbs&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["日本語","AME"],"ok":"yanime://pair?d=%E6%97%A5%E6%9C%AC%E8%AA%9E&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["","AME"],"ok":"yanime://pair?d=&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["é","AME"],"ok":"yanime://pair?d=e%CC%81&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["İstanbul","AME"],"ok":"yanime://pair?d=%C4%B0stanbul&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["straße","AME"],"ok":"yanime://pair?d=stra%C3%9Fe&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ılık ırmak","AME"],"ok":"yanime://pair?d=%C4%B1l%C4%B1k+%C4%B1rmak&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family","AME"],"ok":"yanime://pair?d=%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7+family&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a b","AME"],"ok":"yanime://pair?d=a%C2%A0b&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["ΣΊΣΥΦΟΣ","AME"],"ok":"yanime://pair?d=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a\ud83d\ude00b","AME"],"ok":"yanime://pair?d=a%F0%9F%98%80b&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["﻿bom","AME"],"ok":"yanime://pair?d=%EF%BB%BFbom&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a²b x½ y①","AME"],"ok":"yanime://pair?d=a%C2%B2b+x%C2%BD+y%E2%91%A0&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["aⅠb Ⅻ","AME"],"ok":"yanime://pair?d=a%E2%85%A0b+%E2%85%AB&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["a\ud801\udc00b \ud835\udc00bc","AME"],"ok":"yanime://pair?d=a%F0%90%90%80b+%F0%9D%90%80bc&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["कि ٣٤","AME"],"ok":"yanime://pair?d=%E0%A4%95%E0%A4%BF+%D9%A3%D9%A4&c=AME","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","héllo wörld"],"ok":"yanime://pair?d=key_name-1&c=h%C3%A9llo+w%C3%B6rld","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"yanime://pair?d=key_name-1&c=%F0%9F%91%8D%F0%9F%8F%BD+thumbs","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","日本語"],"ok":"yanime://pair?d=key_name-1&c=%E6%97%A5%E6%9C%AC%E8%AA%9E","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1",""],"ok":"yanime://pair?d=key_name-1&c=","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","é"],"ok":"yanime://pair?d=key_name-1&c=e%CC%81","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","İstanbul"],"ok":"yanime://pair?d=key_name-1&c=%C4%B0stanbul","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","straße"],"ok":"yanime://pair?d=key_name-1&c=stra%C3%9Fe","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","ılık ırmak"],"ok":"yanime://pair?d=key_name-1&c=%C4%B1l%C4%B1k+%C4%B1rmak","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":"yanime://pair?d=key_name-1&c=%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7+family","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","a b"],"ok":"yanime://pair?d=key_name-1&c=a%C2%A0b","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","ΣΊΣΥΦΟΣ"],"ok":"yanime://pair?d=key_name-1&c=%CE%A3%CE%8A%CE%A3%CE%A5%CE%A6%CE%9F%CE%A3","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","a\ud83d\ude00b"],"ok":"yanime://pair?d=key_name-1&c=a%F0%9F%98%80b","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","﻿bom"],"ok":"yanime://pair?d=key_name-1&c=%EF%BB%BFbom","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","a²b x½ y①"],"ok":"yanime://pair?d=key_name-1&c=a%C2%B2b+x%C2%BD+y%E2%91%A0","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","aⅠb Ⅻ"],"ok":"yanime://pair?d=key_name-1&c=a%E2%85%A0b+%E2%85%AB","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","a\ud801\udc00b \ud835\udc00bc"],"ok":"yanime://pair?d=key_name-1&c=a%F0%90%90%80b+%F0%9D%90%80bc","post":true}
+{"fn":"encodeLocalAuthPairingPayload","args":["key_name-1","कि ٣٤"],"ok":"yanime://pair?d=key_name-1&c=%E0%A4%95%E0%A4%BF+%D9%A3%D9%A4","post":true}

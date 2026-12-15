@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# Only the newest workflow run in this workflow may remain active, across all branches.
-# A new push or manual run cancels every older in-progress run.
+# Keep runs isolated per branch so pushes to main cannot cancel feature-branch CI.
+# A new run only supersedes an older run for the same branch.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

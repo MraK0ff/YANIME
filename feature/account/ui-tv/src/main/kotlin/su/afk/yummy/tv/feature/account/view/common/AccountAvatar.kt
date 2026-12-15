@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.account.view.common
 
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ internal fun AccountAvatar(avatarUrl: String, nickname: String) {
         Box(
             modifier = Modifier
                 .size(92.dp)
+                .seasonalAvatarWreath()
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
                 .border(

@@ -33,16 +33,21 @@ private val BowDark = Color(0xFFB71C1C)
 private val BowShade = Color(0xFF9E1B1B)
 private val BowKnot = Color(0xFFE53935)
 private val WreathBase = Color(0xFF14452A)
-private const val WreathUnit = 0.0078f
-private const val WreathRadius = 45f
+// Венок — внешняя рамка вокруг аватарки: все размеры заданы долями от [size] (стороны квадрата).
+// Аватарка вписана в квадрат (радиус 0.5·size), кольцо и листья выходят за её край.
+private const val WreathRingFraction = 0.55f
+private const val WreathStrokeFraction = 0.024f
+private const val WreathBerryRadiusFraction = 0.02f
+private const val WreathBerryGlowFraction = 0.006f
+private const val WreathBowScale = 0.0032f
 private val BowLoopOuter = listOf(8f to -17f, 27f to -14f, 24f to 1f, 22f to 10f, 9f to 6f)
 private val BowLoopInner = listOf(7f to -9f, 16f to -8f, 17f to -1f, 14f to 3f, 7f to 3f)
 private val WreathBerryAngles = listOf(-60, 15, 100, 190, 235)
-private val WreathBerrySpots = listOf(0f to 0.0, 3.8f to 0.07, -3.4f to 0.06)
+private val WreathBerrySpots = listOf(0f to 0.0, 0.02f to 0.07, -0.015f to 0.06)
 private val WreathLayers = listOf(
-    WreathLayer(30, 0.0, -0.55, 2.5f, 19f, 5.2f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
-    WreathLayer(30, PI / 30.0, 0.55, -2.5f, 17f, 4.8f, listOf(Color(0xFF2E8B45), Color(0xFF37984D), Color(0xFF43A55A))),
-    WreathLayer(24, PI / 24.0, -0.35, 0f, 13f, 3.6f, listOf(Color(0xFF5CBF73), Color(0xFF4FB068))),
+    WreathLayer(26, 0.0, -0.5, -0.012f, 0.055f, 0.016f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
+    WreathLayer(26, PI / 26.0, 0.5, 0.012f, 0.05f, 0.015f, listOf(Color(0xFF2E8B45), Color(0xFF37984D), Color(0xFF43A55A))),
+    WreathLayer(20, PI / 20.0, -0.25, 0f, 0.04f, 0.012f, listOf(Color(0xFF5CBF73), Color(0xFF4FB068))),
 )
 
 /** Паутина из угла [corner]: [direction] 1 — вправо от угла, -1 — влево. */
@@ -115,39 +120,43 @@ internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
 }
 
 /**
- * Новогодний венок по краю круглой аватарки размера [size]: два слоя заострённых хвойных листьев, кластеры ягод
- * и бант внизу. Рисунок целиком лежит в квадрате [size], кроме хвостов банта.
+ * Новогодний венок вокруг круглой аватарки размера [size]: внешняя рамка — кольцо чуть шире вписанной
+ * в квадрат окружности, два слоя заострённых хвойных листьев, кластеры ягод и бант внизу. Кольцо и листья
+ * выходят за границы квадрата [size] (родитель должен оставлять запас), хвосты банта — тоже.
  */
 internal fun DrawScope.drawNewYearWreath(size: Float) {
-    val k = size * WreathUnit
     val center = Offset(size / 2f, size / 2f)
-    val ring = WreathRadius * k
-    drawCircle(WreathBase, ring, center, style = Stroke(width = 9f * k))
+    val ring = size * WreathRingFraction
+    drawCircle(WreathBase, ring, center, style = Stroke(width = size * WreathStrokeFraction))
     for (layer in WreathLayers) {
         for (i in 0 until layer.count) {
             val angle = 2.0 * PI * i / layer.count + layer.offset
-            val radius = ring + layer.radius * k
+            val radius = ring + layer.radius * size
             val base = Offset(
                 center.x + radius * cos(angle).toFloat(),
                 center.y + radius * sin(angle).toFloat(),
             )
-            drawLeaf(base, (angle + PI / 2.0 + layer.tilt).toFloat(), layer.length * k, layer.width * k, layer.colors[i % layer.colors.size])
+            drawLeaf(base, (angle + PI / 2.0 + layer.tilt).toFloat(), layer.length * size, layer.width * size, layer.colors[i % layer.colors.size])
         }
     }
     for (degrees in WreathBerryAngles) {
         val angle = Math.toRadians(degrees.toDouble())
         for ((index, spot) in WreathBerrySpots.withIndex()) {
             val berryAngle = angle + spot.second * (if (index == 2) -1.0 else 1.0)
-            val berryRadius = ring + spot.first * k
+            val berryRadius = ring + spot.first * size
             val at = Offset(
                 center.x + berryRadius * cos(berryAngle).toFloat(),
                 center.y + berryRadius * sin(berryAngle).toFloat(),
             )
-            drawCircle(BerryRed, 3.3f * k, at)
-            drawCircle(BerryShine, 1f * k, Offset(at.x - 0.9f * k, at.y - 0.9f * k))
+            drawCircle(BerryRed, size * WreathBerryRadiusFraction, at)
+            drawCircle(
+                BerryShine,
+                size * WreathBerryGlowFraction,
+                Offset(at.x - size * 0.006f, at.y - size * 0.006f),
+            )
         }
     }
-    drawWreathBow(Offset(center.x, center.y + ring + 2f * k), k)
+    drawWreathBow(Offset(center.x, center.y + ring + size * 0.004f), size * WreathBowScale)
 }
 
 private fun DrawScope.drawLeaf(base: Offset, angle: Float, length: Float, width: Float, color: Color) {

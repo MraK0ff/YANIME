@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.components.rememberCachedImageRequest
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
 
 /**
  * Шапка профиля: баннер (или градиент, если баннера нет), аватар с обводкой,
@@ -175,7 +176,7 @@ internal fun AccountMobileProfileHero(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             SeasonalAvatarFrame(avatarSize = AvatarSize + AvatarRing * 2) {
-                Box(modifier = Modifier.size(AvatarSize + AvatarRing * 2)) {
+                Box(modifier = Modifier.size(AvatarSize + AvatarRing * 2).seasonalAvatarWreath()) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()

@@ -1,0 +1,42 @@
+{
+  "unit": "AnimeTitleUtils.kt",
+  "files": 1,
+  "fingerprint": "0278e68b28f6c663",
+  "file_sha256": {
+    "AnimeTitleUtils.kt": "fd15cfd9179ee2d9d3465673fec6390b815a25bacb4ab7b4ce75d0679587dede"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 1089,
+  "cases_hash": "929e4fe2b97379ae",
+  "generated": 1108,
+  "dropped": 0,
+  "inapplicable": 19,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"17.0.19\" 2026-04-21"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:\\Users\\wajtb\\YANIME\\core\\model\\src\\main\\kotlin\\su\\afk\\yummy\\tv\\core\\model\\anime\\utils\\rust\\animetitleutils-rs"
+    ],
+    "cwd": "../../../../../../../../../../../../../../.."
+  }
+}

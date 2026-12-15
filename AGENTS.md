@@ -204,3 +204,12 @@
 - Новый форк-код по умолчанию размещается вне upstream-файлов: отдельные модули, подпакет `.yanime`, Hilt-биндинги, override-ресурсы. Правка upstream-файла — крайняя мера и должна быть минимальным помеченным patch point (`// YANIME:`).
 - Upstream-функциональность не удаляется: форк-фичи отключаются настройками/флагами, а не удалением кода. Если upstream реализовал аналог нашей фичи — сравниваем подходы и оставляем лучшую реализацию.
 - Классификация изменённых файлов (`docs/upstream/file-classes.md`): NEW/ADDITIVE сливаются легко, MIXED разбирается точечно, REWRITE считается форк-файлом с ручным портированием upstream-изменений.
+
+## 16. rust-anything (портирование на Rust)
+
+- Установлен `rust-anything` (cargo-бинарь `~/.cargo/bin/rust-anything.exe`, собран из `C:\Users\wajtb\rust-anything-src` с локальными патчами под Windows: `@argfile` для kotlinc и `d8.bat` в `src/android_device.rs`). Не заменяйте его npm-версией — она падает с `os error 206` на этом репозитории.
+- Kotlin поддерживается в статусе Tested: `record`/`diff` компилируют исходники через `kotlinc` (обёртка `C:\Users\wajtb\bin\kotlinc.exe` — настоящего `.exe` в дистрибутиве нет, версия уходит в stderr).
+- Важно: harness компилирует **все** `.kt`-файлы под `root` крейта. На уровне всего репозитория это тысячи файлов — не сработает. Запускайте `bridge`/`record`/`diff`/`gate` из директории Gradle-модуля (например `feature/update/domain`), передавая `root` = модуль, а unit — путь к файлу внутри него.
+- `record` требует `CLASSPATH` с зависимостями модуля (jar'ы из `~/.gradle/caches/modules-2/files-2.1`, без `*-sources.jar`/`*-javadoc.jar`). Без него — `error: unresolved reference`.
+- Готовый пример полного цикла: `feature/update/domain/rust/versioncomparator-rs` (gate passed, 467/467).
+- Rust-тулчейн: дефолт `stable-x86_64-pc-windows-gnu` (MSVC без Build Tools не линкует), Android-таргеты и NDK 28 установлены; C-компилятор — WinLibs GCC в `mingw64/bin` (есть `cc.exe`-хардлинк на `gcc.exe`).

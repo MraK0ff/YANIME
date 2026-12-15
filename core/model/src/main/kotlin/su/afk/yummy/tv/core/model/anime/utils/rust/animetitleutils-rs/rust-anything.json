@@ -1,0 +1,131 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "AnimeTitleUtils.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "animetitleutils-rs",
+  "exports": [
+    {
+      "name": "animeTitleKey",
+      "file": "AnimeTitleUtils.kt",
+      "line": 21,
+      "params": [
+        {
+          "name": "title",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.AnimeTitleUtilsKt.animeTitleKey(String title)"
+    },
+    {
+      "name": "isLatinTitle",
+      "file": "AnimeTitleUtils.kt",
+      "line": 29,
+      "params": [
+        {
+          "name": "title",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.AnimeTitleUtilsKt.isLatinTitle(String title)"
+    },
+    {
+      "name": "prioritizeAnimeTitles",
+      "file": "AnimeTitleUtils.kt",
+      "line": 36,
+      "params": [
+        {
+          "name": "title",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "otherTitles",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<String>"
+        },
+        {
+          "name": "limit",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.AnimeTitleUtilsKt.prioritizeAnimeTitles(String title, List<String> otherTitles, Int limit)"
+    },
+    {
+      "name": "originalAnimeTitle",
+      "file": "AnimeTitleUtils.kt",
+      "line": 55,
+      "params": [
+        {
+          "name": "otherTitles",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<String>"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.AnimeTitleUtilsKt.originalAnimeTitle(List<String> otherTitles)"
+    },
+    {
+      "name": "stripSeasonSuffix",
+      "file": "AnimeTitleUtils.kt",
+      "line": 59,
+      "params": [
+        {
+          "name": "title",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.AnimeTitleUtilsKt.stripSeasonSuffix(String title)"
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

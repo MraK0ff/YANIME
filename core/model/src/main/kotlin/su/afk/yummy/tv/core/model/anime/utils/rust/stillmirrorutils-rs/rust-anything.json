@@ -1,0 +1,117 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "StillMirrorUtils.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "stillmirrorutils-rs",
+  "exports": [
+    {
+      "name": "extractStillHash",
+      "file": "StillMirrorUtils.kt",
+      "line": 28,
+      "params": [
+        {
+          "name": "mirrorUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.StillMirrorUtilsKt.extractStillHash(String mirrorUrl)"
+    },
+    {
+      "name": "isStaticMirrorStillUrl",
+      "file": "StillMirrorUtils.kt",
+      "line": 42,
+      "params": [
+        {
+          "name": "url",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.StillMirrorUtilsKt.isStaticMirrorStillUrl(String url)"
+    },
+    {
+      "name": "stillExtraFallbackUrls",
+      "file": "StillMirrorUtils.kt",
+      "line": 47,
+      "params": [
+        {
+          "name": "mirrorUrl",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "tmdbUrl",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.StillMirrorUtilsKt.stillExtraFallbackUrls(String? mirrorUrl, String? tmdbUrl)"
+    },
+    {
+      "name": "stillMirrorCandidates",
+      "file": "StillMirrorUtils.kt",
+      "line": 57,
+      "params": [
+        {
+          "name": "mirrorUrl",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "tmdbUrl",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "su.afk.yummy.tv.core.model.anime.utils.StillMirrorUtilsKt.stillMirrorCandidates(String? mirrorUrl, String? tmdbUrl)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "stillHashFromTmdbUrl",
+      "file": "StillMirrorUtils.kt",
+      "line": 35,
+      "reason": "reads app state (`MessageDigest.getInstance`)"
+    }
+  ]
+}

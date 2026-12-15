@@ -53,6 +53,7 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.designsystem.R
@@ -340,7 +341,7 @@ internal fun DetailsMobileHero(
                     text = nextEpisode,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
+                    color = seasonalAccent?.textColorForSurface() ?: MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                 )
             }

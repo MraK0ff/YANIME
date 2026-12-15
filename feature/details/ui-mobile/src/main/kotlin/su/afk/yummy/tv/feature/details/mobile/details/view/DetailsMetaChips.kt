@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.mobile.details.utils.yanime.formatAiredCount
@@ -53,7 +54,7 @@ internal fun DetailsMetaChips(
             DetailsChip(
                 label = label,
                 style = chipStyle,
-                textColor = seasonalAccent?.container,
+                textColor = seasonalAccent?.textColorForSurface(),
                 backgroundColor = seasonalAccent?.container?.copy(alpha = 0.12f),
             )
         }

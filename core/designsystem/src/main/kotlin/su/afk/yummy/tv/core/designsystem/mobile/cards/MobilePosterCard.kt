@@ -47,6 +47,7 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.mobile.input.onSecondaryClick
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
 import su.afk.yummy.tv.core.designsystem.seasonal.drawSnowCap
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
@@ -203,7 +204,7 @@ fun MobilePosterCard(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
+                        color = seasonalAccent?.textColorForSurface() ?: MaterialTheme.colorScheme.primary,
                     )
                 }
             }

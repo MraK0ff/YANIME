@@ -1,7 +1,7 @@
 # Инвентарь отличий YANIME от upstream YummyTV
 
-Сгенерировано: 2026-12-14T10:51:09+00:00
-Merge-base: `1eee02a15` · upstream HEAD: `566b4acaa` · fork HEAD: `a1ed05018`
+Сгенерировано: 2026-12-15T06:59:26+00:00
+Merge-base: `1eee02a15` · upstream HEAD: `2992f6e83` · fork HEAD: `a1ed05018`
 
 Регенерация: `python3 scripts/upstream/inventory.py` (см. `docs/upstream-sync.md`).
 
@@ -22,28 +22,28 @@ Merge-base: `1eee02a15` · upstream HEAD: `566b4acaa` · fork HEAD: `a1ed05018`
 
 | Файл | Upstream/6мес | Удалено форком | Риск |
 |---|---:|---:|---:|
-| `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobileNativePlayer.kt` | 78 | 229 | 17862 |
-| `feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerViewModel.kt` | 114 | 56 | 6384 |
+| `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobileNativePlayer.kt` | 79 | 229 | 18091 |
+| `feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerViewModel.kt` | 115 | 56 | 6440 |
 | `feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/details/DetailsMobileScreen.kt` | 32 | 190 | 6080 |
-| `README.md` | 25 | 233 | 5825 |
-| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModel.kt` | 90 | 41 | 3690 |
-| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsState.kt` | 87 | 26 | 2262 |
+| `README.md` | 22 | 233 | 5126 |
+| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModel.kt` | 91 | 41 | 3731 |
+| `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsState.kt` | 88 | 26 | 2288 |
 | `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerOverlay.kt` | 13 | 172 | 2236 |
 | `feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsAnalytics.kt` | 53 | 32 | 1696 |
 | `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerBalancerSheet.kt` | 13 | 127 | 1651 |
-| `feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerState.kt` | 77 | 21 | 1617 |
-| `feature/settings/presentation/src/test/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModelTest.kt` | 27 | 54 | 1458 |
-| `core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/datastore/DataStoreSettingsStore.kt` | 46 | 29 | 1334 |
-| `feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvExoPlayerView.kt` | 70 | 19 | 1330 |
+| `feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerState.kt` | 78 | 21 | 1638 |
+| `feature/settings/presentation/src/test/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModelTest.kt` | 28 | 54 | 1512 |
+| `core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/datastore/DataStoreSettingsStore.kt` | 47 | 29 | 1363 |
+| `feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvExoPlayerView.kt` | 71 | 19 | 1349 |
 | `feature/schedule/presentation/src/main/kotlin/su/afk/yummy/tv/feature/schedule/ScheduleViewModel.kt` | 17 | 74 | 1258 |
 | `feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/details/view/DetailsMobileHero.kt` | 16 | 77 | 1232 |
 | `feature/home/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/home/mobile/HomeMobileScreen.kt` | 36 | 34 | 1224 |
 | `feature/main/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/main/mobile/MobileMainGraph.kt` | 33 | 37 | 1221 |
 | `feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerTopBar.kt` | 13 | 88 | 1144 |
 | `app/src/main/AndroidManifest.xml` | 32 | 35 | 1120 |
-| `gradle.properties` | 136 | 8 | 1088 |
+| `gradle.properties` | 137 | 8 | 1096 |
+| `feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvPlayerPanelsHost.kt` | 22 | 49 | 1078 |
 | `AGENTS.md` | 12 | 87 | 1044 |
-| `feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvPlayerPanelsHost.kt` | 21 | 49 | 1029 |
 | `feature/settings/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/settings/common/utils/SettingsFormatters.kt` | 19 | 49 | 931 |
 | `feature/settings/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsTvScreen.kt` | 14 | 66 | 924 |
 | `feature/schedule/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/schedule/mobile/ScheduleMobileScreen.kt` | 15 | 61 | 915 |

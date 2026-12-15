@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-14T10:51:09+00:00",
+  "generated_at": "2026-12-15T06:59:26+00:00",
   "upstream": "upstream/main",
   "fork": "main",
   "merge_base": "1eee02a156bb9b68524a51bd23e623a3a8f073bf",
-  "upstream_head": "566b4acaac4d5a02a6355f2d2b7a39f23161a3b0",
+  "upstream_head": "2992f6e836f8bbd7f6b04aaf111bc91c92320752",
   "fork_head": "a1ed05018e9415801affc37d3b60b85df3da392a",
   "legend": {
     "A": "unmodified upstream (не входит в diff)",
@@ -190,8 +190,8 @@
       "churn_commits": 3,
       "lines_added": 36,
       "lines_removed": 25,
-      "upstream_commits_6m": 25,
-      "conflict_risk": 625
+      "upstream_commits_6m": 22,
+      "conflict_risk": 550
     },
     {
       "path": "README.md",
@@ -201,8 +201,8 @@
       "churn_commits": 3,
       "lines_added": 72,
       "lines_removed": 233,
-      "upstream_commits_6m": 25,
-      "conflict_risk": 5825
+      "upstream_commits_6m": 22,
+      "conflict_risk": 5126
     },
     {
       "path": "app/build.gradle.kts",
@@ -212,8 +212,8 @@
       "churn_commits": 8,
       "lines_added": 5,
       "lines_removed": 6,
-      "upstream_commits_6m": 52,
-      "conflict_risk": 312
+      "upstream_commits_6m": 53,
+      "conflict_risk": 318
     },
     {
       "path": "app/src/main/AndroidManifest.xml",
@@ -1730,8 +1730,8 @@
       "churn_commits": 7,
       "lines_added": 4,
       "lines_removed": 0,
-      "upstream_commits_6m": 40,
-      "conflict_risk": 40
+      "upstream_commits_6m": 41,
+      "conflict_risk": 41
     },
     {
       "path": "core/navigation/src/main/kotlin/su/afk/yummy/tv/core/navigation/root/RootTab.kt",
@@ -1873,8 +1873,8 @@
       "churn_commits": 5,
       "lines_added": 5,
       "lines_removed": 0,
-      "upstream_commits_6m": 29,
-      "conflict_risk": 29
+      "upstream_commits_6m": 30,
+      "conflict_risk": 30
     },
     {
       "path": "core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/SettingsPreferenceKeys.kt",
@@ -1884,8 +1884,8 @@
       "churn_commits": 8,
       "lines_added": 16,
       "lines_removed": 2,
-      "upstream_commits_6m": 69,
-      "conflict_risk": 138
+      "upstream_commits_6m": 70,
+      "conflict_risk": 140
     },
     {
       "path": "core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/SettingsStore.kt",
@@ -1939,8 +1939,8 @@
       "churn_commits": 5,
       "lines_added": 36,
       "lines_removed": 9,
-      "upstream_commits_6m": 31,
-      "conflict_risk": 279
+      "upstream_commits_6m": 32,
+      "conflict_risk": 288
     },
     {
       "path": "core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/datastore/DataStoreSettingsStore.kt",
@@ -1950,8 +1950,8 @@
       "churn_commits": 9,
       "lines_added": 50,
       "lines_removed": 29,
-      "upstream_commits_6m": 46,
-      "conflict_risk": 1334
+      "upstream_commits_6m": 47,
+      "conflict_risk": 1363
     },
     {
       "path": "core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/settings/datastore/DataStoreYaniAccountSettingsStore.kt",
@@ -2005,8 +2005,8 @@
       "churn_commits": 2,
       "lines_added": 16,
       "lines_removed": 0,
-      "upstream_commits_6m": 12,
-      "conflict_risk": 12
+      "upstream_commits_6m": 11,
+      "conflict_risk": 11
     },
     {
       "path": "core/storage/src/main/kotlin/su/afk/yummy/tv/core/storage/db/AppDatabase.kt",
@@ -2060,8 +2060,8 @@
       "churn_commits": 0,
       "lines_added": 2,
       "lines_removed": 2,
-      "upstream_commits_6m": 24,
-      "conflict_risk": 48
+      "upstream_commits_6m": 23,
+      "conflict_risk": 46
     },
     {
       "path": "core/storage/src/main/kotlin/su/afk/yummy/tv/core/storage/home/HomeFeedDao.kt",
@@ -2544,8 +2544,8 @@
       "churn_commits": 1,
       "lines_added": 4,
       "lines_removed": 0,
-      "upstream_commits_6m": 18,
-      "conflict_risk": 18
+      "upstream_commits_6m": 16,
+      "conflict_risk": 16
     },
     {
       "path": "feature/account/data/src/main/kotlin/su/afk/yummy/tv/data/account/repository/YaniUserListsRepository.kt",
@@ -4711,8 +4711,8 @@
       "churn_commits": 7,
       "lines_added": 18,
       "lines_removed": 8,
-      "upstream_commits_6m": 23,
-      "conflict_risk": 184
+      "upstream_commits_6m": 22,
+      "conflict_risk": 176
     },
     {
       "path": "feature/main/presentation/src/main/kotlin/su/afk/yummy/tv/feature/main/MainViewModel.kt",
@@ -4722,8 +4722,8 @@
       "churn_commits": 8,
       "lines_added": 26,
       "lines_removed": 4,
-      "upstream_commits_6m": 38,
-      "conflict_risk": 152
+      "upstream_commits_6m": 37,
+      "conflict_risk": 148
     },
     {
       "path": "feature/main/presentation/src/main/kotlin/su/afk/yummy/tv/feature/main/di/RootTabsModule.kt",
@@ -4898,8 +4898,8 @@
       "churn_commits": 3,
       "lines_added": 18,
       "lines_removed": 11,
-      "upstream_commits_6m": 31,
-      "conflict_risk": 341
+      "upstream_commits_6m": 30,
+      "conflict_risk": 330
     },
     {
       "path": "feature/main/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/main/model/TvMenuItems.kt",
@@ -5052,8 +5052,8 @@
       "churn_commits": 7,
       "lines_added": 25,
       "lines_removed": 21,
-      "upstream_commits_6m": 77,
-      "conflict_risk": 1617
+      "upstream_commits_6m": 78,
+      "conflict_risk": 1638
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerViewModel.kt",
@@ -5063,8 +5063,8 @@
       "churn_commits": 8,
       "lines_added": 83,
       "lines_removed": 56,
-      "upstream_commits_6m": 114,
-      "conflict_risk": 6384
+      "upstream_commits_6m": 115,
+      "conflict_risk": 6440
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/delegate/PlayerOfflineSourceLoader.kt",
@@ -5074,8 +5074,8 @@
       "churn_commits": 1,
       "lines_added": 14,
       "lines_removed": 4,
-      "upstream_commits_6m": 3,
-      "conflict_risk": 12
+      "upstream_commits_6m": 4,
+      "conflict_risk": 16
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/delegate/PlayerPreferencesBinder.kt",
@@ -5173,8 +5173,8 @@
       "churn_commits": 3,
       "lines_added": 3,
       "lines_removed": 3,
-      "upstream_commits_6m": 16,
-      "conflict_risk": 48
+      "upstream_commits_6m": 17,
+      "conflict_risk": 51
     },
     {
       "path": "feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/utils/QualityAdaptationPolicy.kt",
@@ -5195,8 +5195,8 @@
       "churn_commits": 8,
       "lines_added": 27,
       "lines_removed": 0,
-      "upstream_commits_6m": 62,
-      "conflict_risk": 62
+      "upstream_commits_6m": 63,
+      "conflict_risk": 63
     },
     {
       "path": "feature/player/presentation/src/main/res/values-uk/strings.xml",
@@ -5206,8 +5206,8 @@
       "churn_commits": 8,
       "lines_added": 27,
       "lines_removed": 0,
-      "upstream_commits_6m": 48,
-      "conflict_risk": 48
+      "upstream_commits_6m": 49,
+      "conflict_risk": 49
     },
     {
       "path": "feature/player/presentation/src/main/res/values/strings.xml",
@@ -5217,8 +5217,8 @@
       "churn_commits": 8,
       "lines_added": 27,
       "lines_removed": 0,
-      "upstream_commits_6m": 61,
-      "conflict_risk": 61
+      "upstream_commits_6m": 62,
+      "conflict_risk": 62
     },
     {
       "path": "feature/player/presentation/src/test/kotlin/su/afk/yummy/tv/feature/player/utils/QualityAdaptationPolicyTest.kt",
@@ -5459,8 +5459,8 @@
       "churn_commits": 4,
       "lines_added": 25,
       "lines_removed": 3,
-      "upstream_commits_6m": 4,
-      "conflict_risk": 12
+      "upstream_commits_6m": 5,
+      "conflict_risk": 15
     },
     {
       "path": "feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/model/MobilePlayerSettingsPage.kt",
@@ -5514,8 +5514,8 @@
       "churn_commits": 7,
       "lines_added": 434,
       "lines_removed": 229,
-      "upstream_commits_6m": 78,
-      "conflict_risk": 17862
+      "upstream_commits_6m": 79,
+      "conflict_risk": 18091
     },
     {
       "path": "feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerActionButton.kt",
@@ -5756,8 +5756,8 @@
       "churn_commits": 4,
       "lines_added": 15,
       "lines_removed": 7,
-      "upstream_commits_6m": 2,
-      "conflict_risk": 14
+      "upstream_commits_6m": 3,
+      "conflict_risk": 21
     },
     {
       "path": "feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerQualitySheet.kt",
@@ -6108,8 +6108,8 @@
       "churn_commits": 5,
       "lines_added": 48,
       "lines_removed": 19,
-      "upstream_commits_6m": 70,
-      "conflict_risk": 1330
+      "upstream_commits_6m": 71,
+      "conflict_risk": 1349
     },
     {
       "path": "feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvPlayerAllohaPanel.kt",
@@ -6196,8 +6196,8 @@
       "churn_commits": 3,
       "lines_added": 117,
       "lines_removed": 49,
-      "upstream_commits_6m": 21,
-      "conflict_risk": 1029
+      "upstream_commits_6m": 22,
+      "conflict_risk": 1078
     },
     {
       "path": "feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvPlayerProgressRow.kt",
@@ -6218,8 +6218,8 @@
       "churn_commits": 4,
       "lines_added": 10,
       "lines_removed": 4,
-      "upstream_commits_6m": 12,
-      "conflict_risk": 48
+      "upstream_commits_6m": 13,
+      "conflict_risk": 52
     },
     {
       "path": "feature/player/ui-tv/src/main/kotlin/su/afk/yummy/tv/feature/player/view/player/TvPlayerSettingsOptionsPage.kt",
@@ -6955,8 +6955,8 @@
       "churn_commits": 7,
       "lines_added": 30,
       "lines_removed": 26,
-      "upstream_commits_6m": 87,
-      "conflict_risk": 2262
+      "upstream_commits_6m": 88,
+      "conflict_risk": 2288
     },
     {
       "path": "feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModel.kt",
@@ -6966,8 +6966,8 @@
       "churn_commits": 8,
       "lines_added": 68,
       "lines_removed": 41,
-      "upstream_commits_6m": 90,
-      "conflict_risk": 3690
+      "upstream_commits_6m": 91,
+      "conflict_risk": 3731
     },
     {
       "path": "feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/mapper/ReleaseNotesMapper.kt",
@@ -6999,8 +6999,8 @@
       "churn_commits": 13,
       "lines_added": 72,
       "lines_removed": 0,
-      "upstream_commits_6m": 67,
-      "conflict_risk": 67
+      "upstream_commits_6m": 68,
+      "conflict_risk": 68
     },
     {
       "path": "feature/settings/presentation/src/main/res/values-uk/strings.xml",
@@ -7010,8 +7010,8 @@
       "churn_commits": 10,
       "lines_added": 72,
       "lines_removed": 0,
-      "upstream_commits_6m": 65,
-      "conflict_risk": 65
+      "upstream_commits_6m": 66,
+      "conflict_risk": 66
     },
     {
       "path": "feature/settings/presentation/src/main/res/values/strings.xml",
@@ -7021,8 +7021,8 @@
       "churn_commits": 13,
       "lines_added": 72,
       "lines_removed": 0,
-      "upstream_commits_6m": 64,
-      "conflict_risk": 64
+      "upstream_commits_6m": 65,
+      "conflict_risk": 65
     },
     {
       "path": "feature/settings/presentation/src/test/kotlin/su/afk/yummy/tv/feature/settings/SettingsViewModelTest.kt",
@@ -7032,8 +7032,8 @@
       "churn_commits": 3,
       "lines_added": 16,
       "lines_removed": 54,
-      "upstream_commits_6m": 27,
-      "conflict_risk": 1458
+      "upstream_commits_6m": 28,
+      "conflict_risk": 1512
     },
     {
       "path": "feature/settings/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/settings/common/utils/SettingsFormatters.kt",
@@ -7593,8 +7593,8 @@
       "churn_commits": 5,
       "lines_added": 13,
       "lines_removed": 8,
-      "upstream_commits_6m": 136,
-      "conflict_risk": 1088
+      "upstream_commits_6m": 137,
+      "conflict_risk": 1096
     },
     {
       "path": "scripts/upstream/check.sh",
@@ -7692,8 +7692,8 @@
       "churn_commits": 5,
       "lines_added": 10,
       "lines_removed": 1,
-      "upstream_commits_6m": 41,
-      "conflict_risk": 41
+      "upstream_commits_6m": 42,
+      "conflict_risk": 42
     },
     {
       "path": "site/assets/brand/app-icon.png",

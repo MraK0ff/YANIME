@@ -5,22 +5,14 @@ on:
   push:
     branches:
       - '**'
-  pull_request:
-    branches:
-      - main
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - ready_for_review
 
 permissions:
   contents: read
 
-# Cancel superseded runs for the same branch or pull request without allowing
-# unrelated branches to cancel one another.
+# Only the newest workflow run in this workflow may remain active, across all branches.
+# A new push or manual run cancels every older in-progress run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:

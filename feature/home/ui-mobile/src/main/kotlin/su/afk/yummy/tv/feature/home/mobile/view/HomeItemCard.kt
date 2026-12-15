@@ -38,6 +38,7 @@ internal fun HomeItemCard(
         badge = badge,
         rating = item.rating.takeIf { showMetadata },
         titleMinLines = if (showMetadata) 1 else 2,
+        titleMaxLines = if (badge != null) 3 else 2,
         posterOverlay = {
             if (showYear) {
                 item.year?.let { year ->

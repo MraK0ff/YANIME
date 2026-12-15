@@ -751,7 +751,7 @@ internal fun MobileNativePlayer(
             episodeTitle = ui.activeEpisodeTitle,
             offlinePlayback = state.isOfflinePlayback,
             episodeFlags = ui.activeEpisodeFlags,
-            qualityLabel = playerQualityButtonLabel(
+            qualityLabel = if (state.isOfflinePlayback || ui.qualityLabels.isEmpty()) "" else playerQualityButtonLabel(
                 activeQuality = selectedQuality,
                 adaptiveQuality = ui.adaptiveQuality,
                 adaptiveLimitQuality = ui.adaptiveLimitLabel,
@@ -1047,7 +1047,7 @@ internal fun MobileNativePlayer(
             onTimeCodeClick = { showRemainingTime = !showRemainingTime },
             dubbingLabel = ui.activeDubbingLabel.dubbingDisplayName().removePrefix("Озвучка ").removePrefix("озвучка "),
             balancerLabel = ui.activeBalancerLabel,
-            qualityLabel = if (state.isOfflinePlayback) "" else playerQualityButtonLabel(
+            qualityLabel = if (state.isOfflinePlayback || ui.qualityLabels.isEmpty()) "" else playerQualityButtonLabel(
                 activeQuality = selectedQuality,
                 adaptiveQuality = ui.adaptiveQuality,
                 adaptiveLimitQuality = ui.adaptiveLimitLabel,

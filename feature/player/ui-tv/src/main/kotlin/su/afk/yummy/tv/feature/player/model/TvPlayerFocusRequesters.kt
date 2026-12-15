@@ -21,6 +21,7 @@ internal class TvPlayerFocusRequesters {
     val selectedSubtitles = FocusRequester()
     val selectedDubbing = FocusRequester()
     val selectedBalancer = FocusRequester()
+    val selectedDubbingBalancer = FocusRequester()
     val selectedEpisodes = FocusRequester()
     val selectedPlayerSettings = FocusRequester()
     val selectedAlloha = FocusRequester()

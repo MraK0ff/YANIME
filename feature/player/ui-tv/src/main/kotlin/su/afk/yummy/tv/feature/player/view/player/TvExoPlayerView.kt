@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +71,7 @@ import su.afk.yummy.tv.feature.player.common.rememberPlayerSystemVolumeControlle
 import su.afk.yummy.tv.feature.player.common.rememberPlayerTrackMenu
 import su.afk.yummy.tv.feature.player.common.rememberPlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.service.rememberPlayerPlaybackSessionClient
+import su.afk.yummy.tv.feature.player.common.service.yanime.setTimelineScrubbingMode
 import su.afk.yummy.tv.feature.player.common.toastIcon
 import su.afk.yummy.tv.feature.player.common.utils.toProgressSource
 import su.afk.yummy.tv.feature.player.common.view.PlayerEndPromptCountdownEffect
@@ -102,6 +104,7 @@ internal fun TvExoPlayerView(
     onNextEpisodeUnavailableShown: () -> Unit = {},
     onControlFocusRestored: () -> Unit,
     onDubbingSelected: (dubbingIndex: Int, currentPositionMs: Long) -> Unit,
+    onDubbingBalancerSelected: (dubbingIndex: Int, balancerGraphIndex: Int, currentPositionMs: Long) -> Unit,
     onBalancerSelected: (balancerIndex: Int, currentPositionMs: Long) -> Unit,
     onPlayerEvent: (PlayerState.Event) -> Unit,
 ) {
@@ -212,6 +215,12 @@ internal fun TvExoPlayerView(
     if (player == null) {
         PlayerBlackBackdrop()
         return
+    }
+
+    // Если плеер уйдёт из композиции посреди scrub'а, не оставляем сервис
+    // в режиме предпросмотра кадров.
+    DisposableEffect(player) {
+        onDispose { player.setTimelineScrubbingMode(false) }
     }
 
     PlayerKeepScreenOnEffect(
@@ -416,6 +425,22 @@ internal fun TvExoPlayerView(
             .fillMaxSize()
             .testTag("player_view")
             .onPreviewKeyEvent { event ->
+                // Медиа-клавиши пульта: Play/Pause переключает воспроизведение напрямую,
+                // а не открывает контролы как DPAD_CENTER.
+                if (event.type == KeyEventType.KeyDown) {
+                    when (event.key) {
+                        Key.MediaPlayPause,
+                        Key.MediaPlay,
+                        Key.MediaPause,
+                            -> {
+                            if (playbackShouldPlay) player.pause() else player.play()
+                            onInteraction()
+                            return@onPreviewKeyEvent true
+                        }
+
+                        else -> Unit
+                    }
+                }
                 // «Продвинутая» громкость меняет внутренний уровень плеера (±1%, 0–200%),
                 // иначе — системную (если включён перехват). Без обеих настроек кнопки
                 // уходят системе — поведение по умолчанию не меняем.
@@ -578,10 +603,14 @@ internal fun TvExoPlayerView(
             showSubtitleButton = trackMenu.showSubtitleChoice,
             onPlayPause = { if (wantsPlay) player.pause() else player.play() },
             onSeekTo = seekController::seekTo,
-            onStepSeek = { direction ->
-                seekController.stepSeek(direction)
-                onInteraction()
+            onSeekPreview = { positionMs ->
+                val duration = player.duration
+                if (duration > 0) {
+                    player.seekTo(positionMs.coerceIn(0L, duration))
+                }
             },
+            onScrubStart = { player.setTimelineScrubbingMode(true) },
+            onScrubEnd = { player.setTimelineScrubbingMode(false) },
             onInteraction = ::onInteraction,
             onSkipActiveSegment = { skipActiveSegment() },
             onStayAutoSkip = {
@@ -680,6 +709,17 @@ internal fun TvExoPlayerView(
             onDubbingSelected = { idx ->
                 onDubbingSelected(idx, player.currentPosition)
                 panels.close(PanelReturnFocusTarget.Dubbing)
+                onInteraction()
+            },
+            onDubbingBalancerSelected = { dubbingIdx, balancerGraphIdx ->
+                onDubbingBalancerSelected(dubbingIdx, balancerGraphIdx, player.currentPosition)
+                panels.close(
+                    if (panels.isOpen(TvPlayerPanel.Balancer)) {
+                        PanelReturnFocusTarget.Balancer
+                    } else {
+                        PanelReturnFocusTarget.Dubbing
+                    },
+                )
                 onInteraction()
             },
             onBalancerSelected = { idx ->

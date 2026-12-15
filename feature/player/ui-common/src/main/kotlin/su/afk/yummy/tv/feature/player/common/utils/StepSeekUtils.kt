@@ -15,5 +15,11 @@ fun Long.formatSignedSeconds(): String {
     return sign + value
 }
 
-const val STEP_SEEK_RESET_MS = 1_500L
-val STEP_SEEK_OFFSETS_MS = longArrayOf(5_000L, 10_000L, 15_000L)
+const val STEP_SEEK_RESET_MS = 2_000L
+val STEP_SEEK_OFFSETS_MS = longArrayOf(10_000L, 20_000L, 30_000L)
+
+/** Шаг scrub'а таймлайна на ТВ-пульте: мелкий, чтобы позиция менялась плавно. */
+const val TV_SLIDER_SCRUB_STEP_MS = 5_000L
+
+/** Пауза после последнего изменения scrub'а, по которой позиция фиксируется. */
+const val SEEK_SCRUB_COMMIT_DEBOUNCE_MS = 600L

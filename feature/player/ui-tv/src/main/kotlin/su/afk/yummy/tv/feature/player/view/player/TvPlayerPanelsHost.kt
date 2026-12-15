@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
@@ -63,6 +67,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
     selectedSubtitleTrackIndex: Int,
     onQualitySelected: (index: Int) -> Unit,
     onDubbingSelected: (index: Int) -> Unit,
+    onDubbingBalancerSelected: (dubbingIndex: Int, balancerGraphIndex: Int) -> Unit,
     onBalancerSelected: (index: Int) -> Unit,
     onResizeModeSelected: (PlayerResizeMode) -> Unit,
     onZoomLevelSelected: (PlayerZoomLevel) -> Unit,
@@ -78,6 +83,11 @@ internal fun BoxScope.TvPlayerPanelsHost(
     onSubtitleTrackSelected: (index: Int) -> Unit,
     onExitPanelDown: (PanelReturnFocusTarget) -> Unit,
 ) {
+    // Озвучка, для которой сейчас открыт выбор балансера (как диалог на Android).
+    var pendingDubbingBalancerIndex by remember { mutableStateOf<Int?>(null) }
+    val dubbingOrBalancerPanelOpen =
+        panels.isOpen(TvPlayerPanel.Dubbing) || panels.isOpen(TvPlayerPanel.Balancer)
+
     TvPlayerSelectionPanel(
         visible = panels.isOpen(TvPlayerPanel.Speed),
         title = stringResource(R.string.player_speed_title),
@@ -132,7 +142,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
         playback.currentDubbingIndex.coerceIn(0, combinedTrackItems.lastIndex.coerceAtLeast(0))
     }
     TvPlayerSelectionPanel(
-        visible = panels.isOpen(TvPlayerPanel.Dubbing) || panels.isOpen(TvPlayerPanel.Balancer),
+        visible = dubbingOrBalancerPanelOpen && pendingDubbingBalancerIndex == null,
         title = stringResource(R.string.player_dubbing_title) + " · " + balancerPrefix,
         items = combinedTrackItems,
         selectedIndex = combinedTrackSelectedIndex,
@@ -178,11 +188,65 @@ internal fun BoxScope.TvPlayerPanelsHost(
             .align(Alignment.BottomStart)
             .padding(start = 48.dp, bottom = 72.dp),
         onItemSelected = { index ->
-            if (index < dubbingCount) onDubbingSelected(index) else onBalancerSelected(index - dubbingCount)
+            if (index < dubbingCount) {
+                if (index == playback.currentDubbingIndex) {
+                    onDubbingSelected(index)
+                } else {
+                    val graphIndices = playback.dubbingBalancerIndices.getOrNull(index).orEmpty()
+                    when (graphIndices.size) {
+                        0 -> onDubbingSelected(index)
+                        1 -> onDubbingBalancerSelected(index, graphIndices.single())
+                        else -> pendingDubbingBalancerIndex = index
+                    }
+                }
+            } else {
+                onBalancerSelected(index - dubbingCount)
+            }
         },
         onExitDown = {
             onExitPanelDown(if (panels.isOpen(TvPlayerPanel.Balancer)) PanelReturnFocusTarget.Balancer else PanelReturnFocusTarget.Dubbing)
         },
+    )
+
+    // Выбор балансера для другой озвучки: при >1 доступном балансере открываем отдельную
+    // панель, как диалог выбора балансера в Android-плеере.
+    val pendingDubbingIndex = pendingDubbingBalancerIndex
+    val pendingBalancerNames = pendingDubbingIndex
+        ?.let { playback.dubbingBalancerNames.getOrNull(it).orEmpty() }
+        .orEmpty()
+    val pendingBalancerGraphIndices = pendingDubbingIndex
+        ?.let { playback.dubbingBalancerIndices.getOrNull(it).orEmpty() }
+        .orEmpty()
+    val pendingDubbingName = pendingDubbingIndex
+        ?.let { playback.dubbingNames.getOrNull(it)?.dubbingDisplayName() }
+        .orEmpty()
+    val pendingRecommendedGraphIndex = pendingDubbingIndex
+        ?.let { playback.recommendedDubbingBalancerIndices.getOrNull(it) }
+    TvPlayerSelectionPanel(
+        visible = dubbingOrBalancerPanelOpen &&
+            pendingDubbingIndex != null &&
+            pendingBalancerNames.isNotEmpty(),
+        title = pendingDubbingName,
+        items = pendingBalancerNames,
+        selectedIndex = pendingBalancerGraphIndices
+            .indexOf(pendingRecommendedGraphIndex)
+            .takeIf { it >= 0 }
+            ?: 0,
+        selectedFocusRequester = focus.selectedDubbingBalancer,
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .padding(start = 48.dp, bottom = 72.dp),
+        accentLabel = true,
+        logoFor = { balancerLogoRes(it) },
+        logoFallbackFor = { balancerFallbackIcon(it) },
+        onItemSelected = { balancerItemIndex ->
+            val dubbingIndex = pendingDubbingBalancerIndex ?: return@TvPlayerSelectionPanel
+            pendingDubbingBalancerIndex = null
+            pendingBalancerGraphIndices.getOrNull(balancerItemIndex)?.let { graphIndex ->
+                onDubbingBalancerSelected(dubbingIndex, graphIndex)
+            }
+        },
+        onExitDown = { pendingDubbingBalancerIndex = null },
     )
 
     TvPlayerSelectionPanel(

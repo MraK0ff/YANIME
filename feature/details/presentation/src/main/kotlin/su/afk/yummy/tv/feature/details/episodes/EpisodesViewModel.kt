@@ -82,9 +82,9 @@ import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 @HiltViewModel(assistedFactory = EpisodesViewModel.Factory::class)
 class EpisodesViewModel @AssistedInject internal constructor(
-    @Assisted private val animeId: Int,
-    @Assisted private val pendingEpisode: String?,
-    @Assisted private val focusEpisode: String?,
+    @Assisted("animeId") private val animeId: Int,
+    @Assisted("pendingEpisode") private val pendingEpisode: String?,
+    @Assisted("focusEpisode") private val focusEpisode: String?,
     private val savedStateHandle: SavedStateHandle,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
@@ -113,7 +113,11 @@ class EpisodesViewModel @AssistedInject internal constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(animeId: Int, pendingEpisode: String?, focusEpisode: String? = null): EpisodesViewModel
+        fun create(
+            @Assisted("animeId") animeId: Int,
+            @Assisted("pendingEpisode") pendingEpisode: String?,
+            @Assisted("focusEpisode") focusEpisode: String? = null,
+        ): EpisodesViewModel
     }
 
     private val watchFilterSavedStateKey = "episodes.watchFilter.$animeId"

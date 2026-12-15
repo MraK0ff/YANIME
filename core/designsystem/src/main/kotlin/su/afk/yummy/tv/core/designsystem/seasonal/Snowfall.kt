@@ -12,88 +12,112 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
 
-private const val FlakeCount = 30
-private const val SEED = 20260101
+private const val FlakeCount = 76
 private const val NanosPerSecond = 1_000_000_000f
+private const val MaxFrameDeltaSeconds = 0.05f
+private const val TwoPi = (2.0 * PI).toFloat()
 
-/** Доля снежинок, которые «тают» в полёте, не долетев до низа (в каждом новом падении выбирается заново). */
-private const val DissolveChance = 0.4f
-private const val DissolveFadeLength = 0.2f
-
+/**
+ * Частица хранит только параметры своего слоя и текущую позицию. Все объекты создаются один раз:
+ * в кадре нет генерации снежинок, списков, путей или пересоздания модели частиц.
+ */
 private class Flake(
-    val x: Float,
-    val offset: Float,
+    var x: Float,
+    var y: Float,
     val speed: Float,
     val radiusPx: Float,
     val alpha: Float,
-    val sway: Float,
+    val wind: Float,
+    val swayAmplitudePx: Float,
+    val swayFrequency: Float,
     val phase: Float,
-    val swayPx: Float,
-    val shimmer: Float,
+    val depth: Float,
 )
 
-/**
- * Лёгкий снегопад: один Canvas без аллокаций в кадре. Время читается только в draw —
- * рекомпозиций нет. Кадры идут на частоте экрана: 30 снежинок — это ~30 drawCircle,
- * дешевле любой паузы между кадрами, зато движение кадр-в-кадр плавное.
- */
 @Composable
 internal fun Snowfall(modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val flakes = remember(density) {
-        val random = Random(SEED)
-        List(FlakeCount) {
+        val random = Random(0x51A0F)
+        Array(FlakeCount) {
+            val depth = random.nextFloat()
             Flake(
                 x = random.nextFloat(),
-                offset = random.nextFloat(),
-                speed = 0.05f + random.nextFloat() * 0.07f,
-                radiusPx = with(density) { (1.2f + random.nextFloat() * 1.8f).dp.toPx() },
-                alpha = 0.45f + random.nextFloat() * 0.45f,
-                sway = 0.6f + random.nextFloat() * 0.9f,
-                phase = random.nextFloat() * 6.28f,
-                swayPx = with(density) { (6f + random.nextFloat() * 10f).dp.toPx() },
-                shimmer = 0.4f + random.nextFloat() * 0.8f,
+                y = random.nextFloat(),
+                speed = 0.055f + depth * 0.105f,
+                radiusPx = with(density) { (0.65f + depth * 1.75f).dp.toPx() },
+                alpha = 0.24f + depth * 0.48f,
+                wind = (random.nextFloat() - 0.5f) * (0.018f + depth * 0.035f),
+                swayAmplitudePx = with(density) { (2f + depth * 13f).dp.toPx() },
+                swayFrequency = 0.45f + random.nextFloat() * 0.7f,
+                phase = random.nextFloat() * TwoPi,
+                depth = depth,
             )
         }
     }
-    val nanos = remember { mutableLongStateOf(0L) }
+    // State читается в draw-блоке Canvas, поэтому кадры инвалидируют только отрисовку,
+    // а не всю Compose-композицию.
+    val frameNanos = remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
         while (true) {
-            nanos.longValue = withFrameNanos { it }
+            frameNanos.longValue = withFrameNanos { it }
         }
     }
+
     Canvas(modifier.fillMaxSize()) {
-        val t = nanos.longValue / NanosPerSecond
+        val now = frameNanos.longValue
+        val previous = lastFrameNanos
+        val delta = if (previous == 0L) 0f else {
+            ((now - previous) / NanosPerSecond).coerceIn(0f, MaxFrameDeltaSeconds)
+        }
+        lastFrameNanos = now
+        val elapsed = now / NanosPerSecond
         val width = size.width
         val height = size.height
-        for (index in flakes.indices) {
-            val flake = flakes[index]
-            val travelled = flake.offset + t * flake.speed
-            val progress = travelled % 1f
-            val y = progress * (height + flake.radiusPx * 4f) - flake.radiusPx * 2f
-            val x = flake.x * width + sin(t * flake.sway + flake.phase) * flake.swayPx
-            // Мягкое мерцание прозрачности: снег не выглядит плоским набором точек.
-            val shimmer = 0.8f + 0.2f * sin(t * flake.shimmer + flake.phase * 1.7f)
-            val alpha = flake.alpha * shimmer * dissolveFactor(index, travelled.toInt(), progress)
-            if (alpha > 0.01f) {
-                drawCircle(Color.White.copy(alpha = alpha), flake.radiusPx, Offset(x, y))
+
+        for (flake in flakes) {
+            flake.y += flake.speed * delta
+            flake.x += flake.wind * delta
+            if (flake.y > 1.08f) {
+                flake.y = -0.06f
+                flake.x = (flake.x + 0.618034f) % 1f
+            }
+            if (flake.x < -0.08f) flake.x += 1.16f
+            if (flake.x > 1.08f) flake.x -= 1.16f
+
+            // Два медленных колебания вместо резкого хаотичного дрожания: лёгкий боковой ветер.
+            val drift = sin(elapsed * flake.swayFrequency + flake.phase) * flake.swayAmplitudePx
+            val secondaryDrift = sin(elapsed * 0.23f + flake.phase * 1.7f) *
+                flake.swayAmplitudePx * 0.22f
+            val x = flake.x * width + drift + secondaryDrift
+            val y = flake.y * height
+            val fadeIn = (flake.y / 0.12f).coerceIn(0f, 1f)
+            val fadeOut = ((1.08f - flake.y) / 0.12f).coerceIn(0f, 1f)
+            val alpha = flake.alpha * fadeIn * fadeOut
+
+            if (alpha > 0.008f) {
+                drawCircle(
+                    color = Color.White.copy(alpha = alpha),
+                    radius = flake.radiusPx,
+                    center = Offset(x, y),
+                )
+                // Ближние хлопья слегка вытягиваются по ветру, дальние остаются мягкими точками.
+                if (flake.depth > 0.72f) {
+                    val streak = flake.radiusPx * (1.1f + flake.depth)
+                    drawLine(
+                        color = Color.White.copy(alpha = alpha * 0.28f),
+                        start = Offset(x - streak * 0.22f, y - streak * 0.5f),
+                        end = Offset(x + streak * 0.22f, y + streak * 0.5f),
+                        strokeWidth = (flake.radiusPx * 0.35f).coerceAtLeast(0.5f),
+                    )
+                }
             }
         }
     }
 }
 
-/**
- * Множитель прозрачности: часть снежинок в конкретном падении плавно растворяется на случайной высоте.
- * Решение детерминировано по (снежинка, номер падения), без состояния и аллокаций.
- */
-private fun dissolveFactor(flakeIndex: Int, fallIndex: Int, progress: Float): Float {
-    val hash = (flakeIndex * 73856093) xor (fallIndex * 19349663)
-    val chance = (hash and 0xFFFF) / 65535f
-    if (chance >= DissolveChance) return 1f
-    val endsAt = 0.35f + ((hash ushr 16) and 0xFFFF) / 65535f * 0.5f
-    val start = endsAt - DissolveFadeLength
-    return (1f - (progress - start) / DissolveFadeLength).coerceIn(0f, 1f)
-}
+private var lastFrameNanos: Long = 0L

@@ -561,6 +561,23 @@
         </activity-alias>
 
         <activity-alias
+            android:name=".android.launcher.ChristmasLauncherAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_christmas"
+            android:label="@string/app_name"
+            android:targetActivity=".android.InterfaceRouterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
             android:name=".android.launcher.NewYearLauncherAlias"
             android:enabled="false"
             android:exported="true"

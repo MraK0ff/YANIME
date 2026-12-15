@@ -109,7 +109,9 @@ class SeasonalAppIconSwitcher @Inject constructor(
 
     private fun component(alias: String) = ComponentName(context, alias)
 
-    private fun alias(simpleName: String) = "${context.packageName}.android.launcher.$simpleName"
+    // Имена классов alias'ов раскрываются манифестом от namespace (su.afk.yummy.tv), а не от
+    // applicationId: package в ComponentName берётся из context.packageName, класс — этот.
+    private fun alias(simpleName: String) = "su.afk.yummy.tv.android.launcher.$simpleName"
 
     private val DEFAULT_ALIAS get() = alias("DefaultLauncherAlias")
     private val WARM_AMBER_ALIAS get() = alias("WarmAmberLauncherAlias")

@@ -19,9 +19,13 @@ fun AnimeEpisodes.nextEpisodeNumber(): Int? {
 
 /** Возвращает `true`, если фактический список видео уже содержит следующую серию из метаданных. */
 fun AnimeEpisodes.nextEpisodeAlreadyAvailable(episodeLabels: Iterable<String>): Boolean {
-    val nextEpisode = nextEpisodeNumber() ?: return false
-    return episodeLabels.any { label ->
-        label.episodeNumberOrNull()?.let { it == nextEpisode.toDouble() } == true
+    val availableNumbers = episodeLabels.mapNotNull(String::episodeNumberOrNull)
+    val nextEpisode = nextEpisodeNumber()
+    return if (nextEpisode != null) {
+        availableNumbers.any { it >= nextEpisode.toDouble() }
+    } else {
+        val total = count?.takeIf { it > 0 } ?: return false
+        availableNumbers.any { it >= total.toDouble() }
     }
 }
 

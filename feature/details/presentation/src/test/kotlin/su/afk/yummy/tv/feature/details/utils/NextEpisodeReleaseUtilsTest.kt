@@ -31,6 +31,7 @@ class NextEpisodeReleaseUtilsTest {
         assertEquals(true, episodes(aired = 10, count = 12).nextEpisodeAlreadyAvailable(listOf("1", "2", "11")))
         assertEquals(false, episodes(aired = 10, count = 12).nextEpisodeAlreadyAvailable(listOf("1", "2", "10")))
         assertEquals(false, episodes(aired = null, count = 12).nextEpisodeAlreadyAvailable(listOf("11")))
+        assertEquals(true, episodes(aired = null, count = 12).nextEpisodeAlreadyAvailable(listOf("12")))
     }
 
     @Test

@@ -29,7 +29,7 @@ fun Modifier.seasonalCardDecor(itemId: Int): Modifier {
             drawContent()
             drawCornerWeb(Offset.Zero, 1f, size.width * CobwebToCardWidth)
         }
-        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> this
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> this
     }
 }
 
@@ -49,6 +49,6 @@ fun Modifier.seasonalCardDecorBadge(itemId: Int): Modifier {
             drawContent()
         }
         // Полупрозрачный снег: капсула остаётся в оформлении, но текст поверх читается.
-        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> this
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> this
     }
 }

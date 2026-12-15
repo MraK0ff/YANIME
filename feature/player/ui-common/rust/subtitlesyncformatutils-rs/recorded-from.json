@@ -1,0 +1,42 @@
+{
+  "unit": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/utils/SubtitleSyncFormatUtils.kt",
+  "files": 1,
+  "fingerprint": "481b7d6bd22316bb",
+  "file_sha256": {
+    "src/main/kotlin/su/afk/yummy/tv/feature/player/common/utils/SubtitleSyncFormatUtils.kt": "e0fdf8e87c475e8f976cbb7ae03b840b9d9126e2d414b02e13851a8486906870"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 222,
+  "cases_hash": "a90b619d8d0617c5",
+  "generated": 222,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"21.0.10\" 2026-01-20"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/subtitlesyncformatutils-rs"
+    ],
+    "cwd": "../.."
+  }
+}

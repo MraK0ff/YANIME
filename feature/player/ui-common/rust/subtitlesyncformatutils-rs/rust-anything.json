@@ -1,0 +1,41 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/utils/SubtitleSyncFormatUtils.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "subtitlesyncformatutils-rs",
+  "exports": [
+    {
+      "name": "formatSubtitleSyncOffsetSeconds",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/utils/SubtitleSyncFormatUtils.kt",
+      "line": 14,
+      "params": [
+        {
+          "name": "offsetMs",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "secondsSuffix",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.feature.player.common.utils.SubtitleSyncFormatUtilsKt.formatSubtitleSyncOffsetSeconds(Long offsetMs, String secondsSuffix)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "scaffold"
+}

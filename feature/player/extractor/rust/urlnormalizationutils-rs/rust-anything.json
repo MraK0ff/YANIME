@@ -1,0 +1,68 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/feature/player/extractor/common/UrlNormalization.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "urlnormalizationutils-rs",
+  "exports": [
+    {
+      "name": "normalizeUrlScheme",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/extractor/common/UrlNormalization.kt",
+      "line": 11,
+      "params": [
+        {
+          "name": "url",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.feature.player.extractor.common.UrlNormalizationKt.normalizeUrlScheme(String url)"
+    },
+    {
+      "name": "decodeUnicodeEscapes",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/extractor/common/UrlNormalization.kt",
+      "line": 33,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.feature.player.extractor.common.UrlNormalizationKt.decodeUnicodeEscapes(String text)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "hasKnownUrlScheme",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/extractor/common/UrlNormalization.kt",
+      "line": 18,
+      "reason": "extension functions need a receiver"
+    },
+    {
+      "name": "resolveRelativeUrl",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/extractor/common/UrlNormalization.kt",
+      "line": 25,
+      "reason": "takes or returns a function type"
+    }
+  ],
+  "end_state": "scaffold"
+}

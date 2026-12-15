@@ -1,24 +1,29 @@
 package su.afk.yummy.tv.feature.main.mobile.view
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -27,8 +32,10 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,13 +43,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.GlobalToastOverlay
+import su.afk.yummy.tv.core.designsystem.skeleton.rememberAnimationsEnabled
+import su.afk.yummy.tv.core.designsystem.theme.YummyMotion
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusRequester
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileNavigationLayout
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileNavigationLayout
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalOverlay
+import su.afk.yummy.tv.core.model.settings.MobileHeaderScrollStyle
+import su.afk.yummy.tv.core.model.settings.MobileTabSwitchStyle
 import su.afk.yummy.tv.feature.main.mobile.model.MobileMenuItem
 
 /**
@@ -61,6 +73,8 @@ internal fun <T> MobileMainScaffold(
     overlayHeader: Boolean = false,
     contentDrawsBehindStatusBar: Boolean = false,
     classicBottomBar: Boolean = false,
+    tabSwitchStyle: MobileTabSwitchStyle = MobileTabSwitchStyle.EXPAND,
+    headerScrollStyle: MobileHeaderScrollStyle = MobileHeaderScrollStyle.SLIDE_FADE,
     searchFabEnabled: Boolean = false,
     catalogFabEnabled: Boolean = false,
     onCatalogRandomSelected: () -> Unit = {},
@@ -100,6 +114,29 @@ internal fun <T> MobileMainScaffold(
             }
         }
     }
+    val headerAnimationsEnabled = rememberAnimationsEnabled()
+    val headerFadeSpec = if (headerAnimationsEnabled) {
+        tween<Float>(YummyMotion.FastEffectsMillis)
+    } else {
+        snap()
+    }
+    val headerSlideSpec = if (headerAnimationsEnabled) {
+        tween<IntOffset>(YummyMotion.FastEffectsMillis)
+    } else {
+        snap()
+    }
+    val (headerEnter, headerExit) = when (headerScrollStyle) {
+        MobileHeaderScrollStyle.SLIDE_FADE ->
+            (fadeIn(headerFadeSpec) + slideInVertically(headerSlideSpec) { -it / 2 }) to
+                (fadeOut(headerFadeSpec) + slideOutVertically(headerSlideSpec) { -it / 2 })
+        MobileHeaderScrollStyle.FADE ->
+            fadeIn(headerFadeSpec) to fadeOut(headerFadeSpec)
+        MobileHeaderScrollStyle.SLIDE ->
+            slideInVertically(headerSlideSpec) { -it } to
+                slideOutVertically(headerSlideSpec) { -it }
+        MobileHeaderScrollStyle.INSTANT ->
+            EnterTransition.None to ExitTransition.None
+    }
     val suiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
     val isRail = suiteType != NavigationSuiteType.NavigationBar &&
         suiteType != NavigationSuiteType.ShortNavigationBarCompact &&
@@ -115,6 +152,23 @@ internal fun <T> MobileMainScaffold(
     LaunchedEffect(selectedDestination, headerExpandedByDefault, keepHeaderVisible) {
         headerVisible.value = keepHeaderVisible || headerExpandedByDefault
     }
+
+    // Отступ контента под статус-бар появляется/исчезает вместе с header: анимируем его,
+    // чтобы при скрытии шапки не возникало резкого пустого промежутка над контентом.
+    val statusBarsTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val contentTopInset by animateDpAsState(
+        targetValue = if ((!showHeader || !headerVisible.value) && !contentDrawsBehindStatusBar) {
+            statusBarsTopInset
+        } else {
+            0.dp
+        },
+        animationSpec = if (headerAnimationsEnabled && headerScrollStyle != MobileHeaderScrollStyle.INSTANT) {
+            tween(YummyMotion.FastEffectsMillis)
+        } else {
+            snap()
+        },
+        label = "mobileMainContentTopInset",
+    )
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -155,8 +209,8 @@ internal fun <T> MobileMainScaffold(
                             AnimatedVisibility(
                                 visible = showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested),
                                 modifier = Modifier.align(Alignment.TopCenter),
-                                enter = fadeIn() + slideInVertically { -it / 2 },
-                                exit = fadeOut() + slideOutVertically { -it / 2 },
+                                enter = headerEnter,
+                                exit = headerExit,
                             ) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
@@ -188,8 +242,8 @@ internal fun <T> MobileMainScaffold(
                         ) {
                             AnimatedVisibility(
                                 visible = showHeader && (keepHeaderVisible || headerVisible.value),
-                                enter = fadeIn() + slideInVertically { -it / 2 },
-                                exit = fadeOut() + slideOutVertically { -it / 2 },
+                                enter = headerEnter,
+                                exit = headerExit,
                             ) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
@@ -219,8 +273,8 @@ internal fun <T> MobileMainScaffold(
                                     // Profile hero draws its banner edge-to-edge behind the status bar.
                                     // Other headerless pages keep controls below system bars.
                                     .then(
-                                        if ((!showHeader || !headerVisible.value) && !contentDrawsBehindStatusBar) {
-                                            Modifier.statusBarsPadding()
+                                        if (contentTopInset > 0.dp) {
+                                            Modifier.padding(top = contentTopInset)
                                         } else {
                                             Modifier
                                         },
@@ -271,6 +325,7 @@ internal fun <T> MobileMainScaffold(
                         containerColor = navigationSurface,
                         upFocusRequester = bottomBarUpFocusRequester,
                         classicStyle = classicBottomBar,
+                        tabSwitchStyle = tabSwitchStyle,
                         searchFabEnabled = searchFabEnabled,
                         catalogFabEnabled = catalogFabEnabled,
                         onSearchSelected = onSearchSelected,

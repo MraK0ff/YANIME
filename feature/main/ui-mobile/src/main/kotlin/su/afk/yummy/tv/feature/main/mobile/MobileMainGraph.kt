@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.main.mobile
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -54,6 +51,8 @@ import su.afk.yummy.tv.feature.details.navigator.DetailsFullDestination
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavTransitionSpec
+import su.afk.yummy.tv.feature.main.mobile.navigation.mobileTabSwitchPopTransitionSpec
+import su.afk.yummy.tv.feature.main.mobile.navigation.mobileTabSwitchTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.mobile.view.MobileMainScaffold
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
@@ -177,6 +176,8 @@ class MobileMainGraph @Inject internal constructor(
                         // может схлопнуться от вертикального свайпа её содержимого.
                         keepHeaderVisible = false,
                         classicBottomBar = state.mobileNavigationBarStyle == su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle.STANDARD,
+                        tabSwitchStyle = state.mobileTabSwitchStyle,
+                        headerScrollStyle = state.mobileHeaderScrollStyle,
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,
                         overlayHeader = false,
@@ -219,16 +220,16 @@ class MobileMainGraph @Inject internal constructor(
                             extraSceneStrategies = listOf(
                                 rememberMobileListDetailSceneStrategy(currentDestination),
                             ),
-                            transitionSpec = remember(state.navTransitionStyle, atTabRoot) {
+                            transitionSpec = remember(state.navTransitionStyle, state.mobileTabSwitchStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    { EnterTransition.None togetherWith ExitTransition.None }
+                                    mobileTabSwitchTransitionSpec(state.mobileTabSwitchStyle)
                                 } else {
                                     mobileNavTransitionSpec(state.navTransitionStyle)
                                 }
                             },
-                            popTransitionSpec = remember(state.navTransitionStyle, atTabRoot) {
+                            popTransitionSpec = remember(state.navTransitionStyle, state.mobileTabSwitchStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    { EnterTransition.None togetherWith ExitTransition.None }
+                                    mobileTabSwitchPopTransitionSpec(state.mobileTabSwitchStyle)
                                 } else {
                                     mobileNavPopTransitionSpec(state.navTransitionStyle)
                                 }

@@ -51,6 +51,7 @@ fun AppInterfaceMode.hint(): String = stringResource(
 fun SeasonalTheme.enabledHint(): String = stringResource(
     when (this) {
         SeasonalTheme.HALLOWEEN -> R.string.settings_seasonal_decorations_halloween
+        SeasonalTheme.CHRISTMAS -> R.string.settings_seasonal_decorations_christmas
         SeasonalTheme.NEW_YEAR -> R.string.settings_seasonal_decorations_new_year
         SeasonalTheme.NONE -> R.string.settings_seasonal_decorations_off_season
     },

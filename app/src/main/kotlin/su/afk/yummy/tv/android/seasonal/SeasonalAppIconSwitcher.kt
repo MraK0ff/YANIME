@@ -71,7 +71,7 @@ class SeasonalAppIconSwitcher @Inject constructor(
     private fun apply(selection: Selection) {
         val targetAlias = when (selection.seasonalTheme) {
             SeasonalTheme.HALLOWEEN -> HALLOWEEN_ALIAS
-            SeasonalTheme.NEW_YEAR -> NEW_YEAR_ALIAS
+            SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> NEW_YEAR_ALIAS
             SeasonalTheme.NONE -> selection.appTheme.toLauncherAlias()
         }
         val packageManager = context.packageManager

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.details.mobile.details.view
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.mobile.details.utils.yanime.formatAiredCount
@@ -20,6 +20,7 @@ import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
 internal fun DetailsMetaChips(
     details: AnimeDetails,
     averageEpisodeDurationMinutes: Int? = null,
+    availableEpisodeLabels: List<String> = emptyList(),
     alignmentStyle: Int = 0,
     chipStyle: Int = 0,
 ) {
@@ -29,40 +30,32 @@ internal fun DetailsMetaChips(
         details.status?.takeIf { it.isNotBlank() }?.let { add(it.replaceFirstChar(Char::uppercase)) }
     }
     val episodeChips = buildList {
-        details.episodes?.formatAiredCount(details.status)?.let(::add)
+        details.episodes?.formatAiredCount(details.status, availableEpisodeLabels)?.let(::add)
         averageEpisodeDurationMinutes?.let { minutes ->
             add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
         }
     }
-    if (identityChips.isEmpty() && episodeChips.isEmpty()) return
+    val allChips = identityChips + episodeChips
+    if (allChips.isEmpty()) return
+    val seasonalAccent = rememberSeasonalAccent()
 
     val horizontalArrangement = when (alignmentStyle) {
         1 -> Arrangement.spacedBy(YummySpacing.Small, Alignment.Start)
         2 -> Arrangement.SpaceBetween
         else -> Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally)
     }
-    Column(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = horizontalArrangement,
         verticalArrangement = Arrangement.spacedBy(YummySpacing.XSmall),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (identityChips.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = horizontalArrangement,
-                verticalArrangement = Arrangement.spacedBy(YummySpacing.XSmall),
-            ) {
-                identityChips.forEach { DetailsChip(label = it, style = chipStyle) }
-            }
-        }
-        if (episodeChips.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = horizontalArrangement,
-                verticalArrangement = Arrangement.spacedBy(YummySpacing.XSmall),
-            ) {
-                episodeChips.forEach { DetailsChip(label = it, style = chipStyle) }
-            }
+        allChips.forEach { label ->
+            DetailsChip(
+                label = label,
+                style = chipStyle,
+                textColor = seasonalAccent?.container,
+                backgroundColor = seasonalAccent?.container?.copy(alpha = 0.12f),
+            )
         }
     }
 }

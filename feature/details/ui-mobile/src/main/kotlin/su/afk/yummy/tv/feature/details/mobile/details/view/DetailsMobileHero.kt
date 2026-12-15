@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +52,7 @@ import kotlin.math.roundToInt
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.designsystem.R
@@ -130,6 +130,10 @@ internal fun DetailsMobileHero(
     // Базовый макет остаётся классическим; экспериментируются только стиль и порядок модулей.
     val posterWidth = (configuration.screenWidthDp.dp * 0.42f).coerceIn(142.dp, 190.dp)
     val posterUrls = details.poster.posterUrls()
+    val seasonalAccent = rememberSeasonalAccent()
+    val availableEpisodeLabels = remember(state.videosState) {
+        (state.videosState as? VideosUiState.Content)?.videos?.map { it.episode }.orEmpty()
+    }
     // Длительность берём из уже загруженного списка Yani-видео, не запускаем отдельный запрос.
     // remember не даёт повторно группировать тысячи озвучек при каждом изменении состояния экрана.
     val averageEpisodeDurationMinutes = remember(state.videosState) {
@@ -161,6 +165,7 @@ internal fun DetailsMobileHero(
         DetailsMetaChips(
             details = details,
             averageEpisodeDurationMinutes = averageEpisodeDurationMinutes,
+            availableEpisodeLabels = availableEpisodeLabels,
             alignmentStyle = 0,
             chipStyle = 1,
         )
@@ -201,8 +206,8 @@ internal fun DetailsMobileHero(
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to Color.Black.copy(alpha = 0.24f),
-                            0.36f to Color.Black.copy(alpha = 0.12f),
+                            0f to (seasonalAccent?.container ?: Color.Black).copy(alpha = if (seasonalAccent != null) 0.18f else 0.24f),
+                            0.36f to (seasonalAccent?.container ?: Color.Black).copy(alpha = if (seasonalAccent != null) 0.08f else 0.12f),
                             0.54f to MaterialTheme.colorScheme.surface.copy(alpha = 0.32f),
                             0.76f to MaterialTheme.colorScheme.background.copy(alpha = 0.72f),
                             1f to MaterialTheme.colorScheme.background,
@@ -269,7 +274,7 @@ internal fun DetailsMobileHero(
                 .statusBarsPadding()
                 .padding(top = topExtra)
                 .padding(horizontal = YummySpacing.Large)
-                .padding(top = YummySpacing.Section + YummySpacing.Large + 2.dp),
+                .padding(top = YummySpacing.Medium),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -310,39 +315,32 @@ internal fun DetailsMobileHero(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(
-                        YummySpacing.XSmall,
-                        Alignment.CenterHorizontally,
-                    ),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                 ) {
                     Text(
                         text = title,
-                        modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
+                        modifier = Modifier.clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    IconButton(
-                        onClick = onInfoClick,
-                        modifier = Modifier.size(28.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = stringResource(DetailsR.string.details_full_details),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Filled.ChevronRight,
+                        contentDescription = stringResource(DetailsR.string.details_full_details),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp).clickable(onClick = onInfoClick),
+                    )
                 }
             }
             metadataContent()
-            details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
+            details.episodes?.formatNextEpisodeRelease(availableEpisodeLabels)?.let { nextEpisode ->
                 Text(
                     text = nextEpisode,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                 )
             }

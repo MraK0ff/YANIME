@@ -2,6 +2,9 @@ package su.afk.yummy.tv.feature.main.mobile.view
 
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalNavigationBarItemColors
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
@@ -363,8 +366,10 @@ private fun <T> MobilePillNavigationBarContent(
                             MobileMainNavigationIcon(item, selected)
                             AnimatedVisibility(
                                 visible = selected,
-                                enter = fadeIn(animationSpec = tween(160)),
-                                exit = fadeOut(animationSpec = tween(120)),
+                                enter = fadeIn(animationSpec = tween(260, easing = FastOutSlowInEasing)) +
+                                    expandHorizontally(animationSpec = tween(260, easing = FastOutSlowInEasing), expandFrom = Alignment.Start),
+                                exit = fadeOut(animationSpec = tween(220, easing = FastOutSlowInEasing)) +
+                                    shrinkHorizontally(animationSpec = tween(220, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Start),
                             ) {
                                 Text(
                                     text = item.label,

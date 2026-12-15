@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.details.utils
 
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
+import su.afk.yummy.tv.core.common.episode.episodeNumberOrNull
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -14,6 +15,14 @@ fun AnimeEpisodes.nextEpisodeNumber(): Int? {
     val next = (aired ?: return null) + 1
     val total = count?.takeIf { it > 0 } ?: return next
     return next.takeIf { it <= total }
+}
+
+/** Возвращает `true`, если фактический список видео уже содержит следующую серию из метаданных. */
+fun AnimeEpisodes.nextEpisodeAlreadyAvailable(episodeLabels: Iterable<String>): Boolean {
+    val nextEpisode = nextEpisodeNumber() ?: return false
+    return episodeLabels.any { label ->
+        label.episodeNumberOrNull()?.let { it == nextEpisode.toDouble() } == true
+    }
 }
 
 /**

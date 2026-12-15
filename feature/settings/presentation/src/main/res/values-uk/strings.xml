@@ -96,11 +96,13 @@
     <string name="settings_watch_next_label">Продовжити перегляд</string>
     <string name="settings_seasonal_auto">Автоматично (за датою)</string>
     <string name="settings_seasonal_halloween">Гелловін</string>
+    <string name="settings_seasonal_christmas">Різдво</string>
     <string name="settings_seasonal_new_year">Новий рік</string>
     <string name="settings_seasonal_selected">Вибрано</string>
     <string name="settings_seasonal_decorations">Святкове оформлення</string>
     <string name="settings_seasonal_decorations_halloween">Оформлення до Гелловіну: з 20.10 по 02.11</string>
-    <string name="settings_seasonal_decorations_new_year">Новорічне оформлення: з 15.12 по 20.01</string>
+    <string name="settings_seasonal_decorations_christmas">Різдво: 15–30 грудня та 2–7 січня</string>
+    <string name="settings_seasonal_decorations_new_year">Новий рік: лише 31 грудня та 1 січня</string>
     <string name="settings_seasonal_decorations_off_season">Зараз непідхожа дата для святкового оформлення — воно ввімкнеться саме в сезон</string>
     <string name="settings_disabled">Вимкнено</string>
     <string name="settings_save_last_search_label">Зберігати останній пошук</string>

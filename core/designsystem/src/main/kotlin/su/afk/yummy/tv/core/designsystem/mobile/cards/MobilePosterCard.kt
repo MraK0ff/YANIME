@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.designsystem.mobile.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -45,8 +47,12 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.mobile.input.onSecondaryClick
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
+import su.afk.yummy.tv.core.designsystem.seasonal.drawSnowCap
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecorBadge
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import kotlin.math.abs
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
@@ -72,6 +78,9 @@ fun MobilePosterCard(
     onClick: () -> Unit,
 ) {
     val seasonalAccent = rememberSeasonalAccent()
+    val seasonalTheme = rememberSeasonalTheme()
+    val seasonalSnowCap = (seasonalTheme == SeasonalTheme.CHRISTMAS || seasonalTheme == SeasonalTheme.NEW_YEAR) &&
+        abs((animeId ?: posterUrls.firstOrNull().hashCode()) % 10) in 4..7
     Card(
         modifier = modifier,
         shape = YummyShapeTokens.Card,
@@ -103,16 +112,23 @@ fun MobilePosterCard(
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentScale = ContentScale.Crop,
                 )
+                if (seasonalSnowCap) {
+                    // Единая снежная кромка проходит через весь постер; бейдж ниже прозрачен,
+                    // поэтому покрытие не выглядит двумя независимо нарисованными кусками.
+                    Canvas(Modifier.matchParentSize()) {
+                        drawSnowCap(capHeight = 8.dp.toPx())
+                    }
+                }
                 if (!badge.isNullOrBlank()) {
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
+                        color = if (seasonalSnowCap) seasonalAccent?.container ?: MaterialTheme.colorScheme.onSurface else seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
-                                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
+                                if (seasonalSnowCap) Color.Transparent else seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
                             // Снег/паутина ложатся на капсулу под текстом: плашка остаётся

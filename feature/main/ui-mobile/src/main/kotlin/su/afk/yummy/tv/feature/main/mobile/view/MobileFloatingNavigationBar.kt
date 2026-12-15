@@ -144,7 +144,7 @@ internal fun <T> MobileFloatingNavigationBar(
                                 AnimatedVisibility(
                                     visible = selected,
                                     modifier = Modifier.weight(1f, fill = false),
-                                    enter = expandHorizontally(animationSpec = tween(220)) + fadeIn(animationSpec = tween(220)),
+                                    enter = expandHorizontally(animationSpec = tween(280, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(220)),
                                     exit = shrinkHorizontally(animationSpec = tween(220)) + fadeOut(animationSpec = tween(220)),
                                 ) {
                                     // У иконки уже есть contentDescription; не озвучивать название дважды.

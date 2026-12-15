@@ -15,6 +15,7 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.formatReleaseWeekdayTime
 import su.afk.yummy.tv.feature.details.utils.nextEpisodeNumber
+import su.afk.yummy.tv.feature.details.utils.nextEpisodeAlreadyAvailable
 import su.afk.yummy.tv.feature.details.model.DetailsContinueTarget
 import su.afk.yummy.tv.feature.details.model.DetailsWatchRestart
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget

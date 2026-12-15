@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.seasonal
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import coil3.gif.repeatCount
@@ -30,7 +32,7 @@ private const val AvatarDecorScale = 1.2f
 
 private fun SeasonalTheme.avatarDecorFile(): String? = when (this) {
     SeasonalTheme.HALLOWEEN -> HalloweenAvatarDecorFile
-    SeasonalTheme.NEW_YEAR -> NewYearAvatarDecorFile
+    SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> NewYearAvatarDecorFile
     SeasonalTheme.NONE -> null
 }
 
@@ -45,15 +47,26 @@ fun SeasonalAvatarFrame(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val decorFile = rememberSeasonalTheme().avatarDecorFile()
+    val theme = rememberSeasonalTheme()
+    val decorFile = theme.avatarDecorFile()
     val decorUrls = remember(decorFile) {
         decorFile?.let(StaticAssetMirrorConfig::candidateUrls).orEmpty()
     }
     if (decorFile == null || decorUrls.isEmpty()) {
         Box(
-            modifier = modifier.size(avatarSize),
+            modifier = modifier.size(if (theme == SeasonalTheme.NEW_YEAR) avatarSize * AvatarDecorScale else avatarSize),
             contentAlignment = Alignment.Center,
-        ) { content() }
+        ) {
+            content()
+            if (theme == SeasonalTheme.NEW_YEAR) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val hatSize = minOf(size.width, size.height) * 0.42f
+                    translate(left = size.width * 0.50f, top = size.height * 0.13f) {
+                        drawSantaHat(hatSize)
+                    }
+                }
+            }
+        }
         return
     }
     val animated = rememberSeasonalOverlayEnabled()
@@ -82,6 +95,15 @@ fun SeasonalAvatarFrame(
                     if (urlIndex + 1 < decorUrls.size) urlIndex++
                 },
             )
+        }
+        // Колпак показывается только 31 декабря и 1 января и заметно выступает над аватаркой.
+        if (theme == SeasonalTheme.NEW_YEAR) {
+            Canvas(Modifier.fillMaxSize()) {
+                val hatSize = minOf(size.width, size.height) * 0.42f
+                translate(left = size.width * 0.50f, top = size.height * 0.13f) {
+                    drawSantaHat(hatSize)
+                }
+            }
         }
     }
 }

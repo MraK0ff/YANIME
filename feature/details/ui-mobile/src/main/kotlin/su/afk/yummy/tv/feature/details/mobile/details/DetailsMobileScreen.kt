@@ -187,7 +187,7 @@ fun DetailsMobileScreen(
                 .testTag("details_root"),
             // Нижний отступ у ленты, а не у блока: последним может оказаться любой раздел.
             contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "hero", contentType = "details_hero") {
                 // Фон шапки остаётся под статус-баром, плашка лежит поверх него, а контент шапки сдвинут вниз.

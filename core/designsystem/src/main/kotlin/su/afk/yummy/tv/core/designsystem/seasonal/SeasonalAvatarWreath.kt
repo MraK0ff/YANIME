@@ -13,7 +13,7 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
  */
 @Composable
 fun Modifier.seasonalAvatarWreath(): Modifier = when (rememberSeasonalTheme()) {
-    SeasonalTheme.NEW_YEAR -> drawWithContent {
+    SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> drawWithContent {
         drawContent()
         val avatarSize = minOf(size.width, size.height)
         val wreathSize = avatarSize * 0.9f

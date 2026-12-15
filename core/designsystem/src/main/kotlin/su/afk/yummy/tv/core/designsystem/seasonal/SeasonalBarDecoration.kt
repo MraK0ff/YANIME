@@ -26,7 +26,7 @@ fun SeasonalBarDecoration(
 ) {
     val inset = if (cornerRadius > edgeInset) cornerRadius else edgeInset
     when (rememberSeasonalTheme()) {
-        SeasonalTheme.NEW_YEAR -> NewYearGarland(
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> NewYearGarland(
             modifier,
             height = height ?: GarlandHeight,
             edgeInset = inset,

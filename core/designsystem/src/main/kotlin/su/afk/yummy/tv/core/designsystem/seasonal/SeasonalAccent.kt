@@ -14,11 +14,13 @@ class SeasonalAccent(val container: Color, val content: Color)
 // Тыквенный оранжевый с тёмно-коричневым текстом (как лицо тыквы) — читается на любом постере.
 private val HalloweenAccent = SeasonalAccent(Color(0xFFFF7A1A), Color(0xFF2A1400))
 // Морозно-синий с белым текстом.
+private val ChristmasAccent = SeasonalAccent(Color(0xFF286344), Color(0xFFFFFFFF))
 private val NewYearAccent = SeasonalAccent(Color(0xFF2E6FB0), Color(0xFFFFFFFF))
 
 @Composable
 fun rememberSeasonalAccent(): SeasonalAccent? = when (rememberSeasonalTheme()) {
     SeasonalTheme.HALLOWEEN -> HalloweenAccent
+    SeasonalTheme.CHRISTMAS -> ChristmasAccent
     SeasonalTheme.NEW_YEAR -> NewYearAccent
     SeasonalTheme.NONE -> null
 }

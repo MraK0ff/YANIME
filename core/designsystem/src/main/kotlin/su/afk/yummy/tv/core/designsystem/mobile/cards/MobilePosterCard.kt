@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.designsystem.mobile.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -72,6 +73,7 @@ fun MobilePosterCard(
     /** Kept for source compatibility; list membership is shown with status metadata, not an outline. */
     highlightSelectedList: Boolean = false,
     titleMinLines: Int = 2,
+    titleMaxLines: Int = 2,
     animeId: Int? = null,
     posterOverlay: @Composable BoxScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
@@ -125,11 +127,11 @@ fun MobilePosterCard(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (seasonalSnowCap) seasonalAccent?.container ?: MaterialTheme.colorScheme.onSurface else seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
+                        color = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
-                                if (seasonalSnowCap) Color.Transparent else seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
+                                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
                             // Снег/паутина ложатся на капсулу под текстом: плашка остаётся
@@ -171,7 +173,7 @@ fun MobilePosterCard(
                         text = title,
                         modifier = Modifier.weight(1f),
                         minLines = titleMinLines,
-                        maxLines = 2,
+                        maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                         style = currentMobilePosterTitleStyle(),
                         fontWeight = currentMobilePosterTitleWeight(),

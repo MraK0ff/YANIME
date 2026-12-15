@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_MAX_OFFSET_MS
 import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_MIN_OFFSET_MS
 import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
-import su.afk.yummy.tv.feature.player.common.utils.formatSubtitleSyncOffsetSeconds
+import su.afk.yummy.tv.feature.player.common.utils.SubtitleSyncFormatUtilsKtShadow
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Живая настройка сдвига тайминга субтитров с шагом ±0.5 с в боковой шторке мобильного плеера. */
@@ -48,7 +48,7 @@ internal fun MobilePlayerSubtitleSyncSection(
                 Text(text = stringResource(R.string.player_subtitle_sync_minus_step))
             }
             Text(
-                text = formatSubtitleSyncOffsetSeconds(offsetMs, secondsSuffix),
+                text = SubtitleSyncFormatUtilsKtShadow.formatSubtitleSyncOffsetSeconds(offsetMs, secondsSuffix),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,

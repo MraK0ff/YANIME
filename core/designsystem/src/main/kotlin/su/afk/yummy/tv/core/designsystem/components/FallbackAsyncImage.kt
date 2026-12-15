@@ -13,9 +13,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.network.HttpException
 import coil3.request.ImageRequest
-import su.afk.yummy.tv.core.model.anime.utils.isStaticMirrorPosterUrl
-import su.afk.yummy.tv.core.model.anime.utils.isStaticMirrorStillUrl
-import su.afk.yummy.tv.core.model.anime.utils.yaniPosterCacheKey
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorUtilsKtShadow
+import su.afk.yummy.tv.core.model.anime.utils.StillMirrorUtilsKtShadow
 import java.io.IOException
 
 /**
@@ -40,7 +39,7 @@ fun FallbackAsyncImage(
     var index by remember(models) { mutableIntStateOf(0) }
     val context = LocalPlatformContext.current
     val model = models.getOrNull(index)
-    val key = cacheKey ?: (model as? String)?.let(::yaniPosterCacheKey)
+    val key = cacheKey ?: (model as? String)?.let { PosterMirrorUtilsKtShadow.yaniPosterCacheKey(it) }
     val request = remember(model, key, context) {
         if (key != null && model is String) {
             ImageRequest.Builder(context).data(model).memoryCacheKey(key).diskCacheKey(key).build()
@@ -69,7 +68,7 @@ fun FallbackAsyncImage(
  * идём при любой ошибке.
  */
 private fun shouldFallback(next: Any, error: Throwable): Boolean {
-    if (next !is String || (!isStaticMirrorPosterUrl(next) && !isStaticMirrorStillUrl(next))) return true
+    if (next !is String || (!PosterMirrorUtilsKtShadow.isStaticMirrorPosterUrl(next) && !StillMirrorUtilsKtShadow.isStaticMirrorStillUrl(next))) return true
     if (error is HttpException) return error.response.code.let { it == 403 || it == 404 || it in 500..599 }
     return error is IOException
 }

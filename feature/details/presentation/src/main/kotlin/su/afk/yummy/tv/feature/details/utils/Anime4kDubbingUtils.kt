@@ -2,7 +2,7 @@ package su.afk.yummy.tv.feature.details.utils
 
 import su.afk.yummy.tv.core.common.player.isExtraSourceUrl
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
-import su.afk.yummy.tv.domain.anime.utils.matchDubbingName
+import su.afk.yummy.tv.domain.anime.utils.DubbingMatchUtilsKtShadow
 
 /**
  * Выбирает видео балансера из [playerVideos] одной серии: сначала озвучка, запомненная у тайтла
@@ -17,7 +17,7 @@ internal fun pickBalancerVideo(
 ): AnimeVideo? {
     val remembered = rememberedDubbing?.trim()?.takeIf { it.isNotEmpty() }?.let { name ->
         playerVideos.firstOrNull { it.dubbing.trim() == name }
-            ?: matchDubbingName(name, playerVideos.map { it.dubbing })
+            ?: DubbingMatchUtilsKtShadow.matchDubbingName(name, playerVideos.map { it.dubbing })
                 ?.let { matched -> playerVideos.firstOrNull { it.dubbing == matched } }
     }
     return remembered

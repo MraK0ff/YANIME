@@ -4,7 +4,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import su.afk.yummy.tv.domain.update.utils.compareVersions
+import su.afk.yummy.tv.domain.update.utils.VersionComparatorKtShadow
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
 
 private const val VERSION_PATTERN = """[0-9]+(?:\.[0-9]+)*(?:-beta)?"""
@@ -17,7 +17,7 @@ internal fun matchesAnnouncementVersion(currentVersion: String, rule: String): B
     val current = currentVersion.trim()
     if (!current.isAnnouncementVersion() || !targetVersion.isAnnouncementVersion()) return false
 
-    val comparison = compareVersions(current, targetVersion)
+    val comparison = VersionComparatorKtShadow.compareVersions(current, targetVersion)
     return when (operator) {
         "<" -> comparison < 0
         "<=" -> comparison <= 0

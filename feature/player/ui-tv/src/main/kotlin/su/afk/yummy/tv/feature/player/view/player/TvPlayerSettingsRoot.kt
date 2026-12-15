@@ -13,7 +13,7 @@ import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.common.PlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.label
 import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
-import su.afk.yummy.tv.feature.player.common.utils.formatSubtitleSyncOffsetSeconds
+import su.afk.yummy.tv.feature.player.common.utils.SubtitleSyncFormatUtilsKtShadow
 import su.afk.yummy.tv.feature.player.common.utils.label
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 import su.afk.yummy.tv.feature.player.presentation.R
@@ -93,9 +93,9 @@ internal fun TvPlayerSettingsRoot(
     }
     TvPlayerSettingsStepperRow(
         label = stringResource(R.string.player_subtitle_sync_title),
-        value = formatSubtitleSyncOffsetSeconds(
-            offsetMs = subtitleSyncOffsetMs,
-            secondsSuffix = stringResource(R.string.player_subtitle_sync_seconds_short),
+        value = SubtitleSyncFormatUtilsKtShadow.formatSubtitleSyncOffsetSeconds(
+            subtitleSyncOffsetMs,
+            stringResource(R.string.player_subtitle_sync_seconds_short),
         ),
         onStep = { direction ->
             onSubtitleSyncOffsetChange(

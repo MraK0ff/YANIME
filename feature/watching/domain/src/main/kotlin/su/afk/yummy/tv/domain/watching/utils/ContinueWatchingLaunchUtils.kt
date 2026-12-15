@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.domain.watching.utils
 
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
+import su.afk.yummy.tv.core.common.player.ExtraSourceProgressUtilsKtShadow
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingPlaybackVideo
@@ -124,15 +124,10 @@ internal fun resolveNextEpisodeLaunch(
     )
 }
 
-/** Серверный прогресс — зеркало локального прогресса 4K той же серии (см. [isServerMirrorOfExtraSource]). */
+/** Серверный прогресс — зеркало локального прогресса 4K той же серии (см. [ExtraSourceProgressUtilsKtShadow.isServerMirrorOfExtraSource]). */
 private fun ServerContinueProgress.isMirrorOf(entry: HomeContinueWatchingItem): Boolean =
     video.episode.episodeGroupKey() == entry.episode.episodeGroupKey() &&
-        isServerMirrorOfExtraSource(
-            localEpisodeUrl = entry.episodeUrl,
-            localPositionMs = entry.positionMs,
-            serverEpisodeUrl = video.iframeUrl,
-            serverPositionMs = positionMs,
-        )
+        ExtraSourceProgressUtilsKtShadow.isServerMirrorOfExtraSource(entry.episodeUrl, entry.positionMs, video.iframeUrl, positionMs)
 
 private fun resolveServerProgressLaunch(
     entry: HomeContinueWatchingItem,

@@ -11,7 +11,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.ACCOUNT_PROFILE_KEY_CURRENT
 import su.afk.yummy.tv.core.storage.account.AccountProfileEntry
 import su.afk.yummy.tv.core.storage.account.AccountStorage
-import su.afk.yummy.tv.core.storage.account.accountProfileUserKey
+import su.afk.yummy.tv.core.storage.account.AccountStorageModelsKtShadow
 import su.afk.yummy.tv.data.account.dto.profile.YaniProfileDto
 import su.afk.yummy.tv.data.account.mapper.toAccount
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
@@ -29,7 +29,7 @@ internal class AccountProfileCacheDelegate @Inject constructor(
     private val analyticsTracker: AnalyticsTracker,
 ) {
     suspend fun accountFor(userId: Int): YaniAccount =
-        accountStorage.getProfile(accountProfileUserKey(userId))?.toStoredAccount()
+        accountStorage.getProfile(AccountStorageModelsKtShadow.accountProfileUserKey(userId))?.toStoredAccount()
             ?: YaniAccount(
                 id = userId,
                 nickname = if (settingsStore.yaniUserId.first() == userId) {
@@ -70,7 +70,7 @@ internal class AccountProfileCacheDelegate @Inject constructor(
         accountStorage.saveProfile(entry)
         accountStorage.saveProfile(
             profile.toProfileEntry(
-                accountProfileUserKey(profile.id),
+                AccountStorageModelsKtShadow.accountProfileUserKey(profile.id),
                 cachedAt,
             ),
         )
@@ -84,7 +84,7 @@ internal class AccountProfileCacheDelegate @Inject constructor(
         isActive: Boolean,
         cachedAt: Long,
     ) {
-        val entry = profile.toProfileEntry(accountProfileUserKey(profile.id), cachedAt)
+        val entry = profile.toProfileEntry(AccountStorageModelsKtShadow.accountProfileUserKey(profile.id), cachedAt)
         accountStorage.saveProfile(entry)
         if (isActive) {
             accountStorage.saveProfile(profile.toProfileEntry(ACCOUNT_PROFILE_KEY_CURRENT, cachedAt))
@@ -112,7 +112,7 @@ internal class AccountProfileCacheDelegate @Inject constructor(
         accountStorage.getProfile(profileStorageKey(userId))
 
     private fun profileStorageKey(userId: Int): String =
-        if (userId > 0) accountProfileUserKey(userId) else ACCOUNT_PROFILE_KEY_CURRENT
+        if (userId > 0) AccountStorageModelsKtShadow.accountProfileUserKey(userId) else ACCOUNT_PROFILE_KEY_CURRENT
 
     private companion object {
         const val SIGN_IN_GROUP = "sign_in"

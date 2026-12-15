@@ -3,8 +3,7 @@ package su.afk.yummy.tv.feature.details.mapper
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
-import su.afk.yummy.tv.core.model.anime.utils.stillExtraFallbackUrls
-import su.afk.yummy.tv.core.model.anime.utils.stillMirrorCandidates
+import su.afk.yummy.tv.core.model.anime.utils.StillMirrorUtilsKtShadow
 
 private const val FIRST_EPISODE = "1"
 
@@ -34,12 +33,12 @@ internal fun mergeScreenshotSources(
         val mirrorUrl = frames.tmdbStillMirrorUrls.getOrNull(index)
         val urls = buildList {
             if (StillMirrorConfig.preferExtraFirst) {
-                addAll(stillExtraFallbackUrls(mirrorUrl, tmdbUrl))
+                addAll(StillMirrorUtilsKtShadow.stillExtraFallbackUrls(mirrorUrl, tmdbUrl))
                 tmdbUrl?.let(::add)
                 mirrorUrl?.let(::add)
             } else {
                 tmdbUrl?.let(::add)
-                addAll(stillMirrorCandidates(mirrorUrl, tmdbUrl))
+                addAll(StillMirrorUtilsKtShadow.stillMirrorCandidates(mirrorUrl, tmdbUrl))
             }
             yaniScreenshot?.url?.let(::add)
         }.filter { it.isNotBlank() }.distinct()

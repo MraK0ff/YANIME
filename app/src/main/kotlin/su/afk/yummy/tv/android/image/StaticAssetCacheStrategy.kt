@@ -10,7 +10,7 @@ import okio.BufferedSink
 import okio.FileSystem
 import okio.IOException
 import okio.Path
-import su.afk.yummy.tv.core.model.anime.utils.yaniPosterCacheKey
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorUtilsKtShadow
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -38,7 +38,7 @@ internal class StaticAssetCacheStrategy(
         }
         val age = nowMillis() - cacheResponse.responseMillis
         // Постер yani с id неизменяем: новый постер получает новый id, поэтому кэш можно хранить без TTL.
-        val isPoster = yaniPosterCacheKey(networkRequest.url) != null
+        val isPoster = PosterMirrorUtilsKtShadow.yaniPosterCacheKey(networkRequest.url) != null
         val isFresh = cacheResponse.code == 200 && (isPoster || age in 0..StaticFreshness.inWholeMilliseconds)
         val isStableAsset = isPoster || staticPrefixes().any { isOwnStatic(networkRequest.url, it) } || isImage(cacheResponse.headers["Content-Type"])
         return if (isFresh && isStableAsset) {

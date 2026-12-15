@@ -17,8 +17,7 @@ import su.afk.yummy.tv.data.update.repository.yanime.YanimeChangelogDto
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
-import su.afk.yummy.tv.domain.update.utils.compareVersions
-import su.afk.yummy.tv.domain.update.utils.isVersionNewer
+import su.afk.yummy.tv.domain.update.utils.VersionComparatorKtShadow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
@@ -46,15 +45,15 @@ internal class GitHubUpdateRepository @Inject constructor(
             ?.filter { includePrerelease || !it.isPrerelease }
             ?.takeIf { it.isNotEmpty() }
             ?: return fallbackRelease(currentVersion)
-        val latest = releases.maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
+        val latest = releases.maxWithOrNull { a, b -> VersionComparatorKtShadow.compareVersions(a.version, b.version) }
             ?: return fallbackRelease(currentVersion)
-        val updatesCount = releases.count { isVersionNewer(currentVersion, it.version) }
+        val updatesCount = releases.count { VersionComparatorKtShadow.isVersionNewer(currentVersion, it.version) }
         return latest.copy(updatesCount = updatesCount)
     }
 
     private suspend fun latestStableRelease(currentVersion: String): AppRelease? {
         val release = fetchLatestReleaseOrNull()?.toDomain()?.takeUnless { it.isPrerelease } ?: return null
-        return release.copy(updatesCount = if (isVersionNewer(currentVersion, release.version)) 1 else 0)
+        return release.copy(updatesCount = if (VersionComparatorKtShadow.isVersionNewer(currentVersion, release.version)) 1 else 0)
     }
 
     private suspend fun fetchLatestReleaseOrNull(): GitHubReleaseDto? =
@@ -78,8 +77,8 @@ internal class GitHubUpdateRepository @Inject constructor(
     override suspend fun releaseHistory(currentVersion: String, includePrerelease: Boolean): List<AppReleaseNotes> {
         val history = fetchReleaseHistoryOrNull()
             ?.mapNotNull { it.toReleaseNotes() }
-            ?.filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
-            ?.sortedWith { a, b -> compareVersions(b.version, a.version) }
+            ?.filter { (includePrerelease || !it.isPrerelease) && !VersionComparatorKtShadow.isVersionNewer(currentVersion, it.version) }
+            ?.sortedWith { a, b -> VersionComparatorKtShadow.compareVersions(b.version, a.version) }
             .orEmpty()
         if (history.isNotEmpty()) return history
 
@@ -87,7 +86,7 @@ internal class GitHubUpdateRepository @Inject constructor(
         // пробуем получить хотя бы последний опубликованный релиз отдельным endpoint.
         val latest = fetchLatestReleaseOrNull()
             ?.toReleaseNotes()
-            ?.takeIf { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
+            ?.takeIf { (includePrerelease || !it.isPrerelease) && !VersionComparatorKtShadow.isVersionNewer(currentVersion, it.version) }
         return latest?.let(::listOf) ?: throw ReleasesUnavailableException()
     }
 
@@ -98,8 +97,8 @@ internal class GitHubUpdateRepository @Inject constructor(
     ): List<AppReleaseNotes> {
         val history = fetchReleaseHistoryOrNull(ORIGINAL_RELEASES_URL)
             ?.mapNotNull { it.toReleaseNotes() }
-            ?.filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
-            ?.sortedWith { a, b -> compareVersions(b.version, a.version) }
+            ?.filter { (includePrerelease || !it.isPrerelease) && !VersionComparatorKtShadow.isVersionNewer(currentVersion, it.version) }
+            ?.sortedWith { a, b -> VersionComparatorKtShadow.compareVersions(b.version, a.version) }
         return history?.takeIf { it.isNotEmpty() } ?: throw ReleasesUnavailableException()
     }
 
@@ -111,7 +110,7 @@ internal class GitHubUpdateRepository @Inject constructor(
         return changelog.releases
             .asSequence()
             .filter { includePrerelease || !it.prerelease }
-            .filter { !isVersionNewer(currentVersion, it.version) }
+            .filter { !VersionComparatorKtShadow.isVersionNewer(currentVersion, it.version) }
             .map { release ->
                 val curatedNotes = release.notes.map { "- $it" }
                 val overriddenCommits = release.commitOverrides.map { override ->
@@ -133,7 +132,7 @@ internal class GitHubUpdateRepository @Inject constructor(
                     isPrerelease = release.prerelease,
                 )
             }
-            .sortedWith { a, b -> compareVersions(b.version, a.version) }
+            .sortedWith { a, b -> VersionComparatorKtShadow.compareVersions(b.version, a.version) }
             .toList()
     }
 
@@ -170,7 +169,7 @@ internal class GitHubUpdateRepository @Inject constructor(
             version = version,
             changelog = featureToggleProvider.getString(FeatureFlags.updateFallbackChangelog).trim(),
             apkUrl = url,
-            updatesCount = if (isVersionNewer(currentVersion, version)) 1 else 0,
+            updatesCount = if (VersionComparatorKtShadow.isVersionNewer(currentVersion, version)) 1 else 0,
         )
     }
 

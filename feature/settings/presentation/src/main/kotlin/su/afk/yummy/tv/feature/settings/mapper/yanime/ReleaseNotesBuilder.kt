@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.settings.mapper.yanime
 
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
-import su.afk.yummy.tv.domain.update.utils.compareVersions
+import su.afk.yummy.tv.domain.update.utils.VersionComparatorKtShadow
 import su.afk.yummy.tv.feature.settings.mapper.toDisplayDate
 import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
 
@@ -40,7 +40,7 @@ internal fun buildReleaseNoteItems(
             date = release.publishedDate?.toDisplayDate(),
             notes = release.changelog.trim(),
             isPrerelease = release.isPrerelease,
-            isCurrent = compareVersions(version, currentVersion) == 0,
+            isCurrent = VersionComparatorKtShadow.compareVersions(version, currentVersion) == 0,
         )
     }
 
@@ -56,7 +56,7 @@ internal fun buildReleaseNoteItems(
                             date = card.date,
                             notes = card.notes,
                             isPrerelease = false,
-                            isCurrent = compareVersions(card.version, currentVersion) == 0,
+                            isCurrent = VersionComparatorKtShadow.compareVersions(card.version, currentVersion) == 0,
                         ),
                     )
                 }

@@ -48,7 +48,13 @@ fun Modifier.seasonalCardDecorBadge(itemId: Int): Modifier {
             drawCornerWeb(Offset.Zero, 1f, size.width * CobwebToCardWidth)
             drawContent()
         }
-        // Полупрозрачный снег: капсула остаётся в оформлении, но текст поверх читается.
-        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> this
+        // Снежная кромка повторяет оформление основной кнопки, оставаясь внутри бейджа.
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> drawWithContent {
+            drawContent()
+            drawSnowCap(
+                capHeight = (size.height * 0.28f).coerceIn(2.dp.toPx(), 4.dp.toPx()),
+                inset = 2.dp.toPx(),
+            )
+        }
     }
 }

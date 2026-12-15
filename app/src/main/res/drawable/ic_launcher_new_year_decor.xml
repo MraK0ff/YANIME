@@ -75,9 +75,9 @@
         android:strokeWidth="1.4"
         android:strokeLineCap="round" />
     <group>
-        <circle android:cx="53" android:cy="211" android:r="3" android:fillColor="#FF4D4D" />
-        <circle android:cx="91" android:cy="213.7" android:r="3" android:fillColor="#FFC83D" />
-        <circle android:cx="129" android:cy="213.7" android:r="3" android:fillColor="#4DD66B" />
-        <circle android:cx="167" android:cy="211" android:r="3" android:fillColor="#4DA6FF" />
+        <path android:pathData="M53,208 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" android:fillColor="#FF4D4D" />
+        <path android:pathData="M91,210.7 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" android:fillColor="#FFC83D" />
+        <path android:pathData="M129,210.7 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" android:fillColor="#4DD66B" />
+        <path android:pathData="M167,208 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" android:fillColor="#4DA6FF" />
     </group>
 </vector>

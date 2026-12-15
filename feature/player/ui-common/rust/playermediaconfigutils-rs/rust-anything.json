@@ -1,0 +1,83 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerMediaItemConfigDefaults.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "playermediaconfigutils-rs",
+  "exports": [
+    {
+      "name": "playerUseRotatingHlsCacheKeys",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerMediaItemConfigDefaults.kt",
+      "line": 13,
+      "params": [
+        {
+          "name": "isOfflinePlayback",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "episodeUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "su.afk.yummy.tv.feature.player.common.PlayerMediaItemConfigDefaultsKt.playerUseRotatingHlsCacheKeys(Boolean isOfflinePlayback, String episodeUrl)"
+    },
+    {
+      "name": "playerSilentReconnectEnabled",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerMediaItemConfigDefaults.kt",
+      "line": 21,
+      "params": [
+        {
+          "name": "episodeUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "isOfflinePlayback",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "isLocalFile",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "su.afk.yummy.tv.feature.player.common.PlayerMediaItemConfigDefaultsKt.playerSilentReconnectEnabled(String episodeUrl, Boolean isOfflinePlayback, Boolean isLocalFile)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "playerAudioTrackPolicyFor",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerMediaItemConfigDefaults.kt",
+      "line": 6,
+      "reason": "uses the class `PlayerAudioTrackPolicy`"
+    }
+  ],
+  "end_state": "scaffold"
+}

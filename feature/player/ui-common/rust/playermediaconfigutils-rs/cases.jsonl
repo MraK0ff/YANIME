@@ -1,0 +1,423 @@
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"é"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,":"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"Hello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"helloa.b.c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a.b.c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"é"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"tab\tseparated"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"abc﻿bom"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"hello"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"﻿bom"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,".leading"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"key_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ΣΊΣΥΦΟΣa:b:c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ΣΊΣΥΦΟΣİstanbul"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"İstanbul"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"src/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"hello world"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"  padded  src/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a{name} has {count} items"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,""],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"straße"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a\ud83d\ude00b\ud83d\ude00cabc"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a..bé"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,""],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"abc"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,":İstanbul"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a.b.c.leading"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"HELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a..b"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"trailing."],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a:b:c.leading"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ünïcödé"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a.b.c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"日本語のテキストHello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"hello world"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"İstanbul"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"trailing.Hello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a:b:c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"straße"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,".leading  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"src/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"line1\nline2ns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"straßea\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ab"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"key_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ünïcödéHELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"Hello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"straße./x/**/*.json"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,":"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"line1\nline2"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"helloHELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a..bsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a:b:cns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"line1\nline2"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"hello"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a..b"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ünïcödé\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,".leadingkey_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a..bünïcödé"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"abctab\tseparated"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"emoji \ud83d\udc4d\ud83c\udffd mixa"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ünïcödéhello world"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a:b:c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,".leading"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ünïcödé"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,":.leading"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"absrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"abc"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"trailing."],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ab"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLOa"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"Hello Worlda..b"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"line1\nline2ab"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"helloHELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"tab\tseparated"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ΣΊΣΥΦΟΣa\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"trailing.a.b.c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"straßesrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"aa:b:c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a\ud83d\ude00b\ud83d\ude00ca:b:c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"key_name-1emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"line1\nline2a.b.c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,":ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"straße\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,".leading日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"abcHello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"İstanbulkey_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"﻿bom"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"﻿bomsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"hello world﻿bom"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"straßea\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"abtrailing."],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"﻿bom:"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a:b:cemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a..bHello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"aHELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ababc"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"{name} has {count} itemshello world"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"astraße"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"\ud83d\ude00src/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a..bhello world"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"straßeİstanbul"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"  padded  key_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"  padded  emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,":trailing."],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"  padded  a\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"key_name-1﻿bom"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"{name} has {count} itemsab"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"Hello Worldabc"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ΣΊΣΥΦΟΣa:b:c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"HELLOkey_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"abckey_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"helloΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"emoji \ud83d\udc4d\ud83c\udffd mix:"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ünïcödéa"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLOünïcödé"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"src/a/b.ts./x/**/*.json"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLOa\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ΣΊΣΥΦΟΣkey_name-1"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"line1\nline2ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"HELLOsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a:b:ca"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"\ud83d\ude00Hello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ünïcödéab"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a:b:cstraße"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"\ud83d\ude00日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"日本語のテキストline1\nline2"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLOtab\tseparated"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"İstanbula\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"Hello World\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"./x/**/*.json\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"{name} has {count} items日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"hellohello world"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"trailing.hello"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"hello worldsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a\ud83d\ude00b\ud83d\ude00c  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"abcsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"étab\tseparated"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"İstanbul﻿bom"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ΣΊΣΥΦΟΣ日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"{name} has {count} items  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"İstanbulΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"日本語のテキスト./x/**/*.json"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"日本語のテキストsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ΣΊΣΥΦΟΣa"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ΣΊΣΥΦΟΣ:"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"Hello World.leading"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ns:key.pathtab\tseparated"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"tab\tseparatedhello"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"ns:key.pathsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"  padded  HELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"./x/**/*.jsona"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"tab\tseparated  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"key_name-1HELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"emoji \ud83d\udc4d\ud83c\udffd mix{name} has {count} items"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a..b日本語のテキスト"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"abHELLO"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"éHello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a.b.ca"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a\ud83d\ude00b\ud83d\ude00ca..b"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a\ud83d\ude00b\ud83d\ude00ctrailing."],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"src/a/b.tsemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"a.b.cns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"İstanbulns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"line1\nline2hello"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"﻿bomünïcödé"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLOemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"﻿boma.b.c"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"﻿bomemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"﻿bom  padded  "],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"HELLO{name} has {count} items"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"./x/**/*.jsonns:key.path"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"./x/**/*.jsonstraße"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"line1\nline2:"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"trailing.Hello World"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[false,"Hello Worldhello"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"héllo wörld"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"\ud83d\udc4d\ud83c\udffd thumbs"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"日本語"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"ılık ırmak"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a b"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a\ud83d\ude00b"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a²b x½ y①"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"aⅠb Ⅻ"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"a\ud801\udc00b \ud835\udc00bc"],"ok":false,"post":true}
+{"fn":"playerUseRotatingHlsCacheKeys","args":[true,"कि ٣٤"],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello world",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.ΣΊΣΥΦΟΣ",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparated",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿boma.b.c",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ns:key.path",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[".leading",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキスト",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ab",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[".leading",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.c",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a:b:c",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["./x/**/*.json",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbul",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.tshello",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bom  padded  ",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["HELLO",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud83d\ude00b\ud83d\ude00c",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":tab\tseparated",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["{name} has {count} itemshello world",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.ts",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ns:key.path",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ΣΊΣΥΦΟΣ",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["key_name-1",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\ude00",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["helloa.b.c",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキストa:b:c",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödé",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキスト",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["{name} has {count} items",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキスト",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bom",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["{name} has {count} items",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["straße",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bom",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["é",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["key_name-1",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödé",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\ude00",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["Hello Worlda..b",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bom",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["emoji \ud83d\udc4d\ud83c\udffd mix",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["line1\nline2",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["straße",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["Hello World",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["Hello World",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\ude00",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ab",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbul",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["emoji \ud83d\udc4d\ud83c\udffd mix",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ns:key.path",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bomemoji \ud83d\udc4d\ud83c\udffd mix",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  {name} has {count} items",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbul",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["Hello World",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello world",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["HELLO",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abc",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["line1\nline2",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödé",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["line1\nline2ΣΊΣΥΦΟΣ",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキストns:key.path",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparated",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["straße",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ΣΊΣΥΦΟΣHELLO",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキスト",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["aa\ud83d\ude00b\ud83d\ude00c",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\ude00a:b:c",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["./x/**/*.json",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["{name} has {count} items",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":Hello World",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  straße",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abünïcödé",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a..b",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["HELLO",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abc",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud83d\ude00b\ud83d\ude00c",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödétrailing.",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a..b",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ab  padded  ",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["HELLO",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["./x/**/*.jsona",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello world",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abhello",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bom",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a..b",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abc",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abca..b",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello worlda",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["helloé",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.trailing.",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["emoji \ud83d\udc4d\ud83c\udffd mix",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキストemoji \ud83d\udc4d\ud83c\udffd mix",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.c./x/**/*.json",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödé",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["é",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ab",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["./x/**/*.jsonΣΊΣΥΦΟΣ",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud83d\ude00b\ud83d\ude00c",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a:b:c",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bomé",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["é",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbul",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  ",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  ",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["emoji \ud83d\udc4d\ud83c\udffd mixa:b:c",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["﻿bom日本語のテキスト",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparated",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["emoji \ud83d\udc4d\ud83c\udffd mixkey_name-1",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["{name} has {count} items",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[".leading",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.tstrailing.",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\ude00",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["trailing.straße",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":./x/**/*.json",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.ts",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["é:",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello:",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a..bhello",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["line1\nline2",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbulline1\nline2",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello worldtab\tseparated",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["{name} has {count} itemssrc/a/b.ts",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparated",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.ts",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ns:key.path﻿bom",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ns:key.path./x/**/*.json",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparatedé",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.csrc/a/b.ts",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["emoji \ud83d\udc4d\ud83c\udffd mix",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ΣΊΣΥΦΟΣ",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["./x/**/*.json",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abc./x/**/*.json",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["key_name-1",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["line1\nline2",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ΣΊΣΥΦΟΣa..b",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a:b:c",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparated.leading",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["é日本語のテキスト",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a:b:c日本語のテキスト",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[".leading",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.ts  padded  ",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[".leading{name} has {count} items",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["key_name-1Hello World",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a..b",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello worldé",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a:b:chello world",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.ckey_name-1",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  ",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["tab\tseparatedns:key.path",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["line1\nline2é",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödéé",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ΣΊΣΥΦΟΣ",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbultrailing.",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a..b.leading",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  ",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキストa.b.c",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abc",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\ude00key_name-1",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["straßea..b",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.c",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":hello world",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["  padded  ΣΊΣΥΦΟΣ",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["abc\ud83d\ude00",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["HELLOline1\nline2",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ünïcödéab",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbulé",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbulHello World",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud83d\ude00b\ud83d\ude00cab",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbulab",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello worldns:key.path",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ns:key.path",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.chello",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["İstanbulabc",true,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":[":a..b",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語のテキストns:key.path",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["src/a/b.ts",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["key_name-1",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a:b:cünïcödé",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a.b.c",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["aa.b.c",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["hello world",false,false],"ok":true,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud83d\ude00b\ud83d\ude00cstraße",true,false],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["héllo wörld",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\udc4d\ud83c\udffd thumbs",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["日本語",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ılık ırmak",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a b",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["ΣΊΣΥΦΟΣ",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud83d\ude00b",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a²b x½ y①",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["aⅠb Ⅻ",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["a\ud801\udc00b \ud835\udc00bc",false,true],"ok":false,"post":true}
+{"fn":"playerSilentReconnectEnabled","args":["कि ٣٤",false,true],"ok":false,"post":true}

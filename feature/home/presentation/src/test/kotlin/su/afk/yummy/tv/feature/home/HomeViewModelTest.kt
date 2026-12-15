@@ -52,6 +52,7 @@ import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCa
 import su.afk.yummy.tv.domain.home.usecase.ObserveWatchedEpisodesUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshRemoteContinueWatchingUseCase
+import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
@@ -88,6 +89,7 @@ class HomeViewModelTest : BaseUnitTest() {
     private val observeLibraryNewEpisodeAnimeIds: ObserveLibraryNewEpisodeAnimeIdsUseCase = mockk()
     private val getRecentlyAiredSchedule: GetRecentlyAiredScheduleUseCase = mockk()
     private val observeWatchedEpisodes: ObserveWatchedEpisodesUseCase = mockk()
+    private val clearEpisodeWatchProgress: ClearEpisodeWatchProgressUseCase = mockk(relaxed = true)
     private val stringProvider: StringProvider = mockk()
     private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase = mockk()
     private val playerNavigator: IPlayerNavigator = mockk()
@@ -158,6 +160,7 @@ class HomeViewModelTest : BaseUnitTest() {
         getRecentlyAiredSchedule = getRecentlyAiredSchedule,
         appClock = appClock,
         observeWatchedEpisodes = observeWatchedEpisodes,
+        clearEpisodeWatchProgress = clearEpisodeWatchProgress,
         stringProvider = stringProvider,
         playerNavigator = playerNavigator,
         settingsStore = settingsStore,

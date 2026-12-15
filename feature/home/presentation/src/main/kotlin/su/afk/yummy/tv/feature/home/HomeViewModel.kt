@@ -46,6 +46,7 @@ import su.afk.yummy.tv.domain.library.model.LibraryItem
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
 import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
+import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetRecentlyAiredScheduleUseCase
@@ -94,6 +95,7 @@ class HomeViewModel @Inject internal constructor(
     private val getAnimeVideos: GetAnimeVideosUseCase,
     private val observeAnimeWatchProgress: ObserveAnimeWatchProgressUseCase,
     private val markEpisodeWatchedLocally: MarkEpisodeWatchedLocallyUseCase,
+    private val clearEpisodeWatchProgress: ClearEpisodeWatchProgressUseCase,
     private val observeLibraryItems: ObserveLibraryItemsUseCase,
     private val upsertLibraryItem: UpsertLibraryItemUseCase,
     private val setLibraryFavorite: SetLibraryFavoriteUseCase,
@@ -321,21 +323,31 @@ class HomeViewModel @Inject internal constructor(
         }
     }
 
-    /** Adds the title to favorites without changing its current list membership. */
+    /** Переключает избранное: добавляет тайтл или убирает его, если он уже там. */
     private fun addNewEpisodeToFavorites(item: HomeFeedItem) {
         val animeId = item.seriesIdOrNull() ?: return
         viewModelScope.launch {
             runSuspendCatching {
+                val isFavorite = observeLibraryItems().first()
+                    .firstOrNull { it.animeId == animeId }
+                    ?.isFavorite == true
                 setLibraryFavorite(
                     animeId = animeId,
                     title = item.title,
                     poster = item.poster,
                     year = item.year,
-                    favorite = true,
+                    favorite = !isFavorite,
                 )
+                isFavorite
             }.fold(
-                onSuccess = {
-                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_added_to_favorites)))
+                onSuccess = { wasFavorite ->
+                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(
+                        if (wasFavorite) {
+                            R.string.home_episode_removed_from_favorites
+                        } else {
+                            R.string.home_episode_added_to_favorites
+                        },
+                    )))
                 },
                 onFailure = {
                     setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_action_error)))
@@ -348,6 +360,10 @@ class HomeViewModel @Inject internal constructor(
     private fun markNewEpisodeWatched(item: HomeFeedItem) {
         val animeId = item.seriesIdOrNull() ?: return
         val episodeNumber = item.episodeNumber ?: return
+        if (item.isWatched) {
+            unmarkNewEpisodeWatched(animeId, episodeNumber)
+            return
+        }
         viewModelScope.launch {
             runSuspendCatching {
                 val videos = getAnimeVideos(animeId)
@@ -378,6 +394,28 @@ class HomeViewModel @Inject internal constructor(
                 onSuccess = {
                     setEffect(HomeState.Effect.ShowToast(
                         stringProvider.get(R.string.home_episode_marked_watched, episodeNumber),
+                    ))
+                },
+                onFailure = {
+                    setEffect(HomeState.Effect.ShowToast(
+                        stringProvider.get(R.string.home_episode_mark_watched_error),
+                    ))
+                },
+            )
+        }
+    }
+
+    /** Снимает локальную отметку о просмотре ровно с серии на карточке. */
+    private fun unmarkNewEpisodeWatched(animeId: Int, episodeNumber: Int) {
+        viewModelScope.launch {
+            runSuspendCatching {
+                val existing = observeAnimeWatchProgress(animeId).first()
+                    .firstOrNull { it.episode.toWholeEpisodeNumberOrNull() == episodeNumber }
+                clearEpisodeWatchProgress(animeId, existing?.episode ?: episodeNumber.toString())
+            }.fold(
+                onSuccess = {
+                    setEffect(HomeState.Effect.ShowToast(
+                        stringProvider.get(R.string.home_episode_unmarked_watched, episodeNumber),
                     ))
                 },
                 onFailure = {

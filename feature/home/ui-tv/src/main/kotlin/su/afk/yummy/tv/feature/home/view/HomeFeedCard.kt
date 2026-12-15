@@ -133,15 +133,16 @@ internal fun HomeFeedCard(
                 badge?.let { text ->
                     Text(
                         text = text,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 5.dp),
+                                RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
-                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
 

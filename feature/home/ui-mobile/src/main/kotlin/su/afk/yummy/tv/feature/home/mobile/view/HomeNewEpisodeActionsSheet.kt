@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
+import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
+import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.home.model.HomeEpisodeList
 import su.afk.yummy.tv.feature.home.presentation.R
@@ -37,12 +40,25 @@ import su.afk.yummy.tv.feature.home.presentation.R
 internal fun HomeNewEpisodeActionsSheet(
     title: String,
     episodeNumber: Int,
+    animeId: Int?,
+    episodeWatched: Boolean,
     onAddToList: (HomeEpisodeList) -> Unit,
     onFavorite: () -> Unit,
     onMarkWatched: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var choosingList by remember { mutableStateOf(false) }
+    val isFavorite = animeId != null && animeId in LocalLibraryFavoriteAnimeIds.current
+    val currentList = animeId?.let { id ->
+        LocalLibraryListStatuses.current[id]?.let { status ->
+            HomeEpisodeList.entries.firstOrNull { it.name.equals(status.name, ignoreCase = true) }
+        }
+    }
+    val statusParts = buildList {
+        currentList?.let { add(stringResource(it.labelRes)) }
+        if (isFavorite) add(stringResource(R.string.home_episode_status_favorite))
+        if (episodeWatched) add(stringResource(R.string.home_episode_status_watched))
+    }
     BaseBottomSheet(
         onDismissRequest = onDismiss,
         title = if (choosingList) stringResource(R.string.home_episode_list_title) else title,
@@ -54,7 +70,12 @@ internal fun HomeNewEpisodeActionsSheet(
         if (choosingList) {
             HomeEpisodeList.entries.forEach { list ->
                 EpisodeActionButton(
-                    text = stringResource(list.labelRes),
+                    text = stringResource(list.labelRes) +
+                        if (list == currentList) {
+                            " · " + stringResource(R.string.home_episode_list_current)
+                        } else {
+                            ""
+                        },
                     icon = Icons.Filled.List,
                     onClick = { onAddToList(list) },
                 )
@@ -71,18 +92,37 @@ internal fun HomeNewEpisodeActionsSheet(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (statusParts.isNotEmpty()) {
+                Text(
+                    text = statusParts.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             EpisodeActionButton(
                 text = stringResource(R.string.home_episode_action_add_to_list),
                 icon = Icons.Filled.List,
                 onClick = { choosingList = true },
             )
             EpisodeActionButton(
-                text = stringResource(R.string.home_episode_action_add_favorite),
-                icon = Icons.Filled.Favorite,
+                text = stringResource(
+                    if (isFavorite) {
+                        R.string.home_episode_action_remove_favorite
+                    } else {
+                        R.string.home_episode_action_add_favorite
+                    },
+                ),
+                icon = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 onClick = onFavorite,
             )
             EpisodeActionButton(
-                text = stringResource(R.string.home_episode_action_mark_watched),
+                text = stringResource(
+                    if (episodeWatched) {
+                        R.string.home_episode_action_mark_unwatched
+                    } else {
+                        R.string.home_episode_action_mark_watched
+                    },
+                ),
                 icon = Icons.Filled.CheckCircle,
                 onClick = onMarkWatched,
             )

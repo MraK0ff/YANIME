@@ -25,7 +25,7 @@ import androidx.media3.common.Player
 import kotlinx.coroutines.delay
 import su.afk.yummy.tv.feature.player.common.model.PlayerDiagnosticsInfo
 import su.afk.yummy.tv.feature.player.common.utils.buildDiagnosticsInfo
-import su.afk.yummy.tv.feature.player.common.utils.playbackStateName
+import su.afk.yummy.tv.feature.player.common.utils.PlayerDiagnosticsUtilsKtShadow
 import su.afk.yummy.tv.feature.player.common.utils.toMbpsText
 import su.afk.yummy.tv.feature.player.common.utils.toSecondsText
 import su.afk.yummy.tv.feature.player.presentation.R
@@ -70,7 +70,7 @@ fun PlayerDiagnosticsOverlay(
             R.string.player_diag_buffer,
             data.bufferedAheadMs.toSecondsText(),
             data.totalBufferedMs.toSecondsText(),
-            playbackStateName(data.playbackState),
+            PlayerDiagnosticsUtilsKtShadow.playbackStateName(data.playbackState),
             data.playWhenReady.toString(),
         ),
         stringResource(

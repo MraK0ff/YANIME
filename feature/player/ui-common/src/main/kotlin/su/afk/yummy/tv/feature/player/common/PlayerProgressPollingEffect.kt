@@ -9,7 +9,7 @@ import kotlinx.coroutines.delay
 import su.afk.yummy.tv.feature.player.common.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.common.utils.PLAYER_PROGRESS_POLL_INTERVAL
 import su.afk.yummy.tv.feature.player.common.utils.awaitNextEvent
-import su.afk.yummy.tv.feature.player.common.utils.isAtPlayerEnd
+import su.afk.yummy.tv.feature.player.common.utils.PlayerEndPromptUtilsKtShadow
 import su.afk.yummy.tv.feature.player.common.utils.isPlaybackActive
 import su.afk.yummy.tv.feature.player.common.utils.updateBufferedProgress
 
@@ -76,7 +76,7 @@ fun PlayerProgressPollingEffect(
                 lastSavedPositionMs = state.currentPosition
             }
             if (!state.isSeeking && state.duration > 0) {
-                if (isAtPlayerEnd(state.currentPosition, state.duration)) {
+                if (PlayerEndPromptUtilsKtShadow.isAtPlayerEnd(state.currentPosition, state.duration)) {
                     if (sawPositionBeforeEnd) {
                         currentOnPositionAtEnd(state.currentPosition, state.duration)
                     }

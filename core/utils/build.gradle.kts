@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:rustruntime"))
     api(project(":core:common"))
     implementation(project(":core:analytics"))
     implementation(project(":core:model"))
@@ -29,4 +30,10 @@ dependencies {
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test)
     testImplementation(libs.ktor.client.mock)
+}
+
+// rust-anything ports: JVM unit tests have no Android .so, so the generated
+// shadow classes must not call the native port there.
+tasks.withType<Test>().configureEach {
+    systemProperty("rust-anything.mode", "old")
 }

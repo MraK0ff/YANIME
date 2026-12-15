@@ -1,9 +1,8 @@
 package su.afk.yummy.tv.core.model.anime
 
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorConfig
-import su.afk.yummy.tv.core.model.anime.utils.normalizeYaniStaticUrl
-import su.afk.yummy.tv.core.model.anime.utils.posterExtraFallbackUrls
-import su.afk.yummy.tv.core.model.anime.utils.yaniStaticPosterFallback
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorUtilsKtShadow
+import su.afk.yummy.tv.core.model.anime.utils.YaniStaticHostUtilsKtShadow
 
 data class AnimePoster(
     val small: String?,
@@ -20,9 +19,9 @@ data class AnimePoster(
  * дополнительные фолбэки ставятся первыми. К следующей ссылке картинка переходит при ошибке предыдущей.
  */
 fun AnimePoster?.posterUrls(): List<String> {
-    val url = this?.mega?.takeIf { it.isNotBlank() }?.let(::normalizeYaniStaticUrl) ?: return emptyList()
-    val base = listOfNotNull(url, yaniStaticPosterFallback(url))
-    val extra = posterExtraFallbackUrls(url)
+    val url = this?.mega?.takeIf { it.isNotBlank() }?.let({ YaniStaticHostUtilsKtShadow.normalizeYaniStaticUrl(it) }) ?: return emptyList()
+    val base = listOfNotNull(url, YaniStaticHostUtilsKtShadow.yaniStaticPosterFallback(url))
+    val extra = PosterMirrorUtilsKtShadow.posterExtraFallbackUrls(url)
     if (extra.isEmpty()) return base
     return if (PosterMirrorConfig.preferExtraFirst) {
         (extra + base).distinct()
@@ -32,4 +31,4 @@ fun AnimePoster?.posterUrls(): List<String> {
 }
 
 /** Ссылка на постер для записи строкой: версия `mega` (см. [posterUrls]); `null`, если её нет. */
-fun AnimePoster?.defaultUrl(): String? = this?.mega?.takeIf { it.isNotBlank() }?.let(::normalizeYaniStaticUrl)
+fun AnimePoster?.defaultUrl(): String? = this?.mega?.takeIf { it.isNotBlank() }?.let({ YaniStaticHostUtilsKtShadow.normalizeYaniStaticUrl(it) })

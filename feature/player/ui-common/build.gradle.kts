@@ -5,25 +5,19 @@ plugins {
 
 android {
     namespace = "su.afk.yummy.tv.feature.player.common"
-
-    // rust-anything port: playerbufferedprogress-rs (calculateBufferedProgress).
-    // The crate's java/ dir also holds a generated `PlayerPlaybackUtilsKt.java` copy of the
-    // original — excluded so it cannot clash with the Kotlin-compiled class of the same name.
-    sourceSets {
-        named("main") {
-            java.srcDir("rust/playerbufferedprogress-rs/java")
-            java.exclude("**/PlayerPlaybackUtilsKt.java")
-            jniLibs.srcDir("rust/playerbufferedprogress-rs/jniLibs")
-        }
-    }
 }
 
+// rust-anything ports: the generated Java runtime and shadow classes live in
+// src/main/java (copied from rust/*/java, minus the *Kt.java port facades which
+// would clash with the Kotlin-compiled classes); the .so files are packaged by
+// the app module. JVM unit tests have no Android .so, so the shadow must not
+// call the native port there.
 tasks.withType<Test>().configureEach {
-    // JVM unit tests have no Android .so: the shadow then must not call the native port.
     systemProperty("rust-anything.mode", "old")
 }
 
 dependencies {
+    implementation(project(":core:rustruntime"))
     implementation(project(":core:analytics"))
     implementation(project(":core:deeplink:api"))
     implementation(project(":core:designsystem"))

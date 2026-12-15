@@ -63,6 +63,28 @@ android {
         buildConfig = true
         resValues = true
     }
+
+    // rust-anything JNI libraries (built by `rust-anything build --profile android`)
+    sourceSets.named("main") { jniLibs.srcDir("../core/common/rust/extrasourceprogressutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/model/src/main/kotlin/su/afk/yummy/tv/core/model/anime/utils/rust/animetitleutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/model/src/main/kotlin/su/afk/yummy/tv/core/model/anime/utils/rust/postermirrorutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/model/src/main/kotlin/su/afk/yummy/tv/core/model/anime/utils/rust/stillmirrorutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/model/src/main/kotlin/su/afk/yummy/tv/core/model/anime/utils/rust/yanistatichostutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/storage/rust/accountstoragekeyutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/utils/rust/episodethumbnailkeyutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../core/utils/rust/kodikurlutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/account/domain/rust/localauthpairingpayloadutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/details/domain/rust/dubbingmatchutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/details/presentation/rust/animesitelinkutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/home/domain/rust/libraryepisodepushkeys-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/home/presentation/rust/homeviewmodelutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/player/extractor/rust/urlnormalizationutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/player/ui-common/rust/playerbufferedprogress-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/player/ui-common/rust/playerdiagnosticsutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/player/ui-common/rust/playerendpromptutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/player/ui-common/rust/playermediaconfigutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/player/ui-common/rust/subtitlesyncformatutils-rs/jniLibs") }
+    sourceSets.named("main") { jniLibs.srcDir("../feature/update/domain/rust/versioncomparator-rs/jniLibs") }
 }
 
 androidComponents {

@@ -16,6 +16,7 @@ extensions.getByName("ksp").withGroovyBuilder {
 }
 
 dependencies {
+    implementation(project(":core:rustruntime"))
     implementation(project(":core:model"))
     // UserScopedCache скоупит ключи по текущему пользователю и языку контента
     implementation(project(":core:preferences"))
@@ -28,4 +29,10 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// rust-anything ports: JVM unit tests have no Android .so, so the generated
+// shadow classes must not call the native port there.
+tasks.withType<Test>().configureEach {
+    systemProperty("rust-anything.mode", "old")
 }

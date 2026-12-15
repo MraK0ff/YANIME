@@ -68,7 +68,7 @@ import su.afk.yummy.tv.feature.home.model.PromptSchedule
 import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
-import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
+import su.afk.yummy.tv.feature.home.utils.HomeViewModelUtilsKtShadow
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
 import su.afk.yummy.tv.feature.home.yanime.seriesIdOrNull
 import su.afk.yummy.tv.feature.home.yanime.toWholeEpisodeNumberOrNull
@@ -710,12 +710,12 @@ class HomeViewModel @Inject internal constructor(
 
     /** Показывает предложение, когда оно уместно и не перекрывает другие диалоги главной. */
     private fun updatePreviewChannelPrompt() {
-        val visible = shouldOfferPreviewChannel(
-            isSupported = tvIntegration.isSupported,
-            answered = previewChannelPromptAnswered,
-            browsable = previewChannelBrowsable,
-            hasContinueWatching = currentState.continueWatching.isNotEmpty(),
-            otherDialogVisible = currentState.supportPromptVisible ||
+        val visible = HomeViewModelUtilsKtShadow.shouldOfferPreviewChannel(
+            tvIntegration.isSupported,
+            previewChannelPromptAnswered,
+            previewChannelBrowsable,
+            currentState.continueWatching.isNotEmpty(),
+            currentState.supportPromptVisible ||
                 currentState.communityPromptVisible ||
                 currentState.boostyPromptVisible ||
                 currentState.announcement != null,

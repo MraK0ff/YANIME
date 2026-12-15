@@ -8,8 +8,7 @@ import su.afk.yummy.tv.feature.player.common.buildPlayerPlaybackKey
 import su.afk.yummy.tv.feature.player.common.mediaMimeType
 import su.afk.yummy.tv.feature.player.common.model.PlayerMediaItemMeta
 import su.afk.yummy.tv.feature.player.common.playerAudioTrackPolicyFor
-import su.afk.yummy.tv.feature.player.common.playerSilentReconnectEnabled
-import su.afk.yummy.tv.feature.player.common.playerUseRotatingHlsCacheKeys
+import su.afk.yummy.tv.feature.player.common.PlayerMediaItemConfigDefaultsKtShadow
 import su.afk.yummy.tv.feature.player.common.service.PlayerMediaItemConfig
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.presentation.R
@@ -102,9 +101,9 @@ fun buildPlayerMediaItemConfig(
         offlineCacheKeyScheme = state.offlineCacheKeyScheme,
         isOfflinePlayback = state.isOfflinePlayback,
         isLocalFile = state.isLocalFile,
-        useRotatingHlsCacheKeys = playerUseRotatingHlsCacheKeys(
-            isOfflinePlayback = state.isOfflinePlayback,
-            episodeUrl = episodeUrl,
+        useRotatingHlsCacheKeys = PlayerMediaItemConfigDefaultsKtShadow.playerUseRotatingHlsCacheKeys(
+            state.isOfflinePlayback,
+            episodeUrl,
         ),
         audioTrackPolicy = playerAudioTrackPolicyFor(episodeUrl),
         playbackPositionMs = playbackPositionMs,
@@ -115,10 +114,10 @@ fun buildPlayerMediaItemConfig(
         subtitleMimeType = subtitleMimeType,
         subtitleLanguage = subtitleLanguage,
         subtitleLabel = subtitleLabel,
-        silentReconnectEnabled = playerSilentReconnectEnabled(
-            episodeUrl = episodeUrl,
-            isOfflinePlayback = state.isOfflinePlayback,
-            isLocalFile = state.isLocalFile,
+        silentReconnectEnabled = PlayerMediaItemConfigDefaultsKtShadow.playerSilentReconnectEnabled(
+            episodeUrl,
+            state.isOfflinePlayback,
+            state.isLocalFile,
         ),
     )
 }

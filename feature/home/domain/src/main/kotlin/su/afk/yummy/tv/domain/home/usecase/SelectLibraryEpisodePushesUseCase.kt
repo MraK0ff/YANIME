@@ -5,7 +5,7 @@ import su.afk.yummy.tv.domain.home.model.LibraryEpisodePush
 import su.afk.yummy.tv.domain.home.model.LibraryEpisodePushSelection
 import su.afk.yummy.tv.domain.home.utils.LIBRARY_EPISODE_BASELINE_KEY
 import su.afk.yummy.tv.domain.home.utils.isEpisodeWatched
-import su.afk.yummy.tv.domain.home.utils.libraryEpisodeKey
+import su.afk.yummy.tv.domain.home.utils.LibraryEpisodePushKeysKtShadow
 import javax.inject.Inject
 
 /**
@@ -32,7 +32,7 @@ class SelectLibraryEpisodePushesUseCase @Inject constructor() {
             item.id in libraryAnimeIds && item.episodeNumber != null && item.airedAtSeconds != null
         }
         val seenKeys = candidates.mapTo(mutableSetOf(LIBRARY_EPISODE_BASELINE_KEY)) { item ->
-            libraryEpisodeKey(item.id, requireNotNull(item.episodeNumber))
+            LibraryEpisodePushKeysKtShadow.libraryEpisodeKey(item.id, requireNotNull(item.episodeNumber))
         }
         if (LIBRARY_EPISODE_BASELINE_KEY !in knownKeys) {
             return LibraryEpisodePushSelection(pushes = emptyList(), knownKeys = seenKeys)
@@ -43,7 +43,7 @@ class SelectLibraryEpisodePushesUseCase @Inject constructor() {
         val pushes = candidates.mapNotNull { item ->
             val episode = requireNotNull(item.episodeNumber)
             val airedAt = requireNotNull(item.airedAtSeconds)
-            val isNew = libraryEpisodeKey(item.id, episode) !in knownKeys
+            val isNew = LibraryEpisodePushKeysKtShadow.libraryEpisodeKey(item.id, episode) !in knownKeys
             val isPushable = isNew &&
                 airedAt >= freshThreshold &&
                 !item.isEpisodeWatched(watchedEpisodes) &&

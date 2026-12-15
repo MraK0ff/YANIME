@@ -87,7 +87,7 @@ class SeasonalAppIconSwitcher @Inject constructor(
             )
         }
 
-        ALL_ALIASES.forEach { alias ->
+        allAliases.forEach { alias ->
             if (alias == targetAlias || !isEnabled(packageManager, alias)) return@forEach
             packageManager.setComponentEnabledSetting(
                 component(alias),
@@ -108,36 +108,23 @@ class SeasonalAppIconSwitcher @Inject constructor(
 
     private fun component(alias: String) = ComponentName(context, alias)
 
-    private fun AppTheme.toLauncherAlias(): String = when (this) {
-        AppTheme.WARM_AMBER, AppTheme.DYNAMIC -> WARM_AMBER_ALIAS
-        AppTheme.SAKURA -> SAKURA_ALIAS
-        AppTheme.MINT -> MINT_ALIAS
-        AppTheme.OCEAN -> OCEAN_ALIAS
-        AppTheme.GRAPHITE -> DEFAULT_ALIAS
-        AppTheme.LAVENDER -> LAVENDER_ALIAS
-        AppTheme.RUBY -> RUBY_ALIAS
-        AppTheme.FOREST -> FOREST_ALIAS
-        AppTheme.SUNSET -> SUNSET_ALIAS
-        AppTheme.GOLD -> GOLD_ALIAS
-    }
+    private fun alias(simpleName: String) = "${context.packageName}.android.launcher.$simpleName"
 
-    private companion object {
-        const val PACKAGE = "su.afk.yummy.tv.android.launcher"
+    private val DEFAULT_ALIAS get() = alias("DefaultLauncherAlias")
+    private val WARM_AMBER_ALIAS get() = alias("WarmAmberLauncherAlias")
+    private val SAKURA_ALIAS get() = alias("SakuraLauncherAlias")
+    private val MINT_ALIAS get() = alias("MintLauncherAlias")
+    private val OCEAN_ALIAS get() = alias("OceanLauncherAlias")
+    private val LAVENDER_ALIAS get() = alias("LavenderLauncherAlias")
+    private val RUBY_ALIAS get() = alias("RubyLauncherAlias")
+    private val FOREST_ALIAS get() = alias("ForestLauncherAlias")
+    private val SUNSET_ALIAS get() = alias("SunsetLauncherAlias")
+    private val GOLD_ALIAS get() = alias("GoldLauncherAlias")
+    private val HALLOWEEN_ALIAS get() = alias("HalloweenLauncherAlias")
+    private val NEW_YEAR_ALIAS get() = alias("NewYearLauncherAlias")
 
-        const val DEFAULT_ALIAS = "$PACKAGE.DefaultLauncherAlias"
-        const val WARM_AMBER_ALIAS = "$PACKAGE.WarmAmberLauncherAlias"
-        const val SAKURA_ALIAS = "$PACKAGE.SakuraLauncherAlias"
-        const val MINT_ALIAS = "$PACKAGE.MintLauncherAlias"
-        const val OCEAN_ALIAS = "$PACKAGE.OceanLauncherAlias"
-        const val LAVENDER_ALIAS = "$PACKAGE.LavenderLauncherAlias"
-        const val RUBY_ALIAS = "$PACKAGE.RubyLauncherAlias"
-        const val FOREST_ALIAS = "$PACKAGE.ForestLauncherAlias"
-        const val SUNSET_ALIAS = "$PACKAGE.SunsetLauncherAlias"
-        const val GOLD_ALIAS = "$PACKAGE.GoldLauncherAlias"
-        const val HALLOWEEN_ALIAS = "$PACKAGE.HalloweenLauncherAlias"
-        const val NEW_YEAR_ALIAS = "$PACKAGE.NewYearLauncherAlias"
-
-        val ALL_ALIASES = listOf(
+    private val allAliases by lazy {
+        listOf(
             DEFAULT_ALIAS,
             WARM_AMBER_ALIAS,
             SAKURA_ALIAS,
@@ -152,4 +139,18 @@ class SeasonalAppIconSwitcher @Inject constructor(
             NEW_YEAR_ALIAS,
         )
     }
+
+    private fun AppTheme.toLauncherAlias(): String = when (this) {
+        AppTheme.WARM_AMBER, AppTheme.DYNAMIC -> WARM_AMBER_ALIAS
+        AppTheme.SAKURA -> SAKURA_ALIAS
+        AppTheme.MINT -> MINT_ALIAS
+        AppTheme.OCEAN -> OCEAN_ALIAS
+        AppTheme.GRAPHITE -> DEFAULT_ALIAS
+        AppTheme.LAVENDER -> LAVENDER_ALIAS
+        AppTheme.RUBY -> RUBY_ALIAS
+        AppTheme.FOREST -> FOREST_ALIAS
+        AppTheme.SUNSET -> SUNSET_ALIAS
+        AppTheme.GOLD -> GOLD_ALIAS
+    }
+
 }

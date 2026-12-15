@@ -14,7 +14,6 @@ import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.details.model.ExternalRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R
-import su.afk.yummy.tv.feature.details.utils.yanime.toAgeRatingLabel
 
 /** Рейтинг yani крупной звездой, внешние — следом; без разделителей, чтобы перенос строки не оставлял висящих точек. */
 @Composable
@@ -34,8 +33,7 @@ internal fun HeroRatingRow(details: AnimeDetails) {
             add(ExternalRatingLabel(stringResource(R.string.details_mal_rating, it.formatRating()), it))
         }
     }
-    val ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
-    if (yaniRating == null && ratings.isEmpty() && voteCount == null && ageRating == null) return
+    if (yaniRating == null && ratings.isEmpty() && voteCount == null) return
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
@@ -53,12 +51,5 @@ internal fun HeroRatingRow(details: AnimeDetails) {
             }
         }
         ratings.forEach { rating -> RatingLabel(rating) }
-        ageRating?.let { age ->
-            androidx.compose.material3.Text(
-                text = age,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

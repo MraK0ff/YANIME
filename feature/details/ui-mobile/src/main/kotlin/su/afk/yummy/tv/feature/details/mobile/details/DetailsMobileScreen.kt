@@ -54,6 +54,7 @@ import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.core.utils.system.shareText
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
+import su.afk.yummy.tv.feature.details.mobile.details.utils.continueEpisode
 import su.afk.yummy.tv.feature.details.mobile.details.utils.mobileDetailsTourSteps
 import su.afk.yummy.tv.feature.details.mobile.details.utils.tightenVerticalSpacing
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsCollectionsSection
@@ -200,7 +201,15 @@ fun DetailsMobileScreen(
                         onNewSearch = { onEvent(DetailsState.Event.NewSearchSelected) },
                         onPosterClick = { onEvent(DetailsState.Event.PosterClicked) },
                         onInfoClick = { onEvent(DetailsState.Event.InfoSelected) },
-                        onWatchSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
+                        onWatchSelected = {
+                            // «Продолжить · Серия N» открывает тот же экран серий, но с прокруткой
+                            // к продолжаемой серии; без прогресса — обычное открытие.
+                            onEvent(
+                                DetailsState.Event.EpisodesSelected(
+                                    focusEpisode = state.continueEpisode(details),
+                                ),
+                            )
+                        },
                         onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                         onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                         onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsRouteSelected) },

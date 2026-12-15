@@ -74,7 +74,8 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                     creationCallback = { factory ->
                         factory.create(
                             dest.animeId,
-                            dest.pendingEpisode
+                            dest.pendingEpisode,
+                            dest.focusEpisode,
                         )
                     },
                 )

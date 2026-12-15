@@ -270,7 +270,7 @@ internal fun DetailsHero(
                         }
                     }
 
-                    HeroMetaRow(details, videosState)
+                    HeroMetaRow(details)
                     HeroEpisodesRow(details, videosState)
 
                     DetailsButtonBar(

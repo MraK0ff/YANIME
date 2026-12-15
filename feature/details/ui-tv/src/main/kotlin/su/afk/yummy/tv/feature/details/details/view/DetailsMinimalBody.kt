@@ -73,7 +73,6 @@ import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
-import su.afk.yummy.tv.feature.details.utils.yanime.toAgeRatingLabel
 
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной
@@ -366,8 +365,7 @@ private fun MinimalHero(
             val originalTitleText = originalTitle?.let {
                 stringResource(R.string.details_original_title, it)
             }
-            val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
-            if (originalTitleText != null || ageRatingText != null) {
+            if (originalTitleText != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onInfoSelected),
                     verticalAlignment = Alignment.CenterVertically,
@@ -383,17 +381,9 @@ private fun MinimalHero(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    ageRatingText?.let { age ->
-                        Text(
-                            text = if (originalTitleText != null) "· $age" else age,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
                 }
             }
-            HeroMetaRow(details, videosState)
+            HeroMetaRow(details)
             HeroEpisodesRow(details, videosState)
             val description = details.description.trim()
             if (description.isNotEmpty()) {

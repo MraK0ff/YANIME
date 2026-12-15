@@ -39,6 +39,7 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.utils.libraryLabel
+import su.afk.yummy.tv.feature.details.mobile.details.utils.watchLabel
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.utils.statusColor
@@ -59,7 +60,7 @@ internal fun DetailsPrimaryActions(
     style: Int = 0,
     watchOnBottom: Boolean = false,
 ) {
-    val watchLabel = stringResource(R.string.details_watch)
+    val label = state.watchLabel(details)
     val watchButton: @Composable () -> Unit = {
         Button(
             onClick = onWatchSelected,
@@ -73,7 +74,7 @@ internal fun DetailsPrimaryActions(
             Icon(Icons.Filled.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(YummySpacing.Small))
             Text(
-                text = watchLabel,
+                text = label,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

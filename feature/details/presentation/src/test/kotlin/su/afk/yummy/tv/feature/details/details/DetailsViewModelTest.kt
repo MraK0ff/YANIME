@@ -148,7 +148,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         every { detailsNavigator.getRandomDetailsDest(any()) } returns navKey
         every { detailsNavigator.getFullDetailsDest(any()) } returns navKey
         every { detailsNavigator.getRelationDest(any(), any(), any()) } returns navKey
-        every { detailsNavigator.getEpisodesDest(any(), any()) } returns navKey
+        every { detailsNavigator.getEpisodesDest(any(), any(), any()) } returns navKey
         every { detailsNavigator.getTrailersDest(any()) } returns navKey
         every { detailsNavigator.getSimilarDest(any()) } returns navKey
         every { detailsNavigator.getRatingDest(any()) } returns navKey
@@ -487,7 +487,7 @@ class DetailsViewModelTest : BaseUnitTest() {
     }
 
     @Test
-    fun `watch continues from the saved target`() {
+    fun `watch continues opens episodes focused on the saved target`() {
         val source: su.afk.yummy.tv.feature.player.PlayerVideoSource = mockk(relaxed = true)
         every { videoHandler.resolveWatchTarget(any(), any(), any()) } returns DetailsWatchTarget.Continue(source)
         every {
@@ -630,7 +630,7 @@ class DetailsViewModelTest : BaseUnitTest() {
 
         vm.setEvent(Event.AnimeSelected(9))
         vm.setEvent(Event.FullDetailsSelected)
-        vm.setEvent(Event.EpisodesSelected)
+        vm.setEvent(Event.EpisodesSelected())
         vm.setEvent(Event.TrailersSelected)
         vm.setEvent(Event.SimilarSelected)
         vm.setEvent(Event.RatingScreenSelected)

@@ -44,7 +44,7 @@ class WatchLaterViewModelTest : BaseUnitTest() {
             }
         }
         with(detailsNavigator) {
-            every { getEpisodesDest(any(), any()) } answers { EpisodesKey(firstArg(), secondArg()) }
+            every { getEpisodesDest(any(), any(), any()) } answers { EpisodesKey(firstArg(), secondArg()) }
         }
     }
 

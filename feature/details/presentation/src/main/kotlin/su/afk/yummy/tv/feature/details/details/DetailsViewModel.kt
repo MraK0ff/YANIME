@@ -321,8 +321,13 @@ class DetailsViewModel @AssistedInject internal constructor(
             is DetailsState.Event.DirectorSelected ->
                 nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, event.id))
 
-            DetailsState.Event.EpisodesSelected ->
-                nav.navigate(detailsNavigator.getEpisodesDest(animeId))
+            is DetailsState.Event.EpisodesSelected ->
+                nav.navigate(
+                    detailsNavigator.getEpisodesDest(
+                        animeId = animeId,
+                        focusEpisode = event.focusEpisode,
+                    ),
+                )
 
             DetailsState.Event.TrailersSelected ->
                 nav.navigate(detailsNavigator.getTrailersDest(animeId))
@@ -814,7 +819,14 @@ class DetailsViewModel @AssistedInject internal constructor(
         ) {
             is DetailsWatchTarget.Continue -> {
                 setState { copy(isWatchLaunchPending = false) }
-                navigateToPlayer(target.video)
+                // «Продолжить · Серия N» ведёт не в плеер напрямую, а на экран серий
+                // с фокусом/прокруткой к нужной серии — как «Смотреть» на мобильной деталке.
+                nav.navigate(
+                    detailsNavigator.getEpisodesDest(
+                        animeId = animeId,
+                        focusEpisode = target.video.episode,
+                    ),
+                )
             }
 
             is DetailsWatchTarget.Initial -> {

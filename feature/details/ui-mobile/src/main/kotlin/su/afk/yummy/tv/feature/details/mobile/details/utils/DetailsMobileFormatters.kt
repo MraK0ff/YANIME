@@ -15,6 +15,7 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.formatReleaseWeekdayTime
 import su.afk.yummy.tv.feature.details.utils.nextEpisodeNumber
+import su.afk.yummy.tv.feature.details.model.DetailsContinueTarget
 import su.afk.yummy.tv.feature.details.model.DetailsWatchRestart
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsWatchRestart
@@ -77,15 +78,22 @@ private fun AnimeEpisodes.formatReleaseCountdown(): String? {
     return pluralStringResource(resource, countdown.value, countdown.value)
 }
 
-@Composable
-internal fun DetailsState.State.watchLabel(details: AnimeDetails): String {
-    val continueTarget = (videosState as? VideosUiState.Content)?.let { content ->
+/** Серия, с которой продолжится просмотр; `null`, если продолжать нечего. */
+internal fun DetailsState.State.continueEpisode(details: AnimeDetails): String? =
+    continueTarget(details)?.video?.episode?.takeIf { it.isNotBlank() }
+
+internal fun DetailsState.State.continueTarget(details: AnimeDetails): DetailsContinueTarget? =
+    (videosState as? VideosUiState.Content)?.let { content ->
         resolveDetailsContinueTarget(
             animeId = details.id,
             videos = content.videos,
             watchProgress = watchProgress,
         )
     }
+
+@Composable
+internal fun DetailsState.State.watchLabel(details: AnimeDetails): String {
+    val continueTarget = continueTarget(details)
     val watchRestart = (videosState as? VideosUiState.Content)?.let { content ->
         resolveDetailsWatchRestart(
             animeId = details.id,

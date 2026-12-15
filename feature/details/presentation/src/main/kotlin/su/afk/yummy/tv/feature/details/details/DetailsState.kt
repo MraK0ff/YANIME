@@ -145,8 +145,11 @@ class DetailsState {
         /** Пользователь нажал на создателя. */
         data class DirectorSelected(val id: Int) : Event
 
-        /** Пользователь открыл список эпизодов. */
-        data object EpisodesSelected : Event
+        /**
+         * Пользователь открыл список эпизодов.
+         * [focusEpisode] — серия для прокрутки/фокуса на экране серий (кнопка «Продолжить»), `null` — обычное открытие.
+         */
+        data class EpisodesSelected(val focusEpisode: String? = null) : Event
 
         /** Пользователь открыл трейлеры. */
         data object TrailersSelected : Event

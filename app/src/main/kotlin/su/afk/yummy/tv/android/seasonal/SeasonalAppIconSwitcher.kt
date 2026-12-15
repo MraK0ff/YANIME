@@ -71,7 +71,8 @@ class SeasonalAppIconSwitcher @Inject constructor(
     private fun apply(selection: Selection) {
         val targetAlias = when (selection.seasonalTheme) {
             SeasonalTheme.HALLOWEEN -> HALLOWEEN_ALIAS
-            SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> NEW_YEAR_ALIAS
+            SeasonalTheme.CHRISTMAS -> CHRISTMAS_ALIAS
+            SeasonalTheme.NEW_YEAR -> NEW_YEAR_ALIAS
             SeasonalTheme.NONE -> selection.appTheme.toLauncherAlias()
         }
         val packageManager = context.packageManager
@@ -121,6 +122,7 @@ class SeasonalAppIconSwitcher @Inject constructor(
     private val SUNSET_ALIAS get() = alias("SunsetLauncherAlias")
     private val GOLD_ALIAS get() = alias("GoldLauncherAlias")
     private val HALLOWEEN_ALIAS get() = alias("HalloweenLauncherAlias")
+    private val CHRISTMAS_ALIAS get() = alias("ChristmasLauncherAlias")
     private val NEW_YEAR_ALIAS get() = alias("NewYearLauncherAlias")
 
     private val allAliases by lazy {
@@ -136,6 +138,7 @@ class SeasonalAppIconSwitcher @Inject constructor(
             SUNSET_ALIAS,
             GOLD_ALIAS,
             HALLOWEEN_ALIAS,
+            CHRISTMAS_ALIAS,
             NEW_YEAR_ALIAS,
         )
     }

@@ -50,14 +50,18 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
     val flakes = remember(density) {
         Array(FlakeCount) {
             val depth = random.nextFloat()
-            val lifetime = 8f + random.nextFloat() * 11f
-            val age = random.nextFloat() * lifetime
+            val speed = 0.045f + depth * 0.14f
+            val initialY = random.nextFloat()
+            // Время жизни рассчитано по вертикальной скорости: частица не телепортируется
+            // посреди экрана, а успевает естественно выйти за нижнюю границу.
+            val lifetime = 1.16f / speed + 2f
+            val age = initialY / speed
             Flake(
                 x = random.nextFloat(),
-                y = random.nextFloat(),
+                y = initialY,
                 age = age,
                 lifetime = lifetime,
-                speed = 0.045f + depth * 0.14f,
+                speed = speed,
                 radiusPx = with(density) { (0.55f + depth * 1.9f).dp.toPx() },
                 alpha = 0.16f + depth * 0.62f,
                 wind = (random.nextFloat() - 0.5f) * (0.018f + depth * 0.05f),

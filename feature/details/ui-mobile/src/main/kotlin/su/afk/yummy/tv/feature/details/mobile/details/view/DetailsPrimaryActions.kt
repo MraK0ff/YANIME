@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.details.mobile.details.view
 import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
 import su.afk.yummy.tv.feature.details.mobile.details.utils.MOBILE_DETAILS_WATCH_TARGET
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalButtonDecor
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -61,9 +63,14 @@ internal fun DetailsPrimaryActions(
     watchOnBottom: Boolean = false,
 ) {
     val label = state.watchLabel(details)
+    val seasonalAccent = rememberSeasonalAccent()
     val watchButton: @Composable () -> Unit = {
         Button(
             onClick = onWatchSelected,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
+                contentColor = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (style == 1) 44.dp else if (style == 2) 56.dp else 50.dp)
@@ -104,7 +111,12 @@ internal fun DetailsPrimaryActions(
                                 contentColor = libraryStatusColor,
                             )
                         } else {
-                            ButtonDefaults.filledTonalButtonColors()
+                            ButtonDefaults.filledTonalButtonColors(
+                                containerColor = seasonalAccent?.container?.copy(alpha = 0.16f)
+                                    ?: MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = seasonalAccent?.content
+                                    ?: MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -174,6 +186,12 @@ internal fun DetailsPrimaryActions(
                     FilledTonalButton(
                         onClick = if (isSignedIn) onSubscriptionsSelected else onSubscriptionsLockedSelected,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = seasonalAccent?.container?.copy(alpha = 0.16f)
+                                ?: MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = seasonalAccent?.content
+                                ?: MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = if (style == 1) 44.dp else YummySpacing.TouchTarget),

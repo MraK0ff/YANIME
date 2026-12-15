@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
@@ -328,7 +329,7 @@ internal fun DetailsMobileHero(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Filled.ChevronRight,
+                        imageVector = Icons.Filled.ChevronRight,
                         contentDescription = stringResource(DetailsR.string.details_full_details),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp).clickable(onClick = onInfoClick),

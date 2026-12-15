@@ -32,7 +32,7 @@ fun Modifier.seasonalAvatarWreath(): Modifier = when (rememberSeasonalTheme()) {
         }
         // Крупный колпак располагается поверх венка, чтобы был заметен даже на компактной аватарке.
         val hatSize = avatarSize * 0.58f
-        translate(left = size.width * 0.40f, top = size.height * 0.20f) {
+        translate(left = size.width * 0.34f, top = size.height * 0.20f) {
             drawSantaHat(hatSize)
         }
     }

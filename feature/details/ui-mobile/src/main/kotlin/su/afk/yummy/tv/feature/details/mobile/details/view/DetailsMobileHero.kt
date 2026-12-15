@@ -319,7 +319,7 @@ internal fun DetailsMobileHero(
                 ) {
                     Text(
                         text = title,
-                        modifier = Modifier.clickable(onClick = onInfoClick),
+                        modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

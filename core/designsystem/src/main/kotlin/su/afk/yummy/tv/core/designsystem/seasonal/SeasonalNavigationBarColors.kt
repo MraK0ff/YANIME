@@ -9,17 +9,20 @@ import androidx.compose.ui.graphics.Color
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 
 private val HalloweenIndicator = Color(0x66FF7A1A)
+private val NewYearIndicator = Color(0x668FC7FF)
 
-/** Цвета пунктов нижнего бара: на Хэллоуин индикатор активной вкладки становится тыквенным. */
+/** Цвета пунктов нижнего бара: на Хэллоуин индикатор активной вкладки становится тыквенным, на Новый год — морозно-голубым. */
 @Composable
 fun seasonalNavigationBarItemColors(): NavigationBarItemColors = when (rememberSeasonalTheme()) {
     SeasonalTheme.HALLOWEEN -> NavigationBarItemDefaults.colors(indicatorColor = HalloweenIndicator)
-    SeasonalTheme.NEW_YEAR, SeasonalTheme.NONE -> NavigationBarItemDefaults.colors()
+    SeasonalTheme.NEW_YEAR -> NavigationBarItemDefaults.colors(indicatorColor = NewYearIndicator)
+    SeasonalTheme.NONE -> NavigationBarItemDefaults.colors()
 }
 
-/** Цвета пунктов боковой рейки: на Хэллоуин индикатор активной вкладки становится тыквенным. */
+/** Цвета пунктов боковой рейки: на Хэллоуин индикатор активной вкладки становится тыквенным, на Новый год — морозно-голубым. */
 @Composable
 fun seasonalNavigationRailItemColors(): NavigationRailItemColors = when (rememberSeasonalTheme()) {
     SeasonalTheme.HALLOWEEN -> NavigationRailItemDefaults.colors(indicatorColor = HalloweenIndicator)
-    SeasonalTheme.NEW_YEAR, SeasonalTheme.NONE -> NavigationRailItemDefaults.colors()
+    SeasonalTheme.NEW_YEAR -> NavigationRailItemDefaults.colors(indicatorColor = NewYearIndicator)
+    SeasonalTheme.NONE -> NavigationRailItemDefaults.colors()
 }

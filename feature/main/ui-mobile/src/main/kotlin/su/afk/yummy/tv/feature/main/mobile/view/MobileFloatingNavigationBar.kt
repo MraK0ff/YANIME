@@ -88,6 +88,17 @@ internal fun <T> MobileFloatingNavigationBar(
             val widths = floatingNavigationWidths(availableWidth, menuItems.size, longestLabel)
             val hasSelection = menuItems.any { it.destination == selectedDestination }
             val colors = seasonalNavigationBarItemColors()
+            // Сезонный декор капсулы: под иконками и подписями, вжатием от скруглённых кромок
+            // и с обходом активной вкладки (Хэллоуин-котёл не встаёт на выделенный пункт).
+            val selectedIndex = menuItems.indexOfFirst { it.destination == selectedDestination }
+            SeasonalBarDecoration(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 20.dp),
+                edgeInset = 8.dp,
+                avoidFraction = selectedIndex.takeIf { it >= 0 }
+                    ?.let { (it + 0.5f) / menuItems.size },
+            )
             Row(modifier = Modifier.fillMaxSize().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                 menuItems.forEachIndexed { index, item ->
                     val selected = item.destination == selectedDestination
@@ -150,7 +161,6 @@ internal fun <T> MobileFloatingNavigationBar(
                     }
                 }
             }
-            SeasonalBarDecoration(Modifier.align(Alignment.TopCenter))
         }
     }
 }

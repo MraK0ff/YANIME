@@ -44,6 +44,7 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.mobile.input.onSecondaryClick
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
@@ -69,6 +70,7 @@ fun MobilePosterCard(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val seasonalAccent = rememberSeasonalAccent()
     Card(
         modifier = modifier,
         shape = YummyShapeTokens.Card,
@@ -87,14 +89,16 @@ fun MobilePosterCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(TITLE_POSTER_ASPECT_RATIO)
-                    .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode()),
+                    .aspectRatio(TITLE_POSTER_ASPECT_RATIO),
             ) {
                 FallbackAsyncImage(
                     models = posterUrls,
                     contentDescription = null,
+                    // Декор на изображении, а не на контейнере: бейджи и плашки поверх постера
+                    // (номер серии, рейтинг, статус списка) остаются читаемыми.
                     modifier = Modifier
                         .matchParentSize()
+                        .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode())
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentScale = ContentScale.Crop,
                 )
@@ -103,11 +107,11 @@ fun MobilePosterCard(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
-                                MaterialTheme.colorScheme.primary,
+                                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
                             .padding(horizontal = YummySpacing.Small - 2.dp, vertical = 2.dp),
@@ -179,7 +183,7 @@ fun MobilePosterCard(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                     )
                 }
             }

@@ -1,0 +1,24 @@
+package su.afk.yummy.tv.core.designsystem.seasonal
+
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+/**
+ * Акцентная пара цветов для бейджей и акцентного текста под текущую праздничную тему:
+ * [container] — фон плашки, [content] — текст на нём (контрастная пара, читается на постерах).
+ * Вне сезона возвращается `null` — вызывающий код берёт обычные `colorScheme.primary/onPrimary`.
+ */
+class SeasonalAccent(val container: Color, val content: Color)
+
+// Тыквенный оранжевый с тёмно-коричневым текстом (как лицо тыквы) — читается на любом постере.
+private val HalloweenAccent = SeasonalAccent(Color(0xFFFF7A1A), Color(0xFF2A1400))
+// Морозно-синий с белым текстом.
+private val NewYearAccent = SeasonalAccent(Color(0xFF2E6FB0), Color(0xFFFFFFFF))
+
+@Composable
+fun rememberSeasonalAccent(): SeasonalAccent? = when (rememberSeasonalTheme()) {
+    SeasonalTheme.HALLOWEEN -> HalloweenAccent
+    SeasonalTheme.NEW_YEAR -> NewYearAccent
+    SeasonalTheme.NONE -> null
+}

@@ -140,6 +140,14 @@ internal fun <T> MobileMainNavigationBar(
 
     val actionEnabled = searchFabEnabled
 
+    // Доля ширины, занятая активной вкладкой: сезонный декор бара (котёл и т.п.) смещается
+    // в свободный просвет и не перекрывает выделенный пункт.
+    val seasonalAvoidFraction = if (hasSelectedDestination && orderedItems.isNotEmpty()) {
+        (dragState.currentValue.coerceIn(0, orderedItems.lastIndex) + 0.5f) / orderedItems.size
+    } else {
+        null
+    }
+
     val onAction = {
         if (catalogFabEnabled) onCatalogRandomSelected() else onSearchSelected()
     }
@@ -248,7 +256,11 @@ internal fun <T> MobileMainNavigationBar(
                         upFocusRequester = upFocusRequester,
                         onDestinationSelected = onDestinationSelected,
                     )
-                    SeasonalBarDecoration(Modifier.align(Alignment.TopCenter))
+                    SeasonalBarDecoration(
+                        Modifier.align(Alignment.TopCenter),
+                        edgeInset = 18.dp,
+                        avoidFraction = seasonalAvoidFraction,
+                    )
                 }
 
                 if (actionEnabled) {
@@ -348,7 +360,11 @@ internal fun <T> MobileMainNavigationBar(
                             }
                         }
                     }
-                    SeasonalBarDecoration(Modifier.align(Alignment.TopCenter))
+                    SeasonalBarDecoration(
+                        Modifier.align(Alignment.TopCenter),
+                        edgeInset = 18.dp,
+                        avoidFraction = seasonalAvoidFraction,
+                    )
                 }
 
                 if (actionEnabled) {
@@ -365,7 +381,12 @@ internal fun <T> MobileMainNavigationBar(
             }
         }
 
-        if (isClassic) SeasonalBarDecoration(Modifier.align(Alignment.TopCenter))
+        if (isClassic) {
+            SeasonalBarDecoration(
+                Modifier.align(Alignment.TopCenter),
+                avoidFraction = seasonalAvoidFraction,
+            )
+        }
     }
 }
 

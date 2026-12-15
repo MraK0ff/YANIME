@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.tv
 
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,7 @@ fun TvTitleCard(
     val shape = YummyShapeTokens.Card
     val cardDimensions = currentTvTitleCardDimensions()
     val cardWidth = width ?: cardDimensions.width
+    val seasonalAccent = rememberSeasonalAccent()
     var isFocused by remember { mutableStateOf(false) }
 
     Card(
@@ -83,7 +85,6 @@ fun TvTitleCard(
                     .fillMaxWidth()
                     // Высота от фактической ширины: в гриде ячейка может быть уже или шире cardWidth.
                     .aspectRatio(TITLE_POSTER_ASPECT_RATIO)
-                    .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode())
                     .background(MaterialTheme.colorScheme.surfaceContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -91,7 +92,9 @@ fun TvTitleCard(
                     models = posterUrls,
                     contentDescription = title,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode()),
                 )
 
                 if (posterUrls.isEmpty()) {
@@ -142,7 +145,7 @@ fun TvTitleCard(
                     Text(
                         text = caption.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                         // Отсчёт до серии в одну строку карточки не влезает.
                         minLines = captionMinLines,
                         maxLines = 2,

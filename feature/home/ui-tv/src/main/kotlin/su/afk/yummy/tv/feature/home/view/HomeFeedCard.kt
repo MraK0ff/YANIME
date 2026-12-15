@@ -39,6 +39,7 @@ import su.afk.yummy.tv.core.designsystem.dimensions.currentTvHomeFeedCardDimensi
 import su.afk.yummy.tv.core.designsystem.dimensions.currentTvPosterBadgeScale
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
@@ -67,6 +68,7 @@ internal fun HomeFeedCard(
     val active = isFocused || forceFocused
     val cardDimensions = currentTvHomeFeedCardDimensions()
     val animeId = (item.action as? HomeFeedItemAction.OpenSeries)?.seriesId
+    val seasonalAccent = rememberSeasonalAccent()
 
     val shape = YummyShapeTokens.Control
 
@@ -109,7 +111,6 @@ internal fun HomeFeedCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(cardDimensions.posterHeight)
-                    .seasonalCardDecor(animeId ?: item.id)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
@@ -119,7 +120,9 @@ internal fun HomeFeedCard(
                     models = posterUrls,
                     contentDescription = item.title,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .seasonalCardDecor(animeId ?: item.id),
                 )
 
                 if (posterUrls.isEmpty()) {
@@ -135,11 +138,11 @@ internal fun HomeFeedCard(
                         text = text,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
-                                MaterialTheme.colorScheme.primary,
+                                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
                             .padding(horizontal = 6.dp, vertical = 2.dp),

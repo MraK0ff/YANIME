@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
 
-private val GarlandHeight = 16.dp
+internal val GarlandHeight = 16.dp
 private val SegmentWidth = 84.dp
 internal val WireColor = Color(0xFF3B3B3B)
 internal val BulbColors = listOf(
@@ -58,9 +58,12 @@ internal fun rememberGarlandPhase(animated: Boolean): State<Float> {
     return phase
 }
 
-/** Новогодняя гирлянда: провисающий провод с мерцающими лампочками. Касания не перехватывает. */
+/**
+ * Новогодняя гирлянда: провисающий провод с мерцающими лампочками. Касания не перехватывает.
+ * [edgeInset] отступает от боковых кромок, чтобы гирлянда следовала скруглённым углам бара-капсулы.
+ */
 @Composable
-fun NewYearGarland(modifier: Modifier = Modifier, height: Dp = GarlandHeight) {
+fun NewYearGarland(modifier: Modifier = Modifier, height: Dp = GarlandHeight, edgeInset: Dp = 0.dp) {
     // Без анимаций (системный флаг или слабое устройство) гирлянда статична: цикл не запускаем.
     // Фаза читается только в draw: мерцание перерисовывает слой, а не перекомпоновывает бар.
     val phase = rememberGarlandPhase(animated = rememberSeasonalOverlayEnabled())
@@ -75,12 +78,14 @@ fun NewYearGarland(modifier: Modifier = Modifier, height: Dp = GarlandHeight) {
                 val glowRadius = bulbRadius * 2.1f
                 val socketSize = Size(bulbRadius, bulbRadius * 0.9f)
                 val wireStroke = Stroke(width = 1.dp.toPx())
-                val segments = (size.width / segmentWidth).toInt().coerceAtLeast(1)
-                val step = size.width / segments
+                val inset = edgeInset.toPx().coerceIn(0f, size.width / 4f)
+                val wireWidth = size.width - inset * 2f
+                val segments = (wireWidth / segmentWidth).toInt().coerceAtLeast(1)
+                val step = wireWidth / segments
                 val wirePath = Path()
                 val anchors = ArrayList<Offset>(segments * BulbsPerSegment)
                 for (segment in 0 until segments) {
-                    val x0 = segment * step
+                    val x0 = inset + segment * step
                     val x1 = x0 + step
                     val control = Offset((x0 + x1) / 2f, sag * 2f)
                     wirePath.moveTo(x0, 0f)

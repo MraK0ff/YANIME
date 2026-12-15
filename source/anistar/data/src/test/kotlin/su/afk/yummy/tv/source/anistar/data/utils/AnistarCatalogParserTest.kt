@@ -70,6 +70,48 @@ class AnistarCatalogParserTest : BaseUnitTest() {
     }
 
     @Test
+    fun `search parses every DLE news block inside dle-content`() {
+        val html = """
+            <div class="short">
+                <div id='dle-content'>
+                    <div><div class="news_header"><div class="title_left"><h2>Поиск по сайту</h2></div></div></div>
+                    <div class="news" itemscope itemtype="http://schema.org/Movie">
+                        <div class="news_header">
+                            <div class="title_left"><a href="https://v1.astar.pw/10686-frieren-2.html" >Провожающая в последний путь Фрирен 2 сезон / Sousou no Frieren 2nd Season</a>
+                            <p class="tags">Категория: <a href="https://v1.astar.pw/anime/">Аниме</a>, <a href="https://v1.astar.pw/anime/seinen/">Сёнен</a></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="news" itemscope itemtype="http://schema.org/Movie">
+                        <div class="news_header">
+                            <div class="title_left"><a href="https://v1.astar.pw/9576-frieren.html" >Провожающая в последний путь Фрирен / Sousou no Frieren</a>
+                            <p class="tags">Категория: <a href="https://v1.astar.pw/anime/">Аниме</a></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="news" itemscope itemtype="http://schema.org/Movie">
+                        <div class="news_header">
+                            <div class="title_left"><a href="https://v1.astar.pw/100-news.html" >Новость сайта</a>
+                            <p class="tags">Категория: <a href="https://v1.astar.pw/news/">Новости сайта</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        """.trimIndent()
+
+        val result = AnistarCatalogParser.parseSearchPage(html, "https://v1.astar.pw")
+
+        assertEquals(2, result.size)
+        assertEquals("https://v1.astar.pw/10686-frieren-2.html", result[0].url)
+        assertEquals("Провожающая в последний путь Фрирен 2 сезон", result[0].title)
+        assertEquals("Sousou no Frieren 2nd Season", result[0].alternativeTitle)
+        assertEquals("https://v1.astar.pw/9576-frieren.html", result[1].url)
+        assertEquals("Провожающая в последний путь Фрирен", result[1].title)
+        assertEquals("Sousou no Frieren", result[1].alternativeTitle)
+    }
+
+    @Test
     fun `anime page parser reads stable news id title and year`() {
         val html = """
             <h1 itemprop="name">Noblesse / Дворянство</h1>

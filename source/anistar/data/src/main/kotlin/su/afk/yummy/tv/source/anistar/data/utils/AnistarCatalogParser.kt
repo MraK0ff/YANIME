@@ -16,15 +16,17 @@ internal data class AnistarAnimePage(
 )
 
 internal object AnistarCatalogParser {
-    private val shortBlock = Regex("""class\s*=\s*["'][^"']*\bshort\b[^"']*["']""", RegexOption.IGNORE_CASE)
     private val href = Regex("""href\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val year = Regex("""\b(19\d{2}|20\d{2})\b""")
     private val newsId = Regex("""/(\d+)-[^/?#]*\.html(?:[?#]|$)""", RegexOption.IGNORE_CASE)
     private val newsHeader = Regex("news_header", RegexOption.IGNORE_CASE)
+    private val dleContent = "dle-content"
 
     fun parseSearchPage(html: String, baseUrl: String): List<AnistarCatalogEntry> {
-        val shortStarts = shortBlock.findAll(html).map { it.range.first }.toList()
-        val starts = shortStarts.ifEmpty { newsHeader.findAll(html).map { it.range.first }.toList() }
+        // В DLE-выдаче `class="short"` — общий wrapper, а элементы разделены `news_header`.
+        // Ищем заголовки только после `dle-content`, чтобы не задеть шапку/поиск до результатов.
+        val contentStart = html.indexOf(dleContent, ignoreCase = true).let { if (it >= 0) it else 0 }
+        val starts = newsHeader.findAll(html, contentStart).map { it.range.first }.toList()
         if (starts.isEmpty()) return emptyList()
 
         return starts.mapIndexedNotNull { index, start ->
@@ -33,7 +35,9 @@ internal object AnistarCatalogParser {
             val category = categoryBlock(block) ?: return@mapIndexedNotNull null
             if (!category.isAnimeCategory()) return@mapIndexedNotNull null
 
-            val header = block.substringAfter("news_header", block)
+            val headerOffset = block.indexOf("news_header", ignoreCase = true)
+            if (headerOffset < 0) return@mapIndexedNotNull null
+            val header = block.substring(headerOffset + "news_header".length)
             val linkMatch = href.find(header) ?: return@mapIndexedNotNull null
             val absoluteUrl = resolveUrl(baseUrl, linkMatch.groupValues[1]) ?: return@mapIndexedNotNull null
             val tagEnd = header.indexOf('>', linkMatch.range.last + 1)

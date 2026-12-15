@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -44,7 +45,20 @@ internal class AnistarApi @Inject constructor(
         return AnistarMirrorResponseDto(mirror = resolveOrigin())
     }
 
-    suspend fun getMirrorUrls(): List<String> = listOf(resolveOrigin())
+    /** Зеркала для каталога: статические из S3 плюс bootstrap-адрес как запасной. */
+    suspend fun getMirrorUrls(): List<String> {
+        val staticMirrors = runCatching {
+            staticMirrorAvailabilitySources.firstOrNull()
+                ?.fetchMirrors()
+                ?.get("anistar")
+                .orEmpty()
+        }.getOrDefault(emptyList())
+            .mapNotNull { it.trim().toOriginOrNull() }
+        val bootstrap = runCatching { resolveOrigin().toOriginOrNull() }.getOrNull()
+        return (staticMirrors + listOfNotNull(bootstrap)).distinct().also {
+            if (it.isEmpty()) throw IOException("AniStar: no mirrors available")
+        }
+    }
 
     suspend fun getMirrorUrl(): String = resolveOrigin()
 
@@ -85,7 +99,7 @@ internal class AnistarApi @Inject constructor(
             return finalOrigin
         }
 
-        val html = response.body<ByteArray>().toString(WINDOWS_1251)
+        val html = response.body<ByteArray>().toString(responseCharset(response))
         val linkedOrigin = CURRENT_ADDRESS_LINK.find(html)
             ?.groupValues
             ?.getOrNull(1)
@@ -151,8 +165,9 @@ internal class AnistarApi @Inject constructor(
             if (!response.status.isSuccess()) {
                 throw IOException("AniStar: HTTP ${response.status.value}")
             }
-            val html = response.body<ByteArray>().toString(WINDOWS_1251)
-            trace?.info("http", "GET $safeUrl bodyBytes=${html.toByteArray(WINDOWS_1251).size}")
+            val bytes = response.body<ByteArray>()
+            val html = bytes.toString(responseCharset(response))
+            trace?.info("http", "GET $safeUrl bodyBytes=${bytes.size}")
             return html
         } catch (error: CancellationException) {
             trace?.info("http", "GET $safeUrl cancelled")
@@ -162,6 +177,12 @@ internal class AnistarApi @Inject constructor(
             trace?.warning("http", "GET $safeUrl failed elapsedMs=$elapsedMs", error)
             throw error
         }
+    }
+
+    private fun responseCharset(response: HttpResponse): Charset {
+        val contentType = response.headers[HttpHeaders.ContentType].orEmpty()
+        val name = CHARSET.find(contentType)?.groupValues?.get(1)?.trim()
+        return name?.let { runCatching { Charset.forName(it) }.getOrNull() } ?: WINDOWS_1251
     }
 
     private data class CachedOrigin(val origin: String, val fetchedAtMs: Long)
@@ -181,6 +202,7 @@ internal class AnistarApi @Inject constructor(
         const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36"
         val WINDOWS_1251: Charset = Charset.forName("windows-1251")
+        val CHARSET = Regex("""charset\s*=\s*"?([^;\s"']+)""", RegexOption.IGNORE_CASE)
         val ALLOWED_HOSTS = setOf("anistar.org", "astar.pw", "astar.bz")
         val CURRENT_ADDRESS_LINK = Regex(
             """(?is)Актуальный\s+адрес\s+сайта\s+AniStar.{0,500}?href\s*=\s*["']([^"']+)["']""",

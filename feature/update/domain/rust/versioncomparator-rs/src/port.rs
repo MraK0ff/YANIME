@@ -9,7 +9,9 @@
 
 /// Kotlin `Char.isWhitespace`: Unicode whitespace plus the C0 separators \u001C-\u001F.
 fn is_kotlin_whitespace(c: char) -> bool {
-    c.is_whitespace() || ('\u{001C}'..='\u{001F}').contains(&c)
+    // Kotlin `Char.isWhitespace` = all Unicode space separators (incl. NBSP and
+    // figure/narrow NBSP) plus \u001C-\u001F; U+0085 NEL is *not* whitespace.
+    (c.is_whitespace() && c != '\u{0085}') || ('\u{001C}'..='\u{001F}').contains(&c)
 }
 
 /// Kotlin `String.trim()`: drops leading/trailing whitespace.

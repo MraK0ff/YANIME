@@ -1,0 +1,41 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/feature/details/utils/AnimeSiteLinkUtils.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "animesitelinkutils-rs",
+  "exports": [
+    {
+      "name": "animeSiteUrl",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/details/utils/AnimeSiteLinkUtils.kt",
+      "line": 13,
+      "params": [
+        {
+          "name": "animeUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.feature.details.utils.AnimeSiteLinkUtilsKt.animeSiteUrl(String animeUrl)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "toAnimeSiteSlug",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/details/utils/AnimeSiteLinkUtils.kt",
+      "line": 18,
+      "reason": "extension functions need a receiver"
+    }
+  ],
+  "end_state": "scaffold"
+}

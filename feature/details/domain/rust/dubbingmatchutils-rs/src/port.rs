@@ -12,31 +12,15 @@ use std::sync::OnceLock;
 
 // ---------- Kotlin/JVM string primitives ----------
 
-/// `Character.isWhitespace`: ASCII whitespace, \u001C-\u001F, Unicode space
-/// separators except the non-breaking ones, plus line/paragraph separators.
-fn is_java_whitespace(c: char) -> bool {
-    if matches!(
-        c,
-        '\u{0009}'..='\u{000D}' | '\u{001C}'..='\u{001F}' | '\u{0020}' | '\u{2028}' | '\u{2029}'
-    ) {
-        return true;
-    }
-    // \p{Zs} minus U+00A0, U+2007, U+202F (Java excludes the non-breaking spaces).
-    zs_re().is_match(c.encode_utf8(&mut [0u8; 4]))
-        && !matches!(c, '\u{00A0}' | '\u{2007}' | '\u{202F}')
-}
-
-fn zs_re() -> &'static regex::Regex {
-    static RE: OnceLock<regex::Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        // INFALLIBLE: constant pattern, valid by construction
-        regex::Regex::new(r"^\p{Zs}$").unwrap()
-    })
+/// Kotlin `Char.isWhitespace`: all Unicode space separators (incl. NBSP and
+/// figure/narrow NBSP) plus \u001C-\u001F; U+0085 NEL is *not* whitespace.
+fn is_kotlin_whitespace(c: char) -> bool {
+    (c.is_whitespace() && c != '\u{0085}') || ('\u{001C}'..='\u{001F}').contains(&c)
 }
 
 /// Kotlin `String.trim()`.
 fn kotlin_trim(s: &str) -> &str {
-    s.trim_matches(is_java_whitespace)
+    s.trim_matches(is_kotlin_whitespace)
 }
 
 /// Java regex `\s`: ASCII only — space, \t, \n, \x0B, \f, \r.

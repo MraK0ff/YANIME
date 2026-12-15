@@ -1,0 +1,41 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/core/storage/account/AccountStorageModels.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "accountstoragekeyutils-rs",
+  "exports": [
+    {
+      "name": "accountProfileUserKey",
+      "file": "src/main/kotlin/su/afk/yummy/tv/core/storage/account/AccountStorageModels.kt",
+      "line": 10,
+      "params": [
+        {
+          "name": "userId",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.core.storage.account.AccountStorageModelsKt.accountProfileUserKey(Int userId)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "isFresh",
+      "file": "src/main/kotlin/su/afk/yummy/tv/core/storage/account/AccountStorageModels.kt",
+      "line": 100,
+      "reason": "overloaded: one name, several signatures"
+    }
+  ],
+  "end_state": "scaffold"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/feature/home/utils/HomeViewModelUtils.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "homeviewmodelutils-rs",
+  "exports": [
+    {
+      "name": "shouldOfferPreviewChannel",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/home/utils/HomeViewModelUtils.kt",
+      "line": 97,
+      "params": [
+        {
+          "name": "isSupported",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "answered",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "browsable",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "hasContinueWatching",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "otherDialogVisible",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "su.afk.yummy.tv.feature.home.utils.HomeViewModelUtilsKt.shouldOfferPreviewChannel(Boolean isSupported, Boolean answered, Boolean browsable, Boolean hasContinueWatching, Boolean otherDialogVisible)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "toSectionType",
+      "file": "src/main/kotlin/su/afk/yummy/tv/feature/home/utils/HomeViewModelUtils.kt",
+      "line": 23,
+      "reason": "uses the class `HomeFeedSectionType`"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/kotlin/su/afk/yummy/tv/core/utils/kodik/ResolveKodikThumbnailUrlUseCase.kt",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "kodikurlutils-rs",
+  "exports": [
+    {
+      "name": "normalizeIframeUrl",
+      "file": "src/main/kotlin/su/afk/yummy/tv/core/utils/kodik/ResolveKodikThumbnailUrlUseCase.kt",
+      "line": 95,
+      "params": [
+        {
+          "name": "url",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCaseKt.normalizeIframeUrl(String url)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "scaffold"
+}

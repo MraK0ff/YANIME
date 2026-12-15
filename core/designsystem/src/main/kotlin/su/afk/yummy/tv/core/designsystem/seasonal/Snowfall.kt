@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
+import java.util.concurrent.atomic.AtomicLong
 
 private const val FlakeCount = 76
 private const val NanosPerSecond = 1_000_000_000f
@@ -62,6 +63,7 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
     // State читается в draw-блоке Canvas, поэтому кадры инвалидируют только отрисовку,
     // а не всю Compose-композицию.
     val frameNanos = remember { mutableLongStateOf(0L) }
+    val previousFrameNanos = remember { AtomicLong(0L) }
     LaunchedEffect(Unit) {
         while (true) {
             frameNanos.longValue = withFrameNanos { it }
@@ -70,11 +72,10 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
 
     Canvas(modifier.fillMaxSize()) {
         val now = frameNanos.longValue
-        val previous = lastFrameNanos
+        val previous = previousFrameNanos.getAndSet(now)
         val delta = if (previous == 0L) 0f else {
             ((now - previous) / NanosPerSecond).coerceIn(0f, MaxFrameDeltaSeconds)
         }
-        lastFrameNanos = now
         val elapsed = now / NanosPerSecond
         val width = size.width
         val height = size.height
@@ -119,5 +120,3 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
         }
     }
 }
-
-private var lastFrameNanos: Long = 0L

@@ -490,4 +490,5 @@
     <string name="settings_torrent_sort_size_hint">Сначала самые крупные</string>
     <string name="settings_torrent_sort_title_hint">По алфавиту</string>
     <string name="settings_watch_next_enabled">Синхронизируется с TV Home</string>
+    <string name="settings_movy_hint">Английская озвучка и субтитры через Vidy</string>
 </resources>

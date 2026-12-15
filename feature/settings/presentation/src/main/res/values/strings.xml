@@ -493,4 +493,6 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_torrent_sort_size_hint">Largest first</string>
     <string name="settings_torrent_sort_title_hint">Alphabetical</string>
     <string name="settings_watch_next_enabled">Synced with TV Home</string>
+    <string name="settings_movy_label" translatable="false">Movy</string>
+    <string name="settings_movy_hint">English dub and subtitles via Vidy</string>
 </resources>

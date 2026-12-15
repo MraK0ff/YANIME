@@ -37,6 +37,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.keepVide
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerBrightnessPercentKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerAutoBrightnessEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerGestureTutorialDismissedKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.movyEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.nextEpisodeSwitchDelaySecondsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.openSubtitlesLanguageKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.pictureInPictureEnabledKey
@@ -84,6 +85,17 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
         (prefs[autoSkipDelaySecondsKey] ?: DEFAULT_AUTO_SKIP_DELAY_SECONDS)
             .coerceIn(MIN_AUTO_SKIP_DELAY_SECONDS, MAX_AUTO_SKIP_DELAY_SECONDS)
     }
+
+    private val lastMovyServerKey = stringPreferencesKey("last_movy_server")
+    override val lastMovyServer = store.data.map { it[lastMovyServerKey] }.distinctUntilChanged()
+
+    override suspend fun setLastMovyServer(server: String) {
+        store.edit { it[lastMovyServerKey] = server }
+    }
+
+    override val movyEnabled: Flow<Boolean> = store.boolean(movyEnabledKey, true)
+
+    override suspend fun setMovyEnabled(enabled: Boolean) = store.setBoolean(movyEnabledKey, enabled)
 
     override val showOpeningOnTimeline: Flow<Boolean> =
         store.boolean(showOpeningOnTimelineKey, false)

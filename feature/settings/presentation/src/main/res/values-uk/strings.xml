@@ -490,4 +490,5 @@
     <string name="settings_torrent_sort_size_hint">Спочатку найбільші</string>
     <string name="settings_torrent_sort_title_hint">За алфавітом</string>
     <string name="settings_watch_next_enabled">Синхронізується з TV Home</string>
+    <string name="settings_movy_hint">Англійська озвучка та субтитри через Vidy</string>
 </resources>

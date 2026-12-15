@@ -283,6 +283,10 @@ if (sourceEnabled("animevost") && sourceEnabled("availability")) {
     include(":source:animevost:data")
 }
 
+if (sourceEnabled("movy") && sourceEnabled("availability")) {
+    include(":source:movy:data")
+}
+
 if (sourceEnabled("mikai") && sourceEnabled("availability") && sourceEnabled("ashdi") &&
     sourceEnabled("fenix") && sourceEnabled("moon")
 ) {

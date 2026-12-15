@@ -1,0 +1,12 @@
+{"fn":"playbackStateName","args":[42],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[2147483647],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[1],"ok":"IDLE","post":true}
+{"fn":"playbackStateName","args":[2],"ok":"BUFFERING","post":true}
+{"fn":"playbackStateName","args":[7],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[-1],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[0],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[-2147483648],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[-100],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[255],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[100],"ok":"?","post":true}
+{"fn":"playbackStateName","args":[-7],"ok":"?","post":true}

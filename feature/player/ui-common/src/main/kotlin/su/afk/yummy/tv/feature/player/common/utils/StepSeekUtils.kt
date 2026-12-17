@@ -16,7 +16,8 @@ fun Long.formatSignedSeconds(): String {
 }
 
 const val STEP_SEEK_RESET_MS = 2_000L
-val STEP_SEEK_OFFSETS_MS = longArrayOf(10_000L, 20_000L, 30_000L)
+// База как в YummyTV (5/10/15 с), дальше — хвост 30/60 с для длинных перемоток.
+val STEP_SEEK_OFFSETS_MS = longArrayOf(5_000L, 10_000L, 15_000L, 30_000L, 60_000L)
 
 /** Шаг scrub'а таймлайна на ТВ-пульте: мелкий, чтобы позиция менялась плавно. */
 const val TV_SLIDER_SCRUB_STEP_MS = 5_000L

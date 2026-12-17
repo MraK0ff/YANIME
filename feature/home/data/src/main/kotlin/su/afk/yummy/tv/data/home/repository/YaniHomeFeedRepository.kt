@@ -37,6 +37,7 @@ import su.afk.yummy.tv.data.home.storage.mapper.toHomeFeedCache
 import su.afk.yummy.tv.domain.home.model.ContinueWatchingProgressMigration
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
 import su.afk.yummy.tv.data.home.mapper.toAnimeEpisodeReleases
 import su.afk.yummy.tv.data.home.mapper.toReleaseHistoryEvents
@@ -110,7 +111,7 @@ class YaniHomeFeedRepository(
         watchProgressStore.delete(migration.animeId, migration.previousEpisode)
     }
 
-    override fun observeWatchedEpisodes(): Flow<Map<Int, Set<Int>>> =
+    override fun observeWatchedEpisodes(): Flow<Map<Int, Set<WatchedEpisode>>> =
         watchProgressStore.observeWatchedProgress()
             .map { entries ->
                 entries
@@ -118,7 +119,14 @@ class YaniHomeFeedRepository(
                     .mapValues { (_, items) ->
                         items.mapNotNullTo(mutableSetOf()) { entry ->
                             // Спецвыпуски вроде «7.5» не должны засчитываться как серия 7.
-                            entry.episode.toWholeEpisodeNumberOrNull()
+                            entry.episode.toWholeEpisodeNumberOrNull()?.let { number ->
+                                WatchedEpisode(
+                                    episodeNumber = number,
+                                    dubbing = entry.dubbing,
+                                    playerName = entry.playerName,
+                                    watchedAtMs = entry.updatedAt,
+                                )
+                            }
                         }
                     }
             }

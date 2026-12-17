@@ -53,6 +53,9 @@ internal fun MobilePlayerTopBar(
     modifier: Modifier = Modifier,
 ) {
     if (!visible) return
+    // Одна и та же озвучка может прийти и как балансер: тогда показываем название один раз.
+    val showBalancerLabel = balancerLabel.isNotBlank() &&
+        !balancerLabel.trim().equals(dubbingLabel.trim(), ignoreCase = true)
     Box(modifier = modifier.fillMaxSize()) {
         // Remote dubbing/balancer choices are unavailable for a locally cached file.
         if (!offlinePlayback) Row(
@@ -78,10 +81,10 @@ internal fun MobilePlayerTopBar(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (dubbingLabel.isNotBlank() && balancerLabel.isNotBlank()) {
+            if (dubbingLabel.isNotBlank() && showBalancerLabel) {
                 Text("|", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.55f))
             }
-            if (balancerLabel.isNotBlank()) {
+            if (showBalancerLabel) {
                 Text(
                     text = balancerLabel,
                     style = MaterialTheme.typography.labelMedium,

@@ -32,7 +32,6 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.schedule.ScheduleState
 import su.afk.yummy.tv.feature.schedule.mobile.view.ScheduleMobileDateChips
 import su.afk.yummy.tv.feature.schedule.mobile.view.ScheduleLibraryFilterAction
-import su.afk.yummy.tv.feature.schedule.mobile.view.ScheduleHideWatchedAction
 import su.afk.yummy.tv.feature.schedule.mobile.yanime.ScheduleDayReleases
 import su.afk.yummy.tv.feature.schedule.presentation.R
 
@@ -95,10 +94,6 @@ fun ScheduleMobileScreen(
                     ScheduleLibraryFilterAction(
                         selected = state.libraryFilter,
                         onSelected = { onEvent(ScheduleState.Event.LibraryFilterSelected(it)) },
-                    )
-                    ScheduleHideWatchedAction(
-                        checked = state.hideWatched,
-                        onCheckedChange = { onEvent(ScheduleState.Event.HideWatchedToggled(it)) },
                     )
                 },
             )

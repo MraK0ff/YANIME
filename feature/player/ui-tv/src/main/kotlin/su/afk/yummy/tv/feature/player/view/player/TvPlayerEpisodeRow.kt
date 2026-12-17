@@ -194,7 +194,10 @@ internal fun TvPlayerEpisodeRow(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = listOf(dubbingLabel, balancerLabel).filter { it.isNotBlank() }.joinToString("  ·  "),
+                        text = listOf(dubbingLabel, balancerLabel)
+                            .filter { it.isNotBlank() }
+                            .distinctBy { it.trim().lowercase() }
+                            .joinToString("  ·  "),
                         style = MaterialTheme.typography.labelLarge,
                         color = color,
                         maxLines = 1,

@@ -23,6 +23,8 @@ internal data class EpisodeReleaseHistoryEntry(
     val firstVideoId: Int,
     val title: String = "",
     val posterUrl: String? = null,
+    val dubbing: String = "",
+    val playerName: String = "",
 ) {
     fun toDomain() = AnimeEpisodeRelease(
         animeId = animeId,
@@ -31,6 +33,8 @@ internal data class EpisodeReleaseHistoryEntry(
         firstVideoId = firstVideoId,
         title = title,
         posterUrl = posterUrl,
+        dubbing = dubbing,
+        playerName = playerName,
     )
 
     companion object {
@@ -41,6 +45,8 @@ internal data class EpisodeReleaseHistoryEntry(
             firstVideoId = release.firstVideoId,
             title = release.title,
             posterUrl = release.posterUrl,
+            dubbing = release.dubbing,
+            playerName = release.playerName,
         )
     }
 }

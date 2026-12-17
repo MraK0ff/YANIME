@@ -6,6 +6,7 @@ import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.home.utils.LIBRARY_EPISODE_BASELINE_KEY
 import su.afk.yummy.tv.domain.home.utils.libraryEpisodeKey
 
@@ -54,11 +55,31 @@ class SelectLibraryEpisodePushesUseCaseTest : BaseUnitTest() {
     fun `a watched episode is not pushed but is remembered`() {
         val result = select(
             recentlyAired = listOf(item(1, episode = 5, airedAt = NOW - HOUR)),
-            watched = mapOf(1 to setOf(5)),
+            watched = mapOf(1 to setOf(WatchedEpisode(5))),
         )
 
         assertTrue(result.pushes.isEmpty())
         assertTrue(libraryEpisodeKey(1, 5) in result.knownKeys)
+    }
+
+    @Test
+    fun `an episode watched in another dubbing is still pushed`() {
+        val result = select(
+            recentlyAired = listOf(item(1, episode = 5, airedAt = NOW - HOUR, dubbing = "SubDub")),
+            watched = mapOf(1 to setOf(WatchedEpisode(5, dubbing = "AniDub"))),
+        )
+
+        assertEquals(listOf(5), result.pushes.map { it.episodeNumber })
+    }
+
+    @Test
+    fun `an episode watched in the same dubbing is not pushed`() {
+        val result = select(
+            recentlyAired = listOf(item(1, episode = 5, airedAt = NOW - HOUR, dubbing = "AniDub")),
+            watched = mapOf(1 to setOf(WatchedEpisode(5, dubbing = "anidub"))),
+        )
+
+        assertTrue(result.pushes.isEmpty())
     }
 
     @Test
@@ -111,7 +132,7 @@ class SelectLibraryEpisodePushesUseCaseTest : BaseUnitTest() {
     private fun select(
         recentlyAired: List<HomeFeedItem>,
         libraryIds: Set<Int> = setOf(1),
-        watched: Map<Int, Set<Int>> = emptyMap(),
+        watched: Map<Int, Set<WatchedEpisode>> = emptyMap(),
         knownKeys: Set<String> = setOf(LIBRARY_EPISODE_BASELINE_KEY),
         recentPushes: Map<Int, Long> = emptyMap(),
     ) = useCase(
@@ -123,7 +144,7 @@ class SelectLibraryEpisodePushesUseCaseTest : BaseUnitTest() {
         nowSeconds = NOW,
     )
 
-    private fun item(id: Int, episode: Int?, airedAt: Long?) = HomeFeedItem(
+    private fun item(id: Int, episode: Int?, airedAt: Long?, dubbing: String? = null) = HomeFeedItem(
         id = id,
         title = "Title $id",
         description = "",
@@ -133,6 +154,7 @@ class SelectLibraryEpisodePushesUseCaseTest : BaseUnitTest() {
         action = HomeFeedItemAction.OpenSeries(id),
         episodeNumber = episode,
         airedAtSeconds = airedAt,
+        dubbing = dubbing,
     )
 
     private companion object {

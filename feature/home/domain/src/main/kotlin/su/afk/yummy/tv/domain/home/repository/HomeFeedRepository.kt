@@ -5,6 +5,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.domain.home.model.ContinueWatchingProgressMigration
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 
 interface HomeFeedRepository {
     suspend fun getHomeFeed(): HomeFeed
@@ -37,8 +38,9 @@ interface HomeFeedRepository {
     fun observeSuggestNextEpisodeOnWatched(): Flow<Boolean>
 
     /**
-     * Просмотренные серии по тайтлам: id тайтла → номера серий. Номера нормализованы, потому что
-     * озвучки присылают их по-разному («01» и «1» — одна и та же серия).
+     * Просмотренные серии по тайтлам: id тайтла → отметки серий. Отметки хранят озвучку
+     * и плеер, чтобы выход той же серии в другой озвучке не считался просмотренным.
+     * Номера нормализованы, потому что озвучки присылают их по-разному («01» и «1» — одна серия).
      */
-    fun observeWatchedEpisodes(): Flow<Map<Int, Set<Int>>>
+    fun observeWatchedEpisodes(): Flow<Map<Int, Set<WatchedEpisode>>>
 }

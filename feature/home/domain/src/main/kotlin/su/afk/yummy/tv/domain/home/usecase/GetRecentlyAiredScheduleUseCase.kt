@@ -46,6 +46,7 @@ class GetRecentlyAiredScheduleUseCase @Inject constructor(
                         action = HomeFeedItemAction.OpenSeries(item.animeId),
                         episodeNumber = release.episodeNumber,
                         airedAtSeconds = release.firstVideoAtSeconds,
+                        dubbing = release.dubbing.takeIf { it.isNotBlank() },
                     ),
                 )
             }

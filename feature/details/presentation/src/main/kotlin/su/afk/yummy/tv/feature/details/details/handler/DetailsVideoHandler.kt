@@ -4,6 +4,7 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
@@ -19,6 +20,7 @@ internal class DetailsVideoHandler @Inject constructor(
     private val getAnimeVideos: GetAnimeVideosUseCase,
     private val getCachedAnimeVideos: GetCachedAnimeVideosUseCase,
     private val refreshAnimeVideos: RefreshAnimeVideosUseCase,
+    private val observeAnimeVideos: ObserveAnimeVideosUseCase,
 ) {
     suspend fun loadCached(
         animeId: Int,
@@ -35,6 +37,21 @@ internal class DetailsVideoHandler @Inject constructor(
         runSuspendCatching {
             getAnimeVideos(animeId).toDetailsVideosResult(pendingSubscriptionStates)
         }
+
+    /**
+     * Прогрессивная загрузка: базовые видео Yani приходят первыми и сразу показывают серии
+     * и длительность, а модули-источники доливаются позже отдельной эмиссией — как на экране серий.
+     * [onVideos] вызывается на каждую эмиссию; после завершения flow в нём лежит итоговый список.
+     */
+    suspend fun observe(
+        animeId: Int,
+        pendingSubscriptionStates: Map<String, Boolean> = emptyMap(),
+        onVideos: suspend (DetailsVideosResult) -> Unit,
+    ) {
+        observeAnimeVideos(animeId).collect { videos ->
+            onVideos(videos.toDetailsVideosResult(pendingSubscriptionStates))
+        }
+    }
 
     suspend fun refresh(
         animeId: Int,

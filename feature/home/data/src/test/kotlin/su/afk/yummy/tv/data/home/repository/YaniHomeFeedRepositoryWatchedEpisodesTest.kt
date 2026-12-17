@@ -18,6 +18,7 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressEntry
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.home.network.YaniHomeApi
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 
 /** Только [YaniHomeFeedRepository.observeWatchedEpisodes]: остальные зависимости не участвуют. */
@@ -45,7 +46,23 @@ class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {
         watched += progress(animeId = 1, episode = "2")
         watched += progress(animeId = 2, episode = "5")
 
-        assertEquals(mapOf(1 to setOf(1, 2), 2 to setOf(5)), createRepository().observeWatchedEpisodes().first())
+        assertEquals(
+            mapOf(
+                1 to setOf(WatchedEpisode(1), WatchedEpisode(2)),
+                2 to setOf(WatchedEpisode(5)),
+            ),
+            createRepository().observeWatchedEpisodes().first(),
+        )
+    }
+
+    @Test
+    fun `dubbing and player are kept on the mark`() = runTest {
+        watched += progress(animeId = 1, episode = "3", dubbing = "AniDub", playerName = "BalA")
+
+        assertEquals(
+            mapOf(1 to setOf(WatchedEpisode(3, dubbing = "AniDub", playerName = "BalA"))),
+            createRepository().observeWatchedEpisodes().first(),
+        )
     }
 
     @Test
@@ -53,7 +70,10 @@ class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {
         watched += progress(animeId = 1, episode = "01")
         watched += progress(animeId = 1, episode = "1")
 
-        assertEquals(mapOf(1 to setOf(1)), createRepository().observeWatchedEpisodes().first())
+        assertEquals(
+            mapOf(1 to setOf(WatchedEpisode(1))),
+            createRepository().observeWatchedEpisodes().first(),
+        )
     }
 
     @Test
@@ -61,7 +81,10 @@ class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {
         // «7.5» — отдельный спецвыпуск, седьмую серию он просмотренной не делает.
         watched += progress(animeId = 1, episode = "7.5")
 
-        assertEquals(mapOf(1 to emptySet<Int>()), createRepository().observeWatchedEpisodes().first())
+        assertEquals(
+            mapOf(1 to emptySet<WatchedEpisode>()),
+            createRepository().observeWatchedEpisodes().first(),
+        )
     }
 
     @Test
@@ -69,7 +92,10 @@ class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {
         watched += progress(animeId = 1, episode = "OVA")
         watched += progress(animeId = 1, episode = "4")
 
-        assertEquals(mapOf(1 to setOf(4)), createRepository().observeWatchedEpisodes().first())
+        assertEquals(
+            mapOf(1 to setOf(WatchedEpisode(4))),
+            createRepository().observeWatchedEpisodes().first(),
+        )
     }
 
     private fun createRepository() = YaniHomeFeedRepository(
@@ -84,11 +110,18 @@ class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {
         scheduleRepository = scheduleRepository,
     )
 
-    private fun progress(animeId: Int, episode: String) = WatchProgressEntry(
+    private fun progress(
+        animeId: Int,
+        episode: String,
+        dubbing: String = "",
+        playerName: String = "",
+    ) = WatchProgressEntry(
         animeId = animeId,
         episode = episode,
         episodeUrl = "",
         positionMs = 0L,
         durationMs = 0L,
+        dubbing = dubbing,
+        playerName = playerName,
     )
 }

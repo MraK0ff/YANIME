@@ -255,10 +255,6 @@ fun PlayerTvScreen(
                         ),
                     )
                 },
-                onBalancerSelected = { newIdx, currentPosMs ->
-                    pendingControlFocusTarget = PlayerControlFocusTarget.Balancer
-                    onEvent(PlayerState.Event.BalancerSelected(newIdx, currentPosMs))
-                },
                 onPlayerEvent = onEvent,
             )
 

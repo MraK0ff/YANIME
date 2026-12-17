@@ -102,6 +102,35 @@ class CatalogViewModel @Inject internal constructor(
         searchOpener.isSearchFocusPending
             .onEach { pending -> setState { copy(isSearchFocusRequested = pending) } }
             .launchIn(viewModelScope)
+        searchOpener.searchQuery
+            .onEach { query ->
+                if (query != currentState.query) onQueryChanged(query)
+            }
+            .launchIn(viewModelScope)
+        searchOpener.isSearchSubmitPending
+            .onEach { pending ->
+                if (pending) {
+                    searchOpener.consumeSearchSubmit()
+                    onEvent(CatalogState.Event.SearchSubmitted)
+                }
+            }
+            .launchIn(viewModelScope)
+        searchOpener.isFilterOpenPending
+            .onEach { pending ->
+                if (pending) {
+                    searchOpener.consumeFilterOpen()
+                    onEvent(CatalogState.Event.OpenFilters)
+                }
+            }
+            .launchIn(viewModelScope)
+        searchOpener.isRandomAnimePending
+            .onEach { pending ->
+                if (pending) {
+                    searchOpener.consumeRandomAnimeRequest()
+                    onEvent(CatalogState.Event.RandomAnimeSelected)
+                }
+            }
+            .launchIn(viewModelScope)
         accountSettingsStore.contentLanguageChanges()
             .onEach {
                 loadFilterOptions()
@@ -135,6 +164,7 @@ class CatalogViewModel @Inject internal constructor(
             // Снимок мог сохранить год, который сервер отвергает: без чистки каталог падал бы при каждом открытии.
             val filters = snapshot.toSearchFilters().normalizedYears()
             setState { copy(query = query, filters = filters, draftFilters = filters) }
+            searchOpener.updateSearchQuery(query)
             setSearchResults(query, filters)
         }
     }
@@ -202,6 +232,7 @@ class CatalogViewModel @Inject internal constructor(
             CatalogState.Event.SearchFocusHandled -> searchOpener.consumeSearchFocus()
             is CatalogState.Event.SearchHistorySelected -> {
                 setState { copy(query = event.query) }
+                searchOpener.updateSearchQuery(event.query)
                 onSearchSubmitted()
             }
 

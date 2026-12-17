@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
@@ -315,36 +314,27 @@ internal fun DetailsMobileHero(
                 ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
             originalTitle?.let { title ->
                 var visibleOriginalTitle by remember(title) { mutableStateOf(title) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
-                ) {
-                    Text(
-                        text = visibleOriginalTitle,
-                        modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
-                        onTextLayout = { layout ->
-                            if (layout.hasVisualOverflow) {
-                                val visibleEnd = layout.getLineEnd(layout.lineCount - 1, visibleEnd = true)
-                                val candidate = title.take(visibleEnd).trimEnd { it in ".,:;!?—–-…" }
-                                if (candidate.isNotBlank() && candidate.length < visibleOriginalTitle.length) {
-                                    visibleOriginalTitle = candidate
-                                }
+                Text(
+                    // Шеврон — часть текста: стоит в конце названия и обрезается вместе с ним.
+                    text = "$visibleOriginalTitle ›",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onInfoClick),
+                    onTextLayout = { layout ->
+                        if (layout.hasVisualOverflow) {
+                            val visibleEnd = layout.getLineEnd(layout.lineCount - 1, visibleEnd = true)
+                            val candidate = title.take(visibleEnd).trimEnd { it in ".,:;!?—–-…" }
+                            if (candidate.isNotBlank() && candidate.length < visibleOriginalTitle.length) {
+                                visibleOriginalTitle = candidate
                             }
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = stringResource(DetailsR.string.details_full_details),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp).clickable(onClick = onInfoClick),
-                    )
-                }
+                        }
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             metadataContent()
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->

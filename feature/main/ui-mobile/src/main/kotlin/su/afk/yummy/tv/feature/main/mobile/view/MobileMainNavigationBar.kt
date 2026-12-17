@@ -217,16 +217,7 @@ internal fun <T> MobileMainNavigationBar(
                             onClick = onAction,
                             colors = itemColors,
                             icon = {
-                                Surface(
-                                    modifier = Modifier.size(40.dp),
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(actionIcon, contentDescription = actionDescription, modifier = Modifier.size(24.dp))
-                                    }
-                                }
+                                Icon(actionIcon, contentDescription = actionDescription, modifier = Modifier.size(24.dp))
                             },
                             label = {
                                 Text(

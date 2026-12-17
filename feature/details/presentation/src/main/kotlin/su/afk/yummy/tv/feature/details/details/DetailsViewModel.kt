@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -675,27 +676,45 @@ class DetailsViewModel @AssistedInject internal constructor(
 
     private suspend fun loadVideos(loadSubscriptionsAfter: Boolean = false) {
         setState { copy(videosState = VideosUiState.Loading) }
-        videoHandler.load(
-            animeId = animeId,
-            pendingSubscriptionStates = subscriptionHandler.pendingSubscriptionStates(animeId),
-        ).fold(
-            onSuccess = { result ->
+        // Базовая выдача Yani приходит первой и сразу показывает серии/длительность; модули-источники
+        // доливаются второй эмиссией. Автозапуск и подписки ждут финальный список — как экран серий.
+        var latest: DetailsVideosResult? = null
+        runSuspendCatching {
+            videoHandler.observe(
+                animeId = animeId,
+                pendingSubscriptionStates = subscriptionHandler.pendingSubscriptionStates(animeId),
+            ) { result ->
+                latest = result
                 setVideos(result)
-                if (loadSubscriptionsAfter || (currentState.showSubscriptionsPicker && currentState.isSubscriptionsLoading)) {
-                    loadSubscriptions()
-                }
-                if (currentState.isWatchLaunchPending) {
-                    openInitialVideo(result.videos)
+            }
+        }.fold(
+            onSuccess = {
+                val result = latest
+                if (result != null) {
+                    if (loadSubscriptionsAfter || (currentState.showSubscriptionsPicker && currentState.isSubscriptionsLoading)) {
+                        loadSubscriptions()
+                    }
+                    if (currentState.isWatchLaunchPending) {
+                        openInitialVideo(result.videos)
+                    }
                 }
             },
             onFailure = {
-                setState {
-                    copy(
-                        videosState = VideosUiState.Error(UiText.Failure(it)),
-                        watchProgress = DetailsWatchProgressIndex.Empty,
-                        isWatchLaunchPending = false,
-                        isSubscriptionsLoading = false,
-                    )
+                // Первая эмиссия уже могла показать базовые видео: поздний сбой модулей-источников
+                // не должен стирать их с экрана. Отложенный запуск плеера при этом не теряем.
+                val result = latest
+                if (result != null && currentState.isWatchLaunchPending) {
+                    openInitialVideo(result.videos)
+                }
+                if (currentState.videosState !is VideosUiState.Content) {
+                    setState {
+                        copy(
+                            videosState = VideosUiState.Error(UiText.Failure(it)),
+                            watchProgress = DetailsWatchProgressIndex.Empty,
+                            isWatchLaunchPending = false,
+                            isSubscriptionsLoading = false,
+                        )
+                    }
                 }
             },
         )

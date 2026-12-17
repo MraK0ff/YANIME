@@ -2,8 +2,6 @@ package su.afk.yummy.tv.feature.schedule.mobile.view
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,17 +36,4 @@ internal fun ScheduleLibraryFilterAction(
     }
 }
 
-@Composable
-internal fun ScheduleHideWatchedAction(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    IconButton(onClick = { onCheckedChange(!checked) }) {
-        Icon(
-            imageVector = if (checked) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-            contentDescription = stringResource(R.string.schedule_hide_watched),
-            tint = if (checked) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+

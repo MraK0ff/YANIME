@@ -71,7 +71,6 @@ internal fun BoxScope.TvPlayerPanelsHost(
     onQualitySelected: (index: Int) -> Unit,
     onDubbingSelected: (index: Int) -> Unit,
     onDubbingBalancerSelected: (dubbingIndex: Int, balancerGraphIndex: Int) -> Unit,
-    onBalancerSelected: (index: Int) -> Unit,
     onResizeModeSelected: (PlayerResizeMode) -> Unit,
     onZoomLevelSelected: (PlayerZoomLevel) -> Unit,
     onTimeDisplaySettingsChange: (PlayerTimeDisplaySettings) -> Unit,
@@ -145,11 +144,24 @@ internal fun BoxScope.TvPlayerPanelsHost(
 
     val dubbingPrefix = stringResource(R.string.player_dubbing_title)
     val balancerPrefix = stringResource(R.string.player_balancer_name_prefix)
+    // Как на Android: балансеры показаны только для активной озвучки, а не единым общим списком.
+    val activeDubbingPanelIndex = playback.currentDubbingIndex
+        .coerceIn(0, playback.dubbingNames.lastIndex.coerceAtLeast(0))
+    val activeDubbingBalancerNames =
+        playback.dubbingBalancerNames.getOrNull(activeDubbingPanelIndex).orEmpty()
+    val activeDubbingBalancerGraphIndices =
+        playback.dubbingBalancerIndices.getOrNull(activeDubbingPanelIndex).orEmpty()
+    val activeDubbingBalancerExternal =
+        playback.dubbingBalancerExternal.getOrNull(activeDubbingPanelIndex).orEmpty()
     val combinedTrackItems = playback.dubbingNames.map { "$dubbingPrefix · ${it.dubbingDisplayName()}" } +
-        playback.balancerNames.map { "$balancerPrefix · $it" }
+        activeDubbingBalancerNames.map { "$balancerPrefix · $it" }
     val dubbingCount = playback.dubbingNames.size
-    val combinedTrackSelectedIndex = if (panels.isOpen(TvPlayerPanel.Balancer)) {
-        (dubbingCount + playback.currentBalancerIndex).coerceIn(0, combinedTrackItems.lastIndex.coerceAtLeast(0))
+    val activeBalancerItemIndex =
+        activeDubbingBalancerGraphIndices.indexOf(playback.selectedBalancerGraphIndex)
+    val combinedTrackSelectedIndex = if (
+        panels.isOpen(TvPlayerPanel.Balancer) && activeBalancerItemIndex >= 0
+    ) {
+        dubbingCount + activeBalancerItemIndex
     } else {
         playback.currentDubbingIndex.coerceIn(0, combinedTrackItems.lastIndex.coerceAtLeast(0))
     }
@@ -159,7 +171,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
         items = combinedTrackItems,
         selectedIndex = combinedTrackSelectedIndex,
         selectedFocusRequester = if (panels.isOpen(TvPlayerPanel.Balancer)) focus.selectedBalancer else focus.selectedDubbing,
-        enabledItems = playback.dubbingAvailability + playback.balancerAvailability,
+        enabledItems = playback.dubbingAvailability + List(activeDubbingBalancerNames.size) { true },
         accentLabel = true,
         logoFor = { label ->
             if (label.startsWith("$dubbingPrefix · ")) {
@@ -183,7 +195,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
                 val balancerIndex = index - dubbingCount
                 Text(
                     text = stringResource(
-                        if (playback.balancerExternal.getOrElse(balancerIndex) { false }) {
+                        if (activeDubbingBalancerExternal.getOrElse(balancerIndex) { false }) {
                             R.string.player_balancer_external_meta
                         } else {
                             R.string.player_balancer_meta
@@ -212,7 +224,8 @@ internal fun BoxScope.TvPlayerPanelsHost(
                     }
                 }
             } else {
-                onBalancerSelected(index - dubbingCount)
+                activeDubbingBalancerGraphIndices.getOrNull(index - dubbingCount)
+                    ?.let { onDubbingBalancerSelected(activeDubbingPanelIndex, it) }
             }
         },
         onExitDown = {

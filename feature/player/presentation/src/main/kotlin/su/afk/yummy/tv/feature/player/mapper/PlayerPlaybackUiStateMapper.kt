@@ -104,6 +104,9 @@ fun PlayerState.State.toPlayerPlaybackUiState(
             balancerPreferenceRank(sourceGraph.balancers[index].name) != null
         }
     }
+    val dubbingBalancerExternal = dubbingBalancerIndices.map { indices ->
+        indices.map { index -> sourceGraph.balancers[index].isExtraSourceBalancer() }
+    }
     val balancerExternal = availableBalancerIndices.map { index ->
         sourceGraph.balancers.getOrNull(index)?.isExtraSourceBalancer() == true
     }
@@ -172,6 +175,7 @@ fun PlayerState.State.toPlayerPlaybackUiState(
         dubbingBalancerNames = dubbingBalancerNames,
         dubbingBalancerIndices = dubbingBalancerIndices,
         recommendedDubbingBalancerIndices = recommendedDubbingBalancerIndices,
+        dubbingBalancerExternal = dubbingBalancerExternal,
         selectedBalancerGraphIndex = selection.balancerIndex,
         balancerNames = balancerNames.toImmutableList(),
         balancerAvailability = balancerAvailability.toImmutableList(),

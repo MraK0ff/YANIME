@@ -33,16 +33,21 @@ private val BowDark = Color(0xFFB71C1C)
 private val BowShade = Color(0xFF9E1B1B)
 private val BowKnot = Color(0xFFE53935)
 private val WreathBase = Color(0xFF14452A)
+private val WreathGold = Color(0xFFD8B45A)
+private val WreathGoldLight = Color(0xFFF2D488)
 // Венок — внешняя рамка вокруг аватарки: все размеры заданы долями от [size] (стороны квадрата).
 // Аватарка вписана в квадрат (радиус 0.5·size), кольцо и листья выходят за её край.
 private const val WreathRingFraction = 0.53f
 private const val WreathStrokeFraction = 0.02f
+private const val WreathInnerRingFraction = 0.008f
 private const val WreathBerryRadiusFraction = 0.02f
 private const val WreathBerryGlowFraction = 0.006f
+private const val WreathOrnamentRadiusFraction = 0.013f
 private const val WreathBowScale = 0.0028f
 private val BowLoopOuter = listOf(8f to -17f, 27f to -14f, 24f to 1f, 22f to 10f, 9f to 6f)
 private val BowLoopInner = listOf(7f to -9f, 16f to -8f, 17f to -1f, 14f to 3f, 7f to 3f)
 private val WreathBerryAngles = listOf(-60, 15, 100, 190, 235)
+private val WreathOrnamentAngles = listOf(-140, -10, 70, 160, 250)
 private val WreathBerrySpots = listOf(0f to 0.0, 0.015f to 0.07, -0.015f to 0.06)
 private val WreathLayers = listOf(
     WreathLayer(26, 0.0, -0.5, -0.02f, 0.055f, 0.016f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
@@ -129,6 +134,26 @@ internal fun DrawScope.drawNewYearWreath(size: Float) {
     val center = Offset(size / 2f, size / 2f)
     val ring = size * WreathRingFraction
     drawCircle(WreathBase, ring, center, style = Stroke(width = size * WreathStrokeFraction))
+    // Тонкое золотое кольцо внутри рамки и золотые шары между кластерами ягод.
+    drawCircle(
+        WreathGold,
+        ring - size * WreathStrokeFraction,
+        center,
+        style = Stroke(width = size * WreathInnerRingFraction),
+    )
+    for (degrees in WreathOrnamentAngles) {
+        val angle = Math.toRadians(degrees.toDouble())
+        val at = Offset(
+            center.x + ring * cos(angle).toFloat(),
+            center.y + ring * sin(angle).toFloat(),
+        )
+        drawCircle(WreathGold, size * WreathOrnamentRadiusFraction, at)
+        drawCircle(
+            WreathGoldLight,
+            size * WreathBerryGlowFraction,
+            Offset(at.x - size * 0.004f, at.y - size * 0.004f),
+        )
+    }
     for (layer in WreathLayers) {
         for (i in 0 until layer.count) {
             val angle = 2.0 * PI * i / layer.count + layer.offset

@@ -105,7 +105,6 @@ internal fun TvExoPlayerView(
     onControlFocusRestored: () -> Unit,
     onDubbingSelected: (dubbingIndex: Int, currentPositionMs: Long) -> Unit,
     onDubbingBalancerSelected: (dubbingIndex: Int, balancerGraphIndex: Int, currentPositionMs: Long) -> Unit,
-    onBalancerSelected: (balancerIndex: Int, currentPositionMs: Long) -> Unit,
     onPlayerEvent: (PlayerState.Event) -> Unit,
 ) {
     val episodeKey = playback.activeIframeUrl
@@ -438,6 +437,36 @@ internal fun TvExoPlayerView(
                             return@onPreviewKeyEvent true
                         }
 
+                        // Клавиши «следующий/предыдущий» пульта — это серии, а не треки
+                        // MediaSession: иначе ExoPlayer seek'ает по единственному элементу
+                        // очереди и кнопки работают непредсказуемо. Клавишу всегда съедаем,
+                        // чтобы событие не ушло в media session. При открытой панели плеера
+                        // переключение серий не трогаем — сначала закрываем интерфейс.
+                        Key.MediaNext -> {
+                            if (panels.activePanel == null && playback.hasNextEpisode) {
+                                onPlayerEvent(
+                                    PlayerState.Event.NextEpisode(PlayerNextEpisodeSource.Controls),
+                                )
+                                onInteraction()
+                            }
+                            return@onPreviewKeyEvent true
+                        }
+
+                        Key.MediaPrevious -> {
+                            if (panels.activePanel == null) {
+                                // Как в большинстве ТВ-плееров: «назад» в начале серии —
+                                // предыдущая серия, а внутри серии — возврат к её началу.
+                                if (player.currentPosition > MEDIA_PREVIOUS_RESTART_MS) {
+                                    player.seekTo(0L)
+                                    onInteraction()
+                                } else if (playback.hasPrevEpisode) {
+                                    onPlayerEvent(PlayerState.Event.PrevEpisode)
+                                    onInteraction()
+                                }
+                            }
+                            return@onPreviewKeyEvent true
+                        }
+
                         else -> Unit
                     }
                 }
@@ -731,11 +760,6 @@ internal fun TvExoPlayerView(
                 )
                 onInteraction()
             },
-            onBalancerSelected = { idx ->
-                onBalancerSelected(idx, player.currentPosition)
-                panels.close(PanelReturnFocusTarget.Balancer)
-                onInteraction()
-            },
             onResizeModeSelected = { mode ->
                 onPlayerEvent(PlayerState.Event.ResizeModeSelected(mode))
                 onInteraction()
@@ -834,3 +858,6 @@ internal fun TvExoPlayerView(
         )
     }
 }
+
+/** Позиция в серии, после которой «предыдущий» на пульте начинает серию сначала, а не переключает её. */
+private const val MEDIA_PREVIOUS_RESTART_MS = 10_000L

@@ -564,6 +564,7 @@
             android:name=".android.launcher.ChristmasLauncherAlias"
             android:enabled="false"
             android:exported="true"
+            android:banner="@drawable/app_banner_christmas"
             android:icon="@mipmap/ic_launcher_christmas"
             android:label="@string/app_name"
             android:targetActivity=".android.InterfaceRouterActivity">

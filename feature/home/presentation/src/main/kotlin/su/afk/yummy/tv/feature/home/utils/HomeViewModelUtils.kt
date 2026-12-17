@@ -11,6 +11,7 @@ import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.home.utils.isEpisodeWatched
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
@@ -59,12 +60,17 @@ internal fun HomeFeed.withShuffledHero(random: Random): HomeFeed =
 internal fun HomeFeed.withMyNewEpisodes(
     recentlyAired: List<HomeFeedItem>,
     libraryAnimeIds: Set<Int>,
-    watchedEpisodes: Map<Int, Set<Int>>,
+    watchedEpisodes: Map<Int, Set<WatchedEpisode>>,
     title: String,
 ): HomeFeed {
     val items = recentlyAired
         .filter { it.id in libraryAnimeIds }
-        .map { item -> item.copy(isWatched = item.isEpisodeWatched(watchedEpisodes)) }
+        .map { item ->
+            item.copy(
+                isWatched = item.isEpisodeWatched(watchedEpisodes),
+                isFromSelectedList = true,
+            )
+        }
         .filterNot { it.isWatched }
     if (items.isEmpty()) return this
     val section = HomeFeedSection(HomeFeedSectionType.MY_NEW_EPISODES, title, items)

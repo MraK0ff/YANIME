@@ -27,7 +27,7 @@ data class EpisodeThumbnail(
 
     val cacheKey: String
         get() = when {
-            isEpisodeKnown -> EpisodeThumbnailKtShadow.episodeThumbnailCacheKey(animeId, episode)
+            isEpisodeKnown -> episodeThumbnailCacheKey(animeId, episode)
             legacyCacheKey != null -> legacyCacheKey!!
             else -> "image_thumb:$imageUrl"
         }

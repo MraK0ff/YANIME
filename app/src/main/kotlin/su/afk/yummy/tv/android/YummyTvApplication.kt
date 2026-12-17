@@ -40,6 +40,9 @@ class YummyTvApplication :
     }
 
     override fun onCreate() {
+        // Rust ports are opt-in until their native libraries are packaged per ABI.
+        // Keep the Kotlin implementations as the production default to avoid shipping 60+ JNI binaries.
+        System.setProperty("rust-anything.mode", "old")
         // Hilt инжектит поля в super.onCreate(), поэтому начало замеряем до него
         val onCreateStartedAt = SystemClock.uptimeMillis()
         trace("App.hiltInject") { super.onCreate() }

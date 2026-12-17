@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.core.utils.episode
 
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCaseKtShadow
+import su.afk.yummy.tv.core.utils.kodik.normalizeIframeUrl
 
 /**
  * Единая модель превью серии для Coil и для [EpisodeThumbnailResolver]: все экраны (серии, «Продолжить», история,
@@ -23,7 +23,7 @@ data class EpisodeThumbnail(
 
     /** Ключ по iframe: под ним кадр лежит, когда серия не опознана (нет номера или тайтла). */
     val legacyCacheKey: String?
-        get() = iframeUrl.takeIf { it.isNotBlank() }?.let { "kodik_thumb:" + ResolveKodikThumbnailUrlUseCaseKtShadow.normalizeIframeUrl(it) }
+        get() = iframeUrl.takeIf { it.isNotBlank() }?.let { "kodik_thumb:" + normalizeIframeUrl(it) }
 
     val cacheKey: String
         get() = when {

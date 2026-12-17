@@ -68,12 +68,12 @@ import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrlAt
 import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrls
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
-import su.afk.yummy.tv.feature.details.utils.AnimeSiteLinkUtilsKtShadow
 import su.afk.yummy.tv.feature.details.utils.fullscreenUrl
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
 import su.afk.yummy.tv.feature.details.utils.withStars
 import su.afk.yummy.tv.feature.player.PlayerVideoSource
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
+import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 
 @HiltViewModel(assistedFactory = DetailsViewModel.Factory::class)
 class DetailsViewModel @AssistedInject internal constructor(
@@ -793,7 +793,7 @@ class DetailsViewModel @AssistedInject internal constructor(
 
     private fun shareAnime() {
         val details = currentState.details ?: return
-        val url = AnimeSiteLinkUtilsKtShadow.animeSiteUrl(details.animeUrl) ?: return
+        val url = animeSiteUrl(details.animeUrl) ?: return
         setEffect(DetailsState.Effect.ShareAnime(title = details.title, url = url))
     }
 

@@ -19,7 +19,6 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.storage.account.ACCOUNT_PROFILE_KEY_CURRENT
 import su.afk.yummy.tv.core.storage.account.AccountStorage
-import su.afk.yummy.tv.core.storage.account.AccountStorageModelsKtShadow
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
@@ -30,6 +29,7 @@ import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 import javax.inject.Inject
 import javax.inject.Singleton
+import su.afk.yummy.tv.core.storage.account.accountProfileUserKey
 
 @Singleton
 internal class AccountSessionsDelegate @Inject constructor(
@@ -66,7 +66,7 @@ internal class AccountSessionsDelegate @Inject constructor(
             val sessions = readOrMigrateSessions()
             reconcileSettings(sessions)
             val missing = sessions.tokensByUserId.entries.mapNotNull { (userId, token) ->
-                if (token.isNotBlank() && accountStorage.getProfile(AccountStorageModelsKtShadow.accountProfileUserKey(userId)) == null) {
+                if (token.isNotBlank() && accountStorage.getProfile(accountProfileUserKey(userId)) == null) {
                     userId to token
                 } else {
                     null
@@ -169,7 +169,7 @@ internal class AccountSessionsDelegate @Inject constructor(
         val id = settingsStore.yaniUserId.first()
         val token = yaniAuthPreferences.refreshToken.first()
         return if (id > 0 && token.isNotBlank()) {
-            val key = AccountStorageModelsKtShadow.accountProfileUserKey(id)
+            val key = accountProfileUserKey(id)
             if (accountStorage.getProfile(key) == null) {
                 val legacyProfile = accountStorage.getProfile(ACCOUNT_PROFILE_KEY_CURRENT)
                     ?.takeIf { it.userId == id }

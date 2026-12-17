@@ -12,12 +12,12 @@ import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.RestoreAccountSessionUseCase
 import su.afk.yummy.tv.domain.library.usecase.SyncRemoteLibraryUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetLatestAppReleaseUseCase
-import su.afk.yummy.tv.domain.update.utils.VersionComparatorKtShadow
 import su.afk.yummy.tv.feature.main.utils.firstOrZero
 import javax.inject.Inject
 import javax.inject.Named
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
+import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 
 /** Checks for app updates and refreshes the account session. */
 internal class MainSideEffectsHandler @Inject constructor(
@@ -37,7 +37,7 @@ internal class MainSideEffectsHandler @Inject constructor(
             val release = withTimeoutOrNull(GITHUB_UPDATE_TIMEOUT) {
                 getLatestAppRelease(versionName, includePrerelease = settingsStore.betaUpdatesEnabled.first())
             } ?: return@runSuspendCatching MainUpdateCheckResult.NotAvailable
-            if (!isCurrentVersionSupported || VersionComparatorKtShadow.isVersionNewer(versionName, release.version)) {
+            if (!isCurrentVersionSupported || isVersionNewer(versionName, release.version)) {
                 MainUpdateCheckResult.Available(
                     version = release.version,
                     apkUrl = release.apkUrl,

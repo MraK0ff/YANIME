@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import su.afk.yummy.tv.core.designsystem.components.QrCode
 import su.afk.yummy.tv.domain.account.model.LocalAuthCode
-import su.afk.yummy.tv.domain.account.utils.LocalAuthPairingPayloadUtilsKtShadow
+import su.afk.yummy.tv.domain.account.utils.encodeLocalAuthPairingPayload
 
 /**
  * QR и код сопряжения рядом: каждая группа кода на своей строке, три строки по высоте равны QR.
@@ -42,7 +42,7 @@ internal fun LocalAuthPairingCode(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             QrCode(
-                content = LocalAuthPairingPayloadUtilsKtShadow.encodeLocalAuthPairingPayload(serviceName, pin),
+                content = encodeLocalAuthPairingPayload(serviceName, pin),
                 size = qrSize,
             )
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {

@@ -7,8 +7,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import su.afk.yummy.tv.feature.player.PlayerState
-import su.afk.yummy.tv.feature.player.common.utils.PlayerEndPromptUtilsKtShadow
 import su.afk.yummy.tv.feature.player.common.utils.positionSnapshot
+import su.afk.yummy.tv.feature.player.common.utils.isEndOfStreamError
 
 /**
  * Player.Listener, общий для ТВ и мобилки: play/pause ↔ wantsPlay и автоскрытие контролов,
@@ -60,7 +60,7 @@ fun PlayerListenerEffect(
                 val snapshot = player.positionSnapshot(currentFallbackDuration())
                 val position = snapshot.positionMs
                 val event = error.toPlaybackErrorEvent(position)
-                if (PlayerEndPromptUtilsKtShadow.isEndOfStreamError(event.errorCode, position, snapshot.durationMs)) {
+                if (isEndOfStreamError(event.errorCode, position, snapshot.durationMs)) {
                     // Битый хвост потока: серию уже досмотрели. Вместо ретраев и экрана ошибки — конец эпизода.
                     currentOnEvent(
                         PlayerState.Event.PlaybackEndedWithError(

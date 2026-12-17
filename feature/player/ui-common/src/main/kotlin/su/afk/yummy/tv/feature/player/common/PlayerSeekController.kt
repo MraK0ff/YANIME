@@ -8,8 +8,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.media3.common.Player
 import su.afk.yummy.tv.feature.player.common.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
-import su.afk.yummy.tv.feature.player.common.utils.PlayerEndPromptUtilsKtShadow
 import kotlin.math.abs
+import su.afk.yummy.tv.feature.player.common.utils.isAtPlayerEnd
 
 /**
  * Перемотка плеера для ТВ и мобилки: clamp к длительности, конец эпизода при перемотке в конец,
@@ -37,7 +37,7 @@ class PlayerSeekController internal constructor(
         player.seekTo(clamped)
         state.currentPosition = clamped
         state.lastSeekTimeMs = System.currentTimeMillis()
-        if (PlayerEndPromptUtilsKtShadow.isAtPlayerEnd(clamped, duration)) {
+        if (isAtPlayerEnd(clamped, duration)) {
             onEpisodeEnd(clamped, duration)
         } else {
             if (isBackward) onLeftEnd()

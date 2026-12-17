@@ -2,7 +2,7 @@ package su.afk.yummy.tv.android.image
 
 import coil3.map.Mapper
 import coil3.request.Options
-import su.afk.yummy.tv.core.model.anime.utils.YaniStaticHostUtilsKtShadow
+import su.afk.yummy.tv.core.model.anime.utils.normalizeYaniStaticUrl
 
 /**
  * Исправляет ссылки на статику yani с хостом (`static-ru.yani.tv`) для любых картинок: постеров,
@@ -11,5 +11,5 @@ import su.afk.yummy.tv.core.model.anime.utils.YaniStaticHostUtilsKtShadow
  */
 internal class YaniStaticHostMapper : Mapper<String, String> {
     override fun map(data: String, options: Options): String? =
-        YaniStaticHostUtilsKtShadow.normalizeYaniStaticUrl(data).takeIf { it != data }
+        normalizeYaniStaticUrl(data).takeIf { it != data }
 }

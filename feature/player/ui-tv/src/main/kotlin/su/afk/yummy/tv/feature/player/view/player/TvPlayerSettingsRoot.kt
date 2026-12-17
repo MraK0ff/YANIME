@@ -13,13 +13,13 @@ import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.common.PlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.label
 import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
-import su.afk.yummy.tv.feature.player.common.utils.SubtitleSyncFormatUtilsKtShadow
 import su.afk.yummy.tv.feature.player.common.utils.label
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.isSelected
 import su.afk.yummy.tv.feature.player.utils.tvLabel
 import su.afk.yummy.tv.feature.player.utils.tvPlayerScaleOptions
+import su.afk.yummy.tv.feature.player.common.utils.formatSubtitleSyncOffsetSeconds
 
 /** Корень настроек ТВ-плеера: масштаб, отображение времени и звук. */
 @Composable
@@ -93,7 +93,7 @@ internal fun TvPlayerSettingsRoot(
     }
     TvPlayerSettingsStepperRow(
         label = stringResource(R.string.player_subtitle_sync_title),
-        value = SubtitleSyncFormatUtilsKtShadow.formatSubtitleSyncOffsetSeconds(
+        value = formatSubtitleSyncOffsetSeconds(
             subtitleSyncOffsetMs,
             stringResource(R.string.player_subtitle_sync_seconds_short),
         ),

@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.feature.settings.mapper.yanime
 
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
-import su.afk.yummy.tv.domain.update.utils.VersionComparatorKtShadow
 import su.afk.yummy.tv.feature.settings.mapper.toDisplayDate
 import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
+import su.afk.yummy.tv.domain.update.utils.compareVersions
 
 private val GENERATED_CARD = Regex(
     """<!-- YANIME-CARD\|([^|]*)\|([^|]*)\|([^|]*) -->\s*(.*?)\s*<!-- /YANIME-CARD -->""",
@@ -40,7 +40,7 @@ internal fun buildReleaseNoteItems(
             date = release.publishedDate?.toDisplayDate(),
             notes = release.changelog.trim(),
             isPrerelease = release.isPrerelease,
-            isCurrent = VersionComparatorKtShadow.compareVersions(version, currentVersion) == 0,
+            isCurrent = compareVersions(version, currentVersion) == 0,
         )
     }
 
@@ -56,7 +56,7 @@ internal fun buildReleaseNoteItems(
                             date = card.date,
                             notes = card.notes,
                             isPrerelease = false,
-                            isCurrent = VersionComparatorKtShadow.compareVersions(card.version, currentVersion) == 0,
+                            isCurrent = compareVersions(card.version, currentVersion) == 0,
                         ),
                     )
                 }

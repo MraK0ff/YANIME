@@ -288,9 +288,3 @@ dependencies {
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test)
 }
-
-// rust-anything ports: shadow classes reachable from this module must not
-// call the native port in JVM unit tests (no Android .so there).
-tasks.withType<Test>().configureEach {
-    systemProperty("rust-anything.mode", "old")
-}

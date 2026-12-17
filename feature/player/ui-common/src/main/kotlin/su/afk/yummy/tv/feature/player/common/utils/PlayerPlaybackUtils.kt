@@ -129,7 +129,7 @@ fun PlayerPlaybackProgressState.updateBufferedProgress(
     currentPositionMs: Long = currentPosition,
     durationMs: Long = duration,
 ) {
-    bufferedProgress = PlayerPlaybackUtilsKtShadow.calculateBufferedProgress(
+    bufferedProgress = calculateBufferedProgress(
         player.bufferedPosition,
         currentPositionMs,
         durationMs,

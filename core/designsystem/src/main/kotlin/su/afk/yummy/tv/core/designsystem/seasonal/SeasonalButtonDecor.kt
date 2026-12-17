@@ -20,10 +20,7 @@ fun Modifier.seasonalButtonDecor(): Modifier {
         SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> drawWithContent {
             drawContent()
             // Отступ не меньше радиуса скругления кнопки, иначе снег повиснет за её углами.
-            drawSnowCap(
-                capHeight = (size.height * 0.16f).coerceIn(4.dp.toPx(), 8.dp.toPx()),
-                inset = (size.height * 0.52f).coerceAtMost(size.width * 0.30f),
-            )
+            drawSnowCap(capHeight = 4.dp.toPx(), inset = (size.height / 2f).coerceIn(10.dp.toPx(), 28.dp.toPx()))
         }
         SeasonalTheme.HALLOWEEN -> drawWithContent {
             drawContent()

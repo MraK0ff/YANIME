@@ -54,6 +54,7 @@ internal class PrefetchedApk @Inject constructor(
             val info = context.packageManager.getPackageArchiveInfo(source.path, 0)
             check(info != null && info.packageName == context.packageName && info.versionName == name)
             val digest = source.sha256()
+            check(file.parentFile?.mkdirs() == true || file.parentFile?.isDirectory == true)
             check(source.renameTo(file))
             check(metadata.edit().putString("sha256", digest).commit())
             return file

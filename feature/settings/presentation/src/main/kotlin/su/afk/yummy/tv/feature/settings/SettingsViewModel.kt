@@ -811,7 +811,7 @@ class SettingsViewModel @Inject internal constructor(
                     date = date,
                     notes = release.changelog,
                     isPrerelease = release.isPrerelease,
-                    isCurrent = version == versionName.removeSuffix("-beta"),
+                    isCurrent = release.version == versionName,
                     title = "YANIME $version",
                 )
             }

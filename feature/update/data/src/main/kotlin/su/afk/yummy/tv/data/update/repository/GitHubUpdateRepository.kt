@@ -13,9 +13,11 @@ import su.afk.yummy.tv.data.update.UpdateConfig
 import su.afk.yummy.tv.data.update.dto.GitHubReleaseDto
 import su.afk.yummy.tv.data.update.mapper.toDomain
 import su.afk.yummy.tv.data.update.mapper.toReleaseNotes
+import su.afk.yummy.tv.data.update.network.GitHubReleaseSource
 import su.afk.yummy.tv.data.update.repository.yanime.YanimeChangelogDto
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
+import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -33,9 +35,27 @@ import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 internal class GitHubUpdateRepository @Inject constructor(
     @param:UnauthenticatedJsonClient private val httpClient: HttpClient,
     private val featureToggleProvider: FeatureToggleProvider,
+    private val releaseSource: GitHubReleaseSource,
 ) : UpdateRepository {
 
     override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? {
+        // HTML fallback is used only when GitHub reports API rate limiting.
+        val parsedLatest = try {
+            withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
+                val dto = releaseSource.latest()
+                val withAsset = if (dto.needsAssetLookup) {
+                    releaseSource.apk(dto.tagName)?.let { dto.copy(assets = listOf(it)) }
+                } else dto
+                withAsset?.toDomain()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        parsedLatest?.takeIf { includePrerelease || !it.isPrerelease }?.let {
+            return it.copy(updatesCount = if (isVersionNewer(currentVersion, it.version)) 1 else 0)
+        }
         // Стабильный канал: один маленький запрос вместо списка из сотни релизов (на слабых приставках список не успевал).
         if (!includePrerelease) {
             latestStableRelease(currentVersion)?.let { return it }
@@ -89,6 +109,32 @@ internal class GitHubUpdateRepository @Inject constructor(
             ?.toReleaseNotes()
             ?.takeIf { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
         return latest?.let(::listOf) ?: throw ReleasesUnavailableException()
+    }
+
+    override suspend fun releaseHistoryPage(
+        currentVersion: String,
+        includePrerelease: Boolean,
+        page: Int,
+    ): AppReleaseHistoryPage {
+        require(page > 0)
+        return try {
+            val result = withTimeoutOrNull(GITHUB_TIMEOUT_MS) { releaseSource.page(page) }
+                ?: throw ReleasesUnavailableException()
+            val items = result.releases
+                .mapNotNull { it.toReleaseNotes() }
+                .filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
+                .sortedWith { a, b -> compareVersions(b.version, a.version) }
+            AppReleaseHistoryPage(items, result.hasNext)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (page == 1) {
+                val legacy = releaseHistory(currentVersion, includePrerelease)
+                AppReleaseHistoryPage(legacy, false)
+            } else {
+                throw ReleasesUnavailableException().apply { initCause(e) }
+            }
+        }
     }
 
     /** История оригинального проекта загружается непосредственно из Helandy/YummyTV. */

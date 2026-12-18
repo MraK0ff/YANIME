@@ -31,20 +31,16 @@ fun PlayerQualityAdaptationEffect(
     qualities: List<String>,
     activeQuality: String?,
     ceilingHeight: Int,
-    masterUrl: String? = null,
+    /** Играет синтетический master: сеть ведёт ABR плеера, политика держит потолок только по дропу кадров. */
+    deviceOnly: Boolean = false,
     onEvent: (PlayerState.Event) -> Unit,
 ) {
-    val adaptive = enabled && qualities.size >= 2
-    // После понижения даём новой ступени свою попытку. На нижней остаётся штатное восстановление.
-    PlayerStallWatchdogEffect(player, recoveryKey = activeQuality.takeIf { adaptive }, onEvent = onEvent)
-    if (!adaptive) return
+    if (!enabled || qualities.size < 2) return
     val signals = rememberPlayerQualitySignals()
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentQuality by rememberUpdatedState(activeQuality)
     val currentQualities by rememberUpdatedState(qualities)
-    val policy = remember(qualities, ceilingHeight, masterUrl) {
-        QualityAdaptationPolicy(ceilingHeight, master = masterUrl != null)
-    }
+    val policy = remember(qualities, ceilingHeight, deviceOnly) { QualityAdaptationPolicy(ceilingHeight, deviceOnly) }
 
     // Любая смена качества (наша или ручная) обнуляет накопленные факты и открывает cooldown.
     LaunchedEffect(policy, activeQuality) { policy.onQualityChanged(nowMs()) }
@@ -83,10 +79,6 @@ fun PlayerQualityAdaptationEffect(
                 }
             }
 
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                policy.syncBuffering(playWhenReady && player.playbackState == Player.STATE_BUFFERING, nowMs())
-            }
-
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
                     Player.STATE_READY -> {
@@ -114,7 +106,6 @@ fun PlayerQualityAdaptationEffect(
                 }
             }
         }
-        listener.onPlaybackStateChanged(player.playbackState)
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
@@ -135,9 +126,7 @@ fun PlayerQualityAdaptationEffect(
         while (true) {
             // На паузе и ошибке качество не оцениваем: спим до возобновления, а не тикаем каждые 5 с.
             player.awaitPlaybackActive()
-            delay(if (player.playbackState == Player.STATE_BUFFERING) BUFFERING_INTERVAL_MS else EVALUATE_INTERVAL_MS)
-            if (!player.playWhenReady) continue
-            policy.syncBuffering(player.playbackState == Player.STATE_BUFFERING, nowMs())
+            delay(EVALUATE_INTERVAL_MS)
             val bufferedAheadMs = (player.bufferedPosition - player.currentPosition).coerceAtLeast(0L)
             val decision = policy.evaluate(currentQuality, currentQualities, bufferedAheadMs, nowMs())
             if (decision is QualityAdaptationDecision.Switch) {
@@ -155,5 +144,4 @@ fun PlayerQualityAdaptationEffect(
 
 private fun nowMs(): Long = android.os.SystemClock.elapsedRealtime()
 
-private const val BUFFERING_INTERVAL_MS = 1_000L
 private const val EVALUATE_INTERVAL_MS = 5_000L

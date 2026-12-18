@@ -778,9 +778,21 @@ class SettingsViewModel @Inject internal constructor(
             val originalHistory = runSuspendCatching {
                 getAppReleaseHistory.originalHistory(versionName, includePrerelease)
             }.getOrDefault(emptyList())
-            val latestYanimeRelease = runSuspendCatching {
-                getAppReleaseHistory(versionName, includePrerelease).firstOrNull()
-            }.getOrNull()
+            // GitHub releases API is paginated (10 items/page); keep a bounded history load
+            // so the release sheet can show more than the first page without unbounded requests.
+            val appReleaseHistory = runSuspendCatching {
+                buildList {
+                    var page = 1
+                    var hasNext = true
+                    while (hasNext && page <= 5) {
+                        val result = getAppReleaseHistory.page(versionName, includePrerelease, page)
+                        addAll(result.items)
+                        hasNext = result.hasNext && result.items.isNotEmpty()
+                        page++
+                    }
+                }
+            }.getOrDefault(emptyList())
+            val latestYanimeRelease = appReleaseHistory.firstOrNull()
             val items = buildReleaseNoteItems(
                 currentVersion = versionName,
                 yanimeHistory = yanimeHistory,

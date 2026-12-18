@@ -55,6 +55,7 @@ import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.utils.cast.CastSupport
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.utils.isDreamerscastMaster
 import su.afk.yummy.tv.feature.player.common.PlayerBlackBackdrop
 import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerDecoderCapabilityEffect
@@ -460,7 +461,7 @@ internal fun MobileNativePlayer(
         qualities = ui.qualityLabels,
         activeQuality = ui.activeQuality,
         ceilingHeight = ui.adaptiveCeilingHeight,
-        masterUrl = ui.playbackUrl.takeIf { ui.videoHeightCap != null },
+        masterUrl = ui.playbackUrl.takeIf { it.isDreamerscastMaster() },
         onEvent = onEvent,
     )
 

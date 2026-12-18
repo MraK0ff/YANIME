@@ -784,7 +784,7 @@ class SettingsViewModel @Inject internal constructor(
                 buildList {
                     var page = 1
                     var hasNext = true
-                    while (hasNext && page <= 5) {
+                    while (hasNext && page <= 3) {
                         val result = getAppReleaseHistory.page(versionName, includePrerelease, page)
                         addAll(result.items)
                         hasNext = result.hasNext && result.items.isNotEmpty()

@@ -32,6 +32,6 @@ internal class DreamerscastExtraStreamRepository @Inject constructor(
     private fun DreamerscastStreams.toStream(): PlayerStreamResolveResult.Stream {
         if (qualities.isEmpty()) return PlayerStreamResolveResult.Stream(url = masterUrl)
         // Конвенция плеера: карта идёт по возрастанию качества, последнее считается лучшим.
-        return PlayerStreamResolveResult.Stream(url = qualities.values.last(), qualities = LinkedHashMap(qualities))
+        return PlayerStreamResolveResult.Stream(url = masterUrl, qualities = LinkedHashMap(qualities))
     }
 }

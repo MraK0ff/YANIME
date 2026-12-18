@@ -35,11 +35,11 @@ internal class UpdateDownloadRunner @Inject constructor(
         prefetchVersion: String? = null,
         onPercent: (Int) -> Unit = {},
     ): UpdateDownloadState = lock.withLock {
-        val existing = stateHolder.current(url) as? UpdateDownloadState.Downloaded
-        if (existing != null && existing.file.isFile) return@withLock existing
         if (prefetchVersion != null && (cache.url != url || cache.version != prefetchVersion)) {
             return@withLock UpdateDownloadState.Idle
         }
+        val existing = stateHolder.current(url) as? UpdateDownloadState.Downloaded
+        if (existing != null && existing.file.isFile) return@withLock existing
         stateHolder.update(url, UpdateDownloadState.Downloading(progress = 0f))
         val result = try {
             val file = try {

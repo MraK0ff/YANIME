@@ -113,10 +113,19 @@ class UpdateViewModel @Inject internal constructor(
                         copy(status = UpdateState.State.Status.Downloading(download.progress))
                     }
 
-                    is UpdateDownloadState.Downloaded -> installDownloaded(download.file, apkUrl)
+                    is UpdateDownloadState.Downloaded -> if (userStartedDownload) {
+                        installDownloaded(download.file, apkUrl)
+                    } else {
+                        downloadedApk = download.file
+                        availableStatus?.let { offer ->
+                            setState { copy(status = offer.copy(ready = download.file.exists())) }
+                        }
+                    }
                     is UpdateDownloadState.Failed -> if (userStartedDownload) {
                         updateInstallHandler.reportDownloadError(currentUpdateVersion(), download.message)
                         setUpdateError(UpdateDownloadException(download.message), apkUrl)
+                    } else {
+                        restoreAvailableIfDownloading()
                     }
                 }
             }

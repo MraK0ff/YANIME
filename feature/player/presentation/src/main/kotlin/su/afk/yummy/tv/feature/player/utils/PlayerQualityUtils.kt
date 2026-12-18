@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.player.utils
 
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
+import su.afk.yummy.tv.domain.player.utils.withMaxVideoHeight
 import su.afk.yummy.tv.feature.player.PlayerState
 
 private val ALL_QUALITY_LEVELS = listOf(360, 480, 720, 1080, 1440, 2160)
@@ -39,8 +40,7 @@ internal fun preferredQualityForLabel(label: String): PreferredVideoQuality? {
         ?: PreferredVideoQuality.P360
 }
 
-
-/** Ближайшее качество ниже текущего (например, 1080p → 720p). */
+/** Ближайшая метка качества ниже [active] (1080p → 720p) или `null`, если ниже ничего нет. */
 internal fun lowerQualityLabel(labels: Collection<String>, active: String?): String? {
     val activeHeight = active?.qualityHeight() ?: return null
     return labels
@@ -48,4 +48,20 @@ internal fun lowerQualityLabel(labels: Collection<String>, active: String?): Str
         .filter { it.second < activeHeight }
         .maxByOrNull { it.second }
         ?.first
+}
+
+/** У DreamersCast аудиогруппа и реальные битрейты доступны только через исходный HLS master. */
+fun String?.isDreamerscastMaster(): Boolean =
+    this != null && startsWith("https://play.dreamerscast.com/") &&
+        substringBefore('?').endsWith("/master.m3u8")
+
+/** Для онлайн-плеера кодируем высоту как у Aniboom. Загрузчику оставляем отдельные ссылки из репозитория. */
+internal fun playbackQualities(
+    url: String,
+    variants: LinkedHashMap<String, String>?,
+): LinkedHashMap<String, String>? {
+    if (!url.isDreamerscastMaster() || variants == null) return variants
+    return variants.mapValuesTo(LinkedHashMap()) { (label, _) ->
+        label.qualityHeight()?.let(url::withMaxVideoHeight) ?: url
+    }
 }

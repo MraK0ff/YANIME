@@ -381,4 +381,42 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
             policy.evaluate("auto", listOf("auto"), 30_000L, 3_000L),
         )
     }
+
+    @Test
+    fun `master delegates normal network adaptation to ExoPlayer and reacts to a long stall`() {
+        val master = QualityAdaptationPolicy(master = true)
+        master.onBandwidth(1_000_000L)
+
+        assertEquals(
+            QualityAdaptationDecision.Keep,
+            master.evaluate("1080p", levels, 30_000L, 10_000L),
+        )
+
+        master.onStallStarted(20_000L)
+        assertEquals(
+            QualityAdaptationDecision.Keep,
+            master.evaluate("1080p", levels, 0L, 27_999L),
+        )
+        assertEquals(
+            QualityAdaptationDecision.Switch("720p", isDowngrade = true),
+            master.evaluate("1080p", levels, 0L, 28_000L),
+        )
+    }
+
+    @Test
+    fun `master still caps device overload and restores ceiling after cooldown`() {
+        val master = QualityAdaptationPolicy(master = true)
+        master.onDroppedFrames(40, nowMs = 5_000L)
+
+        assertEquals(
+            QualityAdaptationDecision.Switch("720p", isDowngrade = true),
+            master.evaluate("1080p", levels, 30_000L, 6_000L),
+        )
+        master.onQualityChanged(6_000L)
+
+        assertEquals(
+            QualityAdaptationDecision.Switch("1080p", isDowngrade = false),
+            master.evaluate("720p", levels, 30_000L, 186_000L),
+        )
+    }
 }

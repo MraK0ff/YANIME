@@ -7,6 +7,7 @@
     <string name="update_required_message">Your version is no longer supported. Update the app to continue.</string>
     <string name="update_changelog_title">What is new:</string>
     <string name="update_later">Not now</string>
+    <string name="update_ready_message">The APK is downloaded and ready to install.</string>
     <string name="update_install">Update</string>
     <string name="update_manual_hint">Or you can manually download the APK from %1$s</string>
     <string name="update_manual_open_releases">Open GitHub Releases</string>

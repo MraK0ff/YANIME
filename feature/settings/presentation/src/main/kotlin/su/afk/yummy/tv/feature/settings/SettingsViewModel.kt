@@ -44,6 +44,7 @@ import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.mapper.yanime.buildReleaseNoteItems
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
+import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
@@ -795,12 +796,27 @@ class SettingsViewModel @Inject internal constructor(
                 }
             }.getOrDefault(emptyList())
             val latestYanimeRelease = appReleaseHistory.firstOrNull()
-            val items = buildReleaseNoteItems(
+            val baseItems = buildReleaseNoteItems(
                 currentVersion = versionName,
                 yanimeHistory = yanimeHistory,
                 originalHistory = originalHistory,
                 latestYanimeRelease = latestYanimeRelease,
             )
+            val olderYanimeReleases = appReleaseHistory.drop(1).map { release ->
+                val version = release.version.removeSuffix("-beta")
+                val date = release.publishedDate?.split('-')?.takeIf { it.size == 3 }
+                    ?.let { parts -> "${parts[2]}.${parts[1]}.${parts[0]}" }
+                ReleaseNoteItem(
+                    version = version,
+                    date = date,
+                    notes = release.changelog,
+                    isPrerelease = release.isPrerelease,
+                    isCurrent = version == versionName.removeSuffix("-beta"),
+                    title = "YANIME $version",
+                )
+            }
+            val items = (baseItems + olderYanimeReleases)
+                .distinctBy { Triple(it.title, it.version, it.isPrerelease) }
             val status = if (items.isEmpty()) ReleaseNotesStatus.Error
             else ReleaseNotesStatus.Loaded(items.toImmutableList())
             setState { copy(releaseNotes = status) }

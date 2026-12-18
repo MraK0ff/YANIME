@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.translate
 import su.afk.yummy.tv.core.designsystem.seasonal.drawCornerWeb
 import su.afk.yummy.tv.core.designsystem.seasonal.drawNewYearWreath
 import androidx.compose.ui.res.painterResource
@@ -25,7 +26,12 @@ fun AppBrandIcon(
     val decoratedModifier = when (theme) {
         SeasonalTheme.CHRISTMAS -> modifier.drawWithContent {
             drawContent()
-            drawNewYearWreath(minOf(size.width, size.height) * 0.82f)
+            // Венок центрируется на лисе: drawNewYearWreath рисует от левого верхнего угла,
+            // поэтому квадрат декора смещаем в середину значка.
+            val wreathSize = minOf(size.width, size.height) * 0.82f
+            translate(left = (size.width - wreathSize) / 2f, top = (size.height - wreathSize) / 2f) {
+                drawNewYearWreath(wreathSize)
+            }
         }
         SeasonalTheme.HALLOWEEN -> modifier.drawWithContent {
             drawContent()

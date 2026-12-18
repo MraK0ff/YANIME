@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 import su.afk.yummy.tv.feature.main.presentation.R
 import su.afk.yummy.tv.feature.main.utils.moveFocusToContentOnKey
 
@@ -94,16 +94,16 @@ internal fun TvSideMenuAccountItem(
         // requiredSize: в свёрнутой панели под иконку остаётся 24dp, size сплющил бы аватарку в овал.
         Box(modifier = Modifier.requiredSize(28.dp)) {
             if (signedIn && avatarUrl.isNotBlank()) {
-                AsyncImage(
-                    model = avatarUrl,
-                    contentDescription = stringResource(R.string.main_account_content_description),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .align(Alignment.Center)
-                        .seasonalAvatarWreath()
-                        .clip(CircleShape),
-                )
+                SeasonalAvatarFrame(avatarSize = 28.dp) {
+                    AsyncImage(
+                        model = avatarUrl,
+                        contentDescription = stringResource(R.string.main_account_content_description),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape),
+                    )
+                }
             } else {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,

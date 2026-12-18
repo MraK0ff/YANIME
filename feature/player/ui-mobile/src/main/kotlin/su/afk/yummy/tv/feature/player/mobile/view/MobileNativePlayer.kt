@@ -716,8 +716,8 @@ internal fun MobileNativePlayer(
             onVerticalDrag = gestures::applyVerticalGesture,
             onVerticalDragEnd = gestures::endVerticalGesture,
             controlsActive = overlay.visible,
-            onLongPressSeek = { direction ->
-                seekController.seekByWithToast(direction, MOBILE_PLAYER_LONG_HOLD_SEEK_MS)
+            onLongPressSeek = { direction, offsetMs ->
+                seekController.seekByWithToast(direction, offsetMs)
             },
             onLongPressStart = gestures::startSpeedBoost,
             onLongPressEnd = gestures::endSpeedBoost,

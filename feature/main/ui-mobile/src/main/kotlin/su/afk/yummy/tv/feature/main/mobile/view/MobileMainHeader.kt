@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.SolidColor
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
 import su.afk.yummy.tv.feature.main.presentation.R
 
 @Composable
@@ -226,7 +225,6 @@ internal fun MobileMainHeader(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(32.dp)
-                                .seasonalAvatarWreath()
                                 .clip(CircleShape)
                                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                         )

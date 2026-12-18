@@ -239,7 +239,8 @@ internal fun <T> MobileMainNavigationBar(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box {
+                // weight(1f): пилюля занимает всю ширину ряда и без этого вытесняла FAB за экран.
+                Box(modifier = Modifier.weight(1f)) {
                     MobilePillNavigationBarContent(
                         orderedItems = orderedItems,
                         hasSelectedDestination = hasSelectedDestination,

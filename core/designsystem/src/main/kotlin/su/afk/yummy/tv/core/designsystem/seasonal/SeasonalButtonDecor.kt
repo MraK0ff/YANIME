@@ -16,8 +16,8 @@ fun Modifier.seasonalButtonDecor(): Modifier {
     val theme = rememberSeasonalTheme()
     val phase = rememberSpiderPhase()
     return when (theme) {
-        SeasonalTheme.NONE -> this
-        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> drawWithContent {
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.NONE -> this
+        SeasonalTheme.NEW_YEAR -> drawWithContent {
             drawContent()
             // Отступ не меньше радиуса скругления кнопки, иначе снег повиснет за её углами.
             drawSnowCap(capHeight = 4.dp.toPx(), inset = (size.height / 2f).coerceIn(10.dp.toPx(), 28.dp.toPx()))

@@ -47,7 +47,7 @@ internal fun HomeItemCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.inverseSurface,
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
+                            .align(Alignment.BottomStart)
                             .padding(YummySpacing.XSmall)
                             .background(
                                 MaterialTheme.colorScheme.inverseOnSurface,

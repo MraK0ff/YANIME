@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.designsystem.seasonal
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -13,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import coil3.gif.repeatCount
@@ -47,26 +45,15 @@ fun SeasonalAvatarFrame(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val theme = rememberSeasonalTheme()
-    val decorFile = theme.avatarDecorFile()
+    val decorFile = rememberSeasonalTheme().avatarDecorFile()
     val decorUrls = remember(decorFile) {
         decorFile?.let(StaticAssetMirrorConfig::candidateUrls).orEmpty()
     }
     if (decorFile == null || decorUrls.isEmpty()) {
         Box(
-            modifier = modifier.size(if (theme == SeasonalTheme.NEW_YEAR) avatarSize * AvatarDecorScale else avatarSize),
+            modifier = modifier.size(avatarSize),
             contentAlignment = Alignment.Center,
-        ) {
-            content()
-            if (theme == SeasonalTheme.NEW_YEAR) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val hatSize = minOf(size.width, size.height) * 0.42f
-                    translate(left = size.width * 0.50f, top = size.height * 0.13f) {
-                        drawSantaHat(hatSize)
-                    }
-                }
-            }
-        }
+        ) { content() }
         return
     }
     val animated = rememberSeasonalOverlayEnabled()
@@ -95,15 +82,6 @@ fun SeasonalAvatarFrame(
                     if (urlIndex + 1 < decorUrls.size) urlIndex++
                 },
             )
-        }
-        // Колпак показывается только 31 декабря и 1 января и заметно выступает над аватаркой.
-        if (theme == SeasonalTheme.NEW_YEAR) {
-            Canvas(Modifier.fillMaxSize()) {
-                val hatSize = minOf(size.width, size.height) * 0.42f
-                translate(left = size.width * 0.50f, top = size.height * 0.13f) {
-                    drawSantaHat(hatSize)
-                }
-            }
         }
     }
 }

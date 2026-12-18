@@ -128,30 +128,31 @@ fun MobilePosterCard(
                         shape = RoundedCornerShape(topEnd = 18.dp, bottomStart = 5.dp),
                     )
                 }
-                if (animeId?.let { it in LocalLibraryFavoriteAnimeIds.current } == true) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(YummySpacing.Small)
-                            .size(28.dp)
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = null,
-                            tint = YummySemanticColors.StatusFavorite,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }
+                // Плашка занимает нижнюю кромку постера, поэтому нижние оверлеи (год, «любимое») поднимаем над ней.
                 Box(
                     Modifier
                         .matchParentSize()
                         .padding(bottom = if (listStatus != null) ListStatusBadgeHeight else 0.dp),
                 ) {
                     posterOverlay()
+                    if (animeId?.let { it in LocalLibraryFavoriteAnimeIds.current } == true) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(YummySpacing.XSmall)
+                                .size(28.dp)
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                contentDescription = null,
+                                tint = YummySemanticColors.StatusFavorite,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
                 }
                 listStatus?.let { status ->
                     ListStatusBadge(

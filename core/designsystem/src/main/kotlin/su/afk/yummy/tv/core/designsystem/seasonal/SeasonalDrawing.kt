@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.seasonal
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -9,7 +8,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
@@ -25,8 +23,6 @@ private val WebShadow = Color(0x80000000)
 private val SpiderColor = Color(0xFF1E1E24)
 private val SpiderEyes = Color(0xFFFF3B3B)
 private val SnowColor = Color(0xF2FFFFFF)
-private val HatRed = Color(0xFFD62828)
-private val HatWhite = Color(0xFFFFFFFF)
 private val BerryRed = Color(0xFFC62828)
 private val BerryShine = Color(0xFFFF8A80)
 private val BowDark = Color(0xFFB71C1C)
@@ -269,27 +265,5 @@ internal inline fun DrawScope.withLayerAlpha(alpha: Float, block: DrawScope.() -
         canvas.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
         block()
         canvas.restore()
-    }
-}
-
-internal fun DrawScope.drawSantaHat(size: Float) {
-    rotate(degrees = 18f, pivot = Offset(size * 0.62f, size * 0.12f)) {
-        val baseY = size * 0.2f
-        val left = size * 0.18f
-        val right = size * 1.04f
-        val body = Path().apply {
-            moveTo(left, baseY)
-            quadraticTo(size * 0.45f, -size * 0.34f, size * 0.98f, -size * 0.12f)
-            lineTo(right, baseY)
-            close()
-        }
-        drawPath(body, HatRed)
-        drawRoundRect(
-            HatWhite,
-            Offset(left - size * 0.04f, baseY - size * 0.07f),
-            Size(right - left + size * 0.08f, size * 0.15f),
-            cornerRadius = CornerRadius(size * 0.075f),
-        )
-        drawCircle(HatWhite, size * 0.1f, Offset(size * 0.98f, -size * 0.12f))
     }
 }

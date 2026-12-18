@@ -210,6 +210,24 @@ jobs:
           fi
           printf 'yummytv.apiBaseUrl=%s\n' "$API_BASE_URL" >> local.properties
 
+      # Секреты Varioqub/AppMetrica: без них отключаются S3-зеркало availability
+      # (балансеры/озвучки), зеркала постеров и прочие remote-флаги.
+      - name: Configure analytics and remote config secrets
+        env:
+          VARIOQUB_CLIENT_ID: ${{ secrets.YUMMI_TV_VARIOQUB_CLIENT_ID }}
+          APPMETRICA_API_KEY: ${{ secrets.YUMMI_TV_APPMETRICA_API_KEY }}
+          S3_MIRROR_BASE_URL: ${{ vars.YUMMI_TV_S3_MIRROR_BASE_URL }}
+          S3_MIRROR_TOKEN: ${{ secrets.YUMMI_TV_S3_MIRROR_TOKEN }}
+          S3_MIRROR_HEADER_NAME: ${{ vars.YUMMI_TV_S3_MIRROR_HEADER_NAME }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$VARIOQUB_CLIENT_ID" ]] && printf 'yummytv.varioqubClientId=%s\n' "$VARIOQUB_CLIENT_ID" >> local.properties
+          [[ -n "$APPMETRICA_API_KEY" ]] && printf 'yummytv.appmetricaApiKey=%s\n' "$APPMETRICA_API_KEY" >> local.properties
+          [[ -n "$S3_MIRROR_BASE_URL" ]] && printf 'yummytv.s3MirrorBaseUrl=%s\n' "$S3_MIRROR_BASE_URL" >> local.properties
+          [[ -n "$S3_MIRROR_TOKEN" ]] && printf 'yummytv.s3MirrorToken=%s\n' "$S3_MIRROR_TOKEN" >> local.properties
+          [[ -n "$S3_MIRROR_HEADER_NAME" ]] && printf 'yummytv.s3MirrorHeaderName=%s\n' "$S3_MIRROR_HEADER_NAME" >> local.properties
+
       # assembleReleaseDebug compiles Kotlin and runs the required code generation.
       - name: Build debug APK
         shell: bash

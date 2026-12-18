@@ -4,6 +4,7 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -18,16 +19,26 @@ class SeasonalAccent(val container: Color, val content: Color)
 fun SeasonalAccent.textColorForSurface(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) content else container
 
-// Тыквенный оранжевый с тёмно-коричневым текстом (как лицо тыквы) — читается на любом постере.
-private val HalloweenAccent = SeasonalAccent(Color(0xFFFF7A1A), Color(0xFF2A1400))
-// Морозно-синий с белым текстом.
-private val ChristmasAccent = SeasonalAccent(Color(0xFF286344), Color(0xFFFFFFFF))
-private val NewYearAccent = SeasonalAccent(Color(0xFF2E6FB0), Color(0xFFFFFFFF))
+// Праздничные оттенки, к которым подмешивается primary текущей темы пользователя.
+private val HalloweenAccentColor = Color(0xFFFF7A1A)
+private val ChristmasAccentColor = Color(0xFF2E7D4F)
+private val NewYearAccentColor = Color(0xFF3E7CB1)
+
+/**
+ * Доля праздничного оттенка в акценте: достаточно, чтобы интерфейс «надел» праздник,
+ * но цвет остаётся производным от темы пользователя, а не подменяет её целиком.
+ */
+private const val ACCENT_HOLIDAY_BLEND = 0.4f
 
 @Composable
-fun rememberSeasonalAccent(): SeasonalAccent? = when (rememberSeasonalTheme()) {
-    SeasonalTheme.HALLOWEEN -> HalloweenAccent
-    SeasonalTheme.CHRISTMAS -> ChristmasAccent
-    SeasonalTheme.NEW_YEAR -> NewYearAccent
-    SeasonalTheme.NONE -> null
+fun rememberSeasonalAccent(): SeasonalAccent? {
+    val holiday = when (rememberSeasonalTheme()) {
+        SeasonalTheme.HALLOWEEN -> HalloweenAccentColor
+        SeasonalTheme.CHRISTMAS -> ChristmasAccentColor
+        SeasonalTheme.NEW_YEAR -> NewYearAccentColor
+        SeasonalTheme.NONE -> return null
+    }
+    val container = lerp(MaterialTheme.colorScheme.primary, holiday, ACCENT_HOLIDAY_BLEND)
+    val content = if (container.luminance() < 0.5f) Color(0xFFF2F2F2) else Color(0xFF1C1C1E)
+    return SeasonalAccent(container, content)
 }

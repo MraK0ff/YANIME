@@ -785,7 +785,9 @@ class SettingsViewModel @Inject internal constructor(
                     var page = 1
                     var hasNext = true
                     while (hasNext && page <= 3) {
-                        val result = getAppReleaseHistory.page(versionName, includePrerelease, page)
+                        val result = runSuspendCatching {
+                            getAppReleaseHistory.page(versionName, includePrerelease, page)
+                        }.getOrNull() ?: break
                         addAll(result.items)
                         hasNext = result.hasNext && result.items.isNotEmpty()
                         page++

@@ -460,6 +460,7 @@ internal fun MobileNativePlayer(
         qualities = ui.qualityLabels,
         activeQuality = ui.activeQuality,
         ceilingHeight = ui.adaptiveCeilingHeight,
+        masterUrl = ui.playbackUrl.takeIf { ui.videoHeightCap != null },
         onEvent = onEvent,
     )
 

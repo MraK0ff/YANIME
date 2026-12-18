@@ -7,6 +7,7 @@
     <string name="update_required_message">Ваша версия больше не поддерживается. Обновите приложение, чтобы продолжить.</string>
     <string name="update_changelog_title">Что нового:</string>
     <string name="update_later">Не сейчас</string>
+    <string name="update_ready_message">APK уже загружен и готов к установке.</string>
     <string name="update_install">Обновить</string>
     <string name="update_manual_hint">Или вы можете скачать APK-файл вручную с %1$s</string>
     <string name="update_manual_open_releases">Открыть GitHub Releases</string>

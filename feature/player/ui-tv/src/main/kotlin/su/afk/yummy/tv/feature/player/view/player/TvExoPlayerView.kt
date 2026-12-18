@@ -35,6 +35,7 @@ import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.utils.isDreamerscastMaster
 import su.afk.yummy.tv.feature.player.common.PlayerBlackBackdrop
 import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerBufferingIndicator
@@ -327,7 +328,7 @@ internal fun TvExoPlayerView(
         qualities = playback.qualityLabels,
         activeQuality = playback.activeQuality,
         ceilingHeight = playback.adaptiveCeilingHeight,
-        masterUrl = playback.playbackUrl.takeIf { playback.videoHeightCap != null },
+        masterUrl = playback.playbackUrl.takeIf { it.isDreamerscastMaster() },
         onEvent = onPlayerEvent,
     )
 

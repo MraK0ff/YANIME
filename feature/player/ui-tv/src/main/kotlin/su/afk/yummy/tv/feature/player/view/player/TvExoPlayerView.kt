@@ -327,6 +327,7 @@ internal fun TvExoPlayerView(
         qualities = playback.qualityLabels,
         activeQuality = playback.activeQuality,
         ceilingHeight = playback.adaptiveCeilingHeight,
+        masterUrl = playback.playbackUrl.takeIf { playback.videoHeightCap != null },
         onEvent = onPlayerEvent,
     )
 

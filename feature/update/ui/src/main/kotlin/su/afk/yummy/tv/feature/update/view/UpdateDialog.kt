@@ -160,6 +160,14 @@ private fun AvailableContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
         )
+        if (status.ready) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.update_ready_message),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
 
         if (status.updatesCount > 1) {
             Text(

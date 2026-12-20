@@ -9,7 +9,7 @@
 | [../../AGENTS.md](../../AGENTS.md) | Краткие обязательные инструкции агента | В каждой задаче |
 | [../../CODING_GUIDELINES.md](../../CODING_GUIDELINES.md) | Подробные архитектурные, Kotlin, Compose, player, Git и fork правила | Перед изменением кода |
 | [CODE_REVIEW_CHECKLIST.md](CODE_REVIEW_CHECKLIST.md) | Проверяемые критерии ревью | Перед PR / merge |
-| [VIBE_CODING_PLAYBOOK.md](VIBE_CODING_PLAYBOOK.md) | Принципы Boy Scout/KISS/YAGNI/DRY/SOLID, AI workflow, prompting, security и Definition of Done | Для AI-assisted и сложных задач |
+| [VIBE_CODING_PLAYBOOK.md](VIBE_CODING_PLAYBOOK.md) | Boy Scout/KISS/YAGNI/DRY/SOLID, AI workflow, web research, MCP autonomy, security, anti-AI-slop и Definition of Done | Для AI-assisted и сложных задач |
 | [../architecture.md](../architecture.md) | Фактическая карта Gradle-модулей и слоёв | При архитектурных изменениях |
 | [../git-hooks-and-code-style.md](../git-hooks-and-code-style.md) | ktlint, Git hooks, commit message | При форматировании и коммитах |
 | [../release-and-ci.md](../release-and-ci.md) | CI, варианты сборки и релизы | При изменении сборки или выпуска |

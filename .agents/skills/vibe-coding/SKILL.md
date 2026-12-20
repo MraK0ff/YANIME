@@ -47,3 +47,19 @@ Follow `AGENTS.md`, `CODING_GUIDELINES.md`, and [VIBE_CODING_PLAYBOOK.md](../../
 - DRY: remove duplicated knowledge, not merely similar syntax.
 - SOLID: apply only where it clarifies real responsibilities and contracts.
 - Evidence over confidence; human-reviewable code over generated volume.
+
+
+## 6. Research and tools
+1. Use web search when APIs, versions, security advisories, releases or ecosystem practices may have changed; prefer primary sources and record important references.
+2. Evaluate current trends by maturity, maintenance, compatibility, security, license and migration cost—not hype.
+3. Discover existing tools first. Autonomously install justified project-scoped tools/dependencies and configure scoped MCP servers where supported; avoid duplicate or permanent integrations for one-off needs.
+4. Review MCP ownership, tools, scopes, data access and network endpoints; enable only the minimum required tools.
+5. Ask before global configuration changes, OAuth/credentials, paid services, sensitive external access or production/destructive operations.
+
+## 7. Anti-AI-slop review
+- Remove generic boilerplate, unnecessary abstractions, duplicate logic, fake placeholders, unused code and unrelated churn.
+- Reuse actual YANIME architecture, components, design tokens and conventions.
+- Ensure every new feature has a complete working path and meaningful error/empty/loading states.
+- Verify every API, claim, link, test and dependency; never invent evidence.
+- Ensure tests fail for the regression they claim to prevent.
+- Read the complete diff and justify every changed area before handoff.

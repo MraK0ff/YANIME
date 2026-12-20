@@ -223,3 +223,8 @@
 - **Small, reviewable increments:** минимальный законченный diff, проверка после каждого существенного шага, полный финальный review.
 - **Security by default:** недоверенный ввод, prompt injection, секреты, permissions, зависимости и destructive actions требуют явных guardrails.
 - **Human ownership:** AI-generated code должен быть объясним, ревьюируем и поддерживаем; ответственность за выпуск остаётся у человека.
+
+
+## 18. Autonomous tooling, web research и Anti-AI-slop
+
+Для актуальных технологий, уязвимостей, MCP и библиотек агент должен исследовать первоисточники и проверять compatibility, maturity, maintenance, license и supply-chain риски. Он может самостоятельно подбирать и устанавливать обоснованные project-scoped инструменты и зависимости; MCP подключается с минимальными permissions и только при реальной пользе. Глобальные настройки, credentials/OAuth, платные сервисы, доступ к private/production данным и destructive действия требуют отдельного подтверждения. Подробные правила web research, trend evaluation, MCP security, package provenance и Anti-AI-slop review находятся в [VIBE_CODING_PLAYBOOK.md](docs/engineering/VIBE_CODING_PLAYBOOK.md), разделы 13–16.

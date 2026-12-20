@@ -228,3 +228,16 @@
 ## 18. Autonomous tooling, web research и Anti-AI-slop
 
 Для актуальных технологий, уязвимостей, MCP и библиотек агент должен исследовать первоисточники и проверять compatibility, maturity, maintenance, license и supply-chain риски. Он может самостоятельно подбирать и устанавливать обоснованные project-scoped инструменты и зависимости; MCP подключается с минимальными permissions и только при реальной пользе. Глобальные настройки, credentials/OAuth, платные сервисы, доступ к private/production данным и destructive действия требуют отдельного подтверждения. Подробные правила web research, trend evaluation, MCP security, package provenance и Anti-AI-slop review находятся в [VIBE_CODING_PLAYBOOK.md](docs/engineering/VIBE_CODING_PLAYBOOK.md), разделы 13–16.
+
+
+## 19. Commit policy и качество истории Git
+
+Единый источник правил — [docs/git-hooks-and-code-style.md](docs/git-hooks-and-code-style.md). Требования обязательны для разработчиков и AI-агентов.
+
+- Заголовок: `[TAG] Конкретное описание`, только утверждённые теги; язык — русский, описание предметное, без точки в конце, до 100 символов.
+- Один логический результат на коммит; максимум 5 коммитов в PR. Промежуточные fixup/squash/WIP-коммиты запрещены в PR. В main изменения попадают через squash merge.
+- Не дроби одну небольшую задачу на серию микрокоммитов и не объединяй независимые задачи в один нечитабельный коммит.
+- CI отклоняет неверные заголовки коммитов/PR, превышение лимита коммитов, merge commits и необоснованно крупные PR. Для больших или upstream-sync изменений предусмотрены явные labels и обоснование.
+- Локальные hooks должны быть установлены; отключение quality gates и обход через `--no-verify`, SKIP-переменные или изменение hook path запрещены.
+- Не переписывай историю опубликованной main и не force-push без отдельного явного разрешения владельца.
+- Проверки Kotlin style, Android Lint, unit tests, APK build и secret scanning выполняются автоматически в GitHub Actions. Успешный локальный hook не заменяет CI.

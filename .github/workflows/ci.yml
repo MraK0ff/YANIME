@@ -2,17 +2,20 @@ name: YANIME CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
-      - '**'
+      - main
 
 permissions:
   contents: read
 
-# Only the newest workflow run in this workflow may remain active, across all branches.
-# A new push or manual run cancels every older in-progress run.
+# Only the newest run for the same PR or branch remains active.
+# Updates to unrelated branches and PRs do not cancel one another.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -217,7 +220,7 @@ jobs:
           set -euo pipefail
           echo "Runner memory before Gradle:"
           free -h
-          ./gradlew :app:assembleReleaseDebug --stacktrace --profile --build-cache
+          ./gradlew :app:lintDebug testDebugUnitTest :app:assembleReleaseDebug --stacktrace --profile --build-cache
 
       - name: Upload R8 mapping
         uses: actions/upload-artifact@v7

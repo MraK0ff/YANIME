@@ -24,25 +24,25 @@ sha256_of() {
 
 if [ ! -f "$jar" ]; then
   if ! command -v curl >/dev/null 2>&1; then
-    echo "ktlint: curl not found, skipping the style check." >&2
-    exit 0
+    echo "ktlint: curl not found; cannot run the required style check." >&2
+    exit 1
   fi
 
-  mkdir -p "$cache_dir" || exit 0
+  mkdir -p "$cache_dir" || exit 1
   tmp="$jar.download.$$"
 
   echo "ktlint: downloading $KTLINT_VERSION (one time, ~68 MB)..." >&2
   if ! curl -fSL --retry 2 -o "$tmp" "$KTLINT_URL"; then
     rm -f "$tmp"
-    echo "ktlint: download failed, skipping the style check." >&2
-    exit 0
+    echo "ktlint: download failed; required style check cannot run." >&2
+    exit 1
   fi
 
   actual=$(sha256_of "$tmp")
   if [ -z "$actual" ]; then
-    echo "ktlint: no sha256 tool available, cannot verify the download; skipping." >&2
+    echo "ktlint: no SHA-256 utility available; cannot verify the download." >&2
     rm -f "$tmp"
-    exit 0
+    exit 1
   fi
   if [ "$actual" != "$KTLINT_SHA256" ]; then
     rm -f "$tmp"
@@ -56,8 +56,14 @@ if [ ! -f "$jar" ]; then
 fi
 
 if ! command -v java >/dev/null 2>&1; then
-  echo "ktlint: java not found, skipping the style check." >&2
-  exit 0
+  echo "ktlint: Java not found; required style check cannot run." >&2
+  exit 1
+fi
+
+actual=$(sha256_of "$jar")
+if [ -z "$actual" ] || [ "$actual" != "$KTLINT_SHA256" ]; then
+  echo "ktlint: cached artifact checksum mismatch; remove $jar and retry." >&2
+  exit 1
 fi
 
 exec java -jar "$jar" --relative "$@"

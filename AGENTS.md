@@ -44,7 +44,7 @@ YANIME — независимый Android-клиент YummyAnime и форк [H
 
 Не заявляй, что сборка, тест или CI прошли, если не видел успешный результат. Не блокируй работу только из-за недоступности конкретного инструмента — выполни доступные проверки и укажи ограничения.
 
-Для AI-assisted разработки применяй Boy Scout Rule, KISS, YAGNI, DRY и SOLID без догматизма: маленькие проверяемые изменения, без scope creep и speculative abstractions. Полный workflow, prompt template, security guardrails и Definition of Done: [VIBE_CODING_PLAYBOOK.md](docs/engineering/VIBE_CODING_PLAYBOOK.md).
+Для AI-assisted разработки применяй Boy Scout Rule, KISS, YAGNI, DRY и SOLID без догматизма: маленькие проверяемые изменения, без scope creep и speculative abstractions. Агенту следует самостоятельно использовать web search для актуальных технологий и безопасности, исследовать/подбирать нужные инструменты, MCP и библиотеки, следить за зрелыми трендами и проводить Anti-AI-slop review. Установка и доступы должны соблюдать least privilege; глобальные настройки, credentials, платные сервисы и production-действия требуют отдельного подтверждения. Полный workflow, правила автономности, security guardrails и критерии качества: [VIBE_CODING_PLAYBOOK.md](docs/engineering/VIBE_CODING_PLAYBOOK.md).
 
 ## 4. Архитектурные инварианты
 

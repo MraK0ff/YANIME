@@ -37,7 +37,7 @@ git config rerere.enabled true    # повторные конфликты реш
 ## 3. Границы custom-кода
 
 - Новая функциональность — новыми файлами/модулями, а не правками upstream-кода,
-  где это возможно (см. AGENTS.md §4).
+  где это возможно (см. [CODING_GUIDELINES.md](../CODING_GUIDELINES.md) §4).
 - **Строки**: изменённые fork-значения строк library-модулей живут в
   `app/src/main/res/<locale>/yanime_library_strings.xml` (override по имени
   ресурса); новые строки форка остаются в library-файлах дописанными к

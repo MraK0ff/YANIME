@@ -84,3 +84,11 @@
 - [git-hooks-and-code-style.md](git-hooks-and-code-style.md) — хуки, формат коммитов, ktlint, lint.
 - [unit.md](unit.md) — как оформлять unit-тесты.
 - [ui-tests.md](ui-tests.md) — как оформлять инструментальные UI-тесты Compose (androidTest).
+
+
+## Инженерные правила и AI-агенты
+
+- [engineering/README.md](engineering/README.md) — карта инженерной документации, иерархия правил и Skills для AI-агентов.
+- [../AGENTS.md](../AGENTS.md) — краткие обязательные инструкции для coding agents.
+- [../CODING_GUIDELINES.md](../CODING_GUIDELINES.md) — подробные coding- и архитектурные правила YANIME.
+- [engineering/CODE_REVIEW_CHECKLIST.md](engineering/CODE_REVIEW_CHECKLIST.md) — чек-лист проверки изменений перед PR.

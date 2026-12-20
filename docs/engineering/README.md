@@ -64,3 +64,11 @@ Skills — процедуры для повторяемых задач. Прав
 - [git-hooks-and-code-style.md](../git-hooks-and-code-style.md) — строгий формат commit/PR title, лимиты истории, hooks и обязательные CI checks.
 - `scripts/quality/validate_git_history.py` — общий валидатор локальных commit messages и PR history.
 - `.github/workflows/quality.yml` — commit policy, ktlint, тесты валидатора и secret scanning.
+
+
+## Разработка и приватность
+
+- [Панель разработки](../development-dashboard.md) — публичный dashboard и безопасный private backlog.
+- [SECURITY.md](../../SECURITY.md) — правила ответственного сообщения об уязвимостях.
+- [GitHub security hardening](../security-hardening.md) — правила защиты веток, секретов и публичного dashboard.
+- scripts/quality/validate_privacy.py — проверка локальных путей и приватных файлов в рабочем дереве и достижимой Git-истории.

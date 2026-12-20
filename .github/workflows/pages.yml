@@ -6,6 +6,7 @@ on:
             - main
         paths:
             - site/**
+            - docs/dev-dashboard/**
             - .github/workflows/pages.yml
     workflow_dispatch:
 
@@ -27,6 +28,11 @@ jobs:
         steps:
             -   name: Checkout
                 uses: actions/checkout@v5
+                with:
+                    persist-credentials: false
+
+            -   name: Add development dashboard to public site
+                run: mkdir -p site/dashboard && cp -R docs/dev-dashboard/. site/dashboard/
 
             -   name: Upload site
                 uses: actions/upload-pages-artifact@v3

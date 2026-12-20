@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <meta name="description" content="Публичная панель состояния разработки YANIME.">
+  <title>YANIME — панель разработки</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://github.com/MraK0ff/YANIME" rel="noopener">YANIME</a>
+    <span class="eyebrow">ПАНЕЛЬ РАЗРАБОТКИ</span>
+    <button id="refresh" type="button">Обновить данные</button>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">PROJECT OVERVIEW</p>
+        <h1>Состояние проекта</h1>
+        <p class="muted">Проверяемые публичные данные GitHub: сборки, pull requests, задачи и релизы.</p>
+      </div>
+      <p id="updated" class="updated" aria-live="polite">Загрузка…</p>
+    </section>
+    <section class="metrics" aria-label="Краткая сводка">
+      <article class="metric"><span>Открытые PR</span><strong id="metric-prs">—</strong></article>
+      <article class="metric"><span>Открытые задачи</span><strong id="metric-issues">—</strong></article>
+      <article class="metric"><span>Последний CI</span><strong id="metric-ci">—</strong></article>
+      <article class="metric"><span>Последний релиз</span><strong id="metric-release">—</strong></article>
+    </section>
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-heading"><h2>Последние проверки CI</h2><a href="https://github.com/MraK0ff/YANIME/actions" target="_blank" rel="noopener noreferrer">Все запуски ↗</a></div>
+        <div id="workflows" class="entries" aria-live="polite"><p class="muted">Загружаем статусы…</p></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><h2>Pull requests</h2><a href="https://github.com/MraK0ff/YANIME/pulls" target="_blank" rel="noopener noreferrer">Все PR ↗</a></div>
+        <div id="pulls" class="entries"><p class="muted">Загружаем…</p></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><h2>Открытые задачи</h2><a href="https://github.com/MraK0ff/YANIME/issues" target="_blank" rel="noopener noreferrer">Все задачи ↗</a></div>
+        <div id="issues" class="entries"><p class="muted">Загружаем…</p></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><h2>Релизы</h2><a href="https://github.com/MraK0ff/YANIME/releases" target="_blank" rel="noopener noreferrer">Все релизы ↗</a></div>
+        <div id="releases" class="entries"><p class="muted">Загружаем…</p></div>
+      </article>
+    </section>
+    <section class="private-panel">
+      <div>
+        <p class="eyebrow">PRIVATE WORKSPACE</p>
+        <h2>Личные пожелания и TODO</h2>
+        <p>Добавляй идеи и внутренние заметки в приватный GitHub Project как draft issues. Не превращай их в публичные issues, если они содержат личную или конфиденциальную информацию.</p>
+      </div>
+      <div class="private-actions"><a class="primary-link" href="https://www.notion.so/" target="_blank" rel="noopener noreferrer">Открыть Notion ↗</a><a class="secondary-link" href="https://github.com/users/MraK0ff/projects" target="_blank" rel="noopener noreferrer">GitHub Projects ↗</a></div>
+    </section>
+    <p class="footnote">Эта страница публичная и показывает только публичные данные репозитория. Не вводи сюда пароли, токены, личные пути, персональные данные или внутренние заметки. Private Project должен иметь видимость Private; draft issues остаются внутри проекта. Если добавить в него issue из публичного репозитория, сам issue останется публичным.</p>
+  </main>
+  <footer><span>YANIME · Development dashboard</span><a href="https://github.com/MraK0ff/YANIME" target="_blank" rel="noopener noreferrer">Исходный код ↗</a></footer>
+</body>
+</html>

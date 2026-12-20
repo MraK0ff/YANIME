@@ -1,0 +1,23 @@
+name: Full repository privacy audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 8 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: privacy-audit
+  cancel-in-progress: true
+jobs:
+  audit-all-refs:
+    name: Scan every branch and tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout all refs and full history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run full privacy scan
+        run: python3 scripts/quality/validate_privacy.py --all-refs

@@ -28,3 +28,38 @@ node_modules/
 # Скриншоты и записи проверки UI
 .claude-shots/
 /docs/upstream/reports/
+
+# Локальные секреты, подпись и пользовательская конфигурация
+.env*
+!.env.example
+!.env.sample
+secrets.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+!app/src/main/res/raw/*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+google-services.json
+
+# Локальные дампы, логи и диагностические артефакты
+*.log
+*.hprof
+*.heapdump
+*.dmp
+*.core
+hs_err_pid*
+replay_pid*
+Thumbs.db
+desktop.ini
+
+# Rust build outputs must never be committed
+**/target/

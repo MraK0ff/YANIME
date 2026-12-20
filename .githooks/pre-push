@@ -7,7 +7,7 @@ repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
 cd "$repo_root"
 
 echo "Running Android Lint and unit tests before push..."
-./gradlew :app:lintDebug testDebugUnitTest --stacktrace
+./gradlew :app:lintDebug testDebugUnitTest --no-configuration-cache --no-isolated-projects --stacktrace
 status=$?
 if [ "$status" -ne 0 ]; then
   cat >&2 <<'EOF'

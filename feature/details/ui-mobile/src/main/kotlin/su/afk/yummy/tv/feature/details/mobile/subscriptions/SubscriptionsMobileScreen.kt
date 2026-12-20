@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.details.mobile.subscriptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,10 +11,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.io.IOException
@@ -28,9 +34,11 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.feature.details.mobile.subscriptions.view.SubscriptionGroupHeader
 import su.afk.yummy.tv.feature.details.mobile.subscriptions.view.SubscriptionMobileRow
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsState
+import su.afk.yummy.tv.feature.details.utils.groupSubscriptionsByPlayer
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,9 +73,37 @@ fun SubscriptionsMobileScreen(
     onEvent: (SubscriptionsState.Event) -> Unit,
 ) {
     val notificationPermissionGate = rememberNotificationPermissionGate()
+    val groups = remember(state.subscriptions) { groupSubscriptionsByPlayer(state.subscriptions) }
+    val subscribedTotal = remember(state.subscriptions) { state.subscriptions.count { it.isSubscribed } }
     BaseBottomSheet(
         onDismissRequest = { onEvent(SubscriptionsState.Event.BackSelected) },
-        title = stringResource(R.string.details_subscriptions),
+        titleContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.details_subscriptions),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = stringResource(
+                        R.string.details_subscriptions_selected_count,
+                        subscribedTotal,
+                        state.subscriptions.size,
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
     ) {
         when {
             state.isLoading && state.subscriptions.isEmpty() -> Box(
@@ -99,23 +135,31 @@ fun SubscriptionsMobileScreen(
                 contentPadding = PaddingValues(bottom = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(
-                    items = state.subscriptions,
-                    key = { it.key },
-                    contentType = { "subscription_option" },
-                ) { option ->
-                    SubscriptionMobileRow(
-                        option = option,
-                        onClick = {
-                            val toggle = SubscriptionsState.Event.SubscriptionToggled(option.key)
-                            // Разрешение спрашиваем в момент ценности — при подписке, не при отписке.
-                            if (option.isSubscribed) {
-                                onEvent(toggle)
-                            } else {
-                                notificationPermissionGate { onEvent(toggle) }
-                            }
-                        },
-                    )
+                groups.forEach { group ->
+                    item(
+                        key = "header:${group.player}",
+                        contentType = "subscription_header",
+                    ) {
+                        SubscriptionGroupHeader(group)
+                    }
+                    items(
+                        items = group.options,
+                        key = { it.key },
+                        contentType = { "subscription_option" },
+                    ) { option ->
+                        SubscriptionMobileRow(
+                            option = option,
+                            onClick = {
+                                val toggle = SubscriptionsState.Event.SubscriptionToggled(option.key)
+                                // Разрешение спрашиваем в момент ценности — при подписке, не при отписке.
+                                if (option.isSubscribed) {
+                                    onEvent(toggle)
+                                } else {
+                                    notificationPermissionGate { onEvent(toggle) }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

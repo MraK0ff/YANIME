@@ -85,6 +85,8 @@
     <string name="details_library_list_dropped">Брошено</string>
     <string name="details_subscriptions_loading">Загружаем подписки…</string>
     <string name="details_subscriptions_empty">Озвучки не найдены</string>
+    <string name="details_subscriptions_selected_count">%1$d из %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · серий: %2$d</string>
     <string name="details_subscription_subscribe">Подписаться</string>
     <string name="details_subscription_unsubscribe">Отписаться</string>

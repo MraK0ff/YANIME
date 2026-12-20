@@ -85,6 +85,8 @@
     <string name="details_library_list_dropped">Dropped</string>
     <string name="details_subscriptions_loading">Loading subscriptions…</string>
     <string name="details_subscriptions_empty">No dubbings found</string>
+    <string name="details_subscriptions_selected_count">%1$d of %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · %2$d episodes</string>
     <string name="details_subscription_subscribe">Subscribe</string>
     <string name="details_subscription_unsubscribe">Unsubscribe</string>

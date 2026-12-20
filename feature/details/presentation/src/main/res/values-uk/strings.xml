@@ -85,6 +85,8 @@
     <string name="details_library_list_dropped">Кинуто</string>
     <string name="details_subscriptions_loading">Завантажуємо підписки…</string>
     <string name="details_subscriptions_empty">Озвучення не знайдено</string>
+    <string name="details_subscriptions_selected_count">%1$d з %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · серій: %2$d</string>
     <string name="details_subscription_subscribe">Підписатися</string>
     <string name="details_subscription_unsubscribe">Відписатися</string>

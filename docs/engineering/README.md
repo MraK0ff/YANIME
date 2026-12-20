@@ -9,6 +9,7 @@
 | [../../AGENTS.md](../../AGENTS.md) | Краткие обязательные инструкции агента | В каждой задаче |
 | [../../CODING_GUIDELINES.md](../../CODING_GUIDELINES.md) | Подробные архитектурные, Kotlin, Compose, player, Git и fork правила | Перед изменением кода |
 | [CODE_REVIEW_CHECKLIST.md](CODE_REVIEW_CHECKLIST.md) | Проверяемые критерии ревью | Перед PR / merge |
+| [VIBE_CODING_PLAYBOOK.md](VIBE_CODING_PLAYBOOK.md) | Принципы Boy Scout/KISS/YAGNI/DRY/SOLID, AI workflow, prompting, security и Definition of Done | Для AI-assisted и сложных задач |
 | [../architecture.md](../architecture.md) | Фактическая карта Gradle-модулей и слоёв | При архитектурных изменениях |
 | [../git-hooks-and-code-style.md](../git-hooks-and-code-style.md) | ktlint, Git hooks, commit message | При форматировании и коммитах |
 | [../release-and-ci.md](../release-and-ci.md) | CI, варианты сборки и релизы | При изменении сборки или выпуска |
@@ -20,6 +21,7 @@ Skills — процедуры для повторяемых задач. Прав
 
 | Skill | Когда использовать |
 |---|---|
+| [vibe-coding](../../.agents/skills/vibe-coding/SKILL.md) | Полный workflow AI-assisted задачи от discovery до handoff |
 | [feature-development](../../.agents/skills/feature-development/SKILL.md) | Новая фича или существенное изменение поведения |
 | [bug-investigation](../../.agents/skills/bug-investigation/SKILL.md) | Баг, регрессия, crash или неверное состояние |
 | [code-review](../../.agents/skills/code-review/SKILL.md) | Проверка PR или diff |

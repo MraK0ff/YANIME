@@ -3,6 +3,7 @@
 Краткие обязательные правила для Codex, Devin, Claude Code, Cursor и разработчиков.
 Подробные инженерные нормы: [CODING_GUIDELINES.md](CODING_GUIDELINES.md).
 Карта документов и Skills: [docs/engineering/README.md](docs/engineering/README.md).
+Vibe coding workflow: [VIBE_CODING_PLAYBOOK.md](docs/engineering/VIBE_CODING_PLAYBOOK.md).
 
 ## 1. Контекст проекта
 
@@ -42,6 +43,8 @@ YANIME — независимый Android-клиент YummyAnime и форк [H
 8. В отчёте укажи фактические изменения, команды и результаты; непроверенное обозначь явно.
 
 Не заявляй, что сборка, тест или CI прошли, если не видел успешный результат. Не блокируй работу только из-за недоступности конкретного инструмента — выполни доступные проверки и укажи ограничения.
+
+Для AI-assisted разработки применяй Boy Scout Rule, KISS, YAGNI, DRY и SOLID без догматизма: маленькие проверяемые изменения, без scope creep и speculative abstractions. Полный workflow, prompt template, security guardrails и Definition of Done: [VIBE_CODING_PLAYBOOK.md](docs/engineering/VIBE_CODING_PLAYBOOK.md).
 
 ## 4. Архитектурные инварианты
 
@@ -101,6 +104,7 @@ YANIME — независимый Android-клиент YummyAnime и форк [H
 ## 8. Skills
 
 Используй специализированный Skill, когда задача совпадает с его описанием:
+- `vibe-coding` — полный AI-assisted workflow от исследования до handoff;
 - `feature-development` — новая функциональность;
 - `bug-investigation` — поиск и исправление дефекта;
 - `code-review` — ревью изменений;

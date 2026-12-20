@@ -6,9 +6,10 @@ import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 import javax.inject.Inject
 
 /**
- * Возвращает тайтлы, для серий которых на YummyAnime действительно появилось видео за последние
- * 14 дней. Время публикации видео используется только для серии, не старше известного количества
- * доступных/вышедших эпизодов. Старые серии, поздние озвучки и переиздания отсекаются.
+ * Возвращает карточки свежих видео серий за последние 14 дней: отдельная карточка на каждую
+ * серию в каждой озвучке и на каждом балансере, для которых в ленте YummyAnime появилось видео.
+ * Время публикации видео используется только для свежести карточки. Отметки «просмотрено»
+ * не отсекают карточки — их сверяет экран по [HomeFeedItem.dubbing].
  */
 class GetRecentlyAiredScheduleUseCase @Inject constructor(
     private val getSchedule: GetAnimeScheduleUseCase,
@@ -18,41 +19,31 @@ class GetRecentlyAiredScheduleUseCase @Inject constructor(
         return getSchedule()
             .flatMap { it.items }
             .flatMap { item ->
-                val airedCount = item.airedEpisodes?.takeIf { it > 0 }
-                if (airedCount == null) return@flatMap emptyList()
-                // airedEpisodes is the number of episodes released, so the current episode
-                // has the same number. Only older episode numbers are stale. A local page cache
-                // is deliberately not used here: it can contain a just-released episode already.
-                val release = item.videoReleases
+                item.videoReleases
                     .asSequence()
-                    .filter { release ->
-                        release.episodeNumber >= airedCount
-                    }
                     .filter { it.firstVideoAtSeconds in 1..nowSeconds }
-                    .sortedWith(
-                        compareByDescending<su.afk.yummy.tv.domain.schedule.model.AnimeEpisodeRelease> { it.episodeNumber }
-                            .thenBy { it.firstVideoAtSeconds },
-                    )
-                    .firstOrNull()
-                    ?: return@flatMap emptyList()
-                listOf(
-                    release.firstVideoAtSeconds to HomeFeedItem(
-                        id = item.animeId,
-                        title = item.title.ifBlank { release.title },
-                        description = "",
-                        poster = item.poster,
-                        rating = null,
-                        year = null,
-                        action = HomeFeedItemAction.OpenSeries(item.animeId),
-                        episodeNumber = release.episodeNumber,
-                        airedAtSeconds = release.firstVideoAtSeconds,
-                        dubbing = release.dubbing.takeIf { it.isNotBlank() },
-                    ),
-                )
+                    .sortedBy { it.firstVideoAtSeconds }
+                    .distinctBy { release ->
+                        Triple(release.episodeNumber, release.dubbing, release.playerName)
+                    }
+                    .map { release ->
+                        release.firstVideoAtSeconds to HomeFeedItem(
+                            id = item.animeId,
+                            title = item.title.ifBlank { release.title },
+                            description = "",
+                            poster = item.poster,
+                            rating = null,
+                            year = null,
+                            action = HomeFeedItemAction.OpenSeries(item.animeId),
+                            episodeNumber = release.episodeNumber,
+                            airedAtSeconds = release.firstVideoAtSeconds,
+                            dubbing = release.dubbing.takeIf { it.isNotBlank() },
+                            playerName = release.playerName.takeIf { it.isNotBlank() },
+                        )
+                    }
             }
             .filter { (publishedAt, _) -> publishedAt in threshold..nowSeconds }
             .sortedByDescending { (publishedAt, _) -> publishedAt }
-            .distinctBy { (_, item) -> item.id }
             .map { it.second }
     }
 

@@ -37,8 +37,15 @@ internal fun HomeContinueWatchingItem.watchProgress(): Float =
     if (durationMs <= 0L) 0f else (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
 
 
-/** Дата выхода серии под названием карточки; без неё подписи нет. */
-internal fun HomeFeedItem.newEpisodeSubtitle(): String? = airedAtSeconds?.formatAirDate()
+/** Дата выхода серии под названием карточки; без неё подписи нет. Добавляет озвучку и балансер. */
+internal fun HomeFeedItem.newEpisodeSubtitle(): String? {
+    val parts = listOfNotNull(
+        airedAtSeconds?.formatAirDate(),
+        dubbing?.takeIf { it.isNotBlank() },
+        playerName?.takeIf { it.isNotBlank() },
+    )
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
 
 /** Бейдж с номером вышедшей серии поверх постера: с галочкой, если серия уже просмотрена. */
 @Composable

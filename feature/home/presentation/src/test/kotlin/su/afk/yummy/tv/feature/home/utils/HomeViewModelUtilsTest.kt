@@ -100,7 +100,7 @@ class HomeViewModelUtilsTest : BaseUnitTest() {
     }
 
     @Test
-    fun `a watched episode is hidden from personalized new releases`() {
+    fun `a watched episode stays visible and is marked watched`() {
         val original = feed()
         val result = original.withMyNewEpisodes(
             recentlyAired = listOf(airedItem(1, episodeNumber = 3)),
@@ -109,7 +109,9 @@ class HomeViewModelUtilsTest : BaseUnitTest() {
             title = TITLE,
         )
 
-        assertEquals(HomeFeedSectionType.NEW_RELEASES, result.sections.first().type)
+        val section = result.sections.first()
+        assertEquals(HomeFeedSectionType.MY_NEW_EPISODES, section.type)
+        assertEquals(true, section.items.single().isWatched)
     }
 
     @Test
@@ -137,7 +139,7 @@ class HomeViewModelUtilsTest : BaseUnitTest() {
     }
 
     @Test
-    fun `only unwatched releases remain visible in personalized section`() {
+    fun `watched and unwatched releases both remain visible in personalized section`() {
         val feed = feed().withMyNewEpisodes(
             recentlyAired = listOf(airedItem(1, episodeNumber = 3), airedItem(2, episodeNumber = 1)),
             libraryAnimeIds = setOf(1, 2),
@@ -145,21 +147,9 @@ class HomeViewModelUtilsTest : BaseUnitTest() {
             title = TITLE,
         )
 
-        assertEquals(listOf(2), feed.sections.first().items.map { it.id })
-    }
-
-    @Test
-    fun `the personalized section is omitted when every new release was watched`() {
-        val original = feed()
-
-        val result = original.withMyNewEpisodes(
-            recentlyAired = listOf(airedItem(1, episodeNumber = 3)),
-            libraryAnimeIds = setOf(1),
-            watchedEpisodes = mapOf(1 to setOf(WatchedEpisode(3))),
-            title = TITLE,
-        )
-
-        assertEquals(HomeFeedSectionType.NEW_RELEASES, result.sections.first().type)
+        val items = feed.sections.first().items
+        assertEquals(listOf(1, 2), items.map { it.id })
+        assertEquals(listOf(true, false), items.map { it.isWatched })
     }
 
     @Test
@@ -188,31 +178,31 @@ class HomeViewModelUtilsTest : BaseUnitTest() {
     }
 
     @Test
-    fun `an episode watched in the same dubbing is hidden`() {
-        val original = feed()
-
-        val result = original.withMyNewEpisodes(
+    fun `an episode watched in the same dubbing stays visible and is marked watched`() {
+        val result = feed().withMyNewEpisodes(
             recentlyAired = listOf(airedItem(1, episodeNumber = 3, dubbing = "AniDub")),
             libraryAnimeIds = setOf(1),
             watchedEpisodes = mapOf(1 to setOf(WatchedEpisode(3, dubbing = "anidub"))),
             title = TITLE,
         )
 
-        assertEquals(HomeFeedSectionType.NEW_RELEASES, result.sections.first().type)
+        val section = result.sections.first()
+        assertEquals(HomeFeedSectionType.MY_NEW_EPISODES, section.type)
+        assertEquals(true, section.items.single().isWatched)
     }
 
     @Test
     fun `a legacy mark without dubbing counts for every dubbing`() {
-        val original = feed()
-
-        val result = original.withMyNewEpisodes(
+        val result = feed().withMyNewEpisodes(
             recentlyAired = listOf(airedItem(1, episodeNumber = 3, dubbing = "AniDub")),
             libraryAnimeIds = setOf(1),
             watchedEpisodes = mapOf(1 to setOf(WatchedEpisode(3))),
             title = TITLE,
         )
 
-        assertEquals(HomeFeedSectionType.NEW_RELEASES, result.sections.first().type)
+        val section = result.sections.first()
+        assertEquals(HomeFeedSectionType.MY_NEW_EPISODES, section.type)
+        assertEquals(true, section.items.single().isWatched)
     }
 
     private fun feed() = HomeFeed(

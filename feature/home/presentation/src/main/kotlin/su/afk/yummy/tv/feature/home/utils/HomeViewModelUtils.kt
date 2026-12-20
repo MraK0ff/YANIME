@@ -55,7 +55,8 @@ internal fun HomeFeed.withShuffledHero(random: Random): HomeFeed =
 
 /**
  * Добавляет в начало ленты секцию недавно вышедших серий тайтлов из [libraryAnimeIds]; без
- * совпадений секцию не добавляет. Серии из [watchedEpisodes] убираются из секции.
+ * совпадений секцию не добавляет. Просмотренные серии не отсекаются — они помечаются
+ * [HomeFeedItem.isWatched], чтобы карточка показывала галочку.
  */
 internal fun HomeFeed.withMyNewEpisodes(
     recentlyAired: List<HomeFeedItem>,
@@ -71,7 +72,6 @@ internal fun HomeFeed.withMyNewEpisodes(
                 isFromSelectedList = true,
             )
         }
-        .filterNot { it.isWatched }
     if (items.isEmpty()) return this
     val section = HomeFeedSection(HomeFeedSectionType.MY_NEW_EPISODES, title, items)
     return copy(sections = listOf(section) + sections)

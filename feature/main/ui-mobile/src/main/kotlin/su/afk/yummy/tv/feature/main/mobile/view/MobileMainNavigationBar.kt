@@ -353,7 +353,7 @@ private fun <T> MobilePillNavigationBarContent(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             MobileMainNavigationIcon(item, selected)
                             AnimatedVisibility(
@@ -367,12 +367,12 @@ private fun <T> MobilePillNavigationBarContent(
                                     text = item.label,
                                     modifier = Modifier
                                         .padding(start = 2.dp)
-                                        .widthIn(max = (slotWidth - 44.dp).coerceAtLeast(0.dp)),
+                                        .widthIn(max = (slotWidth - 34.dp).coerceAtLeast(0.dp)),
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )

@@ -57,3 +57,18 @@ Skills — процедуры для повторяемых задач. Прав
 Каждый Skill размещается в `.agents/skills/<kebab-case-name>/SKILL.md` и содержит YAML frontmatter с уникальными `name` и точным `description`. Description должен говорить, какую работу выполняет Skill и в каких случаях его следует активировать. Тело — короткая пошаговая процедура, ссылки на конкретные документы, условия проверки и критерии завершения. Вспомогательные материалы добавляй рядом только если они действительно нужны.
 
 Один Skill — один повторяемый процесс. Не создавай общий Skill «do everything», не копируй в каждый Skill весь AGENTS.md и не превращай description в набор несвязанных ключевых слов.
+
+
+## Git history и quality gates
+
+- [git-hooks-and-code-style.md](../git-hooks-and-code-style.md) — строгий формат commit/PR title, лимиты истории, hooks и обязательные CI checks.
+- `scripts/quality/validate_git_history.py` — общий валидатор локальных commit messages и PR history.
+- `.github/workflows/quality.yml` — commit policy, ktlint, тесты валидатора и secret scanning.
+
+
+## Разработка и приватность
+
+- [Панель разработки](../development-dashboard.md) — публичный dashboard и безопасный private backlog.
+- [SECURITY.md](../../SECURITY.md) — правила ответственного сообщения об уязвимостях.
+- [GitHub security hardening](../security-hardening.md) — правила защиты веток, секретов и публичного dashboard.
+- scripts/quality/validate_privacy.py — проверка локальных путей и приватных файлов в рабочем дереве и достижимой Git-истории.

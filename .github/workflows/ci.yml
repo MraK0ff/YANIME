@@ -2,17 +2,20 @@ name: YANIME CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
-      - '**'
+      - main
 
 permissions:
   contents: read
 
-# Only the newest workflow run in this workflow may remain active, across all branches.
-# A new push or manual run cancels every older in-progress run.
+# Only the newest run for the same PR or branch remains active.
+# Updates to unrelated branches and PRs do not cancel one another.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -217,7 +220,27 @@ jobs:
           set -euo pipefail
           echo "Runner memory before Gradle:"
           free -h
-          ./gradlew :app:assembleReleaseDebug --stacktrace --profile --build-cache
+          ./gradlew :app:lintDebug testDebugUnitTest :app:assembleReleaseDebug --continue --no-configuration-cache --no-isolated-projects --stacktrace --profile --build-cache
+
+      - name: List Android lint report files
+        if: always()
+        run: |
+          if [ -d app/build/reports ]; then
+            find app/build/reports -maxdepth 4 -type f -print
+          else
+            echo "No app/build/reports directory was generated."
+          fi
+
+      - name: Upload Android lint reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-lint-reports
+          path: |
+            app/build/reports/lint-results-*.html
+            app/build/reports/lint-results-*.xml
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload R8 mapping
         uses: actions/upload-artifact@v7

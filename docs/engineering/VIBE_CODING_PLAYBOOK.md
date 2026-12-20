@@ -358,3 +358,38 @@ AI-generated output не получает презумпцию качества.
 - OWASP, [Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/) — риски LLM applications и mitigations.
 
 ---
+
+## 17. Автономная модернизация без регрессий
+
+YANIME не обязан повторять архитектуру upstream или сохранять собственную историческую реализацию только из-за её возраста. Upstream — один из источников знаний, а не спецификация архитектуры YANIME.
+
+### Обязательный режим улучшения
+- В каждой задаче проводи focused-аудит затронутой области: correctness, architecture, security/privacy, performance, accessibility, maintainability, outdated APIs и dependencies.
+- Если обнаружено плохое решение, не маскируй его сохранением совместимости с upstream без реальной необходимости. Предложи и реализуй более сильный вариант в рамках безопасного объёма; независимую крупную работу заноси в приоритизированный backlog.
+- Разрешены полная замена архитектуры и библиотек, если есть измеримое обоснование и план безопасной миграции.
+- Не путай «современное» с «самое новое». Выбирай поддерживаемый stable API, кроме случаев, когда preview/alpha необходим и риск явно принят.
+- Для функционально подходящей официальной библиотеки платформы предпочитай её самописному аналогу. Пример: официальная AndroidX Compose Material 3 — базовый кандидат для Material 3 Expressive; самописный M3E допустим только для подтверждённых gaps, не покрытых официальной библиотекой.
+- Оценивай не только API: лицензия, активность сопровождения, CVE/advisories, provenance, транзитивные зависимости, minSdk/targetSdk, размер APK, startup/runtime performance, accessibility, mobile/TV input, theming и обратную совместимость.
+
+### Доказательство «не хуже»
+Перед рефакторингом зафиксируй текущее наблюдаемое поведение и контракты. Добавь characterization/regression tests для критических сценариев. Сравни old/new implementation по одному и тому же набору входов и условий, где это возможно. Для UI используй screenshot/semantics/UI tests и ручную проверку на mobile и TV там, где автоматизация не покрывает фокус/D-pad. Для плеера проверь playback, seek, quality selection, audio/subtitles, PiP, Cast, MediaSession, lifecycle, network failures и recovery, если область затронута. Для persistence проверь миграции, старые данные и rollback.
+- Build success не доказывает behavioral equivalence.
+- Если тестовая база недостаточна, сначала укрепи её; не удаляй рабочий fallback до подтверждения новой реализации.
+- Удаляй legacy-код только после переключения call sites, тестов, telemetry/diagnostics (без PII) и проверки миграции.
+- Для крупного решения запиши короткий ADR: проблема, варианты, критерии, выбор, риски и rollback.
+
+### Выбор библиотек и инструментов
+Проверяй официальную документацию, актуальные стабильные версии, maintenance, security advisories, лицензии и реальное покрытие требований. Сравни текущую реализацию и минимум один подходящий кандидат. Новую библиотеку добавляй, только если итоговая сложность, риск или качество лучше. Не принимай «самая новая» или «самая популярная» за синоним «лучшая».
+
+## 18. Privacy by default и защита локальных данных
+
+- Репозиторий публичный: считай каждый tracked файл, commit, PR description, issue, log и artifact публичными навсегда. Никогда не записывай в них локальные usernames, абсолютные home paths, email, IP, tokens, cookies, passwords, signing keys, private endpoints, local file names, personal screenshots, crash dumps или приватные TODO.
+- Не копируй содержимое local.properties, .env, secrets.properties, keystore.properties, IDE configs, shell history, environment variables, signing configs или local MCP config в код, prompt, logs, test fixtures, docs, artifacts или issue.
+- Не логируй Authorization/Cookie headers, access tokens, session IDs, private URLs, user identifiers, watch history или content metadata, если они могут идентифицировать пользователя. Redact at source; не рассчитывай только на release log stripping.
+- Поддерживай .gitignore, .gitattributes, secret scanners и privacy scanner в актуальном состоянии. .gitignore не удаляет уже tracked файлы: запрещённые локальные файлы должны быть исключены из индекса, а их историю оценивать отдельно.
+- До commit проверяй staged diff; в CI проверяй все tracked files и полный PR diff; secret scanning должен анализировать историю. Проверяй также workflow logs, artifacts, release assets, PR/issue text и dashboard payloads.
+- При обнаружении личных данных не дублируй их в отчётах и новых коммитах. Зафиксируй только тип и безопасный путь/идентификатор находки.
+- Для реального секрета немедленно рекомендуй rotation/revocation у провайдера: удаление из Git не делает скомпрометированный credential безопасным.
+- Для опубликованных персональных данных составь scope map: refs/branches/tags, commits, PRs/issues/comments, releases/assets, Actions logs/artifacts, forks/clones/caches. Удаляй данные из текущих файлов и всех контролируемых refs; переписывание общей истории, удаление артефактов и обращения к хостингу выполняй с пониманием последствий и подтверждением владельца, если действие необратимо.
+- Не обещай «никаких следов» там, где существуют чужие клоны, forks, caches, backups или retention windows. Укажи, что контролируется, что удалено, что осталось вне контроля.
+- Dashboard для публичного репозитория может отображать только безопасные публичные агрегаты. Личные пожелания, внутренние заметки и приватные TODO должны храниться в отдельном private project/repository; никогда не публикуй их через GitHub Pages или public issues.

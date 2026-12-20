@@ -44,6 +44,8 @@ import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.domain.catalog.repository.SearchRepository
 import su.afk.yummy.tv.domain.catalog.usecase.GetRandomAnimeUseCase
+import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
+import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 import su.afk.yummy.tv.domain.library.model.AnimeLibraryState
 import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
@@ -108,6 +110,7 @@ class DetailsViewModelTest : BaseUnitTest() {
     private val sourceStars: SourceStarsSettingsStore = mockk(relaxed = true)
     private val extrasHandler: DetailsExtrasHandler = mockk()
     private val randomAnimeRepository: SearchRepository = mockk()
+    private val scheduleRepository: AnimeScheduleRepository = mockk()
     private val userRating = MutableStateFlow<Int?>(null)
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
 
@@ -162,6 +165,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         every { reviewsNavigator.list(any()) } returns navKey
         every { collectionNavigator.getCollectionDest(any()) } returns navKey
         every { bloggerVideosNavigator.anime(any()) } returns navKey
+        coEvery { scheduleRepository.getSchedule() } returns emptyList()
     }
 
     private val viewModels = mutableListOf<DetailsViewModel>()
@@ -194,6 +198,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         sourceStars = SourceStarsHandler(sourceStars),
         extrasHandler = extrasHandler,
         getRandomAnime = GetRandomAnimeUseCase(randomAnimeRepository),
+        getAnimeSchedule = GetAnimeScheduleUseCase(scheduleRepository),
         analytics = DetailsAnalytics(tracker),
         appLifecycleSettingsStore = appLifecycleSettingsStore,
         episodePushSettingsStore = episodePushSettingsStore,

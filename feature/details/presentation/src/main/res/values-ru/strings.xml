@@ -57,6 +57,10 @@
     <string name="details_mobile_more">Подробнее…</string>
     <string name="details_mobile_less">Свернуть</string>
     <string name="details_full_details">Детали</string>
+    <string name="details_release_history">История выхода</string>
+    <string name="details_release_history_episode">Серия %1$d</string>
+    <string name="details_release_history_empty">Данных о выходе серий пока нет</string>
+    <string name="details_release_history_episode_hint">Даты выхода по озвучкам и балансерам</string>
     <string name="details_trailers">Трейлеры</string>
     <string name="details_similar">Похожее</string>
     <string name="details_viewing_order">Порядок</string>

@@ -12,11 +12,13 @@ import su.afk.yummy.tv.feature.details.details.DetailsState
 internal fun DetailsSecondaryActions(
     state: DetailsState.State,
     onEpisodesSelected: () -> Unit,
+    onReleaseHistorySelected: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val actions = buildMobileActions(
         state = state,
         onEpisodesSelected = onEpisodesSelected,
+        onReleaseHistorySelected = onReleaseHistorySelected,
     )
     if (actions.isEmpty()) return
 

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Notifications
@@ -99,6 +100,7 @@ internal fun DetailsButtonBar(
     onSubscriptionsSelected: () -> Unit,
     onDetailsSelected: () -> Unit,
     onEpisodesSelected: () -> Unit,
+    onReleaseHistorySelected: () -> Unit,
     onTrailersSelected: () -> Unit,
     onSimilarSelected: () -> Unit,
     onViewingOrderSelected: () -> Unit,
@@ -192,6 +194,13 @@ internal fun DetailsButtonBar(
             Icons.Filled.VideoLibrary,
             ButtonStyle.Normal,
             onEpisodesSelected,
+        ),
+        ButtonData(
+            DetailsButtonAction.RELEASE_HISTORY,
+            stringResource(R.string.details_release_history),
+            Icons.Filled.History,
+            ButtonStyle.Normal,
+            onReleaseHistorySelected,
         ),
     ) + if (canSubscribe) {
         listOf(

@@ -57,6 +57,10 @@
     <string name="details_mobile_more">More…</string>
     <string name="details_mobile_less">Less</string>
     <string name="details_full_details">Details</string>
+    <string name="details_release_history">Release history</string>
+    <string name="details_release_history_episode">Episode %1$d</string>
+    <string name="details_release_history_empty">No release data yet</string>
+    <string name="details_release_history_episode_hint">Air dates by dubbing and balancer</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_similar">Similar</string>
     <string name="details_viewing_order">Order</string>

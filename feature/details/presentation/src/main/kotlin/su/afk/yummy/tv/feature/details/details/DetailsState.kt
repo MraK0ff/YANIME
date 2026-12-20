@@ -19,6 +19,7 @@ import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
 import su.afk.yummy.tv.feature.details.details.model.DetailsRatingOverview
 import su.afk.yummy.tv.feature.details.details.model.DubbingPickerState
+import su.afk.yummy.tv.feature.details.details.model.ReleaseHistoryEntry
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.mapper.mergeScreenshotSources
@@ -80,6 +81,10 @@ class DetailsState {
         val sections: ImmutableList<DetailsSectionKind> = DetailsSectionKind.entries.toImmutableList(),
         /** Минималистичный вид ТВ-деталки: вкладки вместо ленты секций. */
         val minimalDetails: Boolean = false,
+        /** История выхода серий по озвучкам/балансерам; `null` — ещё не загружалась. */
+        val releaseHistory: ImmutableList<ReleaseHistoryEntry>? = null,
+        val showReleaseHistory: Boolean = false,
+        val isReleaseHistoryLoading: Boolean = false,
     ) : UiState {
         /** Скриншоты для ряда и галереи: TMDB и Yani по очереди у каждой карточки ([mergeScreenshotSources]). */
         val screenshots: List<AnimeScreenshot>
@@ -152,6 +157,12 @@ class DetailsState {
          * [focusEpisode] — серия для прокрутки/фокуса на экране серий (кнопка «Продолжить»), `null` — обычное открытие.
          */
         data class EpisodesSelected(val focusEpisode: String? = null) : Event
+
+        /** Пользователь открыл историю выхода серий. */
+        data object ReleaseHistorySelected : Event
+
+        /** Пользователь закрыл историю выхода серий. */
+        data object ReleaseHistoryDismissed : Event
 
         /** Пользователь открыл трейлеры. */
         data object TrailersSelected : Event

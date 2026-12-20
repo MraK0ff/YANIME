@@ -62,6 +62,7 @@ import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsCollectionsSec
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsCommentsBar
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsDescriptionBlock
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsInfoSheet
+import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsReleaseHistorySheet
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsLinkRow
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsLinksCard
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsMobileHero
@@ -229,6 +230,14 @@ fun DetailsMobileScreen(
                         OfflineBanner(isOffline = isOffline)
                     }
                 }
+            }
+            item(key = "secondary_actions", contentType = "details_actions") {
+                DetailsSecondaryActions(
+                    state = state,
+                    onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected()) },
+                    onReleaseHistorySelected = { onEvent(DetailsState.Event.ReleaseHistorySelected) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
             val hasRelations = details.studios.any { it.title.isNotBlank() } ||
                 details.creators.any { it.title.isNotBlank() } ||
@@ -422,6 +431,13 @@ fun DetailsMobileScreen(
             onPermissionRequested = { onEvent(DetailsState.Event.NotificationPermissionRequested) },
             explanationRes = CoreR.string.notification_permission_explanation_episode_push,
         )
+        if (state.showReleaseHistory) {
+            DetailsReleaseHistorySheet(
+                entries = state.releaseHistory.orEmpty(),
+                isLoading = state.isReleaseHistoryLoading,
+                onDismiss = { onEvent(DetailsState.Event.ReleaseHistoryDismissed) },
+            )
+        }
         if (state.showInfoSheet) {
             state.details?.let { details ->
                 DetailsInfoSheet(

@@ -37,6 +37,7 @@ import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.catalog.usecase.GetRandomAnimeUseCase
+import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
@@ -58,6 +59,7 @@ import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.details.model.DubbingOption
 import su.afk.yummy.tv.feature.details.details.model.DubbingPickerState
+import su.afk.yummy.tv.feature.details.details.model.ReleaseHistoryEntry
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
 import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
@@ -98,6 +100,7 @@ class DetailsViewModel @AssistedInject internal constructor(
     private val sourceStars: SourceStarsHandler,
     private val extrasHandler: DetailsExtrasHandler,
     private val getRandomAnime: GetRandomAnimeUseCase,
+    private val getAnimeSchedule: GetAnimeScheduleUseCase,
     private val analytics: DetailsAnalytics,
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore,
     private val episodePushSettingsStore: EpisodePushSettingsStore,
@@ -339,6 +342,47 @@ class DetailsViewModel @AssistedInject internal constructor(
                         focusEpisode = event.focusEpisode,
                     ),
                 )
+
+            DetailsState.Event.ReleaseHistorySelected -> {
+                if (currentState.releaseHistory == null && !currentState.isReleaseHistoryLoading) {
+                    setState { copy(showReleaseHistory = true, isReleaseHistoryLoading = true) }
+                    viewModelScope.launch {
+                        val entries = runCatching {
+                            getAnimeSchedule()
+                                .flatMap { it.items }
+                                .firstOrNull { it.animeId == animeId }
+                                ?.videoReleases.orEmpty()
+                                .sortedWith(
+                                    compareBy(
+                                        { it.episodeNumber },
+                                        { it.firstVideoAtSeconds },
+                                        { it.dubbing },
+                                        { it.playerName },
+                                    ),
+                                )
+                                .map {
+                                    ReleaseHistoryEntry(
+                                        episodeNumber = it.episodeNumber,
+                                        releasedAtEpochSeconds = it.firstVideoAtSeconds,
+                                        dubbing = it.dubbing,
+                                        playerName = it.playerName,
+                                    )
+                                }
+                        }.getOrDefault(emptyList())
+                        setState {
+                            copy(
+                                releaseHistory = entries.toImmutableList(),
+                                isReleaseHistoryLoading = false,
+                            )
+                        }
+                    }
+                } else {
+                    setState { copy(showReleaseHistory = true) }
+                }
+            }
+
+            DetailsState.Event.ReleaseHistoryDismissed ->
+                setState { copy(showReleaseHistory = false) }
 
             DetailsState.Event.TrailersSelected ->
                 nav.navigate(detailsNavigator.getTrailersDest(animeId))

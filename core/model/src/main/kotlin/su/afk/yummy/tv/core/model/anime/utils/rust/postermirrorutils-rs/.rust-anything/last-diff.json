@@ -1,0 +1,20 @@
+{
+  "total": 669,
+  "passed": 669,
+  "failed": 0,
+  "missing": [],
+  "mismatches": [],
+  "trend": {
+    "passed": [
+      669,
+      669,
+      669
+    ],
+    "total": 669,
+    "stalled": false
+  },
+  "schema": "rust-anything/diff@1",
+  "at": "2026-12-15T09:52:04Z",
+  "port": "a775c91702e256be",
+  "replay_id": "0206428ba33f7940f09e6d90360e66b584759e6e7216c172293ab9c8c25333eb"
+}

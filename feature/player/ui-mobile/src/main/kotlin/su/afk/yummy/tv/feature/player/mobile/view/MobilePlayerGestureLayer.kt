@@ -25,6 +25,13 @@ import kotlin.math.sqrt
 
 private const val VERTICAL_GESTURE_EDGE_FRACTION = 0.2f
 private const val SIDE_HOLD_SEEK_FRACTION = 0.35f
+// Боковые зоны удержания разделены на три пояса: у самого края — максимальный скип,
+// ближе к центру — промежуточные фиксированные скипы (не ступени).
+private const val HOLD_SEEK_LARGE_FRACTION = 0.12f
+private const val HOLD_SEEK_MIDDLE_FRACTION = 0.24f
+private const val HOLD_SEEK_SMALL_MS = 30_000L
+private const val HOLD_SEEK_MIDDLE_MS = 60_000L
+private const val HOLD_SEEK_LARGE_MS = 88_000L
 private val VERTICAL_GESTURE_SIDE_SAFE_AREA = 32.dp
 
 @Composable
@@ -41,7 +48,7 @@ internal fun MobilePlayerGestureLayer(
     onVerticalDrag: (zone: MobileVerticalGestureZone, deltaFraction: Float) -> Unit,
     onVerticalDragEnd: (zone: MobileVerticalGestureZone) -> Unit,
     controlsActive: Boolean,
-    onLongPressSeek: (StepSeekDirection) -> Unit,
+    onLongPressSeek: (StepSeekDirection, Long) -> Unit,
     onLongPressStart: () -> Unit,
     onLongPressEnd: () -> Unit,
     modifier: Modifier = Modifier,
@@ -128,10 +135,25 @@ internal fun MobilePlayerGestureLayer(
                         }
                     },
                     onLongPress = if (locked || controlsActive) null else ({ offset ->
-                        when {
-                            offset.x < size.width * SIDE_HOLD_SEEK_FRACTION -> currentOnLongPressSeek(StepSeekDirection.Backward)
-                            offset.x > size.width * (1f - SIDE_HOLD_SEEK_FRACTION) -> currentOnLongPressSeek(StepSeekDirection.Forward)
-                            else -> currentOnLongPressStart()
+                        val backward = offset.x < size.width * SIDE_HOLD_SEEK_FRACTION
+                        val forward = offset.x > size.width * (1f - SIDE_HOLD_SEEK_FRACTION)
+                        if (backward || forward) {
+                            val direction = if (backward) StepSeekDirection.Backward else StepSeekDirection.Forward
+                            // Доля расстояния от ближайшего края экрана: край — 88 с,
+                            // средний пояс — 60 с, внутренний — 30 с.
+                            val edgeFraction = if (backward) {
+                                offset.x / size.width
+                            } else {
+                                (size.width - offset.x) / size.width
+                            }
+                            val offsetMs = when {
+                                edgeFraction < HOLD_SEEK_LARGE_FRACTION -> HOLD_SEEK_LARGE_MS
+                                edgeFraction < HOLD_SEEK_MIDDLE_FRACTION -> HOLD_SEEK_MIDDLE_MS
+                                else -> HOLD_SEEK_SMALL_MS
+                            }
+                            currentOnLongPressSeek(direction, offsetMs)
+                        } else {
+                            currentOnLongPressStart()
                         }
                     }),
                     onPress = {

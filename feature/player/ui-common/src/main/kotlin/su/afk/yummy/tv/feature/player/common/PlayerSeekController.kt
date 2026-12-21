@@ -8,8 +8,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.media3.common.Player
 import su.afk.yummy.tv.feature.player.common.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
-import su.afk.yummy.tv.feature.player.common.utils.isAtPlayerEnd
 import kotlin.math.abs
+import su.afk.yummy.tv.feature.player.common.utils.isAtPlayerEnd
 
 /**
  * Перемотка плеера для ТВ и мобилки: clamp к длительности, конец эпизода при перемотке в конец,

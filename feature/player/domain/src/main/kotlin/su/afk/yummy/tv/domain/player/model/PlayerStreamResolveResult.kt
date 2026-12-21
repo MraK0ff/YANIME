@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.domain.player.model
 
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
+
 sealed interface PlayerStreamResolveResult {
     data class Stream(
         val url: String,
@@ -16,6 +19,8 @@ sealed interface PlayerStreamResolveResult {
         val failoverHost: String? = null,
         /** Подпись играющего источника (например, название раздачи) вместо общего имени озвучки; null — не задана. */
         val sourceLabel: String? = null,
+        val serverQualities: Map<String, LinkedHashMap<String, String>> = emptyMap(),
+        val defaultSubtitleIndex: Int? = null,
     ) : PlayerStreamResolveResult
 
     data class KodikBlocked(

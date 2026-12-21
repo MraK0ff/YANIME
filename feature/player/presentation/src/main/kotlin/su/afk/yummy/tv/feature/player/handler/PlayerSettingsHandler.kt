@@ -39,6 +39,7 @@ internal class PlayerSettingsHandler @Inject constructor(
     val preferredVideoQuality: Flow<PreferredVideoQuality> = settingsStore.preferredVideoQuality
     val playerSubtitleStyle: Flow<PlayerSubtitleStyleSettings> = settingsStore.playerSubtitleStyle
     val playerTimeDisplaySettings: Flow<PlayerTimeDisplaySettings> = settingsStore.playerTimeDisplaySettings
+    val openSubtitlesLanguage: Flow<String> = settingsStore.openSubtitlesLanguage
     val playerPlaybackSpeed: Flow<Float> = settingsStore.playerPlaybackSpeed
     val playerDiagnosticsOverlayEnabled: Flow<Boolean> = settingsStore.playerDiagnosticsOverlayEnabled
 

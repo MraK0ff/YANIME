@@ -31,9 +31,12 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
+import su.afk.yummy.tv.feature.player.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 
 /**
@@ -52,6 +55,17 @@ internal fun TvPlayerSettingsPanel(
     onZoomLevelSelected: (PlayerZoomLevel) -> Unit,
     timeDisplaySettings: PlayerTimeDisplaySettings,
     onTimeDisplaySettingsChange: (PlayerTimeDisplaySettings) -> Unit,
+    subtitleTrackNames: List<String>,
+    selectedSubtitleTrackIndex: Int,
+    onSubtitleTrackSelected: (index: Int) -> Unit,
+    subtitleStyle: PlayerSubtitleStyleSettings,
+    onSubtitleStyleChange: (PlayerSubtitleStyleSettings) -> Unit,
+    subtitleSyncOffsetMs: Long,
+    onSubtitleSyncOffsetChange: (Long) -> Unit,
+    activeExternalSubtitleId: String?,
+    openSubtitlesAvailable: Boolean,
+    openSubtitles: OpenSubtitlesUiState,
+    openSubtitlesActions: TvOpenSubtitlesActions,
     showVolume: Boolean,
     volumePercent: Int,
     onVolumeChange: (Int) -> Unit,
@@ -74,15 +88,31 @@ internal fun TvPlayerSettingsPanel(
 
         fun openPage(target: TvPlayerSettingsPage) {
             returnPage = target
+            if (target == TvPlayerSettingsPage.OpenSubtitles) {
+                openSubtitlesActions.onOpened()
+            }
             page = target
         }
 
+        // Вход в подменю — фокус на текущий вариант; возврат — на пункт, из которого заходили.
+        // Если пункт «Дорожка субтитров» исчез после нажатия «Выкл» (у источника нет встроенных сабов),
+        // переводим фокус на «Найти в OpenSubtitles» или «Размер текста», чтобы фокус не улетел в плеер.
         LaunchedEffect(page) {
             val current = page
             if (current != null) {
                 requestFocusUntilTimeout(optionFocus)
             } else {
-                returnPage?.let { requestFocusUntilTimeout(rowFocus.getValue(it)) }
+                val target = when {
+                    returnPage == TvPlayerSettingsPage.SubtitleTrack && subtitleTrackNames.isEmpty() ->
+                        if (openSubtitlesAvailable) {
+                            TvPlayerSettingsPage.OpenSubtitles
+                        } else {
+                            TvPlayerSettingsPage.SubtitleSize
+                        }
+
+                    else -> returnPage
+                }
+                target?.let { requestFocusUntilTimeout(rowFocus.getValue(it)) }
             }
         }
 
@@ -127,6 +157,13 @@ internal fun TvPlayerSettingsPanel(
                     resizeMode = resizeMode,
                     zoomLevel = zoomLevel,
                     videoEnhancementMode = videoEnhancementMode,
+                    subtitleTrackNames = subtitleTrackNames,
+                    selectedSubtitleTrackIndex = selectedSubtitleTrackIndex,
+                    subtitleStyle = subtitleStyle,
+                    subtitleSyncOffsetMs = subtitleSyncOffsetMs,
+                    onSubtitleSyncOffsetChange = onSubtitleSyncOffsetChange,
+                    openSubtitlesAvailable = openSubtitlesAvailable,
+                    openSubtitlesLanguage = openSubtitles.language,
                     showVolume = showVolume,
                     volumePercent = volumePercent,
                     onVolumeChange = onVolumeChange,
@@ -135,6 +172,15 @@ internal fun TvPlayerSettingsPanel(
                     onStabilizationChange = onStabilizationChange,
                     onOpenPage = ::openPage,
                 )
+
+                TvPlayerSettingsPage.OpenSubtitles -> TvPlayerOpenSubtitlesPage(
+                    state = openSubtitles,
+                    activeExternalSubtitleId = activeExternalSubtitleId,
+                    entryFocus = optionFocus,
+                    actions = openSubtitlesActions,
+                    onDone = { page = null },
+                )
+
                 else -> TvPlayerSettingsOptionsPage(
                     page = current,
                     optionFocus = optionFocus,
@@ -142,6 +188,11 @@ internal fun TvPlayerSettingsPanel(
                     zoomLevel = zoomLevel,
                     onResizeModeSelected = onResizeModeSelected,
                     onZoomLevelSelected = onZoomLevelSelected,
+                    subtitleTrackNames = subtitleTrackNames,
+                    selectedSubtitleTrackIndex = selectedSubtitleTrackIndex,
+                    onSubtitleTrackSelected = onSubtitleTrackSelected,
+                    subtitleStyle = subtitleStyle,
+                    onSubtitleStyleChange = onSubtitleStyleChange,
                     timeDisplaySettings = timeDisplaySettings,
                     videoEnhancementMode = videoEnhancementMode,
                     onVideoEnhancementModeChange = onVideoEnhancementModeChange,

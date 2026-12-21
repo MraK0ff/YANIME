@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,26 @@ internal fun MobilePlayerQualityPage(
     val bestLabel = stringResource(R.string.player_quality_best)
     Column(modifier = Modifier.fillMaxWidth()) {
         MobilePlayerMenuPageHeader(title = stringResource(R.string.player_quality_title), onBack = onBack)
+        if (model.servers.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.player_server_title),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+            model.servers.forEach { server ->
+                MobilePlayerMenuRow(
+                    label = server,
+                    modifier = Modifier.testTag("player_server_$server"),
+                    trailing = MobilePlayerMenuRowTrailing.Choice(server == model.selectedServer),
+                    onClick = { actions.onServerSelected(server) },
+                )
+            }
+            Text(
+                text = stringResource(R.string.player_quality_title),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
         if (model.qualities.size > 1) {
             MobilePlayerMenuRow(
                 label = stringResource(R.string.player_adaptive_quality_title),
@@ -88,16 +109,4 @@ internal fun MobilePlayerQualityPage(
             )
         }
     }
-}
-
-/** Compact quality label used by the always-visible player toolbar. */
-internal fun playerQualityButtonLabel(
-    activeQuality: String?,
-    adaptiveQuality: Boolean,
-    adaptiveLimitQuality: String?,
-    adaptiveLimitBest: Boolean,
-): String {
-    val raw = (if (adaptiveQuality && !adaptiveLimitBest) adaptiveLimitQuality else activeQuality).orEmpty()
-    val compact = raw.replace(" ", "").removeSuffix("p").removeSuffix("P").ifBlank { "AUTO" }
-    return if (compact == "AUTO") compact else "${compact}p"
 }

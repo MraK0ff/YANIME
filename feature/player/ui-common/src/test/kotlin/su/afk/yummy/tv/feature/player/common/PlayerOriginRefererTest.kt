@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.feature.player.common.yanime.withOriginRefererWhenRequested
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_ORIGIN_REFERER_POLICY_HEADER
 
 class PlayerOriginRefererTest : BaseUnitTest() {

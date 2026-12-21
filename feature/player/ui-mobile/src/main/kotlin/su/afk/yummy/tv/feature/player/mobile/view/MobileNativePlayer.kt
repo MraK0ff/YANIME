@@ -94,7 +94,7 @@ import su.afk.yummy.tv.feature.player.mobile.model.rememberMobilePlayerSettingsS
 import su.afk.yummy.tv.feature.player.common.rememberPlayerSleepTimer
 import su.afk.yummy.tv.feature.player.common.rememberPlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.service.rememberPlayerMediaController
-import su.afk.yummy.tv.feature.player.common.service.setTimelineScrubbingMode
+import su.afk.yummy.tv.feature.player.common.service.yanime.setTimelineScrubbingMode
 import su.afk.yummy.tv.feature.player.common.utils.hasOtherSource
 import su.afk.yummy.tv.feature.player.common.utils.isVisible
 import su.afk.yummy.tv.feature.player.common.utils.playerContentScale
@@ -123,6 +123,9 @@ import su.afk.yummy.tv.feature.player.mobile.utils.toGesturePercentText
 import su.afk.yummy.tv.feature.player.mobile.utils.toMobilePlayerKeyAction
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.player.mobile.view.tutorial.MobilePlayerGestureTutorial
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerBackButton
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerLockButton
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.playerQualityButtonLabel
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
@@ -713,8 +716,8 @@ internal fun MobileNativePlayer(
             onVerticalDrag = gestures::applyVerticalGesture,
             onVerticalDragEnd = gestures::endVerticalGesture,
             controlsActive = overlay.visible,
-            onLongPressSeek = { direction ->
-                seekController.seekByWithToast(direction, MOBILE_PLAYER_LONG_HOLD_SEEK_MS)
+            onLongPressSeek = { direction, offsetMs ->
+                seekController.seekByWithToast(direction, offsetMs)
             },
             onLongPressStart = gestures::startSpeedBoost,
             onLongPressEnd = gestures::endSpeedBoost,
@@ -748,7 +751,7 @@ internal fun MobileNativePlayer(
             episodeTitle = ui.activeEpisodeTitle,
             offlinePlayback = state.isOfflinePlayback,
             episodeFlags = ui.activeEpisodeFlags,
-            qualityLabel = playerQualityButtonLabel(
+            qualityLabel = if (state.isOfflinePlayback || ui.qualityLabels.isEmpty()) "" else playerQualityButtonLabel(
                 activeQuality = selectedQuality,
                 adaptiveQuality = ui.adaptiveQuality,
                 adaptiveLimitQuality = ui.adaptiveLimitLabel,
@@ -813,6 +816,8 @@ internal fun MobileNativePlayer(
         if (settingsMenuOpen && !isInPictureInPictureMode && !tutorialBlocksPlayback) {
             MobilePlayerSettingsMenuSheet(
                 model = MobilePlayerSettingsMenuModel(
+                    servers = state.servers?.streams?.keys?.toList().orEmpty(),
+                    selectedServer = state.servers?.selected,
                     qualities = ui.qualityLabels,
                     selectedQuality = selectedQuality,
                     adaptiveQuality = ui.adaptiveQuality,
@@ -839,6 +844,10 @@ internal fun MobileNativePlayer(
                     selectedSubtitleTrackIndex = trackMenu.selectedSubtitleIndex,
                     showSubtitleTracks = trackMenu.showSubtitleChoice,
                     subtitleStyle = state.subtitleStyle,
+                    subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
+                    activeExternalSubtitleId = state.activeExternalSubtitle?.id,
+                    openSubtitlesAvailable = state.openSubtitlesAvailable,
+                    openSubtitles = state.openSubtitles,
                     resizeMode = state.resizeMode,
                     orientationMode = state.playerOrientationMode,
                     autoBrightness = gestures.autoBrightness,
@@ -855,6 +864,11 @@ internal fun MobileNativePlayer(
                     showCast = castSupported,
                 ),
                 actions = MobilePlayerSettingsMenuActions(
+                    onServerSelected = { server ->
+                        val position = player.currentPosition.coerceAtLeast(0L)
+                        reporter.saveProgress(position, progress.duration)
+                        onEvent(PlayerState.Event.ServerSelected(server, position))
+                    },
                     onQualitySelected = { quality ->
                         val position = player.currentPosition.coerceAtLeast(0)
                         reporter.saveProgress(position, progress.duration)
@@ -892,6 +906,23 @@ internal fun MobileNativePlayer(
                         trackMenu.selectSubtitle(index, player.currentPosition.coerceAtLeast(0L), onEvent)
                     },
                     onSubtitleStyleChange = { onEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
+                    onSubtitleSyncOffsetChange = { onEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it)) },
+                    onOpenSubtitlesOpened = { onEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
+                    onOpenSubtitlesLanguageChange = { onEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
+                    onOpenSubtitlesQueryChange = { onEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
+                    onOpenSubtitlesSeasonChange = { onEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
+                    onOpenSubtitlesEpisodeChange = { onEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
+                    onOpenSubtitlesMediaTypeChange = { onEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
+                    onOpenSubtitlesCandidateSelected = { onEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
+                    onOpenSubtitlesSearchSubmit = { onEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
+                    onOpenSubtitlesTrackSelected = { item ->
+                        onEvent(
+                            PlayerState.Event.OpenSubtitlesTrackSelected(
+                                item = item,
+                                currentPosMs = player.currentPosition.coerceAtLeast(0L),
+                            ),
+                        )
+                    },
                     onResizeModeSelected = { onEvent(PlayerState.Event.ResizeModeSelected(it)) },
                     onOrientationModeSelected = { onEvent(PlayerState.Event.OrientationModeSelected(it)) },
                     onAutoBrightnessChange = { gestures.setAutoBrightness(it) },
@@ -1023,7 +1054,7 @@ internal fun MobileNativePlayer(
             onTimeCodeClick = { showRemainingTime = !showRemainingTime },
             dubbingLabel = ui.activeDubbingLabel.dubbingDisplayName().removePrefix("Озвучка ").removePrefix("озвучка "),
             balancerLabel = ui.activeBalancerLabel,
-            qualityLabel = if (state.isOfflinePlayback) "" else playerQualityButtonLabel(
+            qualityLabel = if (state.isOfflinePlayback || ui.qualityLabels.isEmpty()) "" else playerQualityButtonLabel(
                 activeQuality = selectedQuality,
                 adaptiveQuality = ui.adaptiveQuality,
                 adaptiveLimitQuality = ui.adaptiveLimitLabel,

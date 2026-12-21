@@ -9,9 +9,9 @@ import kotlinx.coroutines.delay
 import su.afk.yummy.tv.feature.player.common.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.common.utils.PLAYER_PROGRESS_POLL_INTERVAL
 import su.afk.yummy.tv.feature.player.common.utils.awaitNextEvent
-import su.afk.yummy.tv.feature.player.common.utils.isAtPlayerEnd
 import su.afk.yummy.tv.feature.player.common.utils.isPlaybackActive
 import su.afk.yummy.tv.feature.player.common.utils.updateBufferedProgress
+import su.afk.yummy.tv.feature.player.common.utils.isAtPlayerEnd
 
 /**
  * Частый цикл позиции во время воспроизведения (50 мс) для плавного таймкода; в простое —

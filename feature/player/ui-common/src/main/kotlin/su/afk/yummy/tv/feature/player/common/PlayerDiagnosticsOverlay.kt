@@ -25,10 +25,10 @@ import androidx.media3.common.Player
 import kotlinx.coroutines.delay
 import su.afk.yummy.tv.feature.player.common.model.PlayerDiagnosticsInfo
 import su.afk.yummy.tv.feature.player.common.utils.buildDiagnosticsInfo
-import su.afk.yummy.tv.feature.player.common.utils.playbackStateName
 import su.afk.yummy.tv.feature.player.common.utils.toMbpsText
 import su.afk.yummy.tv.feature.player.common.utils.toSecondsText
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.common.utils.playbackStateName
 
 private const val TICK_MS = 1000L
 

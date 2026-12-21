@@ -43,8 +43,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplayMode
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
-import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
+import su.afk.yummy.tv.feature.player.common.utils.TV_SLIDER_SCRUB_STEP_MS
 import su.afk.yummy.tv.feature.player.common.utils.openingRange
 
 @Composable
@@ -65,7 +65,6 @@ internal fun TvPlayerProgressRow(
     progressDownFocusRequester: FocusRequester,
     onPlayPause: () -> Unit,
     onSeekChange: (Float) -> Unit,
-    onStepSeek: (StepSeekDirection) -> Unit,
     onSeekFinished: () -> Unit,
     onInteraction: () -> Unit,
     selectedPlaybackSpeed: Float = 1f,
@@ -91,7 +90,6 @@ internal fun TvPlayerProgressRow(
                 if (playUpFocusRequester != null) up = playUpFocusRequester
                 down = progressFocusRequester
             },
-            primary = true,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         ) { color ->
             Icon(
@@ -150,13 +148,28 @@ internal fun TvPlayerProgressRow(
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown) {
                         when (event.key) {
-                            Key.DirectionLeft -> {
-                                onStepSeek(StepSeekDirection.Backward)
-                                onInteraction()
-                                return@onPreviewKeyEvent true
-                            }
-                            Key.DirectionRight -> {
-                                onStepSeek(StepSeekDirection.Forward)
+                            // Плавный scrub: сдвигаем ползунок на фиксированный шаг времени,
+                            // живой предпросмотр и фиксация позиции — в родителе.
+                            Key.DirectionLeft, Key.DirectionRight -> {
+                                val base = if (isSeeking) {
+                                    seekProgress
+                                } else if (duration > 0) {
+                                    currentPosition.toFloat() / duration
+                                } else {
+                                    0f
+                                }.coerceIn(0f, 1f)
+                                val step = if (duration > 0) {
+                                    (TV_SLIDER_SCRUB_STEP_MS.toFloat() / duration)
+                                        .coerceIn(0.005f, 0.2f)
+                                } else {
+                                    0.01f
+                                }
+                                val next = if (event.key == Key.DirectionLeft) {
+                                    base - step
+                                } else {
+                                    base + step
+                                }.coerceIn(0f, 1f)
+                                onSeekChange(next)
                                 onInteraction()
                                 return@onPreviewKeyEvent true
                             }

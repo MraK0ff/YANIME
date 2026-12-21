@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ import su.afk.yummy.tv.feature.player.common.PlayerBlackBackdrop
 import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerBufferingIndicator
 import su.afk.yummy.tv.feature.player.common.PlayerDecoderCapabilityEffect
+import su.afk.yummy.tv.feature.player.common.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerEpisodeEndController
 import su.afk.yummy.tv.feature.player.common.PlayerKeepScreenOnEffect
 import su.afk.yummy.tv.feature.player.common.PlayerLifecycleEffect
@@ -69,6 +71,7 @@ import su.afk.yummy.tv.feature.player.common.rememberPlayerSystemVolumeControlle
 import su.afk.yummy.tv.feature.player.common.rememberPlayerTrackMenu
 import su.afk.yummy.tv.feature.player.common.rememberPlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.service.rememberPlayerPlaybackSessionClient
+import su.afk.yummy.tv.feature.player.common.service.yanime.setTimelineScrubbingMode
 import su.afk.yummy.tv.feature.player.common.toastIcon
 import su.afk.yummy.tv.feature.player.common.utils.toProgressSource
 import su.afk.yummy.tv.feature.player.common.view.PlayerEndPromptCountdownEffect
@@ -77,6 +80,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerControlFocusTarget
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.model.TvPlayerExitState
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.model.rememberTvPlayerFocusRequesters
@@ -100,7 +104,7 @@ internal fun TvExoPlayerView(
     onNextEpisodeUnavailableShown: () -> Unit = {},
     onControlFocusRestored: () -> Unit,
     onDubbingSelected: (dubbingIndex: Int, currentPositionMs: Long) -> Unit,
-    onBalancerSelected: (balancerIndex: Int, currentPositionMs: Long) -> Unit,
+    onDubbingBalancerSelected: (dubbingIndex: Int, balancerGraphIndex: Int, currentPositionMs: Long) -> Unit,
     onPlayerEvent: (PlayerState.Event) -> Unit,
 ) {
     val episodeKey = playback.activeIframeUrl
@@ -210,6 +214,12 @@ internal fun TvExoPlayerView(
     if (player == null) {
         PlayerBlackBackdrop()
         return
+    }
+
+    // Если плеер уйдёт из композиции посреди scrub'а, не оставляем сервис
+    // в режиме предпросмотра кадров.
+    DisposableEffect(player) {
+        onDispose { player.setTimelineScrubbingMode(false) }
     }
 
     PlayerKeepScreenOnEffect(
@@ -414,6 +424,52 @@ internal fun TvExoPlayerView(
             .fillMaxSize()
             .testTag("player_view")
             .onPreviewKeyEvent { event ->
+                // Медиа-клавиши пульта: Play/Pause переключает воспроизведение напрямую,
+                // а не открывает контролы как DPAD_CENTER.
+                if (event.type == KeyEventType.KeyDown) {
+                    when (event.key) {
+                        Key.MediaPlayPause,
+                        Key.MediaPlay,
+                        Key.MediaPause,
+                            -> {
+                            if (playbackShouldPlay) player.pause() else player.play()
+                            onInteraction()
+                            return@onPreviewKeyEvent true
+                        }
+
+                        // Клавиши «следующий/предыдущий» пульта — это серии, а не треки
+                        // MediaSession: иначе ExoPlayer seek'ает по единственному элементу
+                        // очереди и кнопки работают непредсказуемо. Клавишу всегда съедаем,
+                        // чтобы событие не ушло в media session. При открытой панели плеера
+                        // переключение серий не трогаем — сначала закрываем интерфейс.
+                        Key.MediaNext -> {
+                            if (panels.activePanel == null && playback.hasNextEpisode) {
+                                onPlayerEvent(
+                                    PlayerState.Event.NextEpisode(PlayerNextEpisodeSource.Controls),
+                                )
+                                onInteraction()
+                            }
+                            return@onPreviewKeyEvent true
+                        }
+
+                        Key.MediaPrevious -> {
+                            if (panels.activePanel == null) {
+                                // Как в большинстве ТВ-плееров: «назад» в начале серии —
+                                // предыдущая серия, а внутри серии — возврат к её началу.
+                                if (player.currentPosition > MEDIA_PREVIOUS_RESTART_MS) {
+                                    player.seekTo(0L)
+                                    onInteraction()
+                                } else if (playback.hasPrevEpisode) {
+                                    onPlayerEvent(PlayerState.Event.PrevEpisode)
+                                    onInteraction()
+                                }
+                            }
+                            return@onPreviewKeyEvent true
+                        }
+
+                        else -> Unit
+                    }
+                }
                 // «Продвинутая» громкость меняет внутренний уровень плеера (±1%, 0–200%),
                 // иначе — системную (если включён перехват). Без обеих настроек кнопки
                 // уходят системе — поведение по умолчанию не меняем.
@@ -576,10 +632,14 @@ internal fun TvExoPlayerView(
             showSubtitleButton = trackMenu.showSubtitleChoice,
             onPlayPause = { if (wantsPlay) player.pause() else player.play() },
             onSeekTo = seekController::seekTo,
-            onStepSeek = { direction ->
-                seekController.stepSeek(direction)
-                onInteraction()
+            onSeekPreview = { positionMs ->
+                val duration = player.duration
+                if (duration > 0) {
+                    player.seekTo(positionMs.coerceIn(0L, duration))
+                }
             },
+            onScrubStart = { player.setTimelineScrubbingMode(true) },
+            onScrubEnd = { player.setTimelineScrubbingMode(false) },
             onInteraction = ::onInteraction,
             onSkipActiveSegment = { skipActiveSegment() },
             onStayAutoSkip = {
@@ -618,6 +678,8 @@ internal fun TvExoPlayerView(
             panels = panels,
             focus = focus,
             playback = playback,
+            servers = state.servers?.streams?.keys?.toList().orEmpty(),
+            selectedServer = state.servers?.selected,
             qualities = playback.qualityLabels,
             activeQuality = activeQuality,
             speeds = speeds,
@@ -632,6 +694,30 @@ internal fun TvExoPlayerView(
             timeDisplaySettings = state.timeDisplaySettings,
             volumePercent = playerVolumePercent,
             showVolume = advancedVolumeEnabled,
+            subtitleStyle = state.subtitleStyle,
+            subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
+            activeExternalSubtitleId = state.activeExternalSubtitle?.id,
+            openSubtitlesAvailable = state.openSubtitlesAvailable,
+            openSubtitles = state.openSubtitles,
+            openSubtitlesActions = TvOpenSubtitlesActions(
+                onOpened = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
+                onLanguageChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
+                onQueryChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
+                onSeasonChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
+                onEpisodeChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
+                onMediaTypeChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
+                onCandidateSelected = { onPlayerEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
+                onSearchSubmit = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
+                onItemSelected = { item ->
+                    onPlayerEvent(
+                        PlayerState.Event.OpenSubtitlesTrackSelected(
+                            item = item,
+                            currentPosMs = player.currentPosition.coerceAtLeast(0L),
+                        ),
+                    )
+                    onInteraction()
+                },
+            ),
             showStabilization = state.volumeStabilizationSupported,
             stabilizationEnabled = state.volumeStabilizationEnabled,
             adaptiveQualityEnabled = playback.adaptiveQuality,
@@ -644,6 +730,13 @@ internal fun TvExoPlayerView(
                 emptyList()
             },
             selectedSubtitleTrackIndex = trackMenu.selectedSubtitleIndex,
+            onServerSelected = { server ->
+                val position = player.currentPosition.coerceAtLeast(0L)
+                reporter.saveProgress(position, progress.duration)
+                onPlayerEvent(PlayerState.Event.ServerSelected(server, position))
+                panels.close(PanelReturnFocusTarget.Quality)
+                onInteraction()
+            },
             onQualitySelected = { idx ->
                 val position = player.currentPosition.coerceAtLeast(0L)
                 reporter.saveProgress(position, progress.duration)
@@ -656,9 +749,15 @@ internal fun TvExoPlayerView(
                 panels.close(PanelReturnFocusTarget.Dubbing)
                 onInteraction()
             },
-            onBalancerSelected = { idx ->
-                onBalancerSelected(idx, player.currentPosition)
-                panels.close(PanelReturnFocusTarget.Balancer)
+            onDubbingBalancerSelected = { dubbingIdx, balancerGraphIdx ->
+                onDubbingBalancerSelected(dubbingIdx, balancerGraphIdx, player.currentPosition)
+                panels.close(
+                    if (panels.isOpen(TvPlayerPanel.Balancer)) {
+                        PanelReturnFocusTarget.Balancer
+                    } else {
+                        PanelReturnFocusTarget.Dubbing
+                    },
+                )
                 onInteraction()
             },
             onResizeModeSelected = { mode ->
@@ -672,6 +771,11 @@ internal fun TvExoPlayerView(
                 onInteraction()
             },
             onVolumeChange = { volumeController.setPercent(it) },
+            onSubtitleStyleChange = { onPlayerEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
+            onSubtitleSyncOffsetChange = {
+                onPlayerEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it))
+                onInteraction()
+            },
             onStabilizationChange = { onPlayerEvent(PlayerState.Event.VolumeStabilizationToggled(it)) },
             videoEnhancementMode = state.videoEnhancementMode,
             onVideoEnhancementModeChange = { onPlayerEvent(PlayerState.Event.VideoEnhancementModeSelected(it)) },
@@ -754,3 +858,6 @@ internal fun TvExoPlayerView(
         )
     }
 }
+
+/** Позиция в серии, после которой «предыдущий» на пульте начинает серию сначала, а не переключает её. */
+private const val MEDIA_PREVIOUS_RESTART_MS = 10_000L

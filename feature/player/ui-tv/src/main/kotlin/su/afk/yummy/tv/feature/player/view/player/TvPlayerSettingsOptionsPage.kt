@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,10 +17,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleBackground
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleEdge
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplayMode
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.feature.player.common.PlayerSubtitleStyleOptions
+import su.afk.yummy.tv.feature.player.common.icon
+import su.afk.yummy.tv.feature.player.common.label
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.isSelected
@@ -35,6 +44,11 @@ internal fun TvPlayerSettingsOptionsPage(
     zoomLevel: PlayerZoomLevel,
     onResizeModeSelected: (PlayerResizeMode) -> Unit,
     onZoomLevelSelected: (PlayerZoomLevel) -> Unit,
+    subtitleTrackNames: List<String>,
+    selectedSubtitleTrackIndex: Int,
+    onSubtitleTrackSelected: (index: Int) -> Unit,
+    subtitleStyle: PlayerSubtitleStyleSettings,
+    onSubtitleStyleChange: (PlayerSubtitleStyleSettings) -> Unit,
     timeDisplaySettings: PlayerTimeDisplaySettings,
     videoEnhancementMode: VideoEnhancementMode,
     onVideoEnhancementModeChange: (VideoEnhancementMode) -> Unit,
@@ -55,6 +69,13 @@ internal fun TvPlayerSettingsOptionsPage(
             when (page) {
                 TvPlayerSettingsPage.Scale -> stringResource(R.string.player_resize_title)
                 TvPlayerSettingsPage.TimeDisplay -> stringResource(R.string.player_time_display_title)
+                TvPlayerSettingsPage.SubtitleTrack -> stringResource(R.string.player_subtitle_track_title)
+                TvPlayerSettingsPage.OpenSubtitles -> stringResource(R.string.player_opensubtitles_title)
+                TvPlayerSettingsPage.SubtitleSize -> stringResource(R.string.player_subtitle_size_title)
+                TvPlayerSettingsPage.SubtitleOffset -> stringResource(R.string.player_subtitle_offset_title)
+                TvPlayerSettingsPage.SubtitleColor -> stringResource(R.string.player_subtitle_color_title)
+                TvPlayerSettingsPage.SubtitleBackground -> stringResource(R.string.player_subtitle_background_title)
+                TvPlayerSettingsPage.SubtitleEdge -> stringResource(R.string.player_subtitle_edge_title)
                 TvPlayerSettingsPage.VideoEnhancement -> stringResource(R.string.player_video_enhancement_title)
             },
         )
@@ -75,6 +96,140 @@ internal fun TvPlayerSettingsOptionsPage(
                     onClick = {
                         val level = option.zoomLevel
                         if (level != null) onZoomLevelSelected(level) else onResizeModeSelected(option.mode)
+                        onDone()
+                    },
+                )
+            }
+        }
+
+        // OpenSubtitles перехватывается в TvPlayerSettingsPanel до этой страницы.
+        TvPlayerSettingsPage.OpenSubtitles -> Unit
+
+        TvPlayerSettingsPage.SubtitleTrack -> {
+            val selectedIndex = selectedSubtitleTrackIndex
+            subtitleTrackNames.forEachIndexed { index, label ->
+                PlayerSelectionItem(
+                    label = label,
+                    metaContent = {},
+                    selected = index == selectedIndex,
+                    enabled = true,
+                    modifier = if (index == selectedIndex) Modifier.focusRequester(optionFocus) else Modifier,
+                    onExitDown = null,
+                    onClick = {
+                        if (index != selectedIndex) onSubtitleTrackSelected(index)
+                        onDone()
+                    },
+                )
+            }
+        }
+
+        TvPlayerSettingsPage.SubtitleSize -> {
+            val values = PlayerSubtitleStyleOptions.textSizeValues
+            val selectedIndex = values.indexOf(subtitleStyle.textSize)
+            // Значение могло прийти не из списка (шаг 1% из экрана «Настройки») — фокус на первый вариант.
+            val focusIndex = selectedIndex.takeIf { it in values.indices } ?: 0
+            values.forEachIndexed { index, value ->
+                PlayerSelectionItem(
+                    label = "$value%",
+                    metaContent = {},
+                    selected = index == selectedIndex,
+                    enabled = true,
+                    icon = Icons.Filled.FormatSize,
+                    modifier = if (index == focusIndex) Modifier.focusRequester(optionFocus) else Modifier,
+                    onExitDown = null,
+                    onClick = {
+                        if (index != selectedIndex) {
+                            onSubtitleStyleChange(subtitleStyle.copy(textSize = value))
+                        }
+                        onDone()
+                    },
+                )
+            }
+        }
+
+        TvPlayerSettingsPage.SubtitleOffset -> {
+            val values = PlayerSubtitleStyleOptions.offsetValues
+            val selectedIndex = values.indexOf(subtitleStyle.offset)
+            val focusIndex = selectedIndex.takeIf { it in values.indices } ?: 0
+            values.forEachIndexed { index, value ->
+                PlayerSelectionItem(
+                    label = "$value%",
+                    metaContent = {},
+                    selected = index == selectedIndex,
+                    enabled = true,
+                    icon = Icons.Filled.VerticalAlignBottom,
+                    modifier = if (index == focusIndex) Modifier.focusRequester(optionFocus) else Modifier,
+                    onExitDown = null,
+                    onClick = {
+                        if (index != selectedIndex) {
+                            onSubtitleStyleChange(subtitleStyle.copy(offset = value))
+                        }
+                        onDone()
+                    },
+                )
+            }
+        }
+
+        TvPlayerSettingsPage.SubtitleColor -> {
+            val values = PlayerSubtitleTextColor.entries
+            val selectedIndex = values.indexOf(subtitleStyle.textColor)
+            values.forEachIndexed { index, value ->
+                PlayerSelectionItem(
+                    label = value.label(),
+                    metaContent = {},
+                    selected = index == selectedIndex,
+                    enabled = true,
+                    swatchColor = Color(value.argb),
+                    modifier = if (index == selectedIndex) Modifier.focusRequester(optionFocus) else Modifier,
+                    onExitDown = null,
+                    onClick = {
+                        if (index != selectedIndex) {
+                            onSubtitleStyleChange(subtitleStyle.copy(textColor = value))
+                        }
+                        onDone()
+                    },
+                )
+            }
+        }
+
+        TvPlayerSettingsPage.SubtitleBackground -> {
+            val values = PlayerSubtitleBackground.entries
+            val selectedIndex = values.indexOf(subtitleStyle.background)
+            values.forEachIndexed { index, value ->
+                PlayerSelectionItem(
+                    label = value.label(),
+                    metaContent = {},
+                    selected = index == selectedIndex,
+                    enabled = true,
+                    icon = value.icon(),
+                    modifier = if (index == selectedIndex) Modifier.focusRequester(optionFocus) else Modifier,
+                    onExitDown = null,
+                    onClick = {
+                        if (index != selectedIndex) {
+                            onSubtitleStyleChange(subtitleStyle.copy(background = value))
+                        }
+                        onDone()
+                    },
+                )
+            }
+        }
+
+        TvPlayerSettingsPage.SubtitleEdge -> {
+            val values = PlayerSubtitleEdge.entries
+            val selectedIndex = values.indexOf(subtitleStyle.edge)
+            values.forEachIndexed { index, value ->
+                PlayerSelectionItem(
+                    label = value.label(),
+                    metaContent = {},
+                    selected = index == selectedIndex,
+                    enabled = true,
+                    icon = value.icon(),
+                    modifier = if (index == selectedIndex) Modifier.focusRequester(optionFocus) else Modifier,
+                    onExitDown = null,
+                    onClick = {
+                        if (index != selectedIndex) {
+                            onSubtitleStyleChange(subtitleStyle.copy(edge = value))
+                        }
                         onDone()
                     },
                 )

@@ -28,7 +28,12 @@ internal fun TvPlayerHiddenKeyOverlay(
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {
-                    Key.Back -> false
+                    // Back и громкость не должны ни закрывать плеер, ни показывать панель
+                    // управления — они уходят системе/родительским обработчикам.
+                    Key.Back,
+                    Key.VolumeUp,
+                    Key.VolumeDown,
+                    Key.VolumeMute -> false
 
                     Key.DirectionLeft -> {
                         onSeekBackward()

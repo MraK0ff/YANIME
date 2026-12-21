@@ -60,6 +60,9 @@ internal class PlayerPreferencesBinder @Inject constructor(
             }
             host.bind(playerSubtitleStyle) { copy(subtitleStyle = it) }
             host.bind(playerTimeDisplaySettings) { copy(timeDisplaySettings = it) }
+            host.bind(openSubtitlesLanguage) { lang ->
+                copy(openSubtitles = openSubtitles.copy(language = lang))
+            }
             host.bind(playerPlaybackSpeed) { copy(selectedSpeed = it) }
         }
     }

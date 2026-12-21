@@ -15,7 +15,9 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,9 +35,11 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import kotlinx.coroutines.launch
+import su.afk.yummy.tv.feature.player.common.utils.label
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuActions
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuModel
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsPage
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerPanelDragTitle
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /**
@@ -82,6 +86,7 @@ internal fun MobilePlayerSettingsMenuSheet(
         MobilePlayerSettingsPage.Orientation -> stringResource(R.string.player_mobile_orientation)
         MobilePlayerSettingsPage.TimeDisplay -> stringResource(R.string.player_time_display_title)
         MobilePlayerSettingsPage.CastAndPip -> stringResource(R.string.player_menu_cast_pip)
+        MobilePlayerSettingsPage.OpenSubtitles -> stringResource(R.string.player_opensubtitles_title)
     }
     BaseBottomSheet(
         onDismissRequest = onDismiss,
@@ -132,11 +137,42 @@ internal fun MobilePlayerSettingsMenuSheet(
                         onTrackSelected = actions.onSubtitleTrackSelected,
                     )
                 }
+                if (model.openSubtitlesAvailable) {
+                    MobilePlayerMenuRow(
+                        icon = Icons.Filled.Search,
+                        label = stringResource(R.string.player_opensubtitles_find_action),
+                        trailing = MobilePlayerMenuRowTrailing.Navigate(
+                            model.openSubtitles.language.uppercase().takeIf { it.isNotBlank() },
+                        ),
+                        onClick = {
+                            actions.onOpenSubtitlesOpened()
+                            navigate(MobilePlayerSettingsPage.OpenSubtitles)
+                        },
+                    )
+                }
+                MobilePlayerSubtitleSyncSection(
+                    offsetMs = model.subtitleSyncOffsetMs,
+                    onOffsetChange = actions.onSubtitleSyncOffsetChange,
+                )
                 MobilePlayerSubtitleStyleSection(
                     style = model.subtitleStyle,
                     onStyleChange = actions.onSubtitleStyleChange,
                 )
             }
+
+            MobilePlayerSettingsPage.OpenSubtitles -> MobilePlayerOpenSubtitlesPage(
+                state = model.openSubtitles,
+                activeExternalSubtitleId = model.activeExternalSubtitleId,
+                onLanguageChange = actions.onOpenSubtitlesLanguageChange,
+                onQueryChange = actions.onOpenSubtitlesQueryChange,
+                onSeasonChange = actions.onOpenSubtitlesSeasonChange,
+                onEpisodeChange = actions.onOpenSubtitlesEpisodeChange,
+                onMediaTypeChange = actions.onOpenSubtitlesMediaTypeChange,
+                onCandidateSelected = actions.onOpenSubtitlesCandidateSelected,
+                onSearchSubmit = actions.onOpenSubtitlesSearchSubmit,
+                onItemSelected = actions.onOpenSubtitlesTrackSelected,
+                onBack = goBack,
+            )
 
             MobilePlayerSettingsPage.AudioTrack -> Column(modifier = Modifier.fillMaxWidth()) {
                 MobilePlayerMenuPageHeader(
@@ -243,20 +279,6 @@ internal fun MobilePlayerSettingsMenuSheet(
                     onClick = { navigate(MobilePlayerSettingsPage.Orientation) },
                 )
                 MobilePlayerMenuRow(
-                    label = stringResource(R.string.player_video_enhancement_title),
-                    subtitle = stringResource(R.string.player_video_enhancement_hint),
-                    trailing = MobilePlayerMenuRowTrailing.Navigate(
-                        value = stringResource(
-                            when (model.videoEnhancementMode) {
-                                su.afk.yummy.tv.core.model.settings.VideoEnhancementMode.OFF -> R.string.player_toggle_off
-                                su.afk.yummy.tv.core.model.settings.VideoEnhancementMode.SHARPEN -> R.string.player_video_enhancement_sharpen
-                                su.afk.yummy.tv.core.model.settings.VideoEnhancementMode.QUALITY -> R.string.player_video_enhancement_quality
-                            },
-                        ),
-                    ),
-                    onClick = { navigate(MobilePlayerSettingsPage.VideoEnhancement) },
-                )
-                MobilePlayerMenuRow(
                     icon = Icons.Filled.BrightnessMedium,
                     label = stringResource(R.string.player_brightness_auto_title),
                     subtitle = stringResource(R.string.player_brightness_auto_hint),
@@ -310,12 +332,16 @@ private fun MobilePlayerMenuRoot(
                 onClick = { onNavigate(MobilePlayerSettingsPage.AudioTrack) },
             )
         }
-        if (model.showSubtitleTracks) {
+        if (model.showSubtitleTracks || model.openSubtitlesAvailable) {
             MobilePlayerMenuRow(
                 icon = Icons.Filled.Subtitles,
                 label = stringResource(R.string.player_menu_subtitles),
                 trailing = MobilePlayerMenuRowTrailing.Navigate(
-                    model.subtitleTrackNames.getOrNull(model.selectedSubtitleTrackIndex),
+                    if (model.showSubtitleTracks) {
+                        model.subtitleTrackNames.getOrNull(model.selectedSubtitleTrackIndex)
+                    } else {
+                        stringResource(R.string.player_subtitles_off)
+                    },
                 ),
                 onClick = { onNavigate(MobilePlayerSettingsPage.Subtitles) },
             )
@@ -357,6 +383,12 @@ private fun MobilePlayerMenuRoot(
             label = stringResource(R.string.player_menu_brightness_volume),
             trailing = MobilePlayerMenuRowTrailing.Navigate(),
             onClick = { onNavigate(MobilePlayerSettingsPage.Display) },
+        )
+        MobilePlayerMenuRow(
+            icon = Icons.Filled.HighQuality,
+            label = stringResource(R.string.player_video_enhancement_title),
+            trailing = MobilePlayerMenuRowTrailing.Navigate(model.videoEnhancementMode.label()),
+            onClick = { onNavigate(MobilePlayerSettingsPage.VideoEnhancement) },
         )
         if (model.showPictureInPicture || model.showCast) {
             MobilePlayerMenuRow(

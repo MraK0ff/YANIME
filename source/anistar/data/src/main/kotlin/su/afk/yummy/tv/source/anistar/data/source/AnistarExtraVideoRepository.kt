@@ -3,40 +3,39 @@ package su.afk.yummy.tv.source.anistar.data.source
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
-import su.afk.yummy.tv.source.anistar.data.repository.AnistarCatalogRepository
-import su.afk.yummy.tv.source.anistar.data.utils.AnistarDiagnosticTrace
+import su.afk.yummy.tv.source.anistar.data.mapper.AnistarMapper
 import su.afk.yummy.tv.source.anistar.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarTarget
 import su.afk.yummy.tv.source.anistar.domain.usecase.GetAnistarEpisodesUseCase
+import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
+import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import javax.inject.Inject
 
 /**
- * Добавляет озвучку AniStar к существующей карточке YANIME.
- * Вся цепочка поиска и формирования AnimeVideo использует единый диагностический trace ID.
+ * Добавляет балансер «AniStar» с единственной озвучкой сайта. Тайтл и номера серий отдаёт общая ручка наличия сервера YummyTV (ищет по MAL id и названиям, плеер-страницу читает краулер); без MAL id
+ * источника нет. Ссылок на файлы здесь нет: у них токен и срок жизни, поэтому
+ * поток запрашивается при открытии плеера.
  */
 internal class AnistarExtraVideoRepository @Inject constructor(
-    private val catalog: AnistarCatalogRepository,
+    private val findAvailability: FindSourceAvailabilityUseCase,
     private val getEpisodes: GetAnistarEpisodesUseCase,
 ) : ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 
     override suspend fun videos(details: AnimeDetails): List<AnimeVideo> {
-        val trace = AnistarDiagnosticTrace.start(details)
-        trace.info("integration", "ExtraVideoRepository.videos invoked")
-        val title = catalog.findTitle(details, trace)
-        if (title == null) {
-            trace.warning("integration", "catalog returned null; AniStar will not be added to dubbing list")
-            return emptyList()
-        }
+        val malId = details.malId ?: return emptyList()
+        val lookup = AvailabilityLookup(
+            malId = malId,
+            title = details.title,
+            otherTitles = details.otherTitles,
+            year = details.year,
+            type = details.type,
+            episodes = details.episodes?.count,
+        )
+        val title = findAvailability(SOURCE_ID, lookup)?.let(AnistarMapper::toTitle) ?: return emptyList()
 
-        val episodes = try {
-            getEpisodes(title)
-        } catch (error: Exception) {
-            trace.warning("integration", "GetAnistarEpisodesUseCase failed", error)
-            throw error
-        }
-        val videos = episodes.map { episode ->
+        return getEpisodes(title).map { episode ->
             val url = AnistarTarget(title.newsId, episode.number).toSourceUrl()
             AnimeVideo(
                 // Отрицательный id: серверу Yani такие видео неизвестны, прогресс остаётся локальным.
@@ -49,14 +48,6 @@ internal class AnistarExtraVideoRepository @Inject constructor(
                 durationSeconds = null,
             )
         }
-        trace.info(
-            "integration",
-            "AnimeVideo mapping completed; sourceId=$SOURCE_ID; inputEpisodes=${episodes.size}; outputVideos=${videos.size}",
-        )
-        if (videos.isEmpty()) {
-            trace.warning("integration", "no AnimeVideo objects produced; dubbing cannot be displayed")
-        }
-        return videos
     }
 
     private companion object {

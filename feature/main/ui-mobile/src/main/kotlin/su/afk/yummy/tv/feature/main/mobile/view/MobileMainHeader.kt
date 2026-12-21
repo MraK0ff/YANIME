@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,12 +41,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.SolidColor
+import coil3.ImageLoader
 import coil3.compose.AsyncImage
+import coil3.svg.SvgDecoder
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 import su.afk.yummy.tv.feature.main.presentation.R
 
@@ -69,6 +73,12 @@ internal fun MobileMainHeader(
     onProfileSelected: () -> Unit,
 ) {
     val searchFocusRequester = remember { FocusRequester() }
+    val context = LocalContext.current
+    val svgImageLoader = remember(context) {
+        ImageLoader.Builder(context)
+            .components { add(SvgDecoder.Factory()) }
+            .build()
+    }
     val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(isCatalogSelected, isSearchFocusRequested) {
         if (isCatalogSelected && isSearchFocusRequested) {
@@ -94,11 +104,14 @@ internal fun MobileMainHeader(
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "YANIME",
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+            AsyncImage(
+                model = su.afk.yummy.tv.feature.main.mobile.R.raw.yanime_app_icon,
+                imageLoader = svgImageLoader,
+                contentDescription = "YANIME",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp)),
             )
             Spacer(Modifier.width(12.dp))
             if (!showSearchBar) {

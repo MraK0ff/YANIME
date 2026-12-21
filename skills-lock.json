@@ -35,13 +35,6 @@
       "source": "wondelai/skills",
       "sourceType": "github"
     },
-    "code-review": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "computedHash": "1bcd7a01fbe7aac807def8ae9248b2c30ee8ccf0c4b66971de1b2f44eb8fcd9f",
-      "skillPath": "skills/engineering/code-review/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "code-slop": {
       "commit": "32be4a4af7dffd7d72fca365578d44a0d6b4e5f5",
       "computedHash": "2f1c81760f77034bdf9a99113e4fad4bcbbf8b5c7560516ccb9e297265e04de4",

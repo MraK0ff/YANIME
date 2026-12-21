@@ -28,3 +28,14 @@ node_modules/
 # Скриншоты и записи проверки UI
 .claude-shots/
 /docs/upstream/reports/
+
+# Rust build outputs (never commit local toolchain artifacts)
+**/target/
+
+# rust-anything tool working dirs (locks, jars, class files, logs)
+**/.rust-anything/
+
+# Локальные инструменты бенчмарков и сетевые дампы (абсолютные пути, не для VCS)
+/fast.toml
+*.pcap
+*.pcapng

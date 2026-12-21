@@ -1,0 +1,390 @@
+{
+  "skills": {
+    "android-clean-architecture": {
+      "commit": "6dbeeef5bfb97ecfca22fd1b4f3653cf6945af12",
+      "computedHash": "b5513d6cf5102d341e1aa93337752a4bcf4862d67cf4570dc1ae746df366c6ba",
+      "skillPath": "skills/android-clean-architecture/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "android-profiler": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "f9f3e7952702016e55cdb6d7c3c045d6a9fe1cbdcfd7cca378f6289bc43e7472",
+      "skillPath": "profilers/android-profiler/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "anti-slop": {
+      "commit": "baa2df114416570f5e0e2961143d20e3716a2fc8",
+      "computedHash": "717ba868561b7de845be1dc9d82601a3d0fc45165f81aede56d3fa5510e52e07",
+      "skillPath": "skills/anti-slop/SKILL.md",
+      "source": "rand/cc-polymath",
+      "sourceType": "github"
+    },
+    "async-rust": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "aeb9b0680510f5257d15edad783fb47678a6058cb3979bca55cc53d58259eb99",
+      "skillPath": "skills/rust/async-rust/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "clean-code": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "05c09cd9475e281ef08ffcc11571c50e8cb5fabfa8d6bcdb96ab2d0dbb73a61e",
+      "skillPath": "clean-code/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "code-review": {
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "computedHash": "1bcd7a01fbe7aac807def8ae9248b2c30ee8ccf0c4b66971de1b2f44eb8fcd9f",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "code-slop": {
+      "commit": "32be4a4af7dffd7d72fca365578d44a0d6b4e5f5",
+      "computedHash": "2f1c81760f77034bdf9a99113e4fad4bcbbf8b5c7560516ccb9e297265e04de4",
+      "skillPath": "skills/code-slop/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    },
+    "codebase-design": {
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
+      "skillPath": "skills/engineering/codebase-design/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "debugging-recompositions": {
+      "commit": "1b32f81724c0d71fe9ef093ca44697f559fdab6e",
+      "computedHash": "916ecd3673bab74de68dac66b365042cc9f2eee562102d9020afe9c1dae508d5",
+      "skillPath": "recomposition/debugging-recompositions/SKILL.md",
+      "source": "skydoves/compose-performance-skills",
+      "sourceType": "github"
+    },
+    "design-mobile-apps": {
+      "commit": "f47b51b1bccec1eb6394709edd0230db0c32863f",
+      "computedHash": "ef64eb13dcd896f2c264aced259581b42d67b907860f18e714ae0a6fb695aac9",
+      "skillPath": "skills/design-mobile-apps/SKILL.md",
+      "source": "designed-by-ai/skills",
+      "sourceType": "github"
+    },
+    "enforcing-stability-in-ci": {
+      "commit": "1b32f81724c0d71fe9ef093ca44697f559fdab6e",
+      "computedHash": "f14bc2395c500a055c5a258f31ef1022347c6672e26bc821022e2a87b792a96e",
+      "skillPath": "stability/enforcing-stability-in-ci/SKILL.md",
+      "source": "skydoves/compose-performance-skills",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
+      "computedHash": "086d3f24dca49df6242c5f2d432acebbea2bb20e0a3078df6f03edd02347698d",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "idiomatic-rust": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "925bfaf3dc94ffca725da3d6b3a2caff5445d73cee58a24903d8014c739e1ad1",
+      "skillPath": "skills/rust/idiomatic-rust/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "improve-codebase-architecture": {
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "computedHash": "ba3c687d1f7e318ce14494332edac52d2ee8acc79ed5026b2772ee2fbc4212d3",
+      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "jetpack-compose-performance": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "22e1854b3bd77e3619c1ccc72137bc13b338b474839e8e81409707933411b61a",
+      "skillPath": "jetpack-compose/jetpack-compose-performance/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "kotlin-coroutines-flows": {
+      "commit": "6dbeeef5bfb97ecfca22fd1b4f3653cf6945af12",
+      "computedHash": "d4a613f11c658c9505add74de43d1c720fa15742dfa81df8a54e12f9bed3f9fd",
+      "skillPath": "skills/kotlin-coroutines-flows/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "leanback-to-compose-tv-migration": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "8dfa579f7765e8da658258562310f100046a116dd953454df4cbb2e9a17eacd3",
+      "skillPath": "tv/leanback-to-compose-tv-migration/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "m10-performance": {
+      "commit": "5c40d3ad785193231b7d0dbfb8e1eb447e5edd94",
+      "computedHash": "d936b9cbe295fb83726654a3882cf3d46fee6a0966ed672489863847cdeb51d7",
+      "skillPath": "skills/m10-performance/SKILL.md",
+      "source": "actionbook/rust-skills",
+      "sourceType": "github"
+    },
+    "material-3-expressive": {
+      "commit": "ce2b2032fe3d1ebbe72863ac6eb6150b2f55045c",
+      "computedHash": "dba5bf64924dd364bde4b9e83c3e2f006ce8bffad0dc2d2bedd60103d9c8fa7c",
+      "skillPath": "skills/material-3-expressive/SKILL.md",
+      "source": "Albermonte/android-skills",
+      "sourceType": "github"
+    },
+    "media3-cast-integration": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "eaf4d14ffab2de312ff4bb3f32dd99763a1bd3bfb5b778af8c2be79eb25f7a91",
+      "skillPath": "media/media3-cast-integration/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "mocking-with-mockk": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "bcc01b839f49a4ff61ea1e4d6ca45b08bbce1e1b02addf55e66d581a4b9201ef",
+      "skillPath": "jvm-tests/mocking/mocking-with-mockk/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "navigation-3": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "c2685efcdeacd9ed342c3444b6e6f1165de1448c64449f83c926dda189b40e99",
+      "skillPath": "navigation/navigation-3/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "no-ai-design-slop": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "9c83a9f3855b69dab04224cec2bfc821107d3f0d1da2f5584bdfc550807446b3",
+      "skillPath": "agent-skills/ui/no-ai-design-slop/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
+    "ownership-not-clone": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "046a60b264f1f334cec40c99965800993a1e39aae5bb687ea4127142d78a02ec",
+      "skillPath": "skills/rust/ownership-not-clone/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "perfetto-performance-analysis": {
+      "commit": "11bb0b5c91f51049f7ae052f713b7b764b05e20f",
+      "computedHash": "8fa0ce1be8fbe910b918b98508fc05c5086a319c05eef7341de4efffda930922",
+      "skillPath": "skills/perfetto-performance-analysis/SKILL.md",
+      "source": "Gracker/Perfetto-Skills",
+      "sourceType": "github"
+    },
+    "performance-optimization": {
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "computedHash": "805ec07fe8c65b5d13cdece88c33174532e3f6a985587c39f321889198d51053",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "port-from-c": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "ee9fa92ffb8224263b91ddf74dca70b0eaeca548cbea44b0b2ab823655b8960f",
+      "skillPath": "skills/porting/port-from-c/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "port-from-cpp": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "9f8481be1b96aa16eda92f383b357da282cd5cfd5af04b0b05cce996ae790059",
+      "skillPath": "skills/porting/port-from-cpp/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "port-from-go": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "883dc293c2d73f0599c3005ab9601e90db8708f0b73d7c774ec5460bf44e1ccd",
+      "skillPath": "skills/porting/port-from-go/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "port-from-java": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "e812d10d114ed2c4a863acdfce24493eb812a95ddfb450a0e6ade9101836c79a",
+      "skillPath": "skills/porting/port-from-java/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "port-from-python": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "3f4c5bc5c0569b19e2ee97b9e8b1cd534bc23a752a781f20965fc50957e00246",
+      "skillPath": "skills/porting/port-from-python/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "port-from-typescript": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "f3d9a0dfb42c5f35655992a3f55833cdb7e3fe472f66b7e56b6cb16c5ac66f2a",
+      "skillPath": "skills/porting/port-from-typescript/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "port-to-rust": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "e73219a912b07a42b506c4cc82755f856aaabfae88b3df196fce195d673339d6",
+      "skillPath": "skills/porting/port-to-rust/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "remote-api-footguns": {
+      "commit": "2c391bc9c9f873580aa855d7a7b1c3a2ed9e68ae",
+      "computedHash": "f0ae10da0c1ff26c5ea140ab5c3ac3f35a3299d4bab2f269a26ba7a06eeaae96",
+      "skillPath": "skills/remote-api-footguns/SKILL.md",
+      "source": "maxrave-dev/kotlin-footguns",
+      "sourceType": "github"
+    },
+    "rust-api-design": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "aa2382ef2daa6b2a3928ee49943ae25dcdb37454b06a2d9126f1d14a684772d1",
+      "skillPath": "skills/rust/rust-api-design/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-code-review": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "68c1a7e20f8f65b536d163163654703a2e4753b2fe0d2f6005ccf344ad2b7a77",
+      "skillPath": "skills/workflow/rust-code-review/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-concurrency": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "d8f5dc30438ea6873a64c09943a9c09fece2bdd14d0790242d4fc909d95508f1",
+      "skillPath": "skills/rust/rust-concurrency/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-docs": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "af2bf83d44e4803ef09b1229ff7c82a6ac8932f8d2152adba6b34a87845b386c",
+      "skillPath": "skills/rust/rust-docs/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-errors": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "9786ef5224ffba5c7c843d30ee2b46a34fb9a677f1f01d5ff87eaa0d9f49ebee",
+      "skillPath": "skills/rust/rust-errors/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-ffi": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "8db30cf125fac0cc96702ee6e6d5a9b2047e27ba31c0d2bb9ac06abe20f54585",
+      "skillPath": "skills/misc/rust-ffi/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-macros": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "e8ee0a0211f6981fb9de0330fe15f7eedb9d2659cbeed67ea7b2f4d23f61c278",
+      "skillPath": "skills/misc/rust-macros/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-observability": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "d16945bef128887611f2e5defa1eb5b8f7dd92dced23f7bdd1fd5d160e92ef81",
+      "skillPath": "skills/rust/rust-observability/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-performance": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "e24405e460858396a650891f076251b881ba08c9e67983fc2be1c42a7d4f54c6",
+      "skillPath": "skills/rust/rust-performance/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-serde": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "9a164bb3120a9534c0a2c369671198df8315e92b62c79bdbdaa9a3d8573d2557",
+      "skillPath": "skills/misc/rust-serde/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-skills-map": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "8734963fbabbc5870db241c44fa76c79a64ab706fd28001e0c195572b4d9c50d",
+      "skillPath": "skills/workflow/rust-skills-map/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-supply-chain": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "abf2eb302ac0f6e1c391d67c149ac901fd8c01791b7cf7fa66bcb650b03baf50",
+      "skillPath": "skills/misc/rust-supply-chain/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-testing": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "d8df559e0897d974edf63ac9868d843df5a282d999a271f62edb8068d8fffb0e",
+      "skillPath": "skills/workflow/rust-testing/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "rust-uniffi-building": {
+      "commit": "43fa82da8f96bdedbcdad4782e7abd42611a024d",
+      "computedHash": "febf4ce1fbb3d9adb78d1e7f0ae24a3bf11ff4fbc862f0c025a737a8899f46bb",
+      "skillPath": "skills/rust-uniffi-building/SKILL.md",
+      "source": "full-stack-skills/rust-skills",
+      "sourceType": "github"
+    },
+    "setup-rust-ci": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "5a962b4790291d9614dc2a30ab47dde502069d0610d024a4fed76c40087c79e0",
+      "skillPath": "skills/misc/setup-rust-ci/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "setup-rust-pre-commit": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "c4d45d906102f764638f583d486b06e44e8897f8f5a8c7aeeb0fba8c2497a225",
+      "skillPath": "skills/misc/setup-rust-pre-commit/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "setup-rust-skills": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "c79a187ffadcf6b06fc839ecf623afaff847d9ce84655271d4518b16a7d0afbf",
+      "skillPath": "skills/workflow/setup-rust-skills/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "type-driven-design": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "2a3fed4dd8fd866d8887081b60fe61211cffcc27b7fdf95aaf3fb415fc062200",
+      "skillPath": "skills/rust/type-driven-design/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "unsafe-rust": {
+      "commit": "3401e9684565e101c8da6c196f66c01160f77c9a",
+      "computedHash": "d98adbda3866ea97a51109866770a19068770b8c9972cc248d897c0ea9399c93",
+      "skillPath": "skills/rust/unsafe-rust/SKILL.md",
+      "source": "rewrite-rs/skills",
+      "sourceType": "github"
+    },
+    "using-stability-analyzer-ide-plugin": {
+      "commit": "1b32f81724c0d71fe9ef093ca44697f559fdab6e",
+      "computedHash": "715fb6fcb7b9675902638a1cdaee06f0a20e87d659a57d2cb8b843820a34aca2",
+      "skillPath": "stability/using-stability-analyzer-ide-plugin/SKILL.md",
+      "source": "skydoves/compose-performance-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

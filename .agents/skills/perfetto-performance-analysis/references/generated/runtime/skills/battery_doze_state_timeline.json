@@ -1,0 +1,72 @@
+{
+  "android": {
+    "adapters": [],
+    "selection_order": [
+      "device_capability",
+      "trace_config_and_setup_errors",
+      "engine_module_and_schema",
+      "target_range_row_coverage",
+      "api_hint"
+    ],
+    "signal_patterns": []
+  },
+  "id": "battery_doze_state_timeline",
+  "identity": {
+    "policy": "none"
+  },
+  "inputs": [
+    {
+      "name": "start_ts",
+      "required": false,
+      "type": "timestamp"
+    },
+    {
+      "name": "end_ts",
+      "required": false,
+      "type": "timestamp"
+    }
+  ],
+  "prerequisites": {
+    "modules": [
+      "android.battery.doze"
+    ],
+    "required_tables": []
+  },
+  "query_id": null,
+  "runtime_status": "executable",
+  "schema_version": 1,
+  "source": {
+    "path": "backend/skills/atomic/battery_doze_state_timeline.skill.yaml",
+    "sha256": "38c6fc6d472d705aaa1f872ee022272227ec52cff40e8269d1c1f0f44b2cc021"
+  },
+  "steps": [
+    {
+      "displayed": true,
+      "id": "doze_state_summary",
+      "name": "Doze 状态机汇总",
+      "query_id": "battery_doze_state_timeline/doze_state_summary",
+      "result_dependencies": [],
+      "save_as": "doze_state_summary",
+      "type": "atomic"
+    },
+    {
+      "displayed": true,
+      "id": "deep_idle_intervals",
+      "name": "Deep Doze 状态区间",
+      "query_id": "battery_doze_state_timeline/deep_idle_intervals",
+      "result_dependencies": [],
+      "type": "atomic"
+    },
+    {
+      "displayed": true,
+      "id": "light_idle_intervals",
+      "name": "Light Doze 状态区间",
+      "query_id": "battery_doze_state_timeline/light_idle_intervals",
+      "result_dependencies": [],
+      "type": "atomic"
+    }
+  ],
+  "type": "atomic",
+  "version": "1.1",
+  "workflow": "power-thermal"
+}

@@ -124,7 +124,7 @@ internal fun <T> MobileMainNavigationBar(
                 val innerWidth = with(density) {
                     measuredSize.width.toDp() - 12.dp - 2.dp * (destinationCount - 1)
                 }.coerceAtLeast(1.dp).let { with(density) { it.toPx() } }
-                val minimumOtherSlot = with(density) { 40.dp.toPx() }
+                val minimumOtherSlot = with(density) { 32.dp.toPx() }
                 val selectedWidth = if (!hasSelectedDestination) {
                     innerWidth / destinationCount
                 } else if (destinationCount == 1) {
@@ -283,7 +283,7 @@ internal fun <T> MobileMainNavigationBar(
                 val labelWidth = with(density) { selectedLabelWidthPx.toDp() }
                 val desiredSelectedWidth = if (hasSelection) labelWidth + 50.dp else 48.dp
                 val gapsWidth = 2.dp * (orderedItems.size - 1).coerceAtLeast(0)
-                val minimumOtherWidth = 40.dp
+                val minimumOtherWidth = 32.dp
                 val otherSlotWidth = if (orderedItems.size > 1) {
                     ((navAvailableWidth - 12.dp - gapsWidth - desiredSelectedWidth) /
                         (orderedItems.size - 1)).coerceIn(minimumOtherWidth, 48.dp)

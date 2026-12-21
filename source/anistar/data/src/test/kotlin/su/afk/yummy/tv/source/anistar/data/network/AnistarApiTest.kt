@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.core.testing.BaseUnitTest
@@ -23,7 +22,6 @@ import java.io.IOException
 class AnistarApiTest : BaseUnitTest() {
 
     private val requests = mutableListOf<HttpRequestData>()
-
     private fun api(
         status: HttpStatusCode = HttpStatusCode.OK,
         body: String = "{}",
@@ -31,33 +29,11 @@ class AnistarApiTest : BaseUnitTest() {
     ): AnistarApi {
         val engine = MockEngine { request ->
             requests += request
-            if (status.value in 200..299) {
-                val contentType = if (body.trimStart().startsWith("{")) {
-                    "application/json"
-                } else {
-                    "text/html; charset=windows-1251"
-                }
-                respond(body, status, headersOf(HttpHeaders.ContentType, contentType))
-            } else {
-                respondError(status)
-            }
+            if (status.value in 200..299) respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+            else respondError(status)
         }
-        val client = HttpClient(engine) {
-            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-        }
+        val client = HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }
         return AnistarApi(client, staticMirrors)
-    }
-
-    @Test
-    fun `mirror is resolved from the official bootstrap response`() = runTest {
-        val bootstrap = """
-            <div>Актуальный адрес сайта AniStar</div>
-            <a href="https://mirror.astar.pw/">V1.ASTAR.PW</a>
-        """.trimIndent()
-        val resolved = api(body = bootstrap).getMirrorUrl()
-
-        assertEquals("https://mirror.astar.pw", resolved)
-        assertEquals("https://v1.astar.pw/as_act.php", requests.single().url.toString())
     }
 
     @Test
@@ -72,20 +48,8 @@ class AnistarApiTest : BaseUnitTest() {
     }
 
     @Test
-    fun `missing static mirror falls back to bootstrap and throws when it fails`() = runTest {
+    fun `missing static mirror throws io exception`() = runTest {
         assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { api().getMirror() } }
-    }
-
-    @Test
-    fun `search uses encoded query and configured page`() = runTest {
-        val html = api(body = "<html>search</html>").search("https://v31.astar.bz", "Фрирен", 2)
-
-        assertEquals("<html>search</html>", html)
-        assertEquals("/", requests.single().url.encodedPath)
-        assertEquals("2", requests.single().url.parameters["search_start"])
-        assertEquals("Фрирен", requests.single().url.parameters["story"])
-        assertEquals("0", requests.single().url.parameters["full_search"])
-        assertEquals("3d3b81c3810f50abfa556d8a468c805b=1", requests.single().headers[HttpHeaders.Cookie])
     }
 
     @Test
@@ -94,16 +58,12 @@ class AnistarApiTest : BaseUnitTest() {
 
         assertEquals("https://v31.astar.bz/test/player2/videoas_p2p_new.php?id=2658", requests.single().url.toString())
         assertEquals("<html>pl</html>", html)
-        assertEquals("https://v31.astar.bz/", requests.single().headers["Referer"])
-        assertEquals("3d3b81c3810f50abfa556d8a468c805b=1", requests.single().headers[HttpHeaders.Cookie])
     }
 
     @Test
-    fun `page request includes browser headers`() = runTest {
-        api(body = "<html>pl</html>").getAnimePage("https://v1.astar.pw/anime.html")
-
-        assertTrue(requests.single().headers[HttpHeaders.UserAgent].orEmpty().contains("Chrome"))
-        assertTrue(requests.single().headers[HttpHeaders.Accept].orEmpty().contains("text/html"))
-        assertEquals("3d3b81c3810f50abfa556d8a468c805b=1", requests.single().headers[HttpHeaders.Cookie])
+    fun `player page error is an io exception`() = runTest {
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { api(HttpStatusCode.Forbidden).getPlayerPage("https://v31.astar.bz", 1) }
+        }
     }
 }

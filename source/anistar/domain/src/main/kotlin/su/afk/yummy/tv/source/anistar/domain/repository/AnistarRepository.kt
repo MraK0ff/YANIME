@@ -9,7 +9,4 @@ interface AnistarRepository {
      * Сбой сети уходит исключением.
      */
     suspend fun getStreams(target: AnistarTarget): AnistarStreams?
-
-    /** Актуальное зеркало AniStar для запросов к CDN, полученных из внешних приложений. */
-    suspend fun getCurrentMirror(): String
 }

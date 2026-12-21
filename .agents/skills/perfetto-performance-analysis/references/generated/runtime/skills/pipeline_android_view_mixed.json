@@ -1,0 +1,33 @@
+{
+  "android": {
+    "adapters": [],
+    "selection_order": [
+      "device_capability",
+      "trace_config_and_setup_errors",
+      "engine_module_and_schema",
+      "target_range_row_coverage",
+      "api_hint"
+    ],
+    "signal_patterns": []
+  },
+  "id": "pipeline_android_view_mixed",
+  "identity": {
+    "policy": "none"
+  },
+  "inputs": [],
+  "prerequisites": {
+    "modules": [],
+    "required_tables": []
+  },
+  "query_id": null,
+  "runtime_status": "knowledge_only",
+  "schema_version": 1,
+  "source": {
+    "path": "backend/skills/pipelines/android_view_mixed.skill.yaml",
+    "sha256": "bd11813a53f0ab65521f6e3b2bc94bf02a8b1543a0f741c533908c529bccea0b"
+  },
+  "steps": [],
+  "type": "pipeline_definition",
+  "version": "1.0",
+  "workflow": "rendering-pipeline"
+}

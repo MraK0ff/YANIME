@@ -1,0 +1,9 @@
+-- GENERATED FILE - DO NOT EDIT.
+-- Source: backend/skills/composite/anr_detail.skill.yaml
+-- Source SHA-256: 163b0bfbab7564b735a5ceffe7d26e5eb48238a44ba9247b121603efb1463762
+
+SELECT
+  CASE WHEN EXISTS (
+    SELECT 1 FROM sqlite_master
+    WHERE type IN ('table', 'view') AND name = 'android_logs'
+  ) THEN 1 ELSE 0 END AS has_android_logs

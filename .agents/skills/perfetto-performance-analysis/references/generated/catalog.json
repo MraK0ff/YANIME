@@ -1,0 +1,378 @@
+{
+  "generated_files": 1920,
+  "runtime_conditions": 673,
+  "runtime_queries": 763,
+  "runtime_skills": 258,
+  "schema_version": 2,
+  "source_commit": "cc517b254471cbcf3d3e9b204142bb7929dc6423",
+  "sql_files": 763,
+  "transformations": [
+    {
+      "reason": "product snapshot comparison replaced by file-based JSON adapter",
+      "removed_lines": 0,
+      "source_path": "backend/skills/comparison/multi_trace_result_comparison.skill.yaml"
+    },
+    {
+      "reason": "product teaching cards and source references projected to local portable knowledge",
+      "removed_lines": 0,
+      "source_path": "backend/skills/pipelines/index.yaml"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/anr.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 29,
+      "replacements": 1,
+      "source_path": "backend/strategies/anr.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/comparison-conclusion.template.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/game.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 7,
+      "replacements": 0,
+      "source_path": "backend/strategies/game.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/general.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 10,
+      "replacements": 0,
+      "source_path": "backend/strategies/general.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/interaction.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 26,
+      "replacements": 0,
+      "source_path": "backend/strategies/interaction.strategy.md"
+    },
+    {
+      "reason": "investigation profiles projected without native evidence bindings",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/investigation-profiles.yaml"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/io.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 8,
+      "replacements": 0,
+      "source_path": "backend/strategies/io.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-binder-ipc.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-cpu-scheduler.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-data-sources.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 2,
+      "source_path": "backend/strategies/knowledge-evidence-provenance.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-gc-dynamics.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-harmonyos-rendering.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-harmonyos-tools.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-lock-contention.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-network-evidence.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-observability-diagnostics.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 1,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-perfetto-sql.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-pipeline-anchors.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-pipeline-fences.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-rendering-outputs.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 3,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-rendering-pipeline.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-selection-scope.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 1,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-startup-root-causes.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 6,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-thermal-throttling.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-thread-state-blocked-reason.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 9,
+      "replacements": 1,
+      "source_path": "backend/strategies/knowledge-trace-comparison.template.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/linux.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 7,
+      "replacements": 0,
+      "source_path": "backend/strategies/linux.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/media.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 7,
+      "replacements": 0,
+      "source_path": "backend/strategies/media.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/memory.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 38,
+      "replacements": 0,
+      "source_path": "backend/strategies/memory.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/multi-trace-result-comparison.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 29,
+      "replacements": 0,
+      "source_path": "backend/strategies/multi-trace-result-comparison.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/network.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 15,
+      "replacements": 0,
+      "source_path": "backend/strategies/network.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/overview.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/pipeline.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 12,
+      "replacements": 0,
+      "source_path": "backend/strategies/pipeline.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/power.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 33,
+      "replacements": 1,
+      "source_path": "backend/strategies/power.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/prompt-scene-stage3-summary.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/retrieved-context-safety.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/retrieved-context-tool-safety.template.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 0,
+      "replacements": 1,
+      "source_path": "backend/strategies/scene-reconstruction-verifier.template.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/scroll-response.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 7,
+      "replacements": 0,
+      "source_path": "backend/strategies/scroll-response.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/scrolling.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 98,
+      "replacements": 0,
+      "source_path": "backend/strategies/scrolling.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/smart.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/startup.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 58,
+      "replacements": 0,
+      "source_path": "backend/strategies/startup.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/teaching.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 21,
+      "replacements": 0,
+      "source_path": "backend/strategies/teaching.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/touch-tracking.strategy.md"
+    },
+    {
+      "reason": "product runtime actions removed; concrete CLI contract added",
+      "removed_lines": 7,
+      "replacements": 0,
+      "source_path": "backend/strategies/touch-tracking.strategy.md"
+    },
+    {
+      "reason": "investigation contract projected to portable methodology",
+      "removed_lines": 0,
+      "source_path": "backend/strategies/verifier-misdiagnosis.strategy.md"
+    }
+  ]
+}

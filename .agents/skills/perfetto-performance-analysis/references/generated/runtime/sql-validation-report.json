@@ -1,0 +1,41 @@
+{
+  "execution_verified_queries": [
+    "callstack_analysis/check_samples",
+    "main_thread_handler_callback_slices/callback_slices",
+    "rendering_pipeline_detection/active_rendering_processes",
+    "rendering_pipeline_detection/bufferqueue_path_signals",
+    "rendering_pipeline_detection/layer_signals",
+    "scrolling_analysis/frame_timeline_check",
+    "startup_events_in_range/root",
+    "startup_slow_reasons/startup_overview"
+  ],
+  "perfetto": {
+    "reported_version": "v59.2",
+    "revision": "29152f8a351a694abdb6c67cda65084d319b808a",
+    "rpc_api_version": 14,
+    "stdlib_tree": "6efbf40e33f16491d1a03dd5fb62feb6f106adc3"
+  },
+  "policy": {
+    "capability_gated_queries_may_not_support_causal_claims": true,
+    "static_valid_is_not_semantic_proof": true,
+    "unknown_or_unsupported_requires_explicit_override": true
+  },
+  "schema_version": 1,
+  "semantic_verified_queries": [
+    "callstack_analysis/check_samples",
+    "main_thread_handler_callback_slices/callback_slices",
+    "rendering_pipeline_detection/active_rendering_processes",
+    "rendering_pipeline_detection/bufferqueue_path_signals",
+    "rendering_pipeline_detection/layer_signals",
+    "scrolling_analysis/frame_timeline_check",
+    "startup_events_in_range/root",
+    "startup_slow_reasons/startup_overview"
+  ],
+  "summary": {
+    "capability_gated": 755,
+    "execution_verified": 8,
+    "queries": 763,
+    "semantic_verified": 8,
+    "static_valid": 763
+  }
+}

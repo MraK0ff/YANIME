@@ -59,7 +59,7 @@ fun HomeRecommendationsMobileScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.inverseSurface,
                                 modifier = Modifier
-                                    .align(Alignment.BottomEnd)
+                                    .align(Alignment.BottomStart)
                                     .padding(4.dp)
                                     .background(
                                         MaterialTheme.colorScheme.inverseOnSurface,

@@ -27,7 +27,7 @@ class GetRecentlyAiredScheduleUseCaseTest : BaseUnitTest() {
     }
 
     @Test
-    fun `episodes inside the video publication window are returned freshest first`() = runTest {
+    fun `releases inside the video publication window are returned freshest first`() = runTest {
         schedule += scheduleItem(animeId = 1, releases = listOf(release(1, NOW - 10 * DAY)))
         schedule += scheduleItem(animeId = 2, releases = listOf(release(2, NOW - DAY)))
 
@@ -35,7 +35,7 @@ class GetRecentlyAiredScheduleUseCaseTest : BaseUnitTest() {
     }
 
     @Test
-    fun `episodes older than the video publication window are dropped`() = runTest {
+    fun `releases older than the video publication window are dropped`() = runTest {
         schedule += scheduleItem(animeId = 1, releases = listOf(release(1, NOW - 15 * DAY)))
 
         assertEquals(emptyList<Int>(), createUseCase()(NOW).map { it.id })
@@ -49,81 +49,75 @@ class GetRecentlyAiredScheduleUseCaseTest : BaseUnitTest() {
     }
 
     @Test
-    fun `Japanese aired count without an actual video does not create a release`() = runTest {
-        schedule += scheduleItem(animeId = 1, airedEpisodes = 12, releases = emptyList())
-
-        assertEquals(emptyList<Int>(), createUseCase()(NOW).map { it.id })
-    }
-
-    @Test
-    fun `a title appears once with its freshest actually published episode`() = runTest {
+    fun `every release of the same episode becomes its own card`() = runTest {
         schedule += scheduleItem(
             animeId = 1,
-            airedEpisodes = 7,
             releases = listOf(
-                release(1, NOW - 2 * DAY, episode = 7),
-                release(1, NOW - DAY, episode = 8),
+                release(1, NOW - DAY, episode = 8, dubbing = "AniDub", player = "AniLibria"),
+                release(1, NOW - 2 * DAY, episode = 8, dubbing = "Fanvox", player = "Ashdi"),
             ),
         )
 
         val result = createUseCase()(NOW)
 
-        assertEquals(listOf(1), result.map { it.id })
-        assertEquals(8, result.single().episodeNumber)
-        assertEquals(NOW - DAY, result.single().airedAtSeconds)
+        assertEquals(2, result.size)
+        assertEquals(listOf("AniDub", "Fanvox"), result.map { it.dubbing })
+        assertEquals(listOf("AniLibria", "Ashdi"), result.map { it.playerName })
     }
 
     @Test
-    fun `late dub of an episode older than the aired count is ignored`() = runTest {
+    fun `different episodes of the same title are separate cards`() = runTest {
+        schedule += scheduleItem(
+            animeId = 1,
+            releases = listOf(
+                release(1, NOW - DAY, episode = 8),
+                release(1, NOW - 2 * DAY, episode = 7),
+            ),
+        )
+
+        val result = createUseCase()(NOW)
+
+        assertEquals(listOf(8, 7), result.map { it.episodeNumber })
+    }
+
+    @Test
+    fun `same episode dubbing and player collapse to the earliest publication`() = runTest {
+        schedule += scheduleItem(
+            animeId = 1,
+            releases = listOf(
+                release(1, NOW - DAY, episode = 8, videoId = 101),
+                release(1, NOW - 2 * DAY, episode = 8, videoId = 100),
+            ),
+        )
+
+        val result = createUseCase()(NOW)
+
+        assertEquals(1, result.size)
+        assertEquals(NOW - 2 * DAY, result.single().airedAtSeconds)
+    }
+
+    @Test
+    fun `late dub of an older episode is kept as its own card`() = runTest {
         schedule += scheduleItem(
             animeId = 1,
             airedEpisodes = 8,
-            releases = listOf(release(1, NOW - DAY, episode = 6)),
+            releases = listOf(
+                release(1, NOW - DAY, episode = 8),
+                release(1, NOW - DAY, episode = 6, dubbing = "LateDub"),
+            ),
         )
 
-        assertEquals(emptyList<Int>(), createUseCase()(NOW).map { it.id })
+        val result = createUseCase()(NOW)
+
+        assertEquals(listOf(8, 6), result.map { it.episodeNumber })
+        assertEquals("LateDub", result.last().dubbing)
     }
 
     @Test
-    fun `episode equal to the aired count is included as current release`() = runTest {
-        schedule += scheduleItem(
-            animeId = 1,
-            airedEpisodes = 8,
-            releases = listOf(release(1, NOW - DAY, episode = 8)),
-        )
-
-        assertEquals(listOf(1), createUseCase()(NOW).map { it.id })
-    }
-
-    @Test
-    fun `cached anime page count does not hide the current aired release`() = runTest {
-        schedule += scheduleItem(
-            animeId = 1,
-            airedEpisodes = 6,
-            availableEpisodeCount = 8,
-            releases = listOf(release(1, NOW - DAY, episode = 6)),
-        )
-
-        assertEquals(listOf(1), createUseCase()(NOW).map { it.id })
-    }
-
-    @Test
-    fun `late dub of an older cached episode is ignored`() = runTest {
-        schedule += scheduleItem(
-            animeId = 1,
-            airedEpisodes = 8,
-            availableEpisodeCount = 8,
-            releases = listOf(release(1, NOW - DAY, episode = 7)),
-        )
-
-        assertEquals(emptyList<Int>(), createUseCase()(NOW).map { it.id })
-    }
-
-    @Test
-    fun `unknown aired count fails closed`() = runTest {
+    fun `unknown aired count does not hide releases`() = runTest {
         schedule += scheduleItem(animeId = 1, airedEpisodes = null, releases = listOf(release(1, NOW - DAY)))
 
-        assertEquals(emptyList<Int>(), createUseCase()(NOW).map { it.id })
+        assertEquals(listOf(1), createUseCase()(NOW).map { it.id })
     }
 
     @Test
@@ -168,14 +162,22 @@ class GetRecentlyAiredScheduleUseCaseTest : BaseUnitTest() {
         videoReleases = releases,
     )
 
-    private fun release(animeId: Int, publishedAt: Long, episode: Int = 2) =
-        AnimeEpisodeRelease(
-            animeId = animeId,
-            episodeNumber = episode,
-            firstVideoAtSeconds = publishedAt,
-            firstVideoId = animeId * 100 + episode,
-            title = "Title $animeId",
-        )
+    private fun release(
+        animeId: Int,
+        publishedAt: Long,
+        episode: Int = 2,
+        dubbing: String = "",
+        player: String = "",
+        videoId: Int = -1,
+    ) = AnimeEpisodeRelease(
+        animeId = animeId,
+        episodeNumber = episode,
+        firstVideoAtSeconds = publishedAt,
+        firstVideoId = if (videoId >= 0) videoId else animeId * 1000 + episode,
+        title = "Title $animeId",
+        dubbing = dubbing,
+        playerName = player,
+    )
 
     private companion object {
         const val DAY = 24L * 60 * 60

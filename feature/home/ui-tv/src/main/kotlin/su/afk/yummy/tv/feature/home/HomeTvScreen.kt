@@ -42,6 +42,7 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
 import su.afk.yummy.tv.feature.home.utils.hasInitialContent
 import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
@@ -55,6 +56,7 @@ import su.afk.yummy.tv.feature.home.view.HomeSupportPromptDialog
 import su.afk.yummy.tv.feature.home.view.HomeTvSkeleton
 import su.afk.yummy.tv.feature.home.view.TvContinueWatchingRemoveDialog
 import su.afk.yummy.tv.feature.home.view.TvRecommendationActionsDialog
+import su.afk.yummy.tv.feature.home.view.TvNewEpisodeActionsDialog
 import java.io.IOException
 
 @Preview(
@@ -109,6 +111,7 @@ fun HomeTvScreen(
     val context = LocalContext.current
     var recommendationActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
     var continueWatchingActionEntry by remember { mutableStateOf<HomeContinueWatchingItem?>(null) }
+    var newEpisodeActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
 
     LaunchedEffect(Unit) {
         onEvent(HomeState.Event.ScreenResumed)
@@ -203,6 +206,7 @@ fun HomeTvScreen(
                     onContinueWatchingLongClick = { entry -> continueWatchingActionEntry = entry },
                     onItemSelected = onItemSelected,
                     onRecommendationLongClick = { item -> recommendationActionItem = item },
+                    onNewEpisodeLongClick = { item -> if (item.episodeNumber != null) newEpisodeActionItem = item },
                 )
             }
         }
@@ -216,6 +220,28 @@ fun HomeTvScreen(
                 onEvent(HomeState.Event.RecommendationHideRequested(item.id))
             },
             onDismiss = { recommendationActionItem = null },
+        )
+    }
+
+    newEpisodeActionItem?.let { item ->
+        TvNewEpisodeActionsDialog(
+            title = item.title,
+            episodeNumber = item.episodeNumber ?: 0,
+            animeId = (item.action as? HomeFeedItemAction.OpenSeries)?.seriesId?.takeIf { it > 0 },
+            episodeWatched = item.isWatched,
+            onAddToList = { list ->
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeAddToListRequested(item, list))
+            },
+            onFavorite = {
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeFavoriteRequested(item))
+            },
+            onMarkWatched = {
+                newEpisodeActionItem = null
+                onEvent(HomeState.Event.NewEpisodeMarkWatchedRequested(item))
+            },
+            onDismiss = { newEpisodeActionItem = null },
         )
     }
 

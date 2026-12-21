@@ -38,6 +38,8 @@ class MainState {
         val isYaniAuthResolved: Boolean = false,
         val unreadNotificationsCount: Int = 0,
         val isOnline: Boolean = true,
+        /** UI hint that requests are currently served from the static Yani mirror. */
+        val isYaniMirrorActive: Boolean = false,
         /** Есть ли локальные/активные загрузки для отдельной вкладки. */
         val hasVideoDownloads: Boolean = false,
         val mobileMainTabsOrder: List<String> = AppearanceSettingsStore.defaultMobileMainTabsOrder,

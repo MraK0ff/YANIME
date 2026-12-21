@@ -4,13 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +39,7 @@ import su.afk.yummy.tv.core.designsystem.dimensions.currentTvHomeFeedCardDimensi
 import su.afk.yummy.tv.core.designsystem.dimensions.currentTvPosterBadgeScale
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
@@ -67,6 +68,7 @@ internal fun HomeFeedCard(
     val active = isFocused || forceFocused
     val cardDimensions = currentTvHomeFeedCardDimensions()
     val animeId = (item.action as? HomeFeedItemAction.OpenSeries)?.seriesId
+    val seasonalAccent = rememberSeasonalAccent()
 
     val shape = YummyShapeTokens.Control
 
@@ -91,8 +93,12 @@ internal fun HomeFeedCard(
                 focusedScale = focusedScale,
             )
             .border(
-                width = if (active) 3.dp else 0.dp,
-                color = if (active) MaterialTheme.colorScheme.primary else Color.Transparent,
+                width = 2.dp,
+                color = when {
+                    active -> MaterialTheme.colorScheme.primary
+                    item.isFromSelectedList -> MaterialTheme.colorScheme.tertiary
+                    else -> Color.Transparent
+                },
                 shape = shape,
             ),
         shape = shape,
@@ -129,15 +135,16 @@ internal fun HomeFeedCard(
                 badge?.let { text ->
                     Text(
                         text = text,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
-                                MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(topStart = 16.dp, bottomEnd = 16.dp),
+                                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
+                                RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
-                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
 
@@ -147,7 +154,7 @@ internal fun HomeFeedCard(
                         scale = currentTvPosterBadgeScale(),
                         modifier = Modifier
                             .align(Alignment.TopEnd),
-                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 16.dp),
+                        shape = RoundedCornerShape(topEnd = 16.dp, bottomStart = 5.dp),
                     )
                 }
 

@@ -46,8 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.SolidColor
 import coil3.compose.AsyncImage
-import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 import su.afk.yummy.tv.feature.main.presentation.R
 
 @Composable
@@ -95,8 +94,13 @@ internal fun MobileMainHeader(
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppBrandIcon(Modifier.size(34.dp))
-            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "YANIME",
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(12.dp))
             if (!showSearchBar) {
                 // Сохраняем неизменное положение системных действий при скрытом поиске.
                 Spacer(Modifier.weight(1f))
@@ -218,16 +222,17 @@ internal fun MobileMainHeader(
             }
             IconButton(onClick = onProfileSelected, modifier = Modifier.size(40.dp)) {
                 if (avatarUrl.isNotBlank()) {
-                    AsyncImage(
-                        model = avatarUrl,
-                        contentDescription = stringResource(R.string.main_header_profile),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(32.dp)
-                            .seasonalAvatarWreath()
-                            .clip(CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-                    )
+                    SeasonalAvatarFrame(avatarSize = 32.dp) {
+                        AsyncImage(
+                            model = avatarUrl,
+                            contentDescription = stringResource(R.string.main_header_profile),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                        )
+                    }
                 } else {
                     Icon(Icons.Default.AccountCircle, contentDescription = stringResource(R.string.main_header_profile), modifier = Modifier.size(30.dp))
                 }

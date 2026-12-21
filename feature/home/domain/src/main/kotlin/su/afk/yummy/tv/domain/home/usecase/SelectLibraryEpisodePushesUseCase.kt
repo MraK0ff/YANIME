@@ -3,10 +3,11 @@ package su.afk.yummy.tv.domain.home.usecase
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.LibraryEpisodePush
 import su.afk.yummy.tv.domain.home.model.LibraryEpisodePushSelection
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.home.utils.LIBRARY_EPISODE_BASELINE_KEY
 import su.afk.yummy.tv.domain.home.utils.isEpisodeWatched
-import su.afk.yummy.tv.domain.home.utils.libraryEpisodeKey
 import javax.inject.Inject
+import su.afk.yummy.tv.domain.home.utils.libraryEpisodeKey
 
 /**
  * Выбирает серии, о которых нужно показать локальный пуш: недавно вышедшие серии тайтлов из
@@ -23,7 +24,7 @@ class SelectLibraryEpisodePushesUseCase @Inject constructor() {
     operator fun invoke(
         recentlyAired: List<HomeFeedItem>,
         libraryAnimeIds: Set<Int>,
-        watchedEpisodes: Map<Int, Set<Int>>,
+        watchedEpisodes: Map<Int, Set<WatchedEpisode>>,
         knownKeys: Set<String>,
         recentPushes: Map<Int, Long>,
         nowSeconds: Long,

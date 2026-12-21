@@ -46,13 +46,13 @@ import androidx.compose.ui.zIndex
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.ListStatusBadge
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
-import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.schedule.model.ScheduleReleaseUi
 import su.afk.yummy.tv.feature.schedule.presentation.R
 import su.afk.yummy.tv.feature.schedule.utils.remainingText
 import su.afk.yummy.tv.feature.schedule.utils.timeLabel
+import su.afk.yummy.tv.feature.schedule.view.yanime.FavoriteScheduleBadge
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -181,17 +181,4 @@ internal fun ScheduleReleaseRow(
             }
         }
     }
-}
-
-@Composable
-private fun FavoriteScheduleBadge() {
-    Text(
-        text = "♥ " + stringResource(R.string.schedule_favorite),
-        color = YummySemanticColors.StatusFavorite,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier
-            .background(YummySemanticColors.StatusFavorite.copy(alpha = 0.14f), YummyShapeTokens.Control)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-    )
 }

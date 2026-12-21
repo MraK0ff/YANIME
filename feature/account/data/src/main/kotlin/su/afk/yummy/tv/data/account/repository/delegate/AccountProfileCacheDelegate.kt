@@ -11,7 +11,6 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.ACCOUNT_PROFILE_KEY_CURRENT
 import su.afk.yummy.tv.core.storage.account.AccountProfileEntry
 import su.afk.yummy.tv.core.storage.account.AccountStorage
-import su.afk.yummy.tv.core.storage.account.accountProfileUserKey
 import su.afk.yummy.tv.data.account.dto.profile.YaniProfileDto
 import su.afk.yummy.tv.data.account.mapper.toAccount
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
@@ -20,6 +19,7 @@ import su.afk.yummy.tv.domain.account.model.YaniAccount
 import javax.inject.Inject
 import javax.inject.Singleton
 import su.afk.yummy.tv.data.account.storage.mapper.toAccount as toStoredAccount
+import su.afk.yummy.tv.core.storage.account.accountProfileUserKey
 
 @Singleton
 internal class AccountProfileCacheDelegate @Inject constructor(

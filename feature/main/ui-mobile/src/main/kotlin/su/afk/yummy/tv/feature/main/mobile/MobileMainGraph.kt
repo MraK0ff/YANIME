@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.main.mobile
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,9 +46,13 @@ import su.afk.yummy.tv.feature.main.MainState
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.api.MainGraph
 import su.afk.yummy.tv.feature.main.mobile.model.mobileMenuItems
+import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
+import su.afk.yummy.tv.feature.details.navigator.DetailsFullDestination
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavTransitionSpec
+import su.afk.yummy.tv.feature.main.mobile.navigation.mobileTabSwitchPopTransitionSpec
+import su.afk.yummy.tv.feature.main.mobile.navigation.mobileTabSwitchTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.mobile.view.MobileMainScaffold
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
@@ -165,7 +166,6 @@ class MobileMainGraph @Inject internal constructor(
                             !isRequiredUpdateDestination && !isFullscreenDestination,
                         // При активном FAB поиск доступен только через него. Без FAB
                         // единая точка входа в поиск находится в Header, включая главную. 
-                        showHeaderSearchBar = !state.mobileSearchFabEnabled,
                         headerExpandedByDefault = navManager.currentRoot == RootTab.HOME ||
                             navManager.currentRoot == RootTab.CATALOG ||
                             navManager.currentRoot == RootTab.LIBRARY ||
@@ -179,7 +179,11 @@ class MobileMainGraph @Inject internal constructor(
                         searchFabEnabled = state.mobileSearchFabEnabled,
                         catalogFabEnabled = navManager.currentRoot == RootTab.CATALOG,
                         overlayHeader = false,
-                        contentDrawsBehindStatusBar = isProfileRoot,
+                        // Детальная страница сама рисует размытый постер под статус-баром.
+                        // Не добавляем над ней системный top inset в корневом Scaffold.
+                        contentDrawsBehindStatusBar = isProfileRoot ||
+                            currentDestination is DetailsDestination ||
+                            currentDestination is DetailsFullDestination,
                         headerAvatarUrl = if (state.isYaniSignedIn) state.yaniAvatarUrl else "",
                         unreadNotificationsCount = state.unreadNotificationsCount,
                         searchQuery = catalogSearchQuery,
@@ -216,14 +220,14 @@ class MobileMainGraph @Inject internal constructor(
                             ),
                             transitionSpec = remember(state.navTransitionStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    { EnterTransition.None togetherWith ExitTransition.None }
+                                    mobileTabSwitchTransitionSpec()
                                 } else {
                                     mobileNavTransitionSpec(state.navTransitionStyle)
                                 }
                             },
                             popTransitionSpec = remember(state.navTransitionStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    { EnterTransition.None togetherWith ExitTransition.None }
+                                    mobileTabSwitchPopTransitionSpec()
                                 } else {
                                     mobileNavPopTransitionSpec(state.navTransitionStyle)
                                 }

@@ -88,6 +88,18 @@ internal fun <T> MobileFloatingNavigationBar(
             val widths = floatingNavigationWidths(availableWidth, menuItems.size, longestLabel)
             val hasSelection = menuItems.any { it.destination == selectedDestination }
             val colors = seasonalNavigationBarItemColors()
+            // Сезонный декор капсулы: под иконками и подписями, вжатием от скруглённых кромок
+            // и с обходом активной вкладки (Хэллоуин-котёл не встаёт на выделенный пункт).
+            val selectedIndex = menuItems.indexOfFirst { it.destination == selectedDestination }
+            SeasonalBarDecoration(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 20.dp),
+                edgeInset = 8.dp,
+                avoidFraction = selectedIndex.takeIf { it >= 0 }
+                    ?.let { (it + 0.5f) / menuItems.size },
+                cornerRadius = (MobileBottomBarDefaults.BarHeight - 8.dp) * 0.5f,
+            )
             Row(modifier = Modifier.fillMaxSize().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                 menuItems.forEachIndexed { index, item ->
                     val selected = item.destination == selectedDestination
@@ -132,8 +144,8 @@ internal fun <T> MobileFloatingNavigationBar(
                                 AnimatedVisibility(
                                     visible = selected,
                                     modifier = Modifier.weight(1f, fill = false),
-                                    enter = expandHorizontally(animationSpec = tween(220)) + fadeIn(animationSpec = tween(220)),
-                                    exit = shrinkHorizontally(animationSpec = tween(220)) + fadeOut(animationSpec = tween(220)),
+                                    enter = expandHorizontally(animationSpec = tween(280, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(280, easing = FastOutSlowInEasing)),
+                                    exit = shrinkHorizontally(animationSpec = tween(280, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(240, easing = FastOutSlowInEasing)),
                                 ) {
                                     // У иконки уже есть contentDescription; не озвучивать название дважды.
                                     Text(
@@ -150,7 +162,6 @@ internal fun <T> MobileFloatingNavigationBar(
                     }
                 }
             }
-            SeasonalBarDecoration(Modifier.align(Alignment.TopCenter))
         }
     }
 }

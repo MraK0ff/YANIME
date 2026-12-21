@@ -65,7 +65,7 @@ internal fun HomeFeedSectionRow(
                     contentPadding = PaddingValues(horizontal = MobilePosterGridHorizontalPadding),
                     horizontalArrangement = Arrangement.spacedBy(currentMobilePosterSpacing()),
                 ) {
-                    items(section.items, key = { lazyKey("homeitem", it.id) }) { item ->
+                    items(section.items, key = { lazyKey("homeitem", it.cardKey) }) { item ->
                         Box(modifier = Modifier.testTag("anime_card")) {
                             val collection = item.collection
                             if (collection != null) {

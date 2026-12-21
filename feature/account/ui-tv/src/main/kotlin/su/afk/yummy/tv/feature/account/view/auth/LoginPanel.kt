@@ -152,6 +152,7 @@ internal fun LoginPanel(
                         loginEditing = false
                         keyboardController?.hide()
                     },
+                    onDirectionDown = { passwordFocusRequester.requestFocusOrFalse() },
                 ),
         )
         OutlinedTextField(
@@ -191,6 +192,8 @@ internal fun LoginPanel(
                         passwordEditing = false
                         keyboardController?.hide()
                     },
+                    onDirectionUp = { loginFocusRequester.requestFocusOrFalse() },
+                    onDirectionDown = { loginButtonFocusRequester.requestFocusOrFalse() },
                 ),
         )
         Row(
@@ -244,8 +247,19 @@ private fun Modifier.editableTextFieldKeyEvents(
     isEditing: Boolean,
     onStartEditing: () -> Unit,
     onStopEditing: () -> Unit,
+    onDirectionUp: (() -> Boolean)? = null,
+    onDirectionDown: (() -> Boolean)? = null,
 ): Modifier = onPreviewKeyEvent { event ->
     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+    // Вне редактирования readOnly-поле само съедает DPAD: переводим фокус вручную.
+    if (!isEditing) {
+        val handled = when (event.key) {
+            Key.DirectionUp -> onDirectionUp?.invoke() == true
+            Key.DirectionDown -> onDirectionDown?.invoke() == true
+            else -> false
+        }
+        if (handled) return@onPreviewKeyEvent true
+    }
     when (event.key) {
         Key.DirectionCenter,
         Key.Enter,
@@ -271,3 +285,6 @@ private fun Modifier.editableTextFieldKeyEvents(
         else -> false
     }
 }
+
+private fun FocusRequester.requestFocusOrFalse(): Boolean =
+    runCatching { requestFocus() }.isSuccess

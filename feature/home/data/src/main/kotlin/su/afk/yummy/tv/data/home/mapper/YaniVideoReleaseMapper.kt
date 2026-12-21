@@ -49,6 +49,8 @@ fun List<YaniVideoDto>.toAnimeEpisodeReleases(): List<AnimeEpisodeRelease> =
                 video.poster?.mega ?: video.poster?.fullsize ?: video.poster?.big
                     ?: video.poster?.medium ?: video.poster?.small
                 )?.toHttpsUrl(),
+            dubbing = video.dubTitle.orEmpty(),
+            playerName = video.playerTitle.orEmpty(),
         )
     }
 

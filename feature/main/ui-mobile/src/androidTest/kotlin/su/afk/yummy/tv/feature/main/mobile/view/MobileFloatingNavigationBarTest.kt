@@ -18,6 +18,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertTrue
@@ -107,5 +108,33 @@ class MobileFloatingNavigationBarTest {
         labels.forEach { composeRule.onNodeWithContentDescription(it).assertIsDisplayed() }
         composeRule.onNodeWithContentDescription("Home").assertIsSelected()
         composeRule.onNodeWithContentDescription("Library").performClick().assertIsSelected()
+    }
+
+    @Test
+    fun fabDoesNotTruncateSelectedRussianNavigationLabel() {
+        val labels = listOf("Сообщество", "Каталог", "Главная", "Библиотека", "Профиль")
+        val items = labels.mapIndexed { index, label -> MobileMenuItem(label, index, Icons.Default.Home) }
+
+        composeRule.setContent {
+            ScreenPreviewTheme {
+                androidx.compose.foundation.layout.Box(Modifier.width(360.dp)) {
+                    MobileMainNavigationBar(
+                        selectedDestination = 3,
+                        menuItems = items,
+                        containerColor = Color.DarkGray,
+                        upFocusRequester = null,
+                        searchFabEnabled = true,
+                        onSearchSelected = {},
+                        onDestinationSelected = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Библиотека").assertIsDisplayed()
+        val pill = composeRule.onNodeWithTag("main_navigation_pill").getUnclippedBoundsInRoot()
+        val label = composeRule.onNodeWithText("Библиотека").getUnclippedBoundsInRoot()
+        assertTrue(label.left >= pill.left && label.right <= pill.right)
+        composeRule.onNodeWithTag("main_navigation_fab").assertIsDisplayed()
     }
 }

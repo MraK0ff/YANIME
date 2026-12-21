@@ -91,7 +91,7 @@ class LibraryViewModelTest : BaseUnitTest() {
         every { settingsStore.librarySortDirection } returns sortDirection
         every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
-        every { detailsNavigator.getEpisodesDest(any(), any()) } returns navKey
+        every { detailsNavigator.getEpisodesDest(any(), any(), any()) } returns navKey
         coEvery { getCachedHomeFeed() } returns null
         coEvery { getMeaningfulVideoProgress() } returns emptyList()
         coEvery { remoteLibrarySyncHandler.loadRemoteLists(any(), any()) } returns RemoteLibrarySyncResult.Success()

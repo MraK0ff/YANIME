@@ -32,7 +32,6 @@ import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleDay
 import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleItem
 import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCase
-import su.afk.yummy.tv.domain.home.usecase.ObserveWatchedEpisodesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryFavoriteAnimeIdsUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
@@ -77,17 +76,14 @@ class ScheduleViewModelTest : BaseUnitTest() {
             every { newEpisodesSources } returns flowOf(NewEpisodesSource.DEFAULT)
             every { scheduleLibraryFilter } returns flowOf("ALL")
         },
-        observeLibraryNewEpisodeAnimeIds = mockk {
-            every { invoke(any()) } returns emptyFlow()
+        observeLibraryNewEpisodeAnimeIds = mockk<ObserveLibraryNewEpisodeAnimeIdsUseCase>().also {
+            every { it.invoke(any()) } returns emptyFlow()
         },
-        observeLibraryFavoriteAnimeIds = mockk {
-            every { invoke() } returns flowOf(emptySet())
+        observeLibraryFavoriteAnimeIds = mockk<ObserveLibraryFavoriteAnimeIdsUseCase>().also {
+            every { it.invoke() } returns flowOf(emptySet())
         },
-        observeLibraryItems = mockk {
-            every { invoke() } returns flowOf(emptyList())
-        },
-        observeWatchedEpisodes = mockk {
-            every { invoke() } returns flowOf(emptyMap())
+        observeLibraryItems = mockk<ObserveLibraryItemsUseCase>().also {
+            every { it.invoke() } returns flowOf(emptyList())
         },
     )
 
@@ -159,9 +155,15 @@ class ScheduleViewModelTest : BaseUnitTest() {
         val accountSettings = mockk<YaniAccountSettingsStore> {
             every { yaniContentLanguage } returns languages
         }
-        coEvery { repository.getSchedule() } returns listOf(day()) andThenAnswer {
-            awaitCancellation()
-        } andThen listOf(day(epochSeconds = DAY_2))
+        var scheduleCalls = 0
+        coEvery { repository.getSchedule() } coAnswers {
+            scheduleCalls++
+            when (scheduleCalls) {
+                1 -> listOf(day())
+                2 -> awaitCancellation()
+                else -> listOf(day(epochSeconds = DAY_2))
+            }
+        }
 
         val vm = createViewModel(accountSettings)
 

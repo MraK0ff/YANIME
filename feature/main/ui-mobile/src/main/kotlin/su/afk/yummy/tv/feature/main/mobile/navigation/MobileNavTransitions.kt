@@ -84,6 +84,15 @@ internal fun mobileNavPopTransitionSpec(style: NavTransitionStyle): NavTransitio
     }
 }
 
+/** Переход между корневыми вкладками: контент мягко проявляется, панель сама ведёт пилюлю. */
+internal fun mobileTabSwitchTransitionSpec(): NavTransitionSpec = {
+    fadeIn(tween(MOBILE_TAB_FADE_MILLIS)) togetherWith
+        fadeOut(tween(MOBILE_TAB_FADE_OUT_MILLIS))
+}
+
+/** Обратный переход между корневыми вкладками. */
+internal fun mobileTabSwitchPopTransitionSpec(): NavTransitionSpec = mobileTabSwitchTransitionSpec()
+
 private const val MOBILE_NAV_TRANSITION_MILLIS = 300
 private const val MOBILE_NAV_SLIDE_MILLIS = 260
 private const val MOBILE_NAV_PARALLAX_DIVIDER = 8
@@ -91,3 +100,5 @@ private const val MOBILE_NAV_FADE_IN_MILLIS = 220
 private const val MOBILE_NAV_FADE_IN_DELAY_MILLIS = 60
 private const val MOBILE_NAV_FADE_OUT_MILLIS = 160
 private const val MOBILE_NAV_TRANSITION_SCALE = 0.94f
+private const val MOBILE_TAB_FADE_MILLIS = 200
+private const val MOBILE_TAB_FADE_OUT_MILLIS = 140

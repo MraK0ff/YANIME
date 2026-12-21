@@ -14,12 +14,17 @@ import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
+import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.feature.home.model.HomeEpisodeList
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
 
 class HomeState {
     @Immutable
     data class State(
         val isLoading: Boolean = true,
+        /** Показывать локальный поиск, только когда отключены и глобальный Header, и поисковый FAB. */
+        val showInlineSearch: Boolean = false,
         /** Идёт обновление по жесту pull-to-refresh поверх уже показанной ленты. */
         val isRefreshing: Boolean = false,
         val feed: HomeFeed? = null,
@@ -58,6 +63,11 @@ class HomeState {
 
         /** Пользователь выбрал элемент продолжения просмотра. */
         data class ContinueWatchingSelected(val entry: HomeContinueWatchingItem) : Event
+
+        /** Действия из контекстного меню конкретной серии в ленте новых серий. */
+        data class NewEpisodeAddToListRequested(val item: HomeFeedItem, val list: HomeEpisodeList) : Event
+        data class NewEpisodeFavoriteRequested(val item: HomeFeedItem) : Event
+        data class NewEpisodeMarkWatchedRequested(val item: HomeFeedItem) : Event
 
         /** Экран снова стал активным для пользователя. */
         data object ScreenResumed : Event

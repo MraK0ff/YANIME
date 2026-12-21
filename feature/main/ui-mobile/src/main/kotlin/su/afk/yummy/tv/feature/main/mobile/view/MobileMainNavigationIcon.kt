@@ -14,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 import su.afk.yummy.tv.feature.main.mobile.model.MobileMenuItem
 
 @Composable
@@ -28,21 +28,22 @@ internal fun <T> MobileMainNavigationIcon(item: MobileMenuItem<T>, selected: Boo
         },
     ) {
         if (item.avatarUrl.isNotBlank()) {
-            AsyncImage(
-                model = item.avatarUrl,
-                contentDescription = item.label,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(NavigationIconSize)
-                    .seasonalAvatarWreath()
-                    .clip(CircleShape)
-                    .border(
-                        width = 2.dp,
-                        color = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                        shape = CircleShape,
-                    ),
-            )
+            SeasonalAvatarFrame(avatarSize = NavigationIconSize) {
+                AsyncImage(
+                    model = item.avatarUrl,
+                    contentDescription = item.label,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(NavigationIconSize)
+                        .clip(CircleShape)
+                        .border(
+                            width = 2.dp,
+                            color = if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                            shape = CircleShape,
+                        ),
+                )
+            }
         } else {
             Icon(
                 imageVector = item.icon,

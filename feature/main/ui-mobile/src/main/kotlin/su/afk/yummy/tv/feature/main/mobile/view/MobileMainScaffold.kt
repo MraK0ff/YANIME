@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -56,7 +56,6 @@ internal fun <T> MobileMainScaffold(
     showBottomBar: Boolean,
     showRail: Boolean,
     showHeader: Boolean,
-    showHeaderSearchBar: Boolean = true,
     headerExpandedByDefault: Boolean = true,
     keepHeaderVisible: Boolean = false,
     overlayHeader: Boolean = false,
@@ -84,34 +83,20 @@ internal fun <T> MobileMainScaffold(
     content: @Composable () -> Unit,
 ) {
     val bottomBarUpFocusRequester = LocalMobileBottomBarUpFocusRequester.current
+    // Шапка скрывается и появляется мгновенно: рендерим её без AnimatedVisibility,
+    // иначе layout-анимация размера оставляет пустую полосу между шапкой и контентом.
     val headerVisible = remember { mutableStateOf(true) }
     val headerScrollConnection = remember(keepHeaderVisible) {
         object : NestedScrollConnection {
-            // Скрываем шапку в pre-scroll: дочерний LazyColumn может полностью поглотить
-            // жест, и полагаться на consumed в post-scroll недостаточно надёжно.
-            override fun onPreScroll(
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (!keepHeaderVisible) {
-                    when {
-                        available.y < -1f -> headerVisible.value = false
-                        // Показываем шапку сразу при свайпе вниз, не дожидаясь верхней границы списка.
-                        available.y > 1f -> headerVisible.value = true
-                    }
-                }
-                return Offset.Zero
-            }
-
-            // Возвращаем шапку только когда список уже дошёл до верхней границы
-            // и жест вниз остался непринятым дочерним скроллером.
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (!keepHeaderVisible && available.y > 1f) {
-                    headerVisible.value = true
+                when {
+                    keepHeaderVisible -> Unit
+                    consumed.y < -1f -> headerVisible.value = false
+                    consumed.y > 1f -> headerVisible.value = true
                 }
                 return Offset.Zero
             }
@@ -131,6 +116,15 @@ internal fun <T> MobileMainScaffold(
 
     LaunchedEffect(selectedDestination, headerExpandedByDefault, keepHeaderVisible) {
         headerVisible.value = keepHeaderVisible || headerExpandedByDefault
+    }
+
+    // Отступ контента под статус-бар появляется/исчезает вместе с header: раз header
+    // скрывается мгновенно, отступ тоже переключается без анимации.
+    val statusBarsTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val contentTopInset = if ((!showHeader || !headerVisible.value) && !contentDrawsBehindStatusBar) {
+        statusBarsTopInset
+    } else {
+        0.dp
     }
 
     Surface(
@@ -162,7 +156,6 @@ internal fun <T> MobileMainScaffold(
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
                             content()
-                            if (showSeasonalOverlay) SeasonalOverlay()
                             GlobalToastOverlay(
                                 text = toastMessage,
                                 modifier = Modifier.padding(
@@ -175,10 +168,10 @@ internal fun <T> MobileMainScaffold(
                                     containerColor = Color.Transparent,
                                     avatarUrl = headerAvatarUrl,
                                     unreadNotificationsCount = unreadNotificationsCount,
-                                    showSearchBar = showHeaderSearchBar,
+                                    showSearchBar = !searchFabEnabled,
                                     searchQuery = searchQuery,
-                                    isCatalogSelected = isCatalogSelected && showHeaderSearchBar,
-                                    isSearchFocusRequested = isSearchFocusRequested && showHeaderSearchBar,
+                                    isCatalogSelected = isCatalogSelected,
+                                    isSearchFocusRequested = isSearchFocusRequested,
                                     onSearchQueryChange = onSearchQueryChange,
                                     onSearchSubmitted = onSearchSubmitted,
                                     onSearchFiltersSelected = onSearchFiltersSelected,
@@ -204,7 +197,7 @@ internal fun <T> MobileMainScaffold(
                                     containerColor = Color.Transparent,
                                     avatarUrl = headerAvatarUrl,
                                     unreadNotificationsCount = unreadNotificationsCount,
-                                    showSearchBar = showHeaderSearchBar,
+                                    showSearchBar = !searchFabEnabled,
                                     searchQuery = searchQuery,
                                     isCatalogSelected = isCatalogSelected,
                                     isSearchFocusRequested = isSearchFocusRequested,
@@ -227,17 +220,16 @@ internal fun <T> MobileMainScaffold(
                                     // Profile hero draws its banner edge-to-edge behind the status bar.
                                     // Other headerless pages keep controls below system bars.
                                     .then(
-                                        if ((!showHeader || !headerVisible.value) && !contentDrawsBehindStatusBar) {
-                                            Modifier.statusBarsPadding()
+                                        if (contentTopInset > 0.dp) {
+                                            Modifier.padding(top = contentTopInset)
                                         } else {
                                             Modifier
                                         },
                                     )
-                                    .consumeWindowInsets(WindowInsets.statusBars),
+                                    .consumeWindowInsets(if (contentDrawsBehindStatusBar) WindowInsets(0.dp) else WindowInsets.statusBars),
                             ) {
                                 content()
-                                if (showSeasonalOverlay) SeasonalOverlay()
-                                GlobalToastOverlay(
+                                    GlobalToastOverlay(
                                     text = toastMessage,
                                     modifier = Modifier.padding(
                                         bottom = MobileBottomBarDefaults.contentBottomPadding,
@@ -287,6 +279,7 @@ internal fun <T> MobileMainScaffold(
                     )
                 }
             }
+            if (showSeasonalOverlay) SeasonalOverlay()
         }
     }
 }

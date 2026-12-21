@@ -17,6 +17,8 @@ import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileHeroActionButton
 import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileHero
 import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileIdentity
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 
 /** Шапка своего профиля: «Редактировать» и «Выйти» вверху справа поверх баннера. */
 @Composable
@@ -35,6 +37,7 @@ internal fun AccountMobileHeader(
         avatarUrl = profileSummary?.avatarUrl ?: state.avatarUrl,
         nickname = nickname,
         modifier = modifier,
+        showChristmasTree = true,
         topExtra = topExtra,
         topActions = {
             LocalOpenAccountChooser.current?.let { openChooser ->
@@ -60,6 +63,8 @@ internal fun AccountMobileHeader(
         AccountMobileProfileIdentity(
             nickname = nickname.ifBlank { stringResource(R.string.account_unknown_user) },
             summary = profileSummary,
+            // Длинный ник переносится, чтобы не наезжать на ёлку.
+            wrapNickname = rememberSeasonalTheme() == SeasonalTheme.NEW_YEAR,
         )
     }
 }

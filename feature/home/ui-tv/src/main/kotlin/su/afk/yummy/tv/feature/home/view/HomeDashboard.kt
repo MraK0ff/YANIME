@@ -67,6 +67,7 @@ internal fun HomeDashboard(
     requestInitialFocus: Boolean,
     onInitialFocusHandled: () -> Unit,
     onRecommendationLongClick: (HomeFeedItem) -> Unit = {},
+    onNewEpisodeLongClick: (HomeFeedItem) -> Unit = {},
 ) {
     val lazyColumnState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -247,9 +248,12 @@ internal fun HomeDashboard(
                             registerRowFocusHandler(rowKey, handler)
                         },
                         onItemSelected = onItemSelected,
-                        // Управлять видимостью можно только рекомендациями.
-                        onItemLongClick = onRecommendationLongClick
-                            .takeIf { section.type == HomeFeedSectionType.RECOMMENDATIONS },
+                        onItemLongClick = when (section.type) {
+                            HomeFeedSectionType.RECOMMENDATIONS -> onRecommendationLongClick
+                            HomeFeedSectionType.MY_NEW_EPISODES,
+                            HomeFeedSectionType.NEW_RELEASES -> onNewEpisodeLongClick
+                            else -> null
+                        },
                         onFocusedItemKeyChanged = { itemKey ->
                             lastFocusedSectionItemKeys =
                                 lastFocusedSectionItemKeys + (rowKey to itemKey)

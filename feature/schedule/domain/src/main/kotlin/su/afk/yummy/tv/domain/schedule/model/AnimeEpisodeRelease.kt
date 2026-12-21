@@ -12,4 +12,8 @@ data class AnimeEpisodeRelease(
     val firstVideoId: Int,
     val title: String,
     val posterUrl: String? = null,
+    /** Озвучка этого видео; пусто — источник не сообщил. */
+    val dubbing: String = "",
+    /** Плеер/балансер этого видео; пусто — источник не сообщил. */
+    val playerName: String = "",
 )

@@ -38,6 +38,7 @@ internal fun HomeItemCard(
         badge = badge,
         rating = item.rating.takeIf { showMetadata },
         titleMinLines = if (showMetadata) 1 else 2,
+        titleMaxLines = if (badge != null) 3 else 2,
         posterOverlay = {
             if (showYear) {
                 item.year?.let { year ->
@@ -46,7 +47,7 @@ internal fun HomeItemCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.inverseSurface,
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
+                            .align(Alignment.BottomStart)
                             .padding(YummySpacing.XSmall)
                             .background(
                                 MaterialTheme.colorScheme.inverseOnSurface,

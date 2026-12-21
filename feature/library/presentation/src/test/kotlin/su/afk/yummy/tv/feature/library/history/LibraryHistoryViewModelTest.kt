@@ -41,7 +41,7 @@ class LibraryHistoryViewModelTest : BaseUnitTest() {
     fun setUp() {
         every { settingsStore.yaniUserId } returns userId
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
-        every { detailsNavigator.getEpisodesDest(any(), any()) } returns navKey
+        every { detailsNavigator.getEpisodesDest(any(), any(), any()) } returns navKey
         coEvery { getMeaningfulVideoProgress() } returns emptyList()
     }
 

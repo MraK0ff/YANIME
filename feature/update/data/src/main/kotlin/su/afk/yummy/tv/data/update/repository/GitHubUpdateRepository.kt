@@ -11,20 +11,19 @@ import io.ktor.http.isSuccess
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.data.update.UpdateConfig
 import su.afk.yummy.tv.data.update.dto.GitHubReleaseDto
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import su.afk.yummy.tv.data.update.mapper.toDomain
 import su.afk.yummy.tv.data.update.mapper.toReleaseNotes
+import su.afk.yummy.tv.data.update.repository.yanime.YanimeChangelogDto
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
-import su.afk.yummy.tv.domain.update.utils.compareVersions
-import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import javax.inject.Inject
+import su.afk.yummy.tv.domain.update.utils.compareVersions
+import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 
 /**
  * Релизы из GitHub Releases: самый новый для проверки обновлений и история изменений
@@ -221,27 +220,4 @@ internal class GitHubUpdateRepository @Inject constructor(
                 null
             }
     }
-}
-
-
-@Serializable
-private data class YanimeChangelogDto(
-    val releases: List<Release> = emptyList(),
-) {
-    @Serializable
-    data class Release(
-        val version: String,
-        @SerialName("published_at") val publishedAt: String? = null,
-        val prerelease: Boolean = false,
-        val notes: List<String> = emptyList(),
-        @SerialName("commit_overrides") val commitOverrides: List<CommitOverride> = emptyList(),
-    )
-
-    @Serializable
-    data class CommitOverride(
-        val sha: String,
-        val tag: String? = null,
-        val title: String,
-        val description: String? = null,
-    )
 }

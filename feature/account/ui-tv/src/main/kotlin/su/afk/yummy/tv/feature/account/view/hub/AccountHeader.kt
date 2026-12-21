@@ -3,12 +3,15 @@
 package su.afk.yummy.tv.feature.account.view.hub
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -47,6 +50,9 @@ import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
+import su.afk.yummy.tv.core.designsystem.seasonal.ChristmasTree
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
@@ -82,13 +88,18 @@ internal fun AccountHeader(
         bannerWideUrl = summary?.bannerWideUrl,
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val season = rememberSeasonalTheme()
+            val festive = season == SeasonalTheme.CHRISTMAS || season == SeasonalTheme.NEW_YEAR
+            // Сохраняем место под аватар, имя и кнопки; при тесной шапке украшение скрывается.
+            val showTree = festive && maxWidth >= 520.dp
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
             AccountAvatar(avatarUrl = summary?.avatarUrl?.ifBlank { null } ?: state.avatarUrl, nickname = state.nickname)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -96,8 +107,8 @@ internal fun AccountHeader(
                         ?: state.nickname.ifBlank { stringResource(R.string.account_unknown_user) },
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = if (showTree) Int.MAX_VALUE else 1,
+                    overflow = if (showTree) TextOverflow.Clip else TextOverflow.Ellipsis,
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -123,6 +134,13 @@ internal fun AccountHeader(
                         modifier = Modifier.widthIn(max = 760.dp),
                     )
                 }
+            }
+            if (showTree) {
+                ChristmasTree(
+                    modifier = Modifier
+                        .width(104.dp)
+                        .aspectRatio(320f / 420f),
+                )
             }
             val openChooser = LocalOpenAccountChooser.current
             val switchFocus = remember { FocusRequester() }
@@ -160,6 +178,7 @@ internal fun AccountHeader(
                             mainMenuFocusRequester?.let { left = it }
                         },
                 )
+            }
             }
         }
     }

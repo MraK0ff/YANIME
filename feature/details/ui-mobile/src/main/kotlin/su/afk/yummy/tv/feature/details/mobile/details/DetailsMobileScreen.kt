@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,12 +55,14 @@ import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.core.utils.system.shareText
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
+import su.afk.yummy.tv.feature.details.mobile.details.utils.continueEpisode
 import su.afk.yummy.tv.feature.details.mobile.details.utils.mobileDetailsTourSteps
 import su.afk.yummy.tv.feature.details.mobile.details.utils.tightenVerticalSpacing
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsCollectionsSection
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsCommentsBar
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsDescriptionBlock
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsInfoSheet
+import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsReleaseHistorySheet
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsLinkRow
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsLinksCard
 import su.afk.yummy.tv.feature.details.mobile.details.view.DetailsMobileHero
@@ -186,7 +189,7 @@ fun DetailsMobileScreen(
                 .testTag("details_root"),
             // Нижний отступ у ленты, а не у блока: последним может оказаться любой раздел.
             contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "hero", contentType = "details_hero") {
                 // Фон шапки остаётся под статус-баром, плашка лежит поверх него, а контент шапки сдвинут вниз.
@@ -200,7 +203,16 @@ fun DetailsMobileScreen(
                         onNewSearch = { onEvent(DetailsState.Event.NewSearchSelected) },
                         onPosterClick = { onEvent(DetailsState.Event.PosterClicked) },
                         onInfoClick = { onEvent(DetailsState.Event.InfoSelected) },
-                        onWatchSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
+                        onWatchSelected = {
+                            // «Продолжить · Серия N» открывает тот же экран серий, но с прокруткой
+                            // к продолжаемой серии; без прогресса — обычное открытие.
+                            onEvent(
+                                DetailsState.Event.EpisodesSelected(
+                                    focusEpisode = state.continueEpisode(details),
+                                ),
+                            )
+                        },
+                        onWatchLongClick = { onEvent(DetailsState.Event.WatchLongClicked(it)) },
                         onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                         onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                         onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsRouteSelected) },
@@ -218,6 +230,14 @@ fun DetailsMobileScreen(
                         OfflineBanner(isOffline = isOffline)
                     }
                 }
+            }
+            item(key = "secondary_actions", contentType = "details_actions") {
+                DetailsSecondaryActions(
+                    state = state,
+                    onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected()) },
+                    onReleaseHistorySelected = { onEvent(DetailsState.Event.ReleaseHistorySelected) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
             val hasRelations = details.studios.any { it.title.isNotBlank() } ||
                 details.creators.any { it.title.isNotBlank() } ||
@@ -411,6 +431,13 @@ fun DetailsMobileScreen(
             onPermissionRequested = { onEvent(DetailsState.Event.NotificationPermissionRequested) },
             explanationRes = CoreR.string.notification_permission_explanation_episode_push,
         )
+        if (state.showReleaseHistory) {
+            DetailsReleaseHistorySheet(
+                entries = state.releaseHistory.orEmpty(),
+                isLoading = state.isReleaseHistoryLoading,
+                onDismiss = { onEvent(DetailsState.Event.ReleaseHistoryDismissed) },
+            )
+        }
         if (state.showInfoSheet) {
             state.details?.let { details ->
                 DetailsInfoSheet(

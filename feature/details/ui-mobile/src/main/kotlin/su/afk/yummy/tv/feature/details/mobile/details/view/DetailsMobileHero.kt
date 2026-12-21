@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.details.mobile.details.view
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.graphics.Color as AndroidColor
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -31,7 +28,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,6 +52,8 @@ import kotlin.math.roundToInt
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import su.afk.yummy.tv.core.designsystem.R
@@ -65,22 +63,12 @@ import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredCount
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatNextEpisodeRelease
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.mobile.details.view.yanime.findActivity
+import su.afk.yummy.tv.feature.details.mobile.details.view.yanime.toAgeRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
-
-/** Converts source age classifications into the compact label used by the app. */
-private fun String.toAgeRatingLabel(): String = when (trim().uppercase()) {
-    "G", "ALL", "TV-Y", "TV-G" -> "0+"
-    "PG", "TV-PG" -> "6+"
-    "PG-13" -> "13+"
-    "TV-14" -> "14+"
-    "R", "R+" -> "17+"
-    "RX", "NC-17", "TV-MA" -> "18+"
-    else -> Regex("\\d+").find(this)?.value?.let { "$it+" } ?: trim()
-}
 
 @Composable
 internal fun DetailsMobileHero(
@@ -92,6 +80,7 @@ internal fun DetailsMobileHero(
     onPosterClick: () -> Unit,
     onInfoClick: () -> Unit,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
@@ -143,6 +132,10 @@ internal fun DetailsMobileHero(
     // Базовый макет остаётся классическим; экспериментируются только стиль и порядок модулей.
     val posterWidth = (configuration.screenWidthDp.dp * 0.42f).coerceIn(142.dp, 190.dp)
     val posterUrls = details.poster.posterUrls()
+    val seasonalAccent = rememberSeasonalAccent()
+    val availableEpisodeLabels = remember(state.videosState) {
+        (state.videosState as? VideosUiState.Content)?.videos?.map { it.episode }.orEmpty()
+    }
     // Длительность берём из уже загруженного списка Yani-видео, не запускаем отдельный запрос.
     // remember не даёт повторно группировать тысячи озвучек при каждом изменении состояния экрана.
     val averageEpisodeDurationMinutes = remember(state.videosState) {
@@ -174,6 +167,7 @@ internal fun DetailsMobileHero(
         DetailsMetaChips(
             details = details,
             averageEpisodeDurationMinutes = averageEpisodeDurationMinutes,
+            availableEpisodeLabels = availableEpisodeLabels,
             alignmentStyle = 0,
             chipStyle = 1,
         )
@@ -183,6 +177,7 @@ internal fun DetailsMobileHero(
             state = state,
             details = details,
             onWatchSelected = onWatchSelected,
+            onWatchLongClick = onWatchLongClick,
             onLibraryToggle = onLibraryToggle,
             onFavoriteToggle = onFavoriteToggle,
             onSubscriptionsSelected = onSubscriptionsSelected,
@@ -214,8 +209,8 @@ internal fun DetailsMobileHero(
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to Color.Black.copy(alpha = 0.24f),
-                            0.36f to Color.Black.copy(alpha = 0.12f),
+                            0f to (seasonalAccent?.container ?: Color.Black).copy(alpha = if (seasonalAccent != null) 0.18f else 0.24f),
+                            0.36f to (seasonalAccent?.container ?: Color.Black).copy(alpha = if (seasonalAccent != null) 0.08f else 0.12f),
                             0.54f to MaterialTheme.colorScheme.surface.copy(alpha = 0.32f),
                             0.76f to MaterialTheme.colorScheme.background.copy(alpha = 0.72f),
                             1f to MaterialTheme.colorScheme.background,
@@ -282,7 +277,7 @@ internal fun DetailsMobileHero(
                 .statusBarsPadding()
                 .padding(top = topExtra)
                 .padding(horizontal = YummySpacing.Large)
-                .padding(top = YummySpacing.Section + YummySpacing.Large + 2.dp),
+                .padding(top = YummySpacing.Medium),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -320,34 +315,28 @@ internal fun DetailsMobileHero(
             val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.Romaji }?.second?.firstOrNull()
                 ?: groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
             originalTitle?.let { title ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(
-                        YummySpacing.XSmall,
-                        Alignment.CenterHorizontally,
-                    ),
-                ) {
-                    Text(
-                        text = title,
-                        modifier = Modifier.weight(1f, fill = false).clickable(onClick = onInfoClick),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    IconButton(
-                        onClick = onInfoClick,
-                        modifier = Modifier.size(28.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = stringResource(DetailsR.string.details_full_details),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                var visibleOriginalTitle by remember(title) { mutableStateOf(title) }
+                Text(
+                    // Шеврон — часть текста: стоит в конце названия и обрезается вместе с ним.
+                    text = "$visibleOriginalTitle ›",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onInfoClick),
+                    onTextLayout = { layout ->
+                        if (layout.hasVisualOverflow) {
+                            val visibleEnd = layout.getLineEnd(layout.lineCount - 1, visibleEnd = true)
+                            val candidate = title.take(visibleEnd).trimEnd { it in ".,:;!?—–-…" }
+                            if (candidate.isNotBlank() && candidate.length < visibleOriginalTitle.length) {
+                                visibleOriginalTitle = candidate
+                            }
+                        }
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             metadataContent()
             details.episodes?.formatNextEpisodeRelease()?.let { nextEpisode ->
@@ -355,7 +344,7 @@ internal fun DetailsMobileHero(
                     text = nextEpisode,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = seasonalAccent?.textColorForSurface() ?: MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -363,11 +352,4 @@ internal fun DetailsMobileHero(
         }
     }
 
-}
-
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

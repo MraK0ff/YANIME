@@ -33,6 +33,7 @@
     <string name="details_watch_not_found">Video not found</string>
     <string name="details_loading_episodes">Loading episodes…</string>
     <string name="details_continue_episode">Continue · Episode %1$s</string>
+    <string name="details_continue_dubbing_hint">Press and hold to choose a dub</string>
     <string name="details_mobile_add_library">Add to list</string>
     <string name="details_add_favorite">Favorite</string>
         <string name="details_mobile_sections">Sections</string>
@@ -56,6 +57,10 @@
     <string name="details_mobile_more">More…</string>
     <string name="details_mobile_less">Less</string>
     <string name="details_full_details">Details</string>
+    <string name="details_release_history">Release history</string>
+    <string name="details_release_history_episode">Episode %1$d</string>
+    <string name="details_release_history_empty">No release data yet</string>
+    <string name="details_release_history_episode_hint">Air dates by dubbing and balancer</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_similar">Similar</string>
     <string name="details_viewing_order">Order</string>
@@ -80,6 +85,8 @@
     <string name="details_library_list_dropped">Dropped</string>
     <string name="details_subscriptions_loading">Loading subscriptions…</string>
     <string name="details_subscriptions_empty">No dubbings found</string>
+    <string name="details_subscriptions_selected_count">%1$d of %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · %2$d episodes</string>
     <string name="details_subscription_subscribe">Subscribe</string>
     <string name="details_subscription_unsubscribe">Unsubscribe</string>

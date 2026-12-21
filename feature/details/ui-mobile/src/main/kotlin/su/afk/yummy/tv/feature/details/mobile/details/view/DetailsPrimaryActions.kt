@@ -3,10 +3,13 @@ package su.afk.yummy.tv.feature.details.mobile.details.view
 import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
 import su.afk.yummy.tv.feature.details.mobile.details.utils.MOBILE_DETAILS_WATCH_TARGET
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalButtonDecor
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,12 +22,13 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
@@ -39,6 +44,7 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.utils.libraryLabel
+import su.afk.yummy.tv.feature.details.mobile.details.utils.watchAction
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.utils.statusColor
@@ -50,6 +56,7 @@ internal fun DetailsPrimaryActions(
     state: DetailsState.State,
     details: AnimeDetails,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
@@ -59,24 +66,64 @@ internal fun DetailsPrimaryActions(
     style: Int = 0,
     watchOnBottom: Boolean = false,
 ) {
-    val watchLabel = stringResource(R.string.details_watch)
+    val (watchLabel, episode) = state.watchAction(details)
+    val showHint = episode != null && state.showContinueDubbingHint
+    val seasonalAccent = rememberSeasonalAccent()
+    val enabled = !state.isWatchDataLoading
     val watchButton: @Composable () -> Unit = {
-        Button(
-            onClick = onWatchSelected,
+        val defaultColors = ButtonDefaults.buttonColors()
+        Surface(
+            shape = ButtonDefaults.shape,
+            color = if (enabled) {
+                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary
+            } else {
+                defaultColors.disabledContainerColor
+            },
+            contentColor = if (enabled) {
+                seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary
+            } else {
+                defaultColors.disabledContentColor
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (style == 1) 44.dp else if (style == 2) 56.dp else 50.dp)
+                .height(
+                    if (showHint) 60.dp
+                    else if (style == 1) 44.dp
+                    else if (style == 2) 56.dp
+                    else 50.dp,
+                )
                 .seasonalButtonDecor()
-                .testTag("watch_button")
                 .onboardingTarget(MOBILE_DETAILS_WATCH_TARGET),
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null)
-            Spacer(Modifier.width(YummySpacing.Small))
-            Text(
-                text = watchLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("watch_button")
+                    .combinedClickable(
+                        enabled = enabled,
+                        role = Role.Button,
+                        onClick = onWatchSelected,
+                        onLongClick = episode?.let { { onWatchLongClick(it) } },
+                    ),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Spacer(Modifier.width(YummySpacing.Small))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = watchLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (showHint) {
+                        Text(
+                            text = stringResource(R.string.details_continue_dubbing_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+            }
         }
     }
     Column(
@@ -103,7 +150,12 @@ internal fun DetailsPrimaryActions(
                                 contentColor = libraryStatusColor,
                             )
                         } else {
-                            ButtonDefaults.filledTonalButtonColors()
+                            ButtonDefaults.filledTonalButtonColors(
+                                containerColor = seasonalAccent?.container?.copy(alpha = 0.16f)
+                                    ?: MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = seasonalAccent?.content
+                                    ?: MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -173,6 +225,12 @@ internal fun DetailsPrimaryActions(
                     FilledTonalButton(
                         onClick = if (isSignedIn) onSubscriptionsSelected else onSubscriptionsLockedSelected,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = seasonalAccent?.container?.copy(alpha = 0.16f)
+                                ?: MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = seasonalAccent?.content
+                                ?: MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = if (style == 1) 44.dp else YummySpacing.TouchTarget),

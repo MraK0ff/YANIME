@@ -3,19 +3,22 @@ package su.afk.yummy.tv.feature.details.mobile.details.utils
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.common.episode.EpisodeReleaseCountdown
 import su.afk.yummy.tv.core.common.episode.releaseCountdown
+import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
+import su.afk.yummy.tv.feature.details.mobile.details.model.WatchAction
+import su.afk.yummy.tv.feature.details.model.DetailsWatchRestart
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.formatReleaseWeekdayTime
 import su.afk.yummy.tv.feature.details.utils.nextEpisodeNumber
-import su.afk.yummy.tv.feature.details.model.DetailsWatchRestart
+import su.afk.yummy.tv.feature.details.utils.nextEpisodeAlreadyAvailable
+import su.afk.yummy.tv.feature.details.model.DetailsContinueTarget
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsWatchRestart
 import java.util.Locale
@@ -45,14 +48,6 @@ internal fun AnimeEpisodes.rememberReleaseCountdown(): EpisodeReleaseCountdown? 
     if (nextDateEpochSeconds == null) return null
     val nowEpochSeconds = rememberNowEpochSeconds()
     return releaseCountdown(nextDateEpochSeconds, nowEpochSeconds)
-}
-
-/** Число уже вышедших серий без обратного отсчёта до следующей. */
-@Composable
-internal fun AnimeEpisodes.formatAiredCount(status: String? = null): String? {
-    val airedCount = aired ?: (if (status.isReleasedAnimeStatus()) count else null) ?: return null
-    val totalCount = count?.toString() ?: stringResource(R.string.details_unknown_count)
-    return stringResource(R.string.details_aired_progress, airedCount, totalCount)
 }
 
 /** «Серия 8 — пт, 18:00»; `null`, если даты нет или серия уже вышла. */
@@ -85,15 +80,22 @@ private fun AnimeEpisodes.formatReleaseCountdown(): String? {
     return pluralStringResource(resource, countdown.value, countdown.value)
 }
 
-@Composable
-internal fun DetailsState.State.watchLabel(details: AnimeDetails): String {
-    val continueTarget = (videosState as? VideosUiState.Content)?.let { content ->
+/** Серия, с которой продолжится просмотр; `null`, если продолжать нечего. */
+internal fun DetailsState.State.continueEpisode(details: AnimeDetails): String? =
+    continueTarget(details)?.video?.episode?.takeIf { it.isNotBlank() }
+
+internal fun DetailsState.State.continueTarget(details: AnimeDetails): DetailsContinueTarget? =
+    (videosState as? VideosUiState.Content)?.let { content ->
         resolveDetailsContinueTarget(
             animeId = details.id,
             videos = content.videos,
             watchProgress = watchProgress,
         )
     }
+
+@Composable
+internal fun DetailsState.State.watchAction(details: AnimeDetails): WatchAction {
+    val continueTarget = continueTarget(details)
     val watchRestart = (videosState as? VideosUiState.Content)?.let { content ->
         resolveDetailsWatchRestart(
             animeId = details.id,
@@ -102,7 +104,7 @@ internal fun DetailsState.State.watchLabel(details: AnimeDetails): String {
             status = details.status,
         )
     }
-    return when {
+    val label = when {
         isWatchLaunchPending || isWatchDataLoading -> {
             stringResource(R.string.details_loading_episodes)
         }
@@ -111,11 +113,15 @@ internal fun DetailsState.State.watchLabel(details: AnimeDetails): String {
         watchRestart == DetailsWatchRestart.Restart -> stringResource(R.string.details_watch_restart)
         watchRestart == DetailsWatchRestart.Again -> stringResource(R.string.details_watch_again)
         continueTarget != null && continueTarget.video.episode.isNotBlank() -> {
-            stringResource(R.string.details_continue_episode, continueTarget.video.episode)
+            return WatchAction(
+                label = stringResource(R.string.details_continue_episode, continueTarget.video.episode),
+                episode = continueTarget.video.episode,
+            )
         }
 
         else -> stringResource(R.string.details_watch)
     }
+    return WatchAction(label)
 }
 
 @Composable

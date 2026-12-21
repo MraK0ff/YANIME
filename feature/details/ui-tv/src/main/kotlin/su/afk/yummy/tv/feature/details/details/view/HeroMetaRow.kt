@@ -17,35 +17,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.feature.details.details.model.VideosUiState
-import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.utils.formatViews
+import su.afk.yummy.tv.feature.details.details.view.yanime.isOngoingAnimeStatus
+import su.afk.yummy.tv.feature.details.utils.yanime.toAgeRatingLabel
 
 /** Мета одной строкой через «·»: год, тип, статус, просмотры; возрастной рейтинг — единственная плашка. */
 @Composable
-internal fun HeroMetaRow(details: AnimeDetails, videosState: VideosUiState) {
-    val baseItems = buildList {
+internal fun HeroMetaRow(details: AnimeDetails) {
+    val items = buildList {
         details.year?.let { add(it.toString()) }
         details.type?.takeIf { it.isNotBlank() }?.let { add(it) }
     }
-    val episodeCount = details.episodes?.count ?: 0
-    val isSeries = episodeCount > 1
-    val knownDurations = (videosState as? VideosUiState.Content)
-        ?.videos
-        ?.mapNotNull { it.durationSeconds?.takeIf { seconds -> seconds > 0 } }
-        ?.sorted()
-        .orEmpty()
-    val durationMinutes = knownDurations
-        .takeIf { it.isNotEmpty() }
-        ?.let { durations -> ((durations[durations.lastIndex / 2] + 30) / 60).coerceAtLeast(1) }
-        ?: if (isSeries && details.type.orEmpty().let { it.contains("tv", true) || it.contains("тв", true) }) 24 else null
-    val durationLabel = durationMinutes?.takeIf { isSeries }
-        ?.let { stringResource(R.string.details_episode_duration_minutes, it) }
-    val items = baseItems + listOfNotNull(durationLabel)
     val status = details.status?.takeIf { it.isNotBlank() }
-    val ageRating = details.ageRating?.takeIf { it.isNotBlank() }
+    val ageRating = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
     val viewsLabel = details.views?.formatViews()
     if (items.isEmpty() && status == null && ageRating == null && viewsLabel == null) return
     val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
@@ -98,9 +83,5 @@ internal fun HeroMetaRow(details: AnimeDetails, videosState: VideosUiState) {
         }
     }
 }
-
-private fun String.isOngoingAnimeStatus(): Boolean =
-    contains("ongoing", ignoreCase = true) || contains("онгоинг", ignoreCase = true) ||
-        contains("airing", ignoreCase = true) || contains("виход", ignoreCase = true)
 
 private const val META_SEPARATOR = "·"

@@ -2,11 +2,15 @@ package su.afk.yummy.tv.feature.details.mobile.details.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +21,7 @@ import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.utils.groupSubscriptionsByPlayer
 
 @Composable
 internal fun SubscriptionsDialog(
@@ -30,7 +35,31 @@ internal fun SubscriptionsDialog(
         confirmText = stringResource(CoreR.string.common_close),
         onConfirm = onDismiss,
         content = {
+            val groups = remember(state.subscriptions) { groupSubscriptionsByPlayer(state.subscriptions) }
+            val subscribedTotal = remember(state.subscriptions) {
+                state.subscriptions.count { it.isSubscribed }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.details_subscriptions),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.details_subscriptions_selected_count,
+                            subscribedTotal,
+                            state.subscriptions.size,
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 when {
                     state.isSubscriptionsLoading && state.subscriptions.isEmpty() -> {
                         Text(stringResource(R.string.details_subscriptions_loading))
@@ -40,7 +69,34 @@ internal fun SubscriptionsDialog(
                         Text(stringResource(R.string.details_subscriptions_empty))
                     }
 
-                    else -> state.subscriptions.forEach { option ->
+                    else -> groups.forEach { group ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = group.player.ifBlank { "—" },
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.details_subscriptions_group_progress,
+                                    group.subscribedCount,
+                                    group.options.size,
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        group.options.forEach { option ->
                         FilledTonalButton(
                             onClick = { onToggle(option.key) },
                             modifier = Modifier.fillMaxWidth(),
@@ -76,6 +132,7 @@ internal fun SubscriptionsDialog(
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
                             )
+                        }
                         }
                     }
                 }

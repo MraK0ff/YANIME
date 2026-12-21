@@ -73,6 +73,7 @@ internal fun DetailsHero(
     userRating: Int?,
     videosState: VideosUiState,
     isWatchLoading: Boolean,
+    showContinueDubbingHint: Boolean,
     watchProgress: DetailsWatchProgressIndex,
     canSubscribe: Boolean,
     restoreButtonFocusRequest: Int,
@@ -81,11 +82,13 @@ internal fun DetailsHero(
     showSectionsHint: Boolean,
     onSectionsHintDismissed: () -> Unit,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
     onFullDetailsSelected: () -> Unit,
     onEpisodesSelected: () -> Unit,
+    onReleaseHistorySelected: () -> Unit,
     onTrailersSelected: () -> Unit,
     onSimilarSelected: () -> Unit,
     onViewingOrderSelected: () -> Unit,
@@ -270,7 +273,7 @@ internal fun DetailsHero(
                         }
                     }
 
-                    HeroMetaRow(details, videosState)
+                    HeroMetaRow(details)
                     HeroEpisodesRow(details, videosState)
 
                     DetailsButtonBar(
@@ -281,6 +284,7 @@ internal fun DetailsHero(
                         libraryList = libraryList,
                         videosState = videosState,
                         isWatchLoading = isWatchLoading,
+                        showContinueDubbingHint = showContinueDubbingHint,
                         watchProgress = watchProgress,
                         canSubscribe = canSubscribe,
                         restoreFocusRequest = restoreButtonFocusRequest,
@@ -290,11 +294,13 @@ internal fun DetailsHero(
                         bottomFocusRequester = chipsEntryFocusRequester,
                         lastRowEntryFocusRequester = barLastRowFocusRequester,
                         onWatchSelected = onWatchSelected,
+                        onWatchLongClick = onWatchLongClick,
                         onLibraryToggle = onLibraryToggle,
                         onFavoriteToggle = onFavoriteToggle,
                         onSubscriptionsSelected = onSubscriptionsSelected,
                         onDetailsSelected = onFullDetailsSelected,
                         onEpisodesSelected = onEpisodesSelected,
+                        onReleaseHistorySelected = onReleaseHistorySelected,
                         onTrailersSelected = onTrailersSelected,
                         onSimilarSelected = onSimilarSelected,
                         onViewingOrderSelected = onViewingOrderSelected,

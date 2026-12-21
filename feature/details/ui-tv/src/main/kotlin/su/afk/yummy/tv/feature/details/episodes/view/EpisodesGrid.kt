@@ -80,6 +80,8 @@ internal fun EpisodesGrid(
     onVideoLongPressed: (List<AnimeVideo>) -> Unit,
     watchFilter: EpisodeWatchFilter,
     onWatchFilterSelected: (EpisodeWatchFilter) -> Unit,
+    /** Серия для одноразовой прокрутки и фокуса (переход по «Продолжить · Серия N»). */
+    focusEpisode: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val episodeKeys = remember(episodeGroups) { episodeGroups.map { it.episode } }
@@ -167,6 +169,17 @@ internal fun EpisodesGrid(
             LaunchedEffect(restoreFocusRequest) {
                 if (restoreFocusRequest > 0) {
                     requestEpisodeFocus(lastFocusedIndex, scrollToEpisode = false)
+                }
+            }
+
+            // «Продолжить · Серия N»: один раз прокручиваем к серии и ставим на неё фокус.
+            var initialFocusHandled by remember { mutableStateOf(false) }
+            LaunchedEffect(episodeGroups, focusEpisode) {
+                if (focusEpisode == null || initialFocusHandled) return@LaunchedEffect
+                val index = episodeGroups.indexOfFirst { it.episode == focusEpisode }
+                if (index >= 0) {
+                    initialFocusHandled = true
+                    requestEpisodeFocus(index, scrollToEpisode = true)
                 }
             }
 

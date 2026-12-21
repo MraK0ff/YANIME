@@ -33,6 +33,7 @@
     <string name="details_watch_not_found">Видео не найдено</string>
     <string name="details_loading_episodes">Загружаем серии…</string>
     <string name="details_continue_episode">Продолжить · Серия %1$s</string>
+    <string name="details_continue_dubbing_hint">Для выбора озвучки зажмите кнопку</string>
     <string name="details_mobile_add_library">В список</string>
     <string name="details_add_favorite">Любимое</string>
         <string name="details_mobile_sections">Разделы</string>
@@ -56,6 +57,10 @@
     <string name="details_mobile_more">Подробнее…</string>
     <string name="details_mobile_less">Свернуть</string>
     <string name="details_full_details">Детали</string>
+    <string name="details_release_history">История выхода</string>
+    <string name="details_release_history_episode">Серия %1$d</string>
+    <string name="details_release_history_empty">Данных о выходе серий пока нет</string>
+    <string name="details_release_history_episode_hint">Даты выхода по озвучкам и балансерам</string>
     <string name="details_trailers">Трейлеры</string>
     <string name="details_similar">Похожее</string>
     <string name="details_viewing_order">Порядок</string>
@@ -80,6 +85,8 @@
     <string name="details_library_list_dropped">Брошено</string>
     <string name="details_subscriptions_loading">Загружаем подписки…</string>
     <string name="details_subscriptions_empty">Озвучки не найдены</string>
+    <string name="details_subscriptions_selected_count">%1$d из %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · серий: %2$d</string>
     <string name="details_subscription_subscribe">Подписаться</string>
     <string name="details_subscription_unsubscribe">Отписаться</string>

@@ -73,7 +73,6 @@ import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
-import su.afk.yummy.tv.feature.details.utils.toAgeRatingLabel
 
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной
@@ -99,11 +98,13 @@ internal fun DetailsMinimalBody(
     restoreButtonFocusRequest: Int,
     onEvent: (DetailsState.Event) -> Unit,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
     onFullDetailsSelected: () -> Unit,
     onEpisodesSelected: () -> Unit,
+    onReleaseHistorySelected: () -> Unit,
     onTrailersSelected: () -> Unit,
     onSimilarSelected: () -> Unit,
     onViewingOrderSelected: () -> Unit,
@@ -238,6 +239,7 @@ internal fun DetailsMinimalBody(
                     libraryList = libraryList,
                     videosState = videosState,
                     isWatchLoading = isWatchLoading,
+                    showContinueDubbingHint = state.showContinueDubbingHint,
                     watchProgress = watchProgress,
                     canSubscribe = canSubscribe,
                     restoreFocusRequest = restoreButtonFocusRequest,
@@ -247,11 +249,13 @@ internal fun DetailsMinimalBody(
                     bottomFocusRequester = tabsFocus,
                     lastRowEntryFocusRequester = barLastRowFocus,
                     onWatchSelected = onWatchSelected,
+                    onWatchLongClick = onWatchLongClick,
                     onLibraryToggle = onLibraryToggle,
                     onFavoriteToggle = onFavoriteToggle,
                     onSubscriptionsSelected = onSubscriptionsSelected,
                     onDetailsSelected = onFullDetailsSelected,
                     onEpisodesSelected = onEpisodesSelected,
+                    onReleaseHistorySelected = onReleaseHistorySelected,
                     onTrailersSelected = onTrailersSelected,
                     onSimilarSelected = onSimilarSelected,
                     onViewingOrderSelected = onViewingOrderSelected,
@@ -366,8 +370,7 @@ private fun MinimalHero(
             val originalTitleText = originalTitle?.let {
                 stringResource(R.string.details_original_title, it)
             }
-            val ageRatingText = details.ageRating?.takeIf { it.isNotBlank() }?.toAgeRatingLabel()
-            if (originalTitleText != null || ageRatingText != null) {
+            if (originalTitleText != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onInfoSelected),
                     verticalAlignment = Alignment.CenterVertically,
@@ -383,17 +386,9 @@ private fun MinimalHero(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    ageRatingText?.let { age ->
-                        Text(
-                            text = if (originalTitleText != null) "· $age" else age,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
                 }
             }
-            HeroMetaRow(details, videosState)
+            HeroMetaRow(details)
             HeroEpisodesRow(details, videosState)
             val description = details.description.trim()
             if (description.isNotEmpty()) {

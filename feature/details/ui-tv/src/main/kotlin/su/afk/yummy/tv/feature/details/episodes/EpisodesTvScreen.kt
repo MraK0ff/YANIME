@@ -100,6 +100,7 @@ fun EpisodesTvScreen(
             episodeRanges = state.episodeRanges,
             watchFilter = state.watchFilter,
             onWatchFilterSelected = { onEvent(EpisodesState.Event.WatchFilterSelected(it)) },
+            focusEpisode = state.focusEpisode,
             bestDubbing = state.bestDubbing,
             watchProgress = state.watchProgress,
             restoreFocusRequest = restoreEpisodesFocusRequest,

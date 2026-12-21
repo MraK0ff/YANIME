@@ -21,7 +21,7 @@ import su.afk.yummy.tv.feature.player.common.PlayerBrightnessController
 import su.afk.yummy.tv.feature.player.common.rememberPlayerBrightnessController
 import su.afk.yummy.tv.feature.player.mobile.utils.MOBILE_PLAYER_MIN_BRIGHTNESS
 import su.afk.yummy.tv.feature.player.mobile.utils.calculateMobileVideoTransform
-import su.afk.yummy.tv.feature.player.mobile.utils.clampedForPlayerSize
+import su.afk.yummy.tv.feature.player.mobile.utils.yanime.clampedForPlayerSize
 import su.afk.yummy.tv.feature.player.mobile.utils.readSystemBrightnessFraction
 import kotlin.math.roundToInt
 

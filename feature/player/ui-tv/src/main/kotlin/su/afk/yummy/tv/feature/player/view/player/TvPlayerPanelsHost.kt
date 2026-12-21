@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
@@ -17,12 +21,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.utils.balancerFallbackIcon
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.common.utils.formatCompactCount
+import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.model.PanelReturnFocusTarget
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.model.TvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanelsState
@@ -35,6 +42,9 @@ internal fun BoxScope.TvPlayerPanelsHost(
     panels: TvPlayerPanelsState,
     focus: TvPlayerFocusRequesters,
     playback: PlayerPlaybackUiState,
+    servers: List<String>,
+    selectedServer: String?,
+    onServerSelected: (String) -> Unit,
     qualities: List<String>,
     activeQuality: String?,
     speeds: List<Float>,
@@ -45,6 +55,12 @@ internal fun BoxScope.TvPlayerPanelsHost(
     timeDisplaySettings: PlayerTimeDisplaySettings,
     volumePercent: Int,
     showVolume: Boolean,
+    subtitleStyle: PlayerSubtitleStyleSettings,
+    subtitleSyncOffsetMs: Long,
+    activeExternalSubtitleId: String?,
+    openSubtitlesAvailable: Boolean,
+    openSubtitles: OpenSubtitlesUiState,
+    openSubtitlesActions: TvOpenSubtitlesActions,
     showStabilization: Boolean,
     stabilizationEnabled: Boolean,
     adaptiveQualityEnabled: Boolean,
@@ -54,11 +70,13 @@ internal fun BoxScope.TvPlayerPanelsHost(
     selectedSubtitleTrackIndex: Int,
     onQualitySelected: (index: Int) -> Unit,
     onDubbingSelected: (index: Int) -> Unit,
-    onBalancerSelected: (index: Int) -> Unit,
+    onDubbingBalancerSelected: (dubbingIndex: Int, balancerGraphIndex: Int) -> Unit,
     onResizeModeSelected: (PlayerResizeMode) -> Unit,
     onZoomLevelSelected: (PlayerZoomLevel) -> Unit,
     onTimeDisplaySettingsChange: (PlayerTimeDisplaySettings) -> Unit,
     onVolumeChange: (Int) -> Unit,
+    onSubtitleStyleChange: (PlayerSubtitleStyleSettings) -> Unit,
+    onSubtitleSyncOffsetChange: (Long) -> Unit,
     onStabilizationChange: (Boolean) -> Unit,
     videoEnhancementMode: VideoEnhancementMode,
     onVideoEnhancementModeChange: (VideoEnhancementMode) -> Unit,
@@ -67,6 +85,11 @@ internal fun BoxScope.TvPlayerPanelsHost(
     onSubtitleTrackSelected: (index: Int) -> Unit,
     onExitPanelDown: (PanelReturnFocusTarget) -> Unit,
 ) {
+    // Озвучка, для которой сейчас открыт выбор балансера (как диалог на Android).
+    var pendingDubbingBalancerIndex by remember { mutableStateOf<Int?>(null) }
+    val dubbingOrBalancerPanelOpen =
+        panels.isOpen(TvPlayerPanel.Dubbing) || panels.isOpen(TvPlayerPanel.Balancer)
+
     TvPlayerSelectionPanel(
         visible = panels.isOpen(TvPlayerPanel.Speed),
         title = stringResource(R.string.player_speed_title),
@@ -86,7 +109,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
     TvPlayerSelectionPanel(
         visible = panels.isOpen(TvPlayerPanel.Quality),
         title = stringResource(R.string.player_quality_title),
-        items = qualities,
+        items = qualities + servers,
         selectedIndex = qualities.indexOf(activeQuality),
         selectedFocusRequester = focus.selectedQuality,
         modifier = Modifier
@@ -105,28 +128,50 @@ internal fun BoxScope.TvPlayerPanelsHost(
         } else {
             null
         },
-        itemMeta = { stringResource(R.string.player_quality_meta) },
-        onItemSelected = onQualitySelected,
+        itemMeta = { index ->
+            when {
+                index < qualities.size -> stringResource(R.string.player_quality_meta)
+                servers[index - qualities.size] == selectedServer -> stringResource(R.string.player_server_active)
+                else -> stringResource(R.string.player_server_title)
+            }
+        },
+        itemTag = { index -> servers.getOrNull(index - qualities.size)?.let { "player_server_$it" } },
+        onItemSelected = { index ->
+            if (index < qualities.size) onQualitySelected(index) else onServerSelected(servers[index - qualities.size])
+        },
         onExitDown = { onExitPanelDown(PanelReturnFocusTarget.Quality) },
     )
 
     val dubbingPrefix = stringResource(R.string.player_dubbing_title)
     val balancerPrefix = stringResource(R.string.player_balancer_name_prefix)
+    // Как на Android: балансеры показаны только для активной озвучки, а не единым общим списком.
+    val activeDubbingPanelIndex = playback.currentDubbingIndex
+        .coerceIn(0, playback.dubbingNames.lastIndex.coerceAtLeast(0))
+    val activeDubbingBalancerNames =
+        playback.dubbingBalancerNames.getOrNull(activeDubbingPanelIndex).orEmpty()
+    val activeDubbingBalancerGraphIndices =
+        playback.dubbingBalancerIndices.getOrNull(activeDubbingPanelIndex).orEmpty()
+    val activeDubbingBalancerExternal =
+        playback.dubbingBalancerExternal.getOrNull(activeDubbingPanelIndex).orEmpty()
     val combinedTrackItems = playback.dubbingNames.map { "$dubbingPrefix · ${it.dubbingDisplayName()}" } +
-        playback.balancerNames.map { "$balancerPrefix · $it" }
+        activeDubbingBalancerNames.map { "$balancerPrefix · $it" }
     val dubbingCount = playback.dubbingNames.size
-    val combinedTrackSelectedIndex = if (panels.isOpen(TvPlayerPanel.Balancer)) {
-        (dubbingCount + playback.currentBalancerIndex).coerceIn(0, combinedTrackItems.lastIndex.coerceAtLeast(0))
+    val activeBalancerItemIndex =
+        activeDubbingBalancerGraphIndices.indexOf(playback.selectedBalancerGraphIndex)
+    val combinedTrackSelectedIndex = if (
+        panels.isOpen(TvPlayerPanel.Balancer) && activeBalancerItemIndex >= 0
+    ) {
+        dubbingCount + activeBalancerItemIndex
     } else {
         playback.currentDubbingIndex.coerceIn(0, combinedTrackItems.lastIndex.coerceAtLeast(0))
     }
     TvPlayerSelectionPanel(
-        visible = panels.isOpen(TvPlayerPanel.Dubbing) || panels.isOpen(TvPlayerPanel.Balancer),
+        visible = dubbingOrBalancerPanelOpen && pendingDubbingBalancerIndex == null,
         title = stringResource(R.string.player_dubbing_title) + " · " + balancerPrefix,
         items = combinedTrackItems,
         selectedIndex = combinedTrackSelectedIndex,
         selectedFocusRequester = if (panels.isOpen(TvPlayerPanel.Balancer)) focus.selectedBalancer else focus.selectedDubbing,
-        enabledItems = playback.dubbingAvailability + playback.balancerAvailability,
+        enabledItems = playback.dubbingAvailability + List(activeDubbingBalancerNames.size) { true },
         accentLabel = true,
         logoFor = { label ->
             if (label.startsWith("$dubbingPrefix · ")) {
@@ -150,7 +195,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
                 val balancerIndex = index - dubbingCount
                 Text(
                     text = stringResource(
-                        if (playback.balancerExternal.getOrElse(balancerIndex) { false }) {
+                        if (activeDubbingBalancerExternal.getOrElse(balancerIndex) { false }) {
                             R.string.player_balancer_external_meta
                         } else {
                             R.string.player_balancer_meta
@@ -167,11 +212,66 @@ internal fun BoxScope.TvPlayerPanelsHost(
             .align(Alignment.BottomStart)
             .padding(start = 48.dp, bottom = 72.dp),
         onItemSelected = { index ->
-            if (index < dubbingCount) onDubbingSelected(index) else onBalancerSelected(index - dubbingCount)
+            if (index < dubbingCount) {
+                if (index == playback.currentDubbingIndex) {
+                    onDubbingSelected(index)
+                } else {
+                    val graphIndices = playback.dubbingBalancerIndices.getOrNull(index).orEmpty()
+                    when (graphIndices.size) {
+                        0 -> onDubbingSelected(index)
+                        1 -> onDubbingBalancerSelected(index, graphIndices.single())
+                        else -> pendingDubbingBalancerIndex = index
+                    }
+                }
+            } else {
+                activeDubbingBalancerGraphIndices.getOrNull(index - dubbingCount)
+                    ?.let { onDubbingBalancerSelected(activeDubbingPanelIndex, it) }
+            }
         },
         onExitDown = {
             onExitPanelDown(if (panels.isOpen(TvPlayerPanel.Balancer)) PanelReturnFocusTarget.Balancer else PanelReturnFocusTarget.Dubbing)
         },
+    )
+
+    // Выбор балансера для другой озвучки: при >1 доступном балансере открываем отдельную
+    // панель, как диалог выбора балансера в Android-плеере.
+    val pendingDubbingIndex = pendingDubbingBalancerIndex
+    val pendingBalancerNames = pendingDubbingIndex
+        ?.let { playback.dubbingBalancerNames.getOrNull(it).orEmpty() }
+        .orEmpty()
+    val pendingBalancerGraphIndices = pendingDubbingIndex
+        ?.let { playback.dubbingBalancerIndices.getOrNull(it).orEmpty() }
+        .orEmpty()
+    val pendingDubbingName = pendingDubbingIndex
+        ?.let { playback.dubbingNames.getOrNull(it)?.dubbingDisplayName() }
+        .orEmpty()
+    val pendingRecommendedGraphIndex = pendingDubbingIndex
+        ?.let { playback.recommendedDubbingBalancerIndices.getOrNull(it) }
+    TvPlayerSelectionPanel(
+        visible = dubbingOrBalancerPanelOpen &&
+            pendingDubbingIndex != null &&
+            pendingBalancerNames.isNotEmpty(),
+        title = pendingDubbingName,
+        items = pendingBalancerNames,
+        selectedIndex = pendingBalancerGraphIndices
+            .indexOf(pendingRecommendedGraphIndex)
+            .takeIf { it >= 0 }
+            ?: 0,
+        selectedFocusRequester = focus.selectedDubbingBalancer,
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .padding(start = 48.dp, bottom = 72.dp),
+        accentLabel = true,
+        logoFor = { balancerLogoRes(it) },
+        logoFallbackFor = { balancerFallbackIcon(it) },
+        onItemSelected = { balancerItemIndex ->
+            val dubbingIndex = pendingDubbingBalancerIndex ?: return@TvPlayerSelectionPanel
+            pendingDubbingBalancerIndex = null
+            pendingBalancerGraphIndices.getOrNull(balancerItemIndex)?.let { graphIndex ->
+                onDubbingBalancerSelected(dubbingIndex, graphIndex)
+            }
+        },
+        onExitDown = { pendingDubbingBalancerIndex = null },
     )
 
     TvPlayerSelectionPanel(
@@ -195,6 +295,17 @@ internal fun BoxScope.TvPlayerPanelsHost(
         zoomLevel = zoomLevel,
         onResizeModeSelected = onResizeModeSelected,
         onZoomLevelSelected = onZoomLevelSelected,
+        subtitleTrackNames = subtitleTrackNames,
+        selectedSubtitleTrackIndex = selectedSubtitleTrackIndex,
+        onSubtitleTrackSelected = onSubtitleTrackSelected,
+        subtitleStyle = subtitleStyle,
+        onSubtitleStyleChange = onSubtitleStyleChange,
+        subtitleSyncOffsetMs = subtitleSyncOffsetMs,
+        onSubtitleSyncOffsetChange = onSubtitleSyncOffsetChange,
+        activeExternalSubtitleId = activeExternalSubtitleId,
+        openSubtitlesAvailable = openSubtitlesAvailable,
+        openSubtitles = openSubtitles,
+        openSubtitlesActions = openSubtitlesActions,
         timeDisplaySettings = timeDisplaySettings,
         videoEnhancementMode = videoEnhancementMode,
         onVideoEnhancementModeChange = onVideoEnhancementModeChange,

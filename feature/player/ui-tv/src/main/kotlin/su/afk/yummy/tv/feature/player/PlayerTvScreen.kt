@@ -245,9 +245,15 @@ fun PlayerTvScreen(
                     pendingControlFocusTarget = PlayerControlFocusTarget.Dubbing
                     onEvent(PlayerState.Event.DubbingSelected(newIdx, currentPosMs))
                 },
-                onBalancerSelected = { newIdx, currentPosMs ->
-                    pendingControlFocusTarget = PlayerControlFocusTarget.Balancer
-                    onEvent(PlayerState.Event.BalancerSelected(newIdx, currentPosMs))
+                onDubbingBalancerSelected = { dubbingIdx, balancerGraphIdx, currentPosMs ->
+                    pendingControlFocusTarget = PlayerControlFocusTarget.Dubbing
+                    onEvent(
+                        PlayerState.Event.DubbingBalancerSelected(
+                            dubbingIndex = dubbingIdx,
+                            balancerIndex = balancerGraphIdx,
+                            currentPosMs = currentPosMs,
+                        ),
+                    )
                 },
                 onPlayerEvent = onEvent,
             )

@@ -4,5 +4,12 @@ package su.afk.yummy.tv.feature.player.model
 internal enum class TvPlayerSettingsPage {
     Scale,
     TimeDisplay,
+    SubtitleTrack,
+    OpenSubtitles,
+    SubtitleSize,
+    SubtitleOffset,
+    SubtitleColor,
+    SubtitleBackground,
+    SubtitleEdge,
     VideoEnhancement,
 }

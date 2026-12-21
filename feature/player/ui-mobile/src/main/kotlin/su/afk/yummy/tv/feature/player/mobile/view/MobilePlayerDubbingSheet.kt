@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerPanelDragTitle
 import su.afk.yummy.tv.feature.player.presentation.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic

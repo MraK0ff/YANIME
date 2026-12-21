@@ -50,13 +50,13 @@ import su.afk.yummy.tv.feature.player.mapper.loadingTextRes
 import su.afk.yummy.tv.feature.player.mobile.model.MobileVideoTransform
 import su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipController
 import su.afk.yummy.tv.feature.player.mobile.view.MobileNativePlayer
+import su.afk.yummy.tv.feature.player.mobile.yanime.ReadyPlayer
 import su.afk.yummy.tv.feature.player.mobile.view.MobilePlayerBalancerSheet
 import su.afk.yummy.tv.feature.player.mobile.view.MobilePlayerDubbingSheet
 import su.afk.yummy.tv.feature.player.mobile.view.MobilePlayerMessage
 import su.afk.yummy.tv.feature.player.mobile.view.MobilePlayerQualitySheet
 import su.afk.yummy.tv.feature.player.mobile.view.MobilePlayerSkipToast
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
-import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -402,10 +402,3 @@ private fun HideMobilePlayerSystemBars(hide: Boolean) {
         }
     }
 }
-
-
-private data class ReadyPlayer(
-    val state: PlayerState.State,
-    val ui: PlayerPlaybackUiState,
-    val streamUrl: String,
-)

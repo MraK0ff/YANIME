@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.MobilePlayerPanelDragTitle
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Выбор балансера при восстановлении — тот же контейнер и строки, что у остальных настроек. */

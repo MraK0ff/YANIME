@@ -1,9 +1,6 @@
 package su.afk.yummy.tv.feature.player.mobile.view
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,14 +13,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,13 +24,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.components.YummyPlayerLoadingIndicator
+import su.afk.yummy.tv.feature.player.mobile.view.yanime.holdToConfirm
 
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -139,46 +128,3 @@ internal fun MobilePlayerActionButton(
 
 /** Общая длительность удержания для подтверждения действия (разблокировка, смена серии). */
 internal const val HOLD_TO_CONFIRM_MS = 350
-
-private fun Modifier.holdToConfirm(
-    enabled: Boolean,
-    progress: Animatable<Float, AnimationVector1D>,
-    contentDescription: String,
-    onHold: () -> Unit,
-    onHoldHint: () -> Unit,
-): Modifier = composed {
-    val scope = rememberCoroutineScope()
-    val currentOnHold by rememberUpdatedState(onHold)
-    val currentOnHoldHint by rememberUpdatedState(onHoldHint)
-    this
-        .semantics {
-            role = Role.Button
-            this.contentDescription = contentDescription
-            // TalkBack не умеет удерживать: двойной тап выполняет действие сразу.
-            if (enabled) {
-                onClick {
-                    currentOnHold()
-                    true
-                }
-            }
-        }
-        .pointerInput(enabled) {
-            if (!enabled) return@pointerInput
-            detectTapGestures(
-                onPress = {
-                    val hold = scope.launch {
-                        progress.snapTo(0f)
-                        progress.animateTo(1f, tween(HOLD_TO_CONFIRM_MS, easing = LinearEasing))
-                        currentOnHold()
-                        progress.snapTo(0f)
-                    }
-                    val released = tryAwaitRelease()
-                    if (hold.isActive) {
-                        hold.cancel()
-                        scope.launch { progress.snapTo(0f) }
-                        if (released) currentOnHoldHint()
-                    }
-                },
-            )
-        }
-}

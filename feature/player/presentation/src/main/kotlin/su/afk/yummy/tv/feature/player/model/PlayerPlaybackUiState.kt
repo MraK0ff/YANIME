@@ -43,6 +43,8 @@ data class PlayerPlaybackUiState(
     val dubbingBalancerIndices: List<List<Int>>,
     /** Рекомендованный балансер для каждой озвучки; null — нет надёжной рекомендации. */
     val recommendedDubbingBalancerIndices: List<Int?>,
+    /** Внешние источники среди балансеров каждой озвучки (параллельно [dubbingBalancerIndices]). */
+    val dubbingBalancerExternal: List<List<Boolean>>,
     val selectedBalancerGraphIndex: Int,
     /** Имена балансеров для показа, уже без префикса «Плеер». */
     val balancerNames: ImmutableList<String>,

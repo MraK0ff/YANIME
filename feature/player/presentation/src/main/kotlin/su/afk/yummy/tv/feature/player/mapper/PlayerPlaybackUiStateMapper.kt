@@ -7,6 +7,7 @@ import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
 import su.afk.yummy.tv.feature.player.PlayerSkips
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.mapper.yanime.balancerPreferenceRank
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
@@ -103,11 +104,16 @@ fun PlayerState.State.toPlayerPlaybackUiState(
             balancerPreferenceRank(sourceGraph.balancers[index].name) != null
         }
     }
+    val dubbingBalancerExternal = dubbingBalancerIndices.map { indices ->
+        indices.map { index -> sourceGraph.balancers[index].isExtraSourceBalancer() }
+    }
     val balancerExternal = availableBalancerIndices.map { index ->
         sourceGraph.balancers.getOrNull(index)?.isExtraSourceBalancer() == true
     }
     val canChangePlayer = balancerNames.size > 1
     val canChangeDubbing = displayedDubbingNames.size > 1
+    // У внешнего файла/потока нет данных о качествах: не показываем кнопку и метку «auto».
+    val externalPlayback = isLocalFile || isExternalStream
 
     return PlayerPlaybackUiState(
         activeIframeUrl = activeIframeUrl(this),
@@ -169,6 +175,7 @@ fun PlayerState.State.toPlayerPlaybackUiState(
         dubbingBalancerNames = dubbingBalancerNames,
         dubbingBalancerIndices = dubbingBalancerIndices,
         recommendedDubbingBalancerIndices = recommendedDubbingBalancerIndices,
+        dubbingBalancerExternal = dubbingBalancerExternal,
         selectedBalancerGraphIndex = selection.balancerIndex,
         balancerNames = balancerNames.toImmutableList(),
         balancerAvailability = balancerAvailability.toImmutableList(),
@@ -176,8 +183,8 @@ fun PlayerState.State.toPlayerPlaybackUiState(
         currentBalancerIndex = availableBalancerIndices.indexOf(selection.balancerIndex)
             .takeIf { it >= 0 }
             ?: 0,
-        qualityLabels = qualities.keys.toImmutableList(),
-        activeQuality = activeQuality,
+        qualityLabels = if (externalPlayback) persistentListOf() else qualities.keys.toImmutableList(),
+        activeQuality = activeQuality.takeUnless { externalPlayback },
         adaptiveQuality = adaptiveQualityActive(this),
         adaptiveCeilingHeight = adaptiveCeilingHeight,
         adaptiveLimitLabel = adaptiveLimitLabel(qualities.keys, adaptiveCeilingHeight),
@@ -195,17 +202,4 @@ fun PlayerState.State.toPlayerPlaybackUiState(
             ?: resumeFromMs.takeIf { it > 0L }
             ?: 0L,
     )
-}
-
-
-/** Preference-based fallback order, not a claim about measured stream quality or uptime. */
-private fun balancerPreferenceRank(name: String): Int? {
-    val normalized = name.lowercase().replace(" ", "").replace("-", "")
-    return when {
-        "anilibria" in normalized -> 0
-        "cvh" in normalized -> 1
-        "kodik" in normalized -> 2
-        "aniboom" in normalized -> 3
-        else -> null
-    }
 }

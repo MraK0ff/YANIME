@@ -130,9 +130,9 @@ fun PlayerPlaybackProgressState.updateBufferedProgress(
     durationMs: Long = duration,
 ) {
     bufferedProgress = calculateBufferedProgress(
-        bufferedPosition = player.bufferedPosition,
-        currentPosition = currentPositionMs,
-        duration = durationMs,
+        player.bufferedPosition,
+        currentPositionMs,
+        durationMs,
     )
 }
 

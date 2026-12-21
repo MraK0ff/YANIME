@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -30,14 +31,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberAnimationsEnabled
 import su.afk.yummy.tv.core.designsystem.theme.YummyMotion
 import su.afk.yummy.tv.feature.player.common.model.PlayerActiveSkip
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.model.TvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.common.model.PlayerPlaybackProgressState
-import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
+import su.afk.yummy.tv.feature.player.common.utils.SEEK_SCRUB_COMMIT_DEBOUNCE_MS
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Нижний блок контролов: кнопка пропуска, прогресс и ряд эпизода/настроек. */
@@ -66,7 +68,9 @@ internal fun BoxScope.TvPlayerControlsOverlay(
     showSubtitleButton: Boolean,
     onPlayPause: () -> Unit,
     onSeekTo: (positionMs: Long) -> Unit,
-    onStepSeek: (StepSeekDirection) -> Unit,
+    onSeekPreview: (positionMs: Long) -> Unit,
+    onScrubStart: () -> Unit = {},
+    onScrubEnd: () -> Unit = {},
     onInteraction: () -> Unit,
     onSkipActiveSegment: () -> Unit,
     onStayAutoSkip: () -> Unit,
@@ -91,6 +95,19 @@ internal fun BoxScope.TvPlayerControlsOverlay(
     }
     // Первый переход вниз с таймлайна всегда попадает на скорость.
     val progressDownFocusRequester = focus.speed
+
+    // Scrub таймлайна пультом не даёт onValueChangeFinished: фиксируем позицию
+    // после короткой паузы в нажатиях, а пока идёт scrub — показываем предпросмотр.
+    LaunchedEffect(progress.isSeeking, progress.seekProgress) {
+        if (!progress.isSeeking) return@LaunchedEffect
+        delay(SEEK_SCRUB_COMMIT_DEBOUNCE_MS)
+        val duration = progress.duration
+        if (duration > 0L) {
+            onSeekTo((progress.seekProgress * duration).toLong().coerceIn(0L, duration))
+        }
+        progress.isSeeking = false
+        onScrubEnd()
+    }
 
     AnimatedVisibility(
         visible = visible,
@@ -198,14 +215,19 @@ internal fun BoxScope.TvPlayerControlsOverlay(
                     progressDownFocusRequester = progressDownFocusRequester,
                     onPlayPause = onPlayPause,
                     onSeekChange = { v ->
+                        if (!progress.isSeeking) onScrubStart()
                         progress.isSeeking = true
                         progress.seekProgress = v
+                        val duration = progress.duration
+                        if (duration > 0L) {
+                            onSeekPreview((v * duration).toLong().coerceIn(0L, duration))
+                        }
                     },
-                    onStepSeek = onStepSeek,
                     onSeekFinished = {
                         if (progress.isSeeking) {
                             onSeekTo((progress.seekProgress * progress.duration).toLong())
                             progress.isSeeking = false
+                            onScrubEnd()
                         }
                     },
                     onInteraction = onInteraction,

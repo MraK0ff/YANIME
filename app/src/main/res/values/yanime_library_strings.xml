@@ -61,7 +61,7 @@
     <string name="settings_player_buffer_minimal_hint">5–15 s ahead, up to 16 MB of RAM. Fastest start, but rebuffers more often.</string>
     <string name="settings_player_buffer_small_hint">18–30 s ahead, up to 24 MB of RAM. Easy on memory.</string>
     <string name="settings_poster_cache_size_title">Image cache size on device</string>
-    <string name="settings_repository_url">https://github.com/Helandy/YummyTV/issues</string>
+    <string name="settings_repository_url">https://github.com/MraK0ff/YANIME/issues</string>
     <string name="settings_seasonal_decorations_new_year">New Year decorations: Dec 15 – Jan 10</string>
     <string name="settings_section_sections_order">Sections and order</string>
     <string name="settings_show_catalog_title_year">Show title year in Catalog</string>

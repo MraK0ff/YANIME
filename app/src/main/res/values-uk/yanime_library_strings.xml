@@ -48,7 +48,7 @@
     <string name="settings_player_buffer_medium_hint">25–60 с запасу, до 64 МБ ОЗП. Більший запас на середньому з\'єднанні.</string>
     <string name="settings_player_buffer_minimal_hint">5–15 с запасу, до 16 МБ ОЗП. Найшвидший старт, але частіше підвантаження.</string>
     <string name="settings_player_buffer_small_hint">18–30 с запасу, до 24 МБ ОЗП. Економить пам\'ять.</string>
-    <string name="settings_repository_url">https://github.com/Helandy/YummyTV/issues</string>
+    <string name="settings_repository_url">https://github.com/MraK0ff/YANIME/issues</string>
     <string name="settings_seasonal_decorations_new_year">Новорічне оформлення: з 15.12 по 10.01</string>
     <string name="settings_section_sections_order">Розділи та порядок</string>
     <string name="settings_show_catalog_title_year">Показувати рік у тайтлів у каталозі</string>

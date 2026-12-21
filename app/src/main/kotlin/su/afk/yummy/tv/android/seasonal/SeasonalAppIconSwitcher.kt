@@ -9,10 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
-import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.utils.coroutines.di.DefaultApplicationScope
@@ -21,9 +18,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Единственная точка управления launcher aliases. Сезонный баннер имеет приоритет над
- * тематическим; вне праздничного периода используется тема приложения. Переключение выполняется
- * при уходе процесса в фон, чтобы не отключить entry point текущей задачи.
+ * Единственная точка управления launcher aliases. Иконка следует теме приложения;
+ * сезонные эффекты остаются внутри интерфейса и не меняют постоянный бренд приложения.
+ * Переключение выполняется при уходе процесса в фон, чтобы не отключить entry point текущей задачи.
  *
  * Некоторые TV Launcher кешируют баннеры и могут обновить их не сразу после смены компонента.
  */
@@ -31,14 +28,10 @@ import javax.inject.Singleton
 class SeasonalAppIconSwitcher @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settingsStore: SettingsStore,
-    private val appClock: AppClock,
     @DefaultApplicationScope private val scope: CoroutineScope,
 ) : ProcessLifecycleCoordinator() {
 
-    private data class Selection(
-        val seasonalTheme: SeasonalTheme,
-        val appTheme: AppTheme,
-    )
+    private data class Selection(val appTheme: AppTheme)
 
     @Volatile
     private var desiredSelection: Selection? = null
@@ -49,14 +42,7 @@ class SeasonalAppIconSwitcher @Inject constructor(
             runSuspendCatching {
                 settingsStore.mainSettingsSnapshot
                     .map { snapshot ->
-                        Selection(
-                            seasonalTheme = if (snapshot.seasonalDecorationsEnabled) {
-                                snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis())
-                            } else {
-                                SeasonalTheme.NONE
-                            },
-                            appTheme = snapshot.appTheme,
-                        )
+                        Selection(appTheme = snapshot.appTheme)
                     }
                     .distinctUntilChanged()
                     .collect { desiredSelection = it }
@@ -69,11 +55,8 @@ class SeasonalAppIconSwitcher @Inject constructor(
     }
 
     private fun apply(selection: Selection) {
-        val targetAlias = when (selection.seasonalTheme) {
-            SeasonalTheme.HALLOWEEN -> HALLOWEEN_ALIAS
-            SeasonalTheme.NEW_YEAR -> NEW_YEAR_ALIAS
-            SeasonalTheme.NONE -> selection.appTheme.toLauncherAlias()
-        }
+        // Seasonal effects belong inside the app; the launcher icon stays on the selected brand theme.
+        val targetAlias = selection.appTheme.toLauncherAlias()
         val packageManager = context.packageManager
         val target = component(targetAlias)
 
@@ -87,7 +70,7 @@ class SeasonalAppIconSwitcher @Inject constructor(
             )
         }
 
-        ALL_ALIASES.forEach { alias ->
+        allAliases.forEach { alias ->
             if (alias == targetAlias || !isEnabled(packageManager, alias)) return@forEach
             packageManager.setComponentEnabledSetting(
                 component(alias),
@@ -108,6 +91,42 @@ class SeasonalAppIconSwitcher @Inject constructor(
 
     private fun component(alias: String) = ComponentName(context, alias)
 
+    // Имена классов alias'ов раскрываются манифестом от namespace (su.afk.yummy.tv), а не от
+    // applicationId: package в ComponentName берётся из context.packageName, класс — этот.
+    private fun alias(simpleName: String) = "su.afk.yummy.tv.android.launcher.$simpleName"
+
+    private val DEFAULT_ALIAS get() = alias("DefaultLauncherAlias")
+    private val WARM_AMBER_ALIAS get() = alias("WarmAmberLauncherAlias")
+    private val SAKURA_ALIAS get() = alias("SakuraLauncherAlias")
+    private val MINT_ALIAS get() = alias("MintLauncherAlias")
+    private val OCEAN_ALIAS get() = alias("OceanLauncherAlias")
+    private val LAVENDER_ALIAS get() = alias("LavenderLauncherAlias")
+    private val RUBY_ALIAS get() = alias("RubyLauncherAlias")
+    private val FOREST_ALIAS get() = alias("ForestLauncherAlias")
+    private val SUNSET_ALIAS get() = alias("SunsetLauncherAlias")
+    private val GOLD_ALIAS get() = alias("GoldLauncherAlias")
+    private val HALLOWEEN_ALIAS get() = alias("HalloweenLauncherAlias")
+    private val CHRISTMAS_ALIAS get() = alias("ChristmasLauncherAlias")
+    private val NEW_YEAR_ALIAS get() = alias("NewYearLauncherAlias")
+
+    private val allAliases by lazy {
+        listOf(
+            DEFAULT_ALIAS,
+            WARM_AMBER_ALIAS,
+            SAKURA_ALIAS,
+            MINT_ALIAS,
+            OCEAN_ALIAS,
+            LAVENDER_ALIAS,
+            RUBY_ALIAS,
+            FOREST_ALIAS,
+            SUNSET_ALIAS,
+            GOLD_ALIAS,
+            HALLOWEEN_ALIAS,
+            CHRISTMAS_ALIAS,
+            NEW_YEAR_ALIAS,
+        )
+    }
+
     private fun AppTheme.toLauncherAlias(): String = when (this) {
         AppTheme.WARM_AMBER, AppTheme.DYNAMIC -> WARM_AMBER_ALIAS
         AppTheme.SAKURA -> SAKURA_ALIAS
@@ -121,35 +140,4 @@ class SeasonalAppIconSwitcher @Inject constructor(
         AppTheme.GOLD -> GOLD_ALIAS
     }
 
-    private companion object {
-        const val PACKAGE = "su.afk.yummy.tv.android.launcher"
-
-        const val DEFAULT_ALIAS = "$PACKAGE.DefaultLauncherAlias"
-        const val WARM_AMBER_ALIAS = "$PACKAGE.WarmAmberLauncherAlias"
-        const val SAKURA_ALIAS = "$PACKAGE.SakuraLauncherAlias"
-        const val MINT_ALIAS = "$PACKAGE.MintLauncherAlias"
-        const val OCEAN_ALIAS = "$PACKAGE.OceanLauncherAlias"
-        const val LAVENDER_ALIAS = "$PACKAGE.LavenderLauncherAlias"
-        const val RUBY_ALIAS = "$PACKAGE.RubyLauncherAlias"
-        const val FOREST_ALIAS = "$PACKAGE.ForestLauncherAlias"
-        const val SUNSET_ALIAS = "$PACKAGE.SunsetLauncherAlias"
-        const val GOLD_ALIAS = "$PACKAGE.GoldLauncherAlias"
-        const val HALLOWEEN_ALIAS = "$PACKAGE.HalloweenLauncherAlias"
-        const val NEW_YEAR_ALIAS = "$PACKAGE.NewYearLauncherAlias"
-
-        val ALL_ALIASES = listOf(
-            DEFAULT_ALIAS,
-            WARM_AMBER_ALIAS,
-            SAKURA_ALIAS,
-            MINT_ALIAS,
-            OCEAN_ALIAS,
-            LAVENDER_ALIAS,
-            RUBY_ALIAS,
-            FOREST_ALIAS,
-            SUNSET_ALIAS,
-            GOLD_ALIAS,
-            HALLOWEEN_ALIAS,
-            NEW_YEAR_ALIAS,
-        )
-    }
 }

@@ -16,4 +16,5 @@
 <resources>
     <color name="ic_launcher_halloween_background">#FF8A1F</color>
     <color name="ic_launcher_new_year_background">#FF6666</color>
+    <color name="ic_launcher_christmas_background">#174A32</color>
 </resources>

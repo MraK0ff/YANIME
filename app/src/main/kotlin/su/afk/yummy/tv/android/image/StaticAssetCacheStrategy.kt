@@ -10,8 +10,8 @@ import okio.BufferedSink
 import okio.FileSystem
 import okio.IOException
 import okio.Path
-import su.afk.yummy.tv.core.model.anime.utils.yaniPosterCacheKey
 import kotlin.time.Duration.Companion.days
+import su.afk.yummy.tv.core.model.anime.utils.yaniPosterCacheKey
 
 /**
  * Статика нашего сервера (`/static/`, например декор аватарки) отдаётся без Cache-Control и ETag,

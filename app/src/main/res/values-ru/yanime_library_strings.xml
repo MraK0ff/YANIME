@@ -56,7 +56,7 @@
     <string name="settings_player_buffer_medium_hint">25–60 с запаса, до 64 МБ ОЗУ. Больше запас на среднем соединении.</string>
     <string name="settings_player_buffer_minimal_hint">5–15 с запаса, до 16 МБ ОЗУ. Самый быстрый старт, но чаще подгрузка.</string>
     <string name="settings_player_buffer_small_hint">18–30 с запаса, до 24 МБ ОЗУ. Экономит память.</string>
-    <string name="settings_repository_url">https://github.com/Helandy/YummyTV/issues</string>
+    <string name="settings_repository_url">https://github.com/MraK0ff/YANIME/issues</string>
     <string name="settings_seasonal_decorations_new_year">Новогоднее оформление: с 15.12 по 10.01</string>
     <string name="settings_section_sections_order">Разделы и порядок</string>
     <string name="settings_show_catalog_title_year">Отображать год у тайтлов в каталоге</string>

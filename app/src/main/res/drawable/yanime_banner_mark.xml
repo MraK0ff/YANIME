@@ -7,13 +7,13 @@
             <gradient
                 android:type="radial"
                 android:gradientRadius="42dp"
-                android:centerColor="#FF565E"
-                android:startColor="#FF565E"
-                android:endColor="#F66161" />
+                android:centerColor="#EF6860"
+                android:startColor="#EF6860"
+                android:endColor="#EF6860" />
         </shape>
     </item>
     <item
-        android:drawable="@drawable/yanime_banner_fox"
+        android:drawable="@drawable/yanime_banner_symbol"
         android:gravity="center"
         android:width="52dp"
         android:height="52dp" />

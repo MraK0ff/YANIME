@@ -23,6 +23,8 @@ import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.focus.TvRetryButton
 import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
+import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.feature.home.model.HomeEpisodeList
 import su.afk.yummy.tv.feature.home.presentation.R
 
@@ -31,12 +33,25 @@ import su.afk.yummy.tv.feature.home.presentation.R
 internal fun TvNewEpisodeActionsDialog(
     title: String,
     episodeNumber: Int,
+    animeId: Int?,
+    episodeWatched: Boolean,
     onAddToList: (HomeEpisodeList) -> Unit,
     onFavorite: () -> Unit,
     onMarkWatched: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var choosingList by remember { mutableStateOf(false) }
+    val isFavorite = animeId != null && animeId in LocalLibraryFavoriteAnimeIds.current
+    val currentList = animeId?.let { id ->
+        LocalLibraryListStatuses.current[id]?.let { status ->
+            HomeEpisodeList.entries.firstOrNull { it.name.equals(status.name, ignoreCase = true) }
+        }
+    }
+    val statusParts = buildList {
+        currentList?.let { add(stringResource(it.labelRes)) }
+        if (isFavorite) add(stringResource(R.string.home_episode_status_favorite))
+        if (episodeWatched) add(stringResource(R.string.home_episode_status_watched))
+    }
     val firstActionFocus = remember { FocusRequester() }
     LaunchedEffect(choosingList) {
         runCatching { firstActionFocus.requestFocus() }
@@ -64,7 +79,12 @@ internal fun TvNewEpisodeActionsDialog(
                 if (choosingList) {
                     HomeEpisodeList.entries.forEachIndexed { index, list ->
                         TvRetryButton(
-                            text = stringResource(list.labelRes),
+                            text = stringResource(list.labelRes) +
+                                if (list == currentList) {
+                                    " · " + stringResource(R.string.home_episode_list_current)
+                                } else {
+                                    ""
+                                },
                             onClick = { onAddToList(list) },
                             modifier = if (index == 0) Modifier.focusRequester(firstActionFocus) else Modifier,
                         )
@@ -79,17 +99,38 @@ internal fun TvNewEpisodeActionsDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (statusParts.isNotEmpty()) {
+                        Text(
+                            text = statusParts.joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     TvRetryButton(
-                        text = stringResource(R.string.home_episode_action_add_to_list),
+                        text = currentList?.let {
+                            stringResource(R.string.home_episode_action_in_list, stringResource(it.labelRes))
+                        } ?: stringResource(R.string.home_episode_action_add_to_list),
                         onClick = { choosingList = true },
                         modifier = Modifier.focusRequester(firstActionFocus),
                     )
                     TvRetryButton(
-                        text = stringResource(R.string.home_episode_action_add_favorite),
+                        text = stringResource(
+                            if (isFavorite) {
+                                R.string.home_episode_action_remove_favorite
+                            } else {
+                                R.string.home_episode_action_add_favorite
+                            },
+                        ),
                         onClick = onFavorite,
                     )
                     TvRetryButton(
-                        text = stringResource(R.string.home_episode_action_mark_watched),
+                        text = stringResource(
+                            if (episodeWatched) {
+                                R.string.home_episode_action_mark_unwatched
+                            } else {
+                                R.string.home_episode_action_mark_watched
+                            },
+                        ),
                         onClick = onMarkWatched,
                     )
                     TvRetryButton(

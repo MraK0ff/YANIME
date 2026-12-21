@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.home.model
 
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 
 /** Данные, из которых к исходной ленте добавляется секция «Мои новые серии». */
 internal data class HomeFeedVisibilityParams(
@@ -10,6 +11,6 @@ internal data class HomeFeedVisibilityParams(
     val libraryAnimeIds: Set<Int> = emptySet(),
     /** Онгоинги с серией за последние дни из расписания. */
     val recentlyAired: List<HomeFeedItem> = emptyList(),
-    /** Просмотренные серии: id тайтла → номера серий. */
-    val watchedEpisodes: Map<Int, Set<Int>> = emptyMap(),
+    /** Просмотренные серии: id тайтла → отметки серий с озвучкой. */
+    val watchedEpisodes: Map<Int, Set<WatchedEpisode>> = emptyMap(),
 )

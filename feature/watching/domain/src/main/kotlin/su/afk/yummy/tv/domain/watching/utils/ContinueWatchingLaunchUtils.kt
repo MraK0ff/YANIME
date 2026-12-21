@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.domain.watching.utils
 
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingPlaybackVideo
@@ -12,6 +11,7 @@ import su.afk.yummy.tv.core.model.anime.defaultUrl
 import su.afk.yummy.tv.domain.watching.model.ContinueWatchingLaunchResolution
 import su.afk.yummy.tv.domain.watching.model.ServerContinueProgress
 import kotlin.math.abs
+import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
 
 private const val REMOTE_PROGRESS_TOAST_POSITION_EPSILON_MS = 10_000L
 
@@ -127,12 +127,7 @@ internal fun resolveNextEpisodeLaunch(
 /** Серверный прогресс — зеркало локального прогресса 4K той же серии (см. [isServerMirrorOfExtraSource]). */
 private fun ServerContinueProgress.isMirrorOf(entry: HomeContinueWatchingItem): Boolean =
     video.episode.episodeGroupKey() == entry.episode.episodeGroupKey() &&
-        isServerMirrorOfExtraSource(
-            localEpisodeUrl = entry.episodeUrl,
-            localPositionMs = entry.positionMs,
-            serverEpisodeUrl = video.iframeUrl,
-            serverPositionMs = positionMs,
-        )
+        isServerMirrorOfExtraSource(entry.episodeUrl, entry.positionMs, video.iframeUrl, positionMs)
 
 private fun resolveServerProgressLaunch(
     entry: HomeContinueWatchingItem,

@@ -30,6 +30,7 @@ import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.data.home.storage.mapper.yanime.toNewReleaseEntries
 import su.afk.yummy.tv.core.model.anime.defaultUrl
 
 internal fun YaniFeedDto.toHomeFeedCache(
@@ -186,33 +187,6 @@ private fun List<YaniAnimeDto>.toSeriesEntries(
             year = item.year?.takeIf { it > 0 },
             actionType = HOME_FEED_ACTION_SERIES,
             actionId = id,
-        )
-    }
-
-private fun List<HomeNewReleaseEntry>.toNewReleaseEntries(
-    language: String,
-    watchSignature: String,
-): List<HomeFeedItemEntry> =
-    sortedBy { it.position }.mapIndexed { index, item ->
-        HomeFeedItemEntry(
-            language = language,
-            watchSignature = watchSignature,
-            container = HOME_FEED_CONTAINER_NEW_RELEASES,
-            position = index,
-            itemId = item.animeId,
-            title = item.title,
-            description = item.description,
-            posterSmallUrl = item.posterSmallUrl?.toHttpsUrl(),
-            posterMediumUrl = item.posterMediumUrl?.toHttpsUrl(),
-            posterBigUrl = item.posterBigUrl?.toHttpsUrl(),
-            posterFullsizeUrl = item.posterFullsizeUrl?.toHttpsUrl(),
-            posterMegaUrl = item.posterMegaUrl?.toHttpsUrl(),
-            rating = null,
-            year = null,
-            actionType = HOME_FEED_ACTION_SERIES,
-            actionId = item.animeId,
-            dubbing = item.dubTitle.orEmpty(),
-            playerName = item.playerTitle.orEmpty(),
         )
     }
 

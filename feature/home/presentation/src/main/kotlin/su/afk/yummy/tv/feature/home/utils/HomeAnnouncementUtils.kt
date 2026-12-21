@@ -4,8 +4,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import su.afk.yummy.tv.domain.update.utils.compareVersions
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
+import su.afk.yummy.tv.domain.update.utils.compareVersions
 
 private const val VERSION_PATTERN = """[0-9]+(?:\.[0-9]+)*(?:-beta)?"""
 private val announcementVersion = Regex(VERSION_PATTERN)

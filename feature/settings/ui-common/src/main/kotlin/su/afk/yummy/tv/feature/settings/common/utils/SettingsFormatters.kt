@@ -51,6 +51,7 @@ fun AppInterfaceMode.hint(): String = stringResource(
 fun SeasonalTheme.enabledHint(): String = stringResource(
     when (this) {
         SeasonalTheme.HALLOWEEN -> R.string.settings_seasonal_decorations_halloween
+        SeasonalTheme.CHRISTMAS -> R.string.settings_seasonal_decorations_christmas
         SeasonalTheme.NEW_YEAR -> R.string.settings_seasonal_decorations_new_year
         SeasonalTheme.NONE -> R.string.settings_seasonal_decorations_off_season
     },
@@ -183,15 +184,6 @@ fun PosterCardSize.label(): String = stringResource(
 )
 
 @Composable
-fun PosterCardSize.hint(): String = stringResource(
-    when (this) {
-        PosterCardSize.COMPACT -> R.string.settings_poster_card_size_compact_hint
-        PosterCardSize.STANDARD -> R.string.settings_poster_card_size_standard_hint
-        PosterCardSize.LARGE -> R.string.settings_poster_card_size_large_hint
-    },
-)
-
-@Composable
 fun LibraryContinueWatchingCardSize.label(): String = stringResource(
     when (this) {
         LibraryContinueWatchingCardSize.COMPACT ->
@@ -231,10 +223,6 @@ fun PreferredVideoQuality.hint(): String = stringResource(
             -> R.string.settings_preferred_video_quality_fallback_hint
     },
 )
-
-@Composable
-fun Int.toPreviewCacheSizeText(): String =
-    stringResource(R.string.settings_cache_size_mb, this)
 
 /** Порядок значений слайдера качества видео: от худшего к «Авто» (лучшее). */
 val videoQualitySliderEntries: List<PreferredVideoQuality> = listOf(

@@ -55,17 +55,25 @@
 
     <string name="home_episode_action_add_favorite">Додати в улюблене</string>
     <string name="home_episode_action_add_to_list">Додати до списку</string>
+    <string name="home_episode_action_in_list">У списку: %1$s</string>
     <string name="home_episode_action_episode">Серія %1$d</string>
     <string name="home_episode_action_error">Не вдалося виконати дію</string>
     <string name="home_episode_action_mark_watched">Позначити переглянутим</string>
+    <string name="home_episode_action_mark_unwatched">Позначити непереглянутим</string>
+    <string name="home_episode_action_remove_favorite">Видалити з улюбленого</string>
     <string name="home_episode_added_to_favorites">Додано в улюблене</string>
     <string name="home_episode_added_to_list">Додано до списку</string>
     <string name="home_episode_list_completed">Переглянуто</string>
     <string name="home_episode_list_dropped">Покинуто</string>
     <string name="home_episode_list_planned">У планах</string>
     <string name="home_episode_list_postponed">Відкладено</string>
+    <string name="home_episode_list_current">поточний</string>
     <string name="home_episode_list_title">Виберіть список</string>
     <string name="home_episode_list_watching">Дивлюся</string>
     <string name="home_episode_mark_watched_error">Не вдалося позначити серію переглянутою</string>
     <string name="home_episode_marked_watched">Серію %1$d позначено переглянутою</string>
+    <string name="home_episode_removed_from_favorites">Видалено з улюбленого</string>
+    <string name="home_episode_status_favorite">В обраному</string>
+    <string name="home_episode_status_watched">Переглянуто</string>
+    <string name="home_episode_unmarked_watched">Серію %1$d позначено непереглянутою</string>
 </resources>

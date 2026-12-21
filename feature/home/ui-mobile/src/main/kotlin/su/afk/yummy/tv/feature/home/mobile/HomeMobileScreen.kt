@@ -59,6 +59,7 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.feature.home.HomeState
 import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
@@ -370,6 +371,8 @@ fun HomeMobileScreen(
         HomeNewEpisodeActionsSheet(
             title = item.title,
             episodeNumber = item.episodeNumber ?: 0,
+            animeId = (item.action as? HomeFeedItemAction.OpenSeries)?.seriesId?.takeIf { it > 0 },
+            episodeWatched = item.isWatched,
             onAddToList = { list ->
                 newEpisodeActionItem = null
                 onEvent(HomeState.Event.NewEpisodeAddToListRequested(item, list))

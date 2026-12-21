@@ -4,7 +4,7 @@ import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 
 internal fun HomeFeedItem.focusKey(): String = when (val action = action) {
-    is HomeFeedItemAction.OpenSeries -> "series:${action.seriesId}"
+    is HomeFeedItemAction.OpenSeries -> "series:$cardKey"
     is HomeFeedItemAction.OpenCollection -> "collection:${action.collectionId}"
     is HomeFeedItemAction.OpenVideo -> "video:${action.videoId}"
 }

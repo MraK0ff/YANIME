@@ -46,6 +46,7 @@ import su.afk.yummy.tv.domain.library.model.LibraryItem
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
 import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
+import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetRecentlyAiredScheduleUseCase
@@ -67,14 +68,16 @@ import su.afk.yummy.tv.feature.home.model.PromptSchedule
 import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
-import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
+import su.afk.yummy.tv.feature.home.yanime.seriesIdOrNull
+import su.afk.yummy.tv.feature.home.yanime.toWholeEpisodeNumberOrNull
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
 import javax.inject.Inject
 import kotlin.random.Random
+import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -92,6 +95,7 @@ class HomeViewModel @Inject internal constructor(
     private val getAnimeVideos: GetAnimeVideosUseCase,
     private val observeAnimeWatchProgress: ObserveAnimeWatchProgressUseCase,
     private val markEpisodeWatchedLocally: MarkEpisodeWatchedLocallyUseCase,
+    private val clearEpisodeWatchProgress: ClearEpisodeWatchProgressUseCase,
     private val observeLibraryItems: ObserveLibraryItemsUseCase,
     private val upsertLibraryItem: UpsertLibraryItemUseCase,
     private val setLibraryFavorite: SetLibraryFavoriteUseCase,
@@ -319,21 +323,31 @@ class HomeViewModel @Inject internal constructor(
         }
     }
 
-    /** Adds the title to favorites without changing its current list membership. */
+    /** Переключает избранное: добавляет тайтл или убирает его, если он уже там. */
     private fun addNewEpisodeToFavorites(item: HomeFeedItem) {
         val animeId = item.seriesIdOrNull() ?: return
         viewModelScope.launch {
             runSuspendCatching {
+                val isFavorite = observeLibraryItems().first()
+                    .firstOrNull { it.animeId == animeId }
+                    ?.isFavorite == true
                 setLibraryFavorite(
                     animeId = animeId,
                     title = item.title,
                     poster = item.poster,
                     year = item.year,
-                    favorite = true,
+                    favorite = !isFavorite,
                 )
+                isFavorite
             }.fold(
-                onSuccess = {
-                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_added_to_favorites)))
+                onSuccess = { wasFavorite ->
+                    setEffect(HomeState.Effect.ShowToast(stringProvider.get(
+                        if (wasFavorite) {
+                            R.string.home_episode_removed_from_favorites
+                        } else {
+                            R.string.home_episode_added_to_favorites
+                        },
+                    )))
                 },
                 onFailure = {
                     setEffect(HomeState.Effect.ShowToast(stringProvider.get(R.string.home_episode_action_error)))
@@ -346,6 +360,10 @@ class HomeViewModel @Inject internal constructor(
     private fun markNewEpisodeWatched(item: HomeFeedItem) {
         val animeId = item.seriesIdOrNull() ?: return
         val episodeNumber = item.episodeNumber ?: return
+        if (item.isWatched) {
+            unmarkNewEpisodeWatched(animeId, episodeNumber)
+            return
+        }
         viewModelScope.launch {
             runSuspendCatching {
                 val videos = getAnimeVideos(animeId)
@@ -387,13 +405,27 @@ class HomeViewModel @Inject internal constructor(
         }
     }
 
-    private fun HomeFeedItem.seriesIdOrNull(): Int? =
-        (action as? HomeFeedItemAction.OpenSeries)?.seriesId?.takeIf { it > 0 }
-
-    private fun String.toWholeEpisodeNumberOrNull(): Int? =
-        trim().toDoubleOrNull()
-            ?.takeIf { it.isFinite() && it > 0.0 && it % 1.0 == 0.0 }
-            ?.toInt()
+    /** Снимает локальную отметку о просмотре ровно с серии на карточке. */
+    private fun unmarkNewEpisodeWatched(animeId: Int, episodeNumber: Int) {
+        viewModelScope.launch {
+            runSuspendCatching {
+                val existing = observeAnimeWatchProgress(animeId).first()
+                    .firstOrNull { it.episode.toWholeEpisodeNumberOrNull() == episodeNumber }
+                clearEpisodeWatchProgress(animeId, existing?.episode ?: episodeNumber.toString())
+            }.fold(
+                onSuccess = {
+                    setEffect(HomeState.Effect.ShowToast(
+                        stringProvider.get(R.string.home_episode_unmarked_watched, episodeNumber),
+                    ))
+                },
+                onFailure = {
+                    setEffect(HomeState.Effect.ShowToast(
+                        stringProvider.get(R.string.home_episode_mark_watched_error),
+                    ))
+                },
+            )
+        }
+    }
 
     private fun visibleContinueWatching(hiddenIds: Set<Int>) =
         rawContinueWatching.filterNot { it.animeId in hiddenIds }.toImmutableList()
@@ -679,11 +711,11 @@ class HomeViewModel @Inject internal constructor(
     /** Показывает предложение, когда оно уместно и не перекрывает другие диалоги главной. */
     private fun updatePreviewChannelPrompt() {
         val visible = shouldOfferPreviewChannel(
-            isSupported = tvIntegration.isSupported,
-            answered = previewChannelPromptAnswered,
-            browsable = previewChannelBrowsable,
-            hasContinueWatching = currentState.continueWatching.isNotEmpty(),
-            otherDialogVisible = currentState.supportPromptVisible ||
+            tvIntegration.isSupported,
+            previewChannelPromptAnswered,
+            previewChannelBrowsable,
+            currentState.continueWatching.isNotEmpty(),
+            currentState.supportPromptVisible ||
                 currentState.communityPromptVisible ||
                 currentState.boostyPromptVisible ||
                 currentState.announcement != null,

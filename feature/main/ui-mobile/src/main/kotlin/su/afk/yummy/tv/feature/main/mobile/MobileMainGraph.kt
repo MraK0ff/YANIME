@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.main.mobile
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -54,6 +51,8 @@ import su.afk.yummy.tv.feature.details.navigator.DetailsFullDestination
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavTransitionSpec
+import su.afk.yummy.tv.feature.main.mobile.navigation.mobileTabSwitchPopTransitionSpec
+import su.afk.yummy.tv.feature.main.mobile.navigation.mobileTabSwitchTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.mobile.view.MobileMainScaffold
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
@@ -221,14 +220,14 @@ class MobileMainGraph @Inject internal constructor(
                             ),
                             transitionSpec = remember(state.navTransitionStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    { EnterTransition.None togetherWith ExitTransition.None }
+                                    mobileTabSwitchTransitionSpec()
                                 } else {
                                     mobileNavTransitionSpec(state.navTransitionStyle)
                                 }
                             },
                             popTransitionSpec = remember(state.navTransitionStyle, atTabRoot) {
                                 if (atTabRoot) {
-                                    { EnterTransition.None togetherWith ExitTransition.None }
+                                    mobileTabSwitchPopTransitionSpec()
                                 } else {
                                     mobileNavPopTransitionSpec(state.navTransitionStyle)
                                 }

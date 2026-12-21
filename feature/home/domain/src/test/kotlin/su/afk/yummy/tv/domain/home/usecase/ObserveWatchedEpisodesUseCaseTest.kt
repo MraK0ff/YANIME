@@ -10,12 +10,13 @@ import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
 
 class ObserveWatchedEpisodesUseCaseTest : BaseUnitTest() {
 
     private val repository: HomeFeedRepository = mockk()
-    private var local: Map<Int, Set<Int>> = emptyMap()
+    private var local: Map<Int, Set<WatchedEpisode>> = emptyMap()
     private val server = mutableListOf<AnimeWatchProgress>()
 
     @Before
@@ -28,45 +29,73 @@ class ObserveWatchedEpisodesUseCaseTest : BaseUnitTest() {
     fun `server watched episode counts as watched`() = runTest {
         server += progress(animeId = 1, episode = "6", positionMs = DURATION_MS)
 
-        assertEquals(mapOf(1 to setOf(6)), createUseCase()().first())
+        assertEquals(mapOf(1 to setOf(serverMark(6))), createUseCase()().first())
     }
 
     @Test
     fun `partially watched server episode is ignored`() = runTest {
         server += progress(animeId = 1, episode = "6", positionMs = 5 * 60_000L)
 
-        assertEquals(emptyMap<Int, Set<Int>>(), createUseCase()().first())
+        assertEquals(emptyMap<Int, Set<WatchedEpisode>>(), createUseCase()().first())
     }
 
     @Test
     fun `fractional special is not treated as a whole episode`() = runTest {
         server += progress(animeId = 1, episode = "7.5", positionMs = DURATION_MS)
 
-        assertEquals(emptyMap<Int, Set<Int>>(), createUseCase()().first())
+        assertEquals(emptyMap<Int, Set<WatchedEpisode>>(), createUseCase()().first())
     }
 
     @Test
     fun `leading zero episode is normalized`() = runTest {
         server += progress(animeId = 1, episode = "06", positionMs = DURATION_MS)
 
-        assertEquals(mapOf(1 to setOf(6)), createUseCase()().first())
+        assertEquals(mapOf(1 to setOf(serverMark(6))), createUseCase()().first())
+    }
+
+    @Test
+    fun `server dubbing is kept on the mark`() = runTest {
+        server += progress(animeId = 1, episode = "6", positionMs = DURATION_MS, dubbing = "AniDub")
+
+        assertEquals(
+            mapOf(1 to setOf(serverMark(6, dubbing = "AniDub"))),
+            createUseCase()().first(),
+        )
     }
 
     @Test
     fun `local and server episodes are merged per title`() = runTest {
-        local = mapOf(1 to setOf(4, 5), 2 to setOf(1))
+        local = mapOf(
+            1 to setOf(WatchedEpisode(4), WatchedEpisode(5)),
+            2 to setOf(WatchedEpisode(1)),
+        )
         server += progress(animeId = 1, episode = "6", positionMs = DURATION_MS)
         server += progress(animeId = 3, episode = "2", positionMs = DURATION_MS)
 
         assertEquals(
-            mapOf(1 to setOf(4, 5, 6), 2 to setOf(1), 3 to setOf(2)),
+            mapOf(
+                1 to setOf(WatchedEpisode(4), WatchedEpisode(5), serverMark(6)),
+                2 to setOf(WatchedEpisode(1)),
+                3 to setOf(serverMark(2)),
+            ),
             createUseCase()().first(),
         )
     }
 
     private fun createUseCase() = ObserveWatchedEpisodesUseCase(repository)
 
-    private fun progress(animeId: Int, episode: String, positionMs: Long) = AnimeWatchProgress(
+    private fun serverMark(episode: Int, dubbing: String = "") = WatchedEpisode(
+        episodeNumber = episode,
+        dubbing = dubbing,
+        watchedAtMs = 1_000L,
+    )
+
+    private fun progress(
+        animeId: Int,
+        episode: String,
+        positionMs: Long,
+        dubbing: String = "",
+    ) = AnimeWatchProgress(
         animeId = animeId,
         episode = episode,
         videoId = 100,
@@ -74,6 +103,7 @@ class ObserveWatchedEpisodesUseCaseTest : BaseUnitTest() {
         positionMs = positionMs,
         durationMs = DURATION_MS,
         updatedAt = 1_000L,
+        dubbing = dubbing,
     )
 
     private companion object {

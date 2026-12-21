@@ -25,6 +25,7 @@ import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
@@ -37,13 +38,17 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
+import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
+import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerVideosUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.domain.home.model.WatchedEpisode
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetRecentlyAiredScheduleUseCase
@@ -52,6 +57,12 @@ import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCa
 import su.afk.yummy.tv.domain.home.usecase.ObserveWatchedEpisodesUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshRemoteContinueWatchingUseCase
+import su.afk.yummy.tv.domain.library.model.LibraryItem
+import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
+import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
+import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
+import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
+import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
@@ -79,6 +90,17 @@ class HomeViewModelTest : BaseUnitTest() {
     private val scheduleNavigator: IScheduleNavigator = mockk()
     private val catalogSearchOpener: ICatalogSearchOpener = mockk(relaxed = true)
     private val getHomeFeed: GetHomeFeedUseCase = mockk()
+    private val getBloggerVideos: GetBloggerVideosUseCase = mockk(relaxed = true)
+    private val getAnimeVideos: GetAnimeVideosUseCase = mockk(relaxed = true)
+    private val observeAnimeWatchProgress: ObserveAnimeWatchProgressUseCase = mockk<ObserveAnimeWatchProgressUseCase>().also {
+        every { it.invoke(any()) } returns flowOf(emptyList<AnimeWatchProgress>())
+    }
+    private val markEpisodeWatchedLocally: MarkEpisodeWatchedLocallyUseCase = mockk(relaxed = true)
+    private val observeLibraryItems: ObserveLibraryItemsUseCase = mockk<ObserveLibraryItemsUseCase>().also {
+        every { it.invoke() } returns flowOf(emptyList<LibraryItem>())
+    }
+    private val upsertLibraryItem: UpsertLibraryItemUseCase = mockk(relaxed = true)
+    private val setLibraryFavorite: SetLibraryFavoriteUseCase = mockk(relaxed = true)
     private val getCachedHomeFeed: GetCachedHomeFeedUseCase = mockk()
     private val refreshHomeFeed: RefreshHomeFeedUseCase = mockk()
     private val setAnimeRecommendationIgnored: SetAnimeRecommendationIgnoredUseCase = mockk()
@@ -88,6 +110,7 @@ class HomeViewModelTest : BaseUnitTest() {
     private val observeLibraryNewEpisodeAnimeIds: ObserveLibraryNewEpisodeAnimeIdsUseCase = mockk()
     private val getRecentlyAiredSchedule: GetRecentlyAiredScheduleUseCase = mockk()
     private val observeWatchedEpisodes: ObserveWatchedEpisodesUseCase = mockk()
+    private val clearEpisodeWatchProgress: ClearEpisodeWatchProgressUseCase = mockk(relaxed = true)
     private val stringProvider: StringProvider = mockk()
     private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase = mockk()
     private val playerNavigator: IPlayerNavigator = mockk()
@@ -151,6 +174,13 @@ class HomeViewModelTest : BaseUnitTest() {
         scheduleNavigator = scheduleNavigator,
         catalogSearchOpener = catalogSearchOpener,
         getHomeFeed = getHomeFeed,
+        getBloggerVideos = getBloggerVideos,
+        getAnimeVideos = getAnimeVideos,
+        observeAnimeWatchProgress = observeAnimeWatchProgress,
+        markEpisodeWatchedLocally = markEpisodeWatchedLocally,
+        observeLibraryItems = observeLibraryItems,
+        upsertLibraryItem = upsertLibraryItem,
+        setLibraryFavorite = setLibraryFavorite,
         getCachedHomeFeed = getCachedHomeFeed,
         refreshHomeFeed = refreshHomeFeed,
         refreshRemoteContinueWatching = refreshRemoteContinueWatching,
@@ -158,6 +188,7 @@ class HomeViewModelTest : BaseUnitTest() {
         getRecentlyAiredSchedule = getRecentlyAiredSchedule,
         appClock = appClock,
         observeWatchedEpisodes = observeWatchedEpisodes,
+        clearEpisodeWatchProgress = clearEpisodeWatchProgress,
         stringProvider = stringProvider,
         playerNavigator = playerNavigator,
         settingsStore = settingsStore,
@@ -676,7 +707,7 @@ class HomeViewModelTest : BaseUnitTest() {
     fun `watched titles leave the new episodes section `() {
         coEvery { getRecentlyAiredSchedule(any()) } returns listOf(item(1).copy(episodeNumber = 3))
         every { observeLibraryNewEpisodeAnimeIds(any()) } returns flowOf(setOf(1))
-        every { observeWatchedEpisodes() } returns flowOf(mapOf(1 to setOf(3)))
+        every { observeWatchedEpisodes() } returns flowOf(mapOf(1 to setOf(WatchedEpisode(3))))
 
         val types = createViewModel().currentState.feed?.sections?.map { it.type }
 

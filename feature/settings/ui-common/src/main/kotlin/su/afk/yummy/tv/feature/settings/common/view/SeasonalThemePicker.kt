@@ -25,6 +25,7 @@ fun rememberSeasonalThemePicker(
     val options = mapOf(
         null to stringResource(R.string.settings_seasonal_auto),
         SeasonalTheme.HALLOWEEN to stringResource(R.string.settings_seasonal_halloween),
+        SeasonalTheme.CHRISTMAS to stringResource(R.string.settings_seasonal_christmas),
         SeasonalTheme.NEW_YEAR to stringResource(R.string.settings_seasonal_new_year),
     )
     return {

@@ -19,7 +19,6 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.storage.account.ACCOUNT_PROFILE_KEY_CURRENT
 import su.afk.yummy.tv.core.storage.account.AccountStorage
-import su.afk.yummy.tv.core.storage.account.accountProfileUserKey
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
@@ -30,6 +29,7 @@ import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 import javax.inject.Inject
 import javax.inject.Singleton
+import su.afk.yummy.tv.core.storage.account.accountProfileUserKey
 
 @Singleton
 internal class AccountSessionsDelegate @Inject constructor(

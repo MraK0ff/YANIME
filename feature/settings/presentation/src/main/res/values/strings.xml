@@ -96,11 +96,13 @@
     <string name="settings_watch_next_label">Continue watching</string>
     <string name="settings_seasonal_auto">Automatic (by date)</string>
     <string name="settings_seasonal_halloween">Halloween</string>
+    <string name="settings_seasonal_christmas">Christmas</string>
     <string name="settings_seasonal_new_year">New Year</string>
     <string name="settings_seasonal_selected">Selected</string>
     <string name="settings_seasonal_decorations">Seasonal decorations</string>
     <string name="settings_seasonal_decorations_halloween">Halloween decorations: Oct 20 – Nov 2</string>
-    <string name="settings_seasonal_decorations_new_year">New Year decorations: Dec 15 – Jan 20</string>
+    <string name="settings_seasonal_decorations_christmas">Christmas: Dec 15–30 and Jan 2–7</string>
+    <string name="settings_seasonal_decorations_new_year">New Year: Dec 31 and Jan 1 only</string>
     <string name="settings_seasonal_decorations_off_season">No holiday right now — decorations will appear on their own in season</string>
     <string name="settings_disabled">Disabled</string>
     <string name="settings_save_last_search_label">Save last search</string>
@@ -475,4 +477,6 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_torrent_sort_size_hint">Largest first</string>
     <string name="settings_torrent_sort_title_hint">Alphabetical</string>
     <string name="settings_watch_next_enabled">Synced with TV Home</string>
+    <string name="settings_movy_label" translatable="false">Movy</string>
+    <string name="settings_movy_hint">English dub and subtitles via Vidy</string>
 </resources>

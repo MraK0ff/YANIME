@@ -2,13 +2,13 @@ package su.afk.yummy.tv.domain.home.model
 
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.common.episode.episodeNumberOrNull
-import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.isMeaningfulProgress
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.core.model.anime.mergeEpisodeProgress
 import kotlin.math.abs
 import kotlin.math.floor
+import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
 
 // Плеер шлёт на сервер позицию, зажатую в [0, duration − 10 с].
 private const val ECHO_POSITION_TOLERANCE_MS = 15_000L
@@ -130,12 +130,7 @@ private fun pickCard(
  */
 private fun HomeContinueWatchingItem.isMirrorOfExtraSource(local: HomeContinueWatchingItem): Boolean =
     episode.episodeGroupKey() == local.episode.episodeGroupKey() &&
-        isServerMirrorOfExtraSource(
-            localEpisodeUrl = local.episodeUrl,
-            localPositionMs = local.positionMs,
-            serverEpisodeUrl = episodeUrl,
-            serverPositionMs = positionMs,
-        )
+        isServerMirrorOfExtraSource(local.episodeUrl, local.positionMs, episodeUrl, positionMs)
 
 /**
  * Карточка следующей серии с начала; номер не распознан или следующей серии ещё нет ([maxEpisode] —

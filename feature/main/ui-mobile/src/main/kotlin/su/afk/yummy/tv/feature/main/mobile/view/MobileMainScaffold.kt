@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -83,6 +83,8 @@ internal fun <T> MobileMainScaffold(
     content: @Composable () -> Unit,
 ) {
     val bottomBarUpFocusRequester = LocalMobileBottomBarUpFocusRequester.current
+    // Шапка скрывается и появляется мгновенно: рендерим её без AnimatedVisibility,
+    // иначе layout-анимация размера оставляет пустую полосу между шапкой и контентом.
     val headerVisible = remember { mutableStateOf(true) }
     val headerScrollConnection = remember(keepHeaderVisible) {
         object : NestedScrollConnection {
@@ -116,6 +118,15 @@ internal fun <T> MobileMainScaffold(
         headerVisible.value = keepHeaderVisible || headerExpandedByDefault
     }
 
+    // Отступ контента под статус-бар появляется/исчезает вместе с header: раз header
+    // скрывается мгновенно, отступ тоже переключается без анимации.
+    val statusBarsTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val contentTopInset = if ((!showHeader || !headerVisible.value) && !contentDrawsBehindStatusBar) {
+        statusBarsTopInset
+    } else {
+        0.dp
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -145,19 +156,13 @@ internal fun <T> MobileMainScaffold(
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
                             content()
-                            if (showSeasonalOverlay) SeasonalOverlay()
                             GlobalToastOverlay(
                                 text = toastMessage,
                                 modifier = Modifier.padding(
                                     bottom = MobileBottomBarDefaults.contentBottomPadding,
                                 ),
                             )
-                            AnimatedVisibility(
-                                visible = showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested),
-                                modifier = Modifier.align(Alignment.TopCenter),
-                                enter = fadeIn() + slideInVertically { -it / 2 },
-                                exit = fadeOut() + slideOutVertically { -it / 2 },
-                            ) {
+                            if (showHeader && (keepHeaderVisible || headerVisible.value || isSearchFocusRequested)) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
                                     containerColor = Color.Transparent,
@@ -186,11 +191,7 @@ internal fun <T> MobileMainScaffold(
                                 .consumeWindowInsets(barInsets)
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
-                            AnimatedVisibility(
-                                visible = showHeader && (keepHeaderVisible || headerVisible.value),
-                                enter = fadeIn() + slideInVertically { -it / 2 },
-                                exit = fadeOut() + slideOutVertically { -it / 2 },
-                            ) {
+                            if (showHeader && (keepHeaderVisible || headerVisible.value)) {
                                 MobileMainHeader(
                                     modifier = Modifier.fillMaxWidth(),
                                     containerColor = Color.Transparent,
@@ -219,8 +220,8 @@ internal fun <T> MobileMainScaffold(
                                     // Profile hero draws its banner edge-to-edge behind the status bar.
                                     // Other headerless pages keep controls below system bars.
                                     .then(
-                                        if ((!showHeader || !headerVisible.value) && !contentDrawsBehindStatusBar) {
-                                            Modifier.statusBarsPadding()
+                                        if (contentTopInset > 0.dp) {
+                                            Modifier.padding(top = contentTopInset)
                                         } else {
                                             Modifier
                                         },
@@ -228,8 +229,7 @@ internal fun <T> MobileMainScaffold(
                                     .consumeWindowInsets(if (contentDrawsBehindStatusBar) WindowInsets(0.dp) else WindowInsets.statusBars),
                             ) {
                                 content()
-                                if (showSeasonalOverlay) SeasonalOverlay()
-                                GlobalToastOverlay(
+                                    GlobalToastOverlay(
                                     text = toastMessage,
                                     modifier = Modifier.padding(
                                         bottom = MobileBottomBarDefaults.contentBottomPadding,
@@ -279,6 +279,7 @@ internal fun <T> MobileMainScaffold(
                     )
                 }
             }
+            if (showSeasonalOverlay) SeasonalOverlay()
         }
     }
 }

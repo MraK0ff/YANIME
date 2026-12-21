@@ -39,3 +39,6 @@ node_modules/
 /fast.toml
 *.pcap
 *.pcapng
+
+# Бинарники resvg для локальной генерации иконок (icon-variants/tools)
+icon-variants/tools/

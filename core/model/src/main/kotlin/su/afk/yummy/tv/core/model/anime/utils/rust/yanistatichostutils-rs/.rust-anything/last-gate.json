@@ -1,0 +1,129 @@
+{
+  "gate_input_id": "2f4be2f24b62380c38827cdbe50b371502bc2ccae1690275f062aa802613271e",
+  "replay_id": "42ba661066abfe7203588060dd8644b6aa3c63da3f164c87556d6096aba5acd2",
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-15T09:45:14Z",
+  "port": "de10be89af3291bb",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 446,
+    "total": 446
+  },
+  "progress": {
+    "passing": 446,
+    "known_failing": 0,
+    "failing": 0,
+    "total": 446,
+    "listed": 0
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "7 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "77 lines of Rust in 1 file for 21 lines of Kotlin in 1 file (the unit) (3.7x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "0 tests, 0 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built rust\\yanistatichostutils-rs\\target\\release\\yanistatichostutils_rs.dll"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "446 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 446 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "every export has a recorded case"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports normalizeYaniStaticUrl, yaniStaticPosterFallback"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "446/446 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "skipped: fuzz is only tested for TypeScript/JavaScript napi and Python PyO3 ports, and this one is Kotlin (a JSON dispatcher); the recorded cases are the only inputs checked"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": [
+    "7 `unsafe` uses kept with `// SAFETY:`. Anneal (alpha, https://github.com/google/anneal) can prove such code free of undefined behavior against a spec, but it is not installed: on x86-64 Linux, `cargo install --locked cargo-anneal` and `cargo anneal setup`, then add anneal/request.json with its spec and proof, and gate runs it",
+    "escape hatches in the code: 0 of `// recorded-literal:`, 2 of `// INFALLIBLE:`"
+  ]
+}

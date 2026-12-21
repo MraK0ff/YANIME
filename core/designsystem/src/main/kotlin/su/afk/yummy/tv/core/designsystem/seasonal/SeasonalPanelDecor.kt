@@ -15,7 +15,7 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 fun Modifier.seasonalPanelDecor(): Modifier {
     val theme = rememberSeasonalTheme()
     val phase = rememberSpiderPhase()
-    if (theme == SeasonalTheme.NEW_YEAR) {
+    if (theme == SeasonalTheme.CHRISTMAS || theme == SeasonalTheme.NEW_YEAR) {
         return drawWithContent {
             drawContent()
             // Отступ от краёв, чтобы шапка не торчала за скруглёнными углами шторки.

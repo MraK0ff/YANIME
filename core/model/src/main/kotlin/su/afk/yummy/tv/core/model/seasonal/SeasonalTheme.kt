@@ -4,5 +4,6 @@ package su.afk.yummy.tv.core.model.seasonal
 enum class SeasonalTheme {
     NONE,
     HALLOWEEN,
+    CHRISTMAS,
     NEW_YEAR,
 }

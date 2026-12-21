@@ -39,7 +39,7 @@ private val LightColors = listOf(
 fun Modifier.seasonalFocusLights(focused: Boolean, shape: Shape): Modifier {
     val theme = rememberSeasonalTheme()
     val animationsEnabled = rememberAnimationsEnabled()
-    if (!focused || theme != SeasonalTheme.NEW_YEAR) return this
+    if (!focused || theme !in setOf(SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR)) return this
     val phase: State<Float> = if (animationsEnabled) {
         rememberInfiniteTransition(label = "focusLights").animateFloat(
             initialValue = 0f,

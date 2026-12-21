@@ -161,7 +161,7 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressEntry
         WatchLaterEntry::class,
         PendingMutationEntry::class,
     ],
-    version = 73,
+    version = 74,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

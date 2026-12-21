@@ -33,10 +33,10 @@ fun Modifier.seasonalSideMenuDecor(
 ): Modifier {
     val theme = rememberSeasonalTheme()
     val animationsEnabled = rememberAnimationsEnabled()
-    val phase = rememberGarlandPhase(animated = theme == SeasonalTheme.NEW_YEAR && animationsEnabled)
+    val phase = rememberGarlandPhase(animated = theme in setOf(SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR) && animationsEnabled)
     return when (theme) {
         SeasonalTheme.NONE -> this
-        SeasonalTheme.NEW_YEAR -> drawWithCache {
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> drawWithCache {
             val segmentHeight = SegmentHeight.toPx()
             val sag = 14.dp.toPx()
             val radius = 2.6.dp.toPx()

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.seasonal
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -9,7 +8,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
@@ -25,24 +23,32 @@ private val WebShadow = Color(0x80000000)
 private val SpiderColor = Color(0xFF1E1E24)
 private val SpiderEyes = Color(0xFFFF3B3B)
 private val SnowColor = Color(0xF2FFFFFF)
-private val HatRed = Color(0xFFD62828)
-private val HatWhite = Color(0xFFFFFFFF)
 private val BerryRed = Color(0xFFC62828)
 private val BerryShine = Color(0xFFFF8A80)
 private val BowDark = Color(0xFFB71C1C)
 private val BowShade = Color(0xFF9E1B1B)
 private val BowKnot = Color(0xFFE53935)
 private val WreathBase = Color(0xFF14452A)
-private const val WreathUnit = 0.0078f
-private const val WreathRadius = 45f
+private val WreathGold = Color(0xFFD8B45A)
+private val WreathGoldLight = Color(0xFFF2D488)
+// Венок — внешняя рамка вокруг аватарки: все размеры заданы долями от [size] (стороны квадрата).
+// Аватарка вписана в квадрат (радиус 0.5·size), кольцо и листья выходят за её край.
+private const val WreathRingFraction = 0.53f
+private const val WreathStrokeFraction = 0.02f
+private const val WreathInnerRingFraction = 0.008f
+private const val WreathBerryRadiusFraction = 0.02f
+private const val WreathBerryGlowFraction = 0.006f
+private const val WreathOrnamentRadiusFraction = 0.013f
+private const val WreathBowScale = 0.0028f
 private val BowLoopOuter = listOf(8f to -17f, 27f to -14f, 24f to 1f, 22f to 10f, 9f to 6f)
 private val BowLoopInner = listOf(7f to -9f, 16f to -8f, 17f to -1f, 14f to 3f, 7f to 3f)
 private val WreathBerryAngles = listOf(-60, 15, 100, 190, 235)
-private val WreathBerrySpots = listOf(0f to 0.0, 3.8f to 0.07, -3.4f to 0.06)
+private val WreathOrnamentAngles = listOf(-140, -10, 70, 160, 250)
+private val WreathBerrySpots = listOf(0f to 0.0, 0.015f to 0.07, -0.015f to 0.06)
 private val WreathLayers = listOf(
-    WreathLayer(30, 0.0, -0.55, 2.5f, 19f, 5.2f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
-    WreathLayer(30, PI / 30.0, 0.55, -2.5f, 17f, 4.8f, listOf(Color(0xFF2E8B45), Color(0xFF37984D), Color(0xFF43A55A))),
-    WreathLayer(24, PI / 24.0, -0.35, 0f, 13f, 3.6f, listOf(Color(0xFF5CBF73), Color(0xFF4FB068))),
+    WreathLayer(26, 0.0, -0.5, -0.02f, 0.055f, 0.016f, listOf(Color(0xFF1F6B34), Color(0xFF27793C))),
+    WreathLayer(26, PI / 26.0, 0.5, 0.0f, 0.05f, 0.015f, listOf(Color(0xFF2E8B45), Color(0xFF37984D), Color(0xFF43A55A))),
+    WreathLayer(20, PI / 20.0, -0.25, 0.015f, 0.04f, 0.013f, listOf(Color(0xFF5CBF73), Color(0xFF4FB068))),
 )
 
 /** Паутина из угла [corner]: [direction] 1 — вправо от угла, -1 — влево. */
@@ -91,7 +97,7 @@ internal fun DrawScope.drawPumpkin(base: Offset, size: Float, alpha: Float = 1f)
  * Снежный сугроб вдоль верхней кромки: к краям плавно сходит на нет, нижняя линия волнистая.
  * [inset] отступает от краёв (скруглённые углы кнопок).
  */
-internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
+internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f, color: Color = SnowColor) {
     val width = size.width - inset * 2f
     if (width <= 0f) return
     val step = (capHeight * 0.75f).coerceAtLeast(1f)
@@ -111,43 +117,68 @@ internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
         lineTo(inset + width, 0f)
         close()
     }
-    drawPath(path, SnowColor)
+    drawPath(path, color)
 }
 
 /**
- * Новогодний венок по краю круглой аватарки размера [size]: два слоя заострённых хвойных листьев, кластеры ягод
- * и бант внизу. Рисунок целиком лежит в квадрате [size], кроме хвостов банта.
+ * Новогодний венок вокруг круглой аватарки размера [size]: внешняя рамка — кольцо, которое почти
+ * касается края аватарки (зазор ~1–2% размера, без воздушной прослойки), два слоя заострённых
+ * хвойных листьев, кластеры ягод и бант внизу. Кольцо и листья выходят за границы квадрата [size]
+ * (родитель должен оставлять запас), хвосты банта — тоже.
  */
 internal fun DrawScope.drawNewYearWreath(size: Float) {
-    val k = size * WreathUnit
     val center = Offset(size / 2f, size / 2f)
-    val ring = WreathRadius * k
-    drawCircle(WreathBase, ring, center, style = Stroke(width = 9f * k))
+    val ring = size * WreathRingFraction
+    drawCircle(WreathBase, ring, center, style = Stroke(width = size * WreathStrokeFraction))
+    // Тонкое золотое кольцо внутри рамки и золотые шары между кластерами ягод.
+    drawCircle(
+        WreathGold,
+        ring - size * WreathStrokeFraction,
+        center,
+        style = Stroke(width = size * WreathInnerRingFraction),
+    )
+    for (degrees in WreathOrnamentAngles) {
+        val angle = Math.toRadians(degrees.toDouble())
+        val at = Offset(
+            center.x + ring * cos(angle).toFloat(),
+            center.y + ring * sin(angle).toFloat(),
+        )
+        drawCircle(WreathGold, size * WreathOrnamentRadiusFraction, at)
+        drawCircle(
+            WreathGoldLight,
+            size * WreathBerryGlowFraction,
+            Offset(at.x - size * 0.004f, at.y - size * 0.004f),
+        )
+    }
     for (layer in WreathLayers) {
         for (i in 0 until layer.count) {
             val angle = 2.0 * PI * i / layer.count + layer.offset
-            val radius = ring + layer.radius * k
+            val radius = ring + layer.radius * size
             val base = Offset(
                 center.x + radius * cos(angle).toFloat(),
                 center.y + radius * sin(angle).toFloat(),
             )
-            drawLeaf(base, (angle + PI / 2.0 + layer.tilt).toFloat(), layer.length * k, layer.width * k, layer.colors[i % layer.colors.size])
+            drawLeaf(base, (angle + PI / 2.0 + layer.tilt).toFloat(), layer.length * size, layer.width * size, layer.colors[i % layer.colors.size])
         }
     }
     for (degrees in WreathBerryAngles) {
         val angle = Math.toRadians(degrees.toDouble())
         for ((index, spot) in WreathBerrySpots.withIndex()) {
             val berryAngle = angle + spot.second * (if (index == 2) -1.0 else 1.0)
-            val berryRadius = ring + spot.first * k
+            val berryRadius = ring + spot.first * size
             val at = Offset(
                 center.x + berryRadius * cos(berryAngle).toFloat(),
                 center.y + berryRadius * sin(berryAngle).toFloat(),
             )
-            drawCircle(BerryRed, 3.3f * k, at)
-            drawCircle(BerryShine, 1f * k, Offset(at.x - 0.9f * k, at.y - 0.9f * k))
+            drawCircle(BerryRed, size * WreathBerryRadiusFraction, at)
+            drawCircle(
+                BerryShine,
+                size * WreathBerryGlowFraction,
+                Offset(at.x - size * 0.006f, at.y - size * 0.006f),
+            )
         }
     }
-    drawWreathBow(Offset(center.x, center.y + ring + 2f * k), k)
+    drawWreathBow(Offset(center.x, center.y + ring + size * 0.004f), size * WreathBowScale)
 }
 
 private fun DrawScope.drawLeaf(base: Offset, angle: Float, length: Float, width: Float, color: Color) {
@@ -234,27 +265,5 @@ internal inline fun DrawScope.withLayerAlpha(alpha: Float, block: DrawScope.() -
         canvas.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
         block()
         canvas.restore()
-    }
-}
-
-internal fun DrawScope.drawSantaHat(size: Float) {
-    rotate(degrees = 18f, pivot = Offset(size * 0.62f, size * 0.12f)) {
-        val baseY = size * 0.2f
-        val left = size * 0.18f
-        val right = size * 1.04f
-        val body = Path().apply {
-            moveTo(left, baseY)
-            quadraticTo(size * 0.45f, -size * 0.34f, size * 0.98f, -size * 0.12f)
-            lineTo(right, baseY)
-            close()
-        }
-        drawPath(body, HatRed)
-        drawRoundRect(
-            HatWhite,
-            Offset(left - size * 0.04f, baseY - size * 0.07f),
-            Size(right - left + size * 0.08f, size * 0.15f),
-            cornerRadius = CornerRadius(size * 0.075f),
-        )
-        drawCircle(HatWhite, size * 0.1f, Offset(size * 0.98f, -size * 0.12f))
     }
 }

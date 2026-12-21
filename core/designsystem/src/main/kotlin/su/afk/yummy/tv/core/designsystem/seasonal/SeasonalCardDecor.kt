@@ -13,8 +13,8 @@ private val CobwebLastDigits = 1..3
 private val SnowCapLastDigits = 4..7
 
 /**
- * Праздничная накладка на постер карточки: не на каждой, а по последней цифре [itemId]: на Хэллоуин — паутина в углу при 1–3, на Новый год —
- * снежная шапка при 4–7.
+ * Праздничная накладка на постер карточки: не на каждой, а по последней цифре [itemId]: на Хэллоуин — паутина в углу при 1–3, на Новый год и
+ * Рождество — снежная шапка при 4–7.
  */
 @Composable
 fun Modifier.seasonalCardDecor(itemId: Int): Modifier {
@@ -26,7 +26,7 @@ fun Modifier.seasonalCardDecor(itemId: Int): Modifier {
             drawContent()
             drawCornerWeb(Offset.Zero, 1f, size.width * CobwebToCardWidth)
         }
-        SeasonalTheme.NEW_YEAR -> if (lastDigit !in SnowCapLastDigits) this else drawWithContent {
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> if (lastDigit !in SnowCapLastDigits) this else drawWithContent {
             drawContent()
             drawSnowCap(capHeight = 4.dp.toPx())
         }

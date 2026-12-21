@@ -69,14 +69,15 @@ fun MobileTitleRowCard(
                 .onSecondaryClick(onLongClick)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick, role = Role.Button),
         ) {
-            Box(Modifier.width(PosterWidth).fillMaxHeight().seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode())) {
+            Box(Modifier.width(PosterWidth).fillMaxHeight()) {
                 FallbackAsyncImage(
                     models = posterUrls,
                     contentDescription = null,
                     modifier = Modifier
                         .matchParentSize()
                         .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode()),
                     contentScale = ContentScale.Crop,
                 )
                 animeId?.let { LocalLibraryListStatuses.current[it] }?.let { status ->

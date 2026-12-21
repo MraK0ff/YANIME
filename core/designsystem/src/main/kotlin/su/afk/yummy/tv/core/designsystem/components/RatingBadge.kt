@@ -30,7 +30,7 @@ fun RatingBadge(
     showStar: Boolean = true,
     /** Множитель размера плашки: крупные карточки постеров получают пропорционально крупную плашку. */
     scale: Float = 1f,
-    shape: Shape = RoundedCornerShape(4.dp * scale),
+    shape: Shape = RoundedCornerShape(4.dp),
 ) {
     val color = rating.toRatingColor()
     val safeDecimals = decimals.coerceAtLeast(0)

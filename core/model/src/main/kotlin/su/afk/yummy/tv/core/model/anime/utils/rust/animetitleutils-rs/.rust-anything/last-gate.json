@@ -1,0 +1,130 @@
+{
+  "gate_input_id": "f65caa849131654fcaea944410d93c1aec755b7e8ce363fab1331d4add44b544",
+  "replay_id": "1766fcb870cb216df146355cf018bf425636a0b51b90ff4491673d2e8524f1b5",
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-15T15:21:43Z",
+  "port": "e3792f2115c7cadd",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 1089,
+    "total": 1089
+  },
+  "progress": {
+    "passing": 1089,
+    "known_failing": 0,
+    "failing": 0,
+    "total": 1089,
+    "listed": 0
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "10 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "176 lines of Rust in 1 file for 47 lines of Kotlin in 1 file (the unit) (3.7x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "0 tests, 0 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error (6 excused by `// INFALLIBLE:`)"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built rust\\animetitleutils-rs\\target\\release\\animetitleutils_rs.dll"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "1089 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 1108 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "every export has a recorded case"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports animeTitleKey, isLatinTitle, prioritizeAnimeTitles, originalAnimeTitle, stripSeasonSuffix"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "1089/1089 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "skipped: fuzz is only tested for TypeScript/JavaScript napi and Python PyO3 ports, and this one is Kotlin (a JSON dispatcher); the recorded cases are the only inputs checked"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "unchecked_messages": 89,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": [
+    "10 `unsafe` uses kept with `// SAFETY:`. Anneal (alpha, https://github.com/google/anneal) can prove such code free of undefined behavior against a spec, but it is not installed: on x86-64 Linux, `cargo install --locked cargo-anneal` and `cargo anneal setup`, then add anneal/request.json with its spec and proof, and gate runs it",
+    "escape hatches in the code: 0 of `// recorded-literal:`, 7 of `// INFALLIBLE:`",
+    "the recording was made under `java` (openjdk version \"17.0.19\" 2026-04-21) and this run uses `java` (openjdk version \"21.0.10\" 2026-01-20): a mismatch may come from the runtime rather than the port. Record again under the runtime the app runs on (`rust-anything record 'C:\\Users\\wajtb\\YANIME\\core\\model\\src\\main\\kotlin\\su\\afk\\yummy\\tv\\core\\model\\anime\\utils\\rust\\animetitleutils-rs'`) to compare like with like"
+  ]
+}

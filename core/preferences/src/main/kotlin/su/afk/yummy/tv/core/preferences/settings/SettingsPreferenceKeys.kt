@@ -43,6 +43,7 @@ internal object SettingsPreferenceKeys {
         booleanPreferencesKey("player_diagnostics_overlay_enabled")
     val autoSkipOpeningsEndingsKey = booleanPreferencesKey("auto_skip_openings_endings")
     val autoSkipDelaySecondsKey = intPreferencesKey("auto_skip_delay_seconds")
+    val movyEnabledKey = booleanPreferencesKey("movy_enabled")
     val showOpeningOnTimelineKey = booleanPreferencesKey("show_opening_on_timeline_enabled")
     val autoPlayNextEpisodeKey = booleanPreferencesKey("auto_play_next_episode")
     val nextEpisodeSwitchDelaySecondsKey =
@@ -96,6 +97,7 @@ internal object SettingsPreferenceKeys {
     val subtitleBackgroundKey = stringPreferencesKey("subtitle_background")
     val subtitleOffsetKey = intPreferencesKey("subtitle_offset_percent")
     val subtitleEdgeKey = stringPreferencesKey("subtitle_edge")
+    val openSubtitlesLanguageKey = stringPreferencesKey("open_subtitles_language")
     val libraryTabOrderKey = stringPreferencesKey("library_tab_order")
     val homeBlocksKey = stringPreferencesKey("home_blocks")
     val detailsSectionsKey = stringPreferencesKey("details_sections")
@@ -136,6 +138,7 @@ internal object SettingsPreferenceKeys {
         booleanPreferencesKey("preview_channel_prompt_answered")
     val detailsSectionsHintDismissedKey =
         booleanPreferencesKey("details_sections_hint_dismissed")
+    val continueDubbingHintDismissedKey = booleanPreferencesKey("continue_dubbing_hint_dismissed")
     val onboardingToursSeenKey = stringSetPreferencesKey("onboarding_tours_seen")
     val videoExportDirectoryUriKey = stringPreferencesKey("video_export_directory_uri")
     val videoExportDirectoryNameKey = stringPreferencesKey("video_export_directory_name")

@@ -24,6 +24,7 @@ data class SettingsSnapshot(
     val tvViewerPickerOnStart: Boolean = false,
     val autoSkipOpeningsEndings: Boolean,
     val autoSkipDelaySeconds: Int,
+    val movyEnabled: Boolean = true,
     val showOpeningOnTimeline: Boolean,
     val autoPlayNextEpisode: Boolean,
     val nextEpisodeSwitchDelaySeconds: Int,

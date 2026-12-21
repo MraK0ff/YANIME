@@ -38,7 +38,11 @@ fun SeasonalPrompt(
     if (theme == null || theme == SeasonalTheme.NONE || !ready) return
     val title = stringResource(R.string.seasonal_prompt_title)
     val message = stringResource(
-        if (theme == SeasonalTheme.HALLOWEEN) R.string.seasonal_prompt_halloween else R.string.seasonal_prompt_new_year,
+        when (theme) {
+            SeasonalTheme.HALLOWEEN -> R.string.seasonal_prompt_halloween
+            SeasonalTheme.CHRISTMAS -> R.string.seasonal_prompt_christmas
+            SeasonalTheme.NEW_YEAR, SeasonalTheme.NONE -> R.string.seasonal_prompt_new_year
+        },
     )
     val keep = stringResource(R.string.seasonal_prompt_keep)
     val disable = stringResource(R.string.seasonal_prompt_disable)

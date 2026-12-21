@@ -16,6 +16,7 @@ enum class DetailsButtonAction {
     REVIEWS,
     BLOGGER_VIDEOS,
     SCREENSHOTS,
+    RELEASE_HISTORY,
 
     /** Кубик «ещё случайный тайтл»: только на деталке, открытой из кубика каталога; в настройках порядка не участвует. */
     RANDOM_ANIME,
@@ -28,6 +29,7 @@ enum class DetailsButtonAction {
             LIBRARY,
             FAVORITE,
             EPISODES,
+            RELEASE_HISTORY,
             FULL_DETAILS,
             SUBSCRIPTIONS,
             TRAILERS,

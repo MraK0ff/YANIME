@@ -30,7 +30,7 @@ private const val AvatarDecorScale = 1.2f
 
 private fun SeasonalTheme.avatarDecorFile(): String? = when (this) {
     SeasonalTheme.HALLOWEEN -> HalloweenAvatarDecorFile
-    SeasonalTheme.NEW_YEAR -> NewYearAvatarDecorFile
+    SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> NewYearAvatarDecorFile
     SeasonalTheme.NONE -> null
 }
 

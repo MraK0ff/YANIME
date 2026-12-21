@@ -33,6 +33,7 @@
     <string name="details_watch_not_found">Видео не найдено</string>
     <string name="details_loading_episodes">Загружаем серии…</string>
     <string name="details_continue_episode">Продолжить · Серия %1$s</string>
+    <string name="details_continue_dubbing_hint">Для выбора озвучки зажмите кнопку</string>
     <string name="details_mobile_add_library">В список</string>
     <string name="details_add_favorite">Любимое</string>
         <string name="details_mobile_sections">Разделы</string>
@@ -56,6 +57,10 @@
     <string name="details_mobile_more">Подробнее…</string>
     <string name="details_mobile_less">Свернуть</string>
     <string name="details_full_details">Детали</string>
+    <string name="details_release_history">История выхода</string>
+    <string name="details_release_history_episode">Серия %1$d</string>
+    <string name="details_release_history_empty">Данных о выходе серий пока нет</string>
+    <string name="details_release_history_episode_hint">Даты выхода по озвучкам и балансерам</string>
     <string name="details_trailers">Трейлеры</string>
     <string name="details_similar">Похожее</string>
     <string name="details_viewing_order">Порядок</string>
@@ -80,6 +85,8 @@
     <string name="details_library_list_dropped">Брошено</string>
     <string name="details_subscriptions_loading">Загружаем подписки…</string>
     <string name="details_subscriptions_empty">Озвучки не найдены</string>
+    <string name="details_subscriptions_selected_count">%1$d из %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · серий: %2$d</string>
     <string name="details_subscription_subscribe">Подписаться</string>
     <string name="details_subscription_unsubscribe">Отписаться</string>
@@ -167,7 +174,7 @@
     <string name="details_count_millions">%1$sм</string>
     <string name="details_mobile_screenshot">Скриншот</string>
     <string name="details_trailer_number">Трейлер %1$d</string>
-    
+    <string name="details_mobile_other_titles">Другие названия</string>
     <string name="details_mobile_title_copied">Название скопировано</string>
     <string name="details_mobile_studios">Студии</string>
     <string name="details_full_genres">Жанры</string>
@@ -237,12 +244,7 @@
     <string name="details_full_rating_yani">Yani %1$s</string>
     <string name="details_rate_value">Оценить %1$d</string>
     <string name="details_rating_not_set">Вы ещё не оценивали этот тайтл</string>
-    <string name="details_season_winter">Зима</string>
-    <string name="details_season_spring">Весна</string>
-    <string name="details_season_summer">Лето</string>
-    <string name="details_season_autumn">Осень</string>
-    
-    <string name="details_rating_votes_short">%1$s оценок</string>
+    <string name="details_rating_votes_short">%1$s оценок пользователей</string>
                         <string name="details_collections_title">Коллекции с этим тайтлом</string>
     <string name="details_collections_empty">Коллекции не найдены</string>
     <string name="details_viewing_order_title">Порядок просмотра</string>
@@ -253,9 +255,9 @@
     <string name="details_unmark_episodes_up_to_watched">Убрать отметку у этой и всех предыдущих</string>
     <string name="details_trailer_player_error">Не удалось воспроизвести трейлер</string>
     <string name="details_trailer_open_external">Открыть во внешнем плеере</string>
-    
-    
-    
+    <string name="details_mobile_titles_japanese">Японское</string>
+    <string name="details_mobile_titles_english">Английское</string>
+    <string name="details_mobile_titles_alternative">Альтернативное</string>
     <string name="details_mobile_episodes_hint">Выбрать серию и озвучку</string>
     <string name="details_mobile_subscriptions_hint">Уведомления о новых сериях</string>
     <string name="details_mobile_subscriptions_locked_hint">Войдите, чтобы подписаться</string>
@@ -271,32 +273,14 @@
     <string name="details_onboarding_episodes_text">Все серии с отметками просмотра. Здесь же можно выбрать озвучку для конкретной серии.</string>
     <string name="details_onboarding_subscriptions_title">Уведомления о сериях</string>
     <string name="details_onboarding_subscriptions_text">Подпишитесь на озвучку, чтобы узнавать о выходе новой серии.</string>
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    <string name="details_next_episode_release_with_countdown">Серия %1$d выйдет %2$s · %3$s</string>
-    <string name="details_next_episode_release_unnumbered_with_countdown">Следующая серия выйдет %1$s · %2$s</string>
-    <string name="details_original_title">Оригинальное название: %1$s</string>
-    <string name="details_mobile_other_titles">Альтернативные названия</string>
+
+    <string name="details_episode_duration_minutes">%1$d мин/эп</string>
+    <string name="details_mobile_titles_latin">Латиница</string>
+    <string name="details_mobile_titles_romaji">Ромадзи</string>
     <string name="details_mobile_titles_russian">Русское</string>
     <string name="details_mobile_titles_ukrainian">Украинское</string>
-    <string name="details_mobile_titles_english">Английское</string>
-    <string name="details_mobile_titles_romaji">Ромадзи</string>
-    <string name="details_mobile_titles_japanese">Японское</string>
-    <string name="details_mobile_titles_latin">Латиница</string>
-    <string name="details_mobile_titles_alternative">Другие</string>
     <string name="details_episode_average_duration">%1$d мин/эп</string>
+    <string name="details_original_title">Оригинальное название: %1$s</string>
+    <string name="details_next_episode_release_with_countdown">Серия %1$d выйдет %2$s · %3$s</string>
+    <string name="details_next_episode_release_unnumbered_with_countdown">Следующая серия выйдет %1$s · %2$s</string>
 </resources>

@@ -61,6 +61,11 @@ class EpisodesState {
         val downloadErrors: ImmutableMap<String, String> = persistentMapOf(),
         /** Системный запрос разрешения на уведомления уже показывали хотя бы раз. */
         val notificationPermissionRequested: Boolean = false,
+        /**
+         * Серия (нормализованный ключ группы), к которой экран должен один раз прокрутиться
+         * и поставить фокус — переход по «Продолжить · Серия N» с деталки. `null` — обычное открытие.
+         */
+        val focusEpisode: String? = null,
     ) : UiState
 
     @Immutable

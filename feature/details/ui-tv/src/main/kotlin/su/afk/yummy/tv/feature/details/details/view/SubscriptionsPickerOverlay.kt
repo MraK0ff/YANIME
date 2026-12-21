@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +55,8 @@ import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
 import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.utils.SubscriptionGroup
+import su.afk.yummy.tv.feature.details.utils.groupSubscriptionsByPlayer
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 @Composable
@@ -69,6 +71,20 @@ internal fun SubscriptionsPickerOverlay(
         remember(subscriptions.size) { List(subscriptions.size) { FocusRequester() } }
     var focusedOptionIndex by remember { mutableIntStateOf(0) }
     var focusedOptionKey by remember { mutableStateOf<String?>(null) }
+
+    val groups = remember(subscriptions) { groupSubscriptionsByPlayer(subscriptions) }
+    val indexByKey = remember(subscriptions) { subscriptions.withIndex().associate { it.value.key to it.index } }
+    val rows = remember(groups, indexByKey) {
+        buildList {
+            groups.forEach { group ->
+                add(PickerRow.Header(group))
+                group.options.forEach { option ->
+                    indexByKey[option.key]?.let { add(PickerRow.Option(option, it)) }
+                }
+            }
+        }
+    }
+    val subscribedTotal = remember(subscriptions) { subscriptions.count { it.isSubscribed } }
 
     LaunchedEffect(subscriptions.map { it.key }) {
         if (subscriptions.isNotEmpty() && focusedOptionKey == null) {
@@ -126,12 +142,28 @@ internal fun SubscriptionsPickerOverlay(
                         .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.details_subscriptions),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Color.White.copy(alpha = 0.72f),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.details_subscriptions),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White.copy(alpha = 0.72f),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.details_subscriptions_selected_count,
+                                subscribedTotal,
+                                subscriptions.size,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     when {
                         isLoading && subscriptions.isEmpty() -> SubscriptionMessage(stringResource(R.string.details_subscriptions_loading))
                         subscriptions.isEmpty() -> SubscriptionMessage(stringResource(R.string.details_subscriptions_empty))
@@ -141,18 +173,37 @@ internal fun SubscriptionsPickerOverlay(
                                 .heightIn(max = 390.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            itemsIndexed(
-                                subscriptions,
-                                key = { _, item -> item.key }) { index, option ->
-                                SubscriptionOptionItem(
-                                    option = option,
-                                    focusRequester = if (index == 0) firstFocusRequester else itemFocusRequesters[index],
-                                    onFocused = {
-                                        focusedOptionIndex = index
-                                        focusedOptionKey = option.key
-                                    },
-                                    onClick = { onToggle(option.key) },
-                                )
+                            items(
+                                rows,
+                                key = { row ->
+                                    when (row) {
+                                        is PickerRow.Header -> "header:${row.group.player}"
+                                        is PickerRow.Option -> row.option.key
+                                    }
+                                },
+                                contentType = { row ->
+                                    when (row) {
+                                        is PickerRow.Header -> "subscription_header"
+                                        is PickerRow.Option -> "subscription_option"
+                                    }
+                                },
+                            ) { row ->
+                                when (row) {
+                                    is PickerRow.Header -> SubscriptionGroupHeader(row.group)
+                                    is PickerRow.Option -> SubscriptionOptionItem(
+                                        option = row.option,
+                                        focusRequester = if (row.index == 0) {
+                                            firstFocusRequester
+                                        } else {
+                                            itemFocusRequesters[row.index]
+                                        },
+                                        onFocused = {
+                                            focusedOptionIndex = row.index
+                                            focusedOptionKey = row.option.key
+                                        },
+                                        onClick = { onToggle(row.option.key) },
+                                    )
+                                }
                             }
                         }
                     }
@@ -241,6 +292,41 @@ private fun SubscriptionOptionItem(
             style = MaterialTheme.typography.labelLarge,
             color = textColor,
             maxLines = 1,
+        )
+    }
+}
+
+private sealed interface PickerRow {
+    data class Header(val group: SubscriptionGroup) : PickerRow
+    data class Option(val option: SubscriptionOption, val index: Int) : PickerRow
+}
+
+@Composable
+private fun SubscriptionGroupHeader(group: SubscriptionGroup) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = group.player.ifBlank { "—" },
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White.copy(alpha = 0.55f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(
+                R.string.details_subscriptions_group_progress,
+                group.subscribedCount,
+                group.options.size,
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
         )
     }
 }

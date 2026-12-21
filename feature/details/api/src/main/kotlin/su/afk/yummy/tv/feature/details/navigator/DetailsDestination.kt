@@ -11,8 +11,17 @@ data class DetailsDestination(val animeId: Int, val fromRandom: Boolean = false)
 @Serializable
 data class DetailsFullDestination(val animeId: Int) : NavKey
 
+/**
+ * [pendingEpisode] — серия для автозапуска (история, «отложенные»);
+ * [focusEpisode] — серия, к которой экран должен прокрутиться и поставить фокус
+ * (кнопка «Продолжить · Серия N» на деталке), без автозапуска.
+ */
 @Serializable
-data class DetailsEpisodesDestination(val animeId: Int, val pendingEpisode: String? = null) : NavKey
+data class DetailsEpisodesDestination(
+    val animeId: Int,
+    val pendingEpisode: String? = null,
+    val focusEpisode: String? = null,
+) : NavKey
 
 @Serializable
 data class DetailsEpisodeDubbingsDestination(

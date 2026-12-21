@@ -147,30 +147,28 @@ private fun YaniAnimeRatingDto.toAnimeRating(): AnimeRating = AnimeRating(
 
 private fun YaniAgeRatingDto?.toShortAgeRating(): String? {
     this ?: return null
-    val sourceLabel = titleLong.knownText() ?: title.knownText()
-    Regex("""(\d{1,2})\s*\+""").find(sourceLabel.orEmpty())?.let {
-        return it.groupValues[1] + "+"
-    }
-    val code = sourceLabel?.substringBefore("(")?.trim()
-    return when (code) {
-        "G" -> "0+"
-        "PG" -> "6+"
-        "PG-13" -> "13+"
-        "R-17", "R-17+" -> "17+"
-        "R+" -> "18+"
-        else -> value.toShortAgeRatingLabel() ?: sourceLabel
-    }
+    value.toShortAgeRatingLabel()?.let { return it }
+    return title.knownText()?.toShortAgeRatingTitle()
+        ?: titleLong.knownText()?.toShortAgeRatingTitle()
 }
 
 private fun Int?.toShortAgeRatingLabel(): String? = when (this) {
-    1 -> "0+"
-    2 -> "6+"
+    1 -> "G"
+    2 -> "PG"
     3 -> "13+"
-    4 -> "17+"
-    5 -> "18+"
+    4 -> "R-17"
+    5 -> "R+"
     else -> null
 }
 
+private fun String.toShortAgeRatingTitle(): String {
+    return when (val code = substringBefore("(").trim()) {
+        "G", "PG", "R+" -> code
+        "PG-13", "13+" -> "13+"
+        "R-17", "R-17+" -> "R-17"
+        else -> this
+    }
+}
 private fun YaniNamedDto.toGenre(): AnimeGenre? =
     title.knownText()?.let { AnimeGenre(id = id, title = it) }
 

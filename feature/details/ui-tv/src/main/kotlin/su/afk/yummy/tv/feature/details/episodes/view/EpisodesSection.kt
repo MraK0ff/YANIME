@@ -34,6 +34,8 @@ internal fun EpisodesSection(
     onVideoLongPressed: (List<AnimeVideo>) -> Unit,
     watchFilter: EpisodeWatchFilter,
     onWatchFilterSelected: (EpisodeWatchFilter) -> Unit,
+    /** Серия для одноразовой прокрутки и фокуса (переход по «Продолжить · Серия N»). */
+    focusEpisode: String? = null,
     episodeInfo: Map<String, AnimeEpisodeInfo> = emptyMap(),
     episodeFlags: Map<String, EpisodeFlags> = emptyMap(),
     onRetry: (() -> Unit)? = null,
@@ -66,6 +68,7 @@ internal fun EpisodesSection(
             onVideoLongPressed = onVideoLongPressed,
             watchFilter = watchFilter,
             onWatchFilterSelected = onWatchFilterSelected,
+            focusEpisode = focusEpisode,
             modifier = Modifier.fillMaxSize().stateChangeFade(contentFade),
         )
     }

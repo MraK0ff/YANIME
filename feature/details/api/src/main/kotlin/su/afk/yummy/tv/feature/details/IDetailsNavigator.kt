@@ -9,7 +9,11 @@ interface IDetailsNavigator {
     /** Деталка, открытая из кубика каталога: на ней остаётся свой кубик «ещё случайный тайтл». */
     fun getRandomDetailsDest(animeId: Int): NavKey
     fun getFullDetailsDest(animeId: Int): NavKey
-    fun getEpisodesDest(animeId: Int, pendingEpisode: String? = null): NavKey
+    fun getEpisodesDest(
+        animeId: Int,
+        pendingEpisode: String? = null,
+        focusEpisode: String? = null,
+    ): NavKey
     fun getEpisodeDubbingsDest(animeId: Int, episode: String): NavKey
     fun getSubscriptionsDest(animeId: Int): NavKey
     fun getTrailersDest(animeId: Int): NavKey

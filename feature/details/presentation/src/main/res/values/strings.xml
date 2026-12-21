@@ -33,6 +33,7 @@
     <string name="details_watch_not_found">Video not found</string>
     <string name="details_loading_episodes">Loading episodes…</string>
     <string name="details_continue_episode">Continue · Episode %1$s</string>
+    <string name="details_continue_dubbing_hint">Press and hold to choose a dub</string>
     <string name="details_mobile_add_library">Add to list</string>
     <string name="details_add_favorite">Favorite</string>
         <string name="details_mobile_sections">Sections</string>
@@ -56,6 +57,10 @@
     <string name="details_mobile_more">More…</string>
     <string name="details_mobile_less">Less</string>
     <string name="details_full_details">Details</string>
+    <string name="details_release_history">Release history</string>
+    <string name="details_release_history_episode">Episode %1$d</string>
+    <string name="details_release_history_empty">No release data yet</string>
+    <string name="details_release_history_episode_hint">Air dates by dubbing and balancer</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_similar">Similar</string>
     <string name="details_viewing_order">Order</string>
@@ -80,6 +85,8 @@
     <string name="details_library_list_dropped">Dropped</string>
     <string name="details_subscriptions_loading">Loading subscriptions…</string>
     <string name="details_subscriptions_empty">No dubbings found</string>
+    <string name="details_subscriptions_selected_count">%1$d of %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · %2$d episodes</string>
     <string name="details_subscription_subscribe">Subscribe</string>
     <string name="details_subscription_unsubscribe">Unsubscribe</string>
@@ -155,7 +162,7 @@
     <string name="details_count_millions">%1$sM</string>
     <string name="details_mobile_screenshot">Screenshot</string>
     <string name="details_trailer_number">Trailer %1$d</string>
-    
+    <string name="details_mobile_other_titles">Other titles</string>
     <string name="details_mobile_title_copied">Title copied</string>
     <string name="details_mobile_studios">Studios</string>
     <string name="details_full_genres">Genres</string>
@@ -225,12 +232,7 @@
     <string name="details_full_rating_yani">Yani %1$s</string>
     <string name="details_rate_value">Rate %1$d</string>
     <string name="details_rating_not_set">You have not rated this yet</string>
-    <string name="details_season_winter">Winter</string>
-    <string name="details_season_spring">Spring</string>
-    <string name="details_season_summer">Summer</string>
-    <string name="details_season_autumn">Fall</string>
-    
-    <string name="details_rating_votes_short">%1$s ratings</string>
+    <string name="details_rating_votes_short">%1$s user ratings</string>
                         <string name="details_collections_title">Collections with this title</string>
     <string name="details_collections_empty">No collections found</string>
     <string name="details_viewing_order_title">Viewing order</string>
@@ -241,9 +243,9 @@
     <string name="details_unmark_episodes_up_to_watched">Remove mark from this and all previous</string>
     <string name="details_trailer_player_error">Couldn\'t play the trailer</string>
     <string name="details_trailer_open_external">Open in browser</string>
-    
-    
-    
+    <string name="details_mobile_titles_japanese">Japanese</string>
+    <string name="details_mobile_titles_english">English</string>
+    <string name="details_mobile_titles_alternative">Alternative</string>
     <string name="details_mobile_episodes_hint">Pick an episode and dub</string>
     <string name="details_mobile_subscriptions_hint">New-episode alerts</string>
     <string name="details_mobile_subscriptions_locked_hint">Sign in to subscribe</string>
@@ -259,32 +261,14 @@
     <string name="details_onboarding_episodes_text">All episodes with watch marks. Choose a dubbing for a specific episode here.</string>
     <string name="details_onboarding_subscriptions_title">New episode alerts</string>
     <string name="details_onboarding_subscriptions_text">Subscribe to a dubbing to get notified when a new episode comes out.</string>
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    <string name="details_next_episode_release_with_countdown">Episode %1$d releases %2$s · %3$s</string>
-    <string name="details_next_episode_release_unnumbered_with_countdown">Next episode releases %1$s · %2$s</string>
-    <string name="details_original_title">Original title: %1$s</string>
-    <string name="details_mobile_other_titles">Alternative titles</string>
+
+    <string name="details_episode_duration_minutes">%1$d min/ep</string>
+    <string name="details_mobile_titles_latin">Latin script</string>
+    <string name="details_mobile_titles_romaji">Romaji</string>
     <string name="details_mobile_titles_russian">Russian</string>
     <string name="details_mobile_titles_ukrainian">Ukrainian</string>
-    <string name="details_mobile_titles_english">English</string>
-    <string name="details_mobile_titles_romaji">Romaji</string>
-    <string name="details_mobile_titles_japanese">Japanese</string>
-    <string name="details_mobile_titles_latin">Latin script</string>
-    <string name="details_mobile_titles_alternative">Other</string>
     <string name="details_episode_average_duration">%1$d min/ep</string>
+    <string name="details_original_title">Original title: %1$s</string>
+    <string name="details_next_episode_release_with_countdown">Episode %1$d releases %2$s · %3$s</string>
+    <string name="details_next_episode_release_unnumbered_with_countdown">Next episode releases %1$s · %2$s</string>
 </resources>

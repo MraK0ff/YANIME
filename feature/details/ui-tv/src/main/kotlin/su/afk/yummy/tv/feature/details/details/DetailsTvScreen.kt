@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.details
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -18,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import su.afk.yummy.tv.core.designsystem.error.asString
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.details.model.DetailsScreenState
@@ -26,6 +26,8 @@ import su.afk.yummy.tv.feature.details.details.view.DetailsBody
 import su.afk.yummy.tv.feature.details.details.view.DetailsMinimalBody
 import su.afk.yummy.tv.feature.details.details.view.DetailsTvSkeleton
 import su.afk.yummy.tv.feature.details.details.view.LibraryListPickerOverlay
+import su.afk.yummy.tv.feature.details.details.view.OtherTitlesDialog
+import su.afk.yummy.tv.feature.details.details.view.ReleaseHistoryDialog
 import su.afk.yummy.tv.feature.details.details.view.SubscriptionsPickerOverlay
 import su.afk.yummy.tv.feature.details.view.common.BalancerPickerOverlay
 import su.afk.yummy.tv.feature.details.view.common.DetailsError
@@ -76,7 +78,7 @@ fun DetailsTvScreen(
     effect: Flow<DetailsState.Effect>,
     onEvent: (DetailsState.Event) -> Unit,
 
-) {
+    ) {
     var restoreButtonFocusRequest by remember { mutableIntStateOf(0) }
     fun restoreButtonFocus() {
         restoreButtonFocusRequest += 1
@@ -137,11 +139,13 @@ fun DetailsTvScreen(
                             restoreButtonFocusRequest = restoreButtonFocusRequest,
                             onEvent = onEvent,
                             onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
+                            onWatchLongClick = { onEvent(DetailsState.Event.WatchLongClicked(it)) },
                             onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                             onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                             onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsSelected) },
                             onFullDetailsSelected = { onEvent(DetailsState.Event.FullDetailsSelected) },
-                            onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
+                            onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected()) },
+                            onReleaseHistorySelected = { onEvent(DetailsState.Event.ReleaseHistorySelected) },
                             onTrailersSelected = { onEvent(DetailsState.Event.TrailersSelected) },
                             onSimilarSelected = { onEvent(DetailsState.Event.SimilarSelected) },
                             onViewingOrderSelected = { onEvent(DetailsState.Event.ViewingOrderSelected) },
@@ -173,11 +177,13 @@ fun DetailsTvScreen(
                             restoreButtonFocusRequest = restoreButtonFocusRequest,
                             onEvent = onEvent,
                             onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
+                            onWatchLongClick = { onEvent(DetailsState.Event.WatchLongClicked(it)) },
                             onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                             onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                             onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsSelected) },
                             onFullDetailsSelected = { onEvent(DetailsState.Event.FullDetailsSelected) },
-                            onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected) },
+                            onEpisodesSelected = { onEvent(DetailsState.Event.EpisodesSelected()) },
+                            onReleaseHistorySelected = { onEvent(DetailsState.Event.ReleaseHistorySelected) },
                             onTrailersSelected = { onEvent(DetailsState.Event.TrailersSelected) },
                             onSimilarSelected = { onEvent(DetailsState.Event.SimilarSelected) },
                             onViewingOrderSelected = { onEvent(DetailsState.Event.ViewingOrderSelected) },
@@ -253,6 +259,19 @@ fun DetailsTvScreen(
                     restoreButtonFocus()
                 },
             )
+        }
+
+        BackHandler(enabled = state.showReleaseHistory) {
+            onEvent(DetailsState.Event.ReleaseHistoryDismissed)
+        }
+        if (state.showReleaseHistory) {
+            ReleaseHistoryDialog(
+                entries = state.releaseHistory.orEmpty(),
+                isLoading = state.isReleaseHistoryLoading,
+                onDismiss = { onEvent(DetailsState.Event.ReleaseHistoryDismissed) },
+            )
+        }
+
         if (state.showInfoSheet) {
             details?.let { anime ->
                 OtherTitlesDialog(
@@ -262,7 +281,6 @@ fun DetailsTvScreen(
                     onDismiss = { onEvent(DetailsState.Event.InfoDismissed) },
                 )
             }
-        }
         }
     }
 }

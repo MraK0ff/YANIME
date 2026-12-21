@@ -121,9 +121,13 @@ class EpisodesViewModelTest : BaseUnitTest() {
         every { appearanceSettingsStore.showEpisodeFlags } returns flowOf(true)
     }
 
-    private fun createViewModel(pendingEpisode: String? = null): EpisodesViewModel = EpisodesViewModel(
+    private fun createViewModel(
+        pendingEpisode: String? = null,
+        focusEpisode: String? = null,
+    ): EpisodesViewModel = EpisodesViewModel(
         animeId = ANIME_ID,
         pendingEpisode = pendingEpisode,
+        focusEpisode = focusEpisode,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         nav = nav,

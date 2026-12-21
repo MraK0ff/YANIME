@@ -88,7 +88,8 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
                     creationCallback = { factory ->
                         factory.create(
                             dest.animeId,
-                            dest.pendingEpisode
+                            dest.pendingEpisode,
+                            dest.focusEpisode,
                         )
                     },
                 )

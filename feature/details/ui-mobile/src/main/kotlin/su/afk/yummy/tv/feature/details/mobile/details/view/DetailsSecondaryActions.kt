@@ -11,16 +11,14 @@ import su.afk.yummy.tv.feature.details.details.DetailsState
 @Composable
 internal fun DetailsSecondaryActions(
     state: DetailsState.State,
-    onSubscriptionsSelected: () -> Unit,
-    onSubscriptionsLockedSelected: () -> Unit,
     onEpisodesSelected: () -> Unit,
+    onReleaseHistorySelected: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val actions = buildMobileActions(
         state = state,
-        onSubscriptionsSelected = onSubscriptionsSelected,
-        onSubscriptionsLockedSelected = onSubscriptionsLockedSelected,
         onEpisodesSelected = onEpisodesSelected,
+        onReleaseHistorySelected = onReleaseHistorySelected,
     )
     if (actions.isEmpty()) return
 

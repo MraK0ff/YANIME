@@ -85,6 +85,17 @@ fun EpisodesMobileScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val episodesListState = rememberLazyListState()
+    // «Продолжить · Серия N» с деталки: один раз прокручиваем список к нужной серии.
+    var focusScrollHandled by remember(state.focusEpisode) { mutableStateOf(false) }
+    LaunchedEffect(state.focusEpisode, state.visibleEpisodeGroups) {
+        val target = state.focusEpisode ?: return@LaunchedEffect
+        if (focusScrollHandled) return@LaunchedEffect
+        val index = state.visibleEpisodeGroups.indexOfFirst { it.episode == target }
+        if (index >= 0) {
+            focusScrollHandled = true
+            episodesListState.scrollToItem(index)
+        }
+    }
     var pinnedRangeIndex by remember(state.episodeRanges) { mutableStateOf<Int?>(null) }
     LaunchedEffect(episodesListState, state.episodeRanges) {
         episodesListState.interactionSource.interactions.collect { interaction ->

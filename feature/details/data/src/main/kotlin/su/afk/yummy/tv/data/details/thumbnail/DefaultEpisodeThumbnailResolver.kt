@@ -5,8 +5,6 @@ import kotlinx.coroutines.flow.flow
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
-import su.afk.yummy.tv.core.model.anime.utils.stillExtraFallbackUrls
-import su.afk.yummy.tv.core.model.anime.utils.stillMirrorCandidates
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
@@ -14,6 +12,8 @@ import su.afk.yummy.tv.core.utils.kodik.kodikThumbnailIframeUrl
 import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import javax.inject.Inject
 import javax.inject.Singleton
+import su.afk.yummy.tv.core.model.anime.utils.stillExtraFallbackUrls
+import su.afk.yummy.tv.core.model.anime.utils.stillMirrorCandidates
 
 /**
  * Источники превью серии по порядку: TMDB (кадры от YummyTV API), своя копия кадра в AVIF на нашем хосте

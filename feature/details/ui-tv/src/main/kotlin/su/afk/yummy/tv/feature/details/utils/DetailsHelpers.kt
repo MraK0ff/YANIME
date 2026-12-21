@@ -39,25 +39,6 @@ internal fun AnimeEpisodes.formatAiredProgress(status: String? = null): String? 
     return stringResource(R.string.details_aired_with_release, progress, releaseCountdown)
 }
 
-/** Число уже вышедших серий без смешивания с обратным отсчётом. */
-@Composable
-internal fun AnimeEpisodes.formatAiredCount(status: String? = null): String? {
-    val airedCount = aired ?: (if (status.isReleasedAnimeStatus()) count else null) ?: return null
-    val totalCount = count?.toString() ?: stringResource(R.string.details_unknown_count)
-    return stringResource(R.string.details_aired_progress, airedCount, totalCount)
-}
-
-/** Нормализует рейтинги источников в компактный возрастной формат. */
-internal fun String.toAgeRatingLabel(): String = when (trim().uppercase()) {
-    "G", "ALL", "TV-Y", "TV-G" -> "0+"
-    "PG", "TV-PG" -> "6+"
-    "PG-13" -> "13+"
-    "TV-14" -> "14+"
-    "R", "R+" -> "17+"
-    "RX", "NC-17", "TV-MA" -> "18+"
-    else -> Regex("\\d+").find(this)?.value?.let { "$it+" } ?: trim()
-}
-
 /** «Серия 8 — пт, 18:00»; `null`, если даты нет или серия уже вышла. */
 @Composable
 internal fun AnimeEpisodes.formatNextEpisodeRelease(): String? {

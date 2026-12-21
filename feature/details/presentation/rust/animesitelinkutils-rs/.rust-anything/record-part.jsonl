@@ -1,0 +1,211 @@
+{"fn":"animeSiteUrl","args":["straßeHELLO"],"ok":"https://ru.yummyani.me/catalog/item/straßeHELLO","post":true}
+{"fn":"animeSiteUrl","args":["{name} has {count} items"],"ok":"https://ru.yummyani.me/catalog/item/{name} has {count} items","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["a"],"ok":"https://ru.yummyani.me/catalog/item/a","post":true}
+{"fn":"animeSiteUrl","args":["hello world"],"ok":"https://ru.yummyani.me/catalog/item/hello world","post":true}
+{"fn":"animeSiteUrl","args":["./x/**/*.jsona:b:c"],"ok":"https://ru.yummyani.me/catalog/item/./x/**/*.jsona:b:c","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mixHELLO"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mixHELLO","post":true}
+{"fn":"animeSiteUrl","args":["tab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/tab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["hello"],"ok":"https://ru.yummyani.me/catalog/item/hello","post":true}
+{"fn":"animeSiteUrl","args":["trailing."],"ok":"https://ru.yummyani.me/catalog/item/trailing.","post":true}
+{"fn":"animeSiteUrl","args":["ünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/ünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["étab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/étab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mixHello World"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mixHello World","post":true}
+{"fn":"animeSiteUrl","args":[".leading"],"ok":"https://ru.yummyani.me/catalog/item/.leading","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.ts"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.ts","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.path"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.path","post":true}
+{"fn":"animeSiteUrl","args":["İstanbul"],"ok":"https://ru.yummyani.me/catalog/item/İstanbul","post":true}
+{"fn":"animeSiteUrl","args":["HELLOline1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/HELLOline1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["./x/**/*.json"],"ok":"https://ru.yummyani.me/catalog/item/./x/**/*.json","post":true}
+{"fn":"animeSiteUrl","args":["straße"],"ok":"https://ru.yummyani.me/catalog/item/straße","post":true}
+{"fn":"animeSiteUrl","args":["a:b:c"],"ok":"https://ru.yummyani.me/catalog/item/a:b:c","post":true}
+{"fn":"animeSiteUrl","args":["é"],"ok":"https://ru.yummyani.me/catalog/item/é","post":true}
+{"fn":"animeSiteUrl","args":["abc"],"ok":"https://ru.yummyani.me/catalog/item/abc","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣ"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣ","post":true}
+{"fn":"animeSiteUrl","args":["a..bkey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/a..bkey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["  padded  "],"ok":"https://ru.yummyani.me/catalog/item/padded","post":true}
+{"fn":"animeSiteUrl","args":["﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/﻿bom","post":true}
+{"fn":"animeSiteUrl","args":[""],"ok":null,"post":true}
+{"fn":"animeSiteUrl","args":["a..b"],"ok":"https://ru.yummyani.me/catalog/item/a..b","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00a:b:c"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00a:b:c","post":true}
+{"fn":"animeSiteUrl","args":["HELLO"],"ok":"https://ru.yummyani.me/catalog/item/HELLO","post":true}
+{"fn":"animeSiteUrl","args":["a.b.c"],"ok":"https://ru.yummyani.me/catalog/item/a.b.c","post":true}
+{"fn":"animeSiteUrl","args":[":"],"ok":"https://ru.yummyani.me/catalog/item/:","post":true}
+{"fn":"animeSiteUrl","args":["key_name-1"],"ok":"https://ru.yummyani.me/catalog/item/key_name-1","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00c"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00c","post":true}
+{"fn":"animeSiteUrl","args":["line1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/line1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["hellotab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/hellotab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["éé"],"ok":"https://ru.yummyani.me/catalog/item/éé","post":true}
+{"fn":"animeSiteUrl","args":["ab"],"ok":"https://ru.yummyani.me/catalog/item/ab","post":true}
+{"fn":"animeSiteUrl","args":["./x/**/*.jsontab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/./x/**/*.jsontab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["Hello World"],"ok":"https://ru.yummyani.me/catalog/item/Hello World","post":true}
+{"fn":"animeSiteUrl","args":["aabc"],"ok":"https://ru.yummyani.me/catalog/item/aabc","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mixabc"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mixabc","post":true}
+{"fn":"animeSiteUrl","args":["éstraße"],"ok":"https://ru.yummyani.me/catalog/item/éstraße","post":true}
+{"fn":"animeSiteUrl","args":["ünïcödékey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/ünïcödékey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["a:b:ca.b.c"],"ok":"https://ru.yummyani.me/catalog/item/a:b:ca.b.c","post":true}
+{"fn":"animeSiteUrl","args":["HELLOHello World"],"ok":"https://ru.yummyani.me/catalog/item/HELLOHello World","post":true}
+{"fn":"animeSiteUrl","args":[":emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/:emoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["straßehello"],"ok":"https://ru.yummyani.me/catalog/item/straßehello","post":true}
+{"fn":"animeSiteUrl","args":["a..babc"],"ok":"https://ru.yummyani.me/catalog/item/a..babc","post":true}
+{"fn":"animeSiteUrl","args":["trailing.İstanbul"],"ok":"https://ru.yummyani.me/catalog/item/trailing.İstanbul","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00﻿bom","post":true}
+{"fn":"animeSiteUrl","args":[":line1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/:line1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["tab\tseparateda.b.c"],"ok":"https://ru.yummyani.me/catalog/item/tab\tseparateda.b.c","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキスト"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキスト","post":true}
+{"fn":"animeSiteUrl","args":["a..b\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/a..b\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["straße﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/straße﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["helloΣΊΣΥΦΟΣ"],"ok":"https://ru.yummyani.me/catalog/item/helloΣΊΣΥΦΟΣ","post":true}
+{"fn":"animeSiteUrl","args":["{name} has {count} itemsa:b:c"],"ok":"https://ru.yummyani.me/catalog/item/{name} has {count} itemsa:b:c","post":true}
+{"fn":"animeSiteUrl","args":["./x/**/*.jsonemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/./x/**/*.jsonemoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.pathline1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.pathline1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["trailing.日本語のテキスト"],"ok":"https://ru.yummyani.me/catalog/item/trailing.日本語のテキスト","post":true}
+{"fn":"animeSiteUrl","args":["é./x/**/*.json"],"ok":"https://ru.yummyani.me/catalog/item/é./x/**/*.json","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.pathünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.pathünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["line1\nline2a.b.c"],"ok":"https://ru.yummyani.me/catalog/item/line1\nline2a.b.c","post":true}
+{"fn":"animeSiteUrl","args":["İstanbula\ud83d\ude00b\ud83d\ude00c"],"ok":"https://ru.yummyani.me/catalog/item/İstanbula\ud83d\ude00b\ud83d\ude00c","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00c{name} has {count} items"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00c{name} has {count} items","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00ca\ud83d\ude00b\ud83d\ude00c"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00ca\ud83d\ude00b\ud83d\ude00c","post":true}
+{"fn":"animeSiteUrl","args":["éa:b:c"],"ok":"https://ru.yummyani.me/catalog/item/éa:b:c","post":true}
+{"fn":"animeSiteUrl","args":["./x/**/*.jsonns:key.path"],"ok":"https://ru.yummyani.me/catalog/item/./x/**/*.jsonns:key.path","post":true}
+{"fn":"animeSiteUrl","args":["a:b:cns:key.path"],"ok":"https://ru.yummyani.me/catalog/item/a:b:cns:key.path","post":true}
+{"fn":"animeSiteUrl","args":[".leading./x/**/*.json"],"ok":"https://ru.yummyani.me/catalog/item/.leading./x/**/*.json","post":true}
+{"fn":"animeSiteUrl","args":["ab\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/ab\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.tsemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.tsemoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mixa:b:c"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mixa:b:c","post":true}
+{"fn":"animeSiteUrl","args":["a:b:ca..b"],"ok":"https://ru.yummyani.me/catalog/item/a:b:ca..b","post":true}
+{"fn":"animeSiteUrl","args":["ünïcödéa..b"],"ok":"https://ru.yummyani.me/catalog/item/ünïcödéa..b","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.ts:"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.ts:","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣa..b"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣa..b","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mixa..b"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mixa..b","post":true}
+{"fn":"animeSiteUrl","args":["aba:b:c"],"ok":"https://ru.yummyani.me/catalog/item/aba:b:c","post":true}
+{"fn":"animeSiteUrl","args":["aa..b"],"ok":"https://ru.yummyani.me/catalog/item/aa..b","post":true}
+{"fn":"animeSiteUrl","args":["straßekey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/straßekey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00emoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["HELLOabc"],"ok":"https://ru.yummyani.me/catalog/item/HELLOabc","post":true}
+{"fn":"animeSiteUrl","args":[".leadingstraße"],"ok":"https://ru.yummyani.me/catalog/item/.leadingstraße","post":true}
+{"fn":"animeSiteUrl","args":["abİstanbul"],"ok":"https://ru.yummyani.me/catalog/item/abİstanbul","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣkey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣkey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["İstanbulstraße"],"ok":"https://ru.yummyani.me/catalog/item/İstanbulstraße","post":true}
+{"fn":"animeSiteUrl","args":[":src/a/b.ts"],"ok":"https://ru.yummyani.me/catalog/item/:src/a/b.ts","post":true}
+{"fn":"animeSiteUrl","args":["straßeünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/straßeünïcödé","post":true}
+{"fn":"animeSiteUrl","args":[":tab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/:tab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["hello﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/hello﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.tsab"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.tsab","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.pathtrailing."],"ok":"https://ru.yummyani.me/catalog/item/ns:key.pathtrailing.","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストa.b.c"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストa.b.c","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00ca.b.c"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00ca.b.c","post":true}
+{"fn":"animeSiteUrl","args":["a:b:ctab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/a:b:ctab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["é:"],"ok":"https://ru.yummyani.me/catalog/item/é:","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00:"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00:","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00ckey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00ckey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00c\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00c\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":[":İstanbul"],"ok":"https://ru.yummyani.me/catalog/item/:İstanbul","post":true}
+{"fn":"animeSiteUrl","args":["hello worldemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/hello worldemoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["hello world﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/hello world﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["  padded  ﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/padded  ﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["a:b:chello world"],"ok":"https://ru.yummyani.me/catalog/item/a:b:chello world","post":true}
+{"fn":"animeSiteUrl","args":["Hello Worldünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/Hello Worldünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["ab﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/ab﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00ab"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00ab","post":true}
+{"fn":"animeSiteUrl","args":["helloHello World"],"ok":"https://ru.yummyani.me/catalog/item/helloHello World","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00a"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00a","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.ts\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.ts\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.tsabc"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.tsabc","post":true}
+{"fn":"animeSiteUrl","args":["line1\nline2abc"],"ok":"https://ru.yummyani.me/catalog/item/line1\nline2abc","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストsrc/a/b.ts"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストsrc/a/b.ts","post":true}
+{"fn":"animeSiteUrl","args":["İstanbul:"],"ok":"https://ru.yummyani.me/catalog/item/İstanbul:","post":true}
+{"fn":"animeSiteUrl","args":["İstanbulünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/İstanbulünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["Hello Worldé"],"ok":"https://ru.yummyani.me/catalog/item/Hello Worldé","post":true}
+{"fn":"animeSiteUrl","args":["abHELLO"],"ok":"https://ru.yummyani.me/catalog/item/abHELLO","post":true}
+{"fn":"animeSiteUrl","args":["Hello World﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/Hello World﻿bom","post":true}
+{"fn":"animeSiteUrl","args":[".leading\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/.leading\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["  padded  a"],"ok":"https://ru.yummyani.me/catalog/item/padded  a","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00.leading"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00.leading","post":true}
+{"fn":"animeSiteUrl","args":["﻿boma"],"ok":"https://ru.yummyani.me/catalog/item/﻿boma","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.tsünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.tsünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["  padded  a:b:c"],"ok":"https://ru.yummyani.me/catalog/item/padded  a:b:c","post":true}
+{"fn":"animeSiteUrl","args":[":hello world"],"ok":"https://ru.yummyani.me/catalog/item/:hello world","post":true}
+{"fn":"animeSiteUrl","args":["İstanbultab\tseparated"],"ok":"https://ru.yummyani.me/catalog/item/İstanbultab\tseparated","post":true}
+{"fn":"animeSiteUrl","args":["a..bline1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/a..bline1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["﻿bomhello world"],"ok":"https://ru.yummyani.me/catalog/item/﻿bomhello world","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.pathabc"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.pathabc","post":true}
+{"fn":"animeSiteUrl","args":["aHello World"],"ok":"https://ru.yummyani.me/catalog/item/aHello World","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストa\ud83d\ude00b\ud83d\ude00c"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストa\ud83d\ude00b\ud83d\ude00c","post":true}
+{"fn":"animeSiteUrl","args":["straßesrc/a/b.ts"],"ok":"https://ru.yummyani.me/catalog/item/straßesrc/a/b.ts","post":true}
+{"fn":"animeSiteUrl","args":[":key_name-1"],"ok":"https://ru.yummyani.me/catalog/item/:key_name-1","post":true}
+{"fn":"animeSiteUrl","args":["line1\nline2İstanbul"],"ok":"https://ru.yummyani.me/catalog/item/line1\nline2İstanbul","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.pathstraße"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.pathstraße","post":true}
+{"fn":"animeSiteUrl","args":["./x/**/*.json{name} has {count} items"],"ok":"https://ru.yummyani.me/catalog/item/./x/**/*.json{name} has {count} items","post":true}
+{"fn":"animeSiteUrl","args":["a.b.chello world"],"ok":"https://ru.yummyani.me/catalog/item/a.b.chello world","post":true}
+{"fn":"animeSiteUrl","args":["hello worldkey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/hello worldkey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["line1\nline2  padded  "],"ok":"https://ru.yummyani.me/catalog/item/line1\nline2  padded","post":true}
+{"fn":"animeSiteUrl","args":["key_name-1Hello World"],"ok":"https://ru.yummyani.me/catalog/item/key_name-1Hello World","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストHELLO"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストHELLO","post":true}
+{"fn":"animeSiteUrl","args":["aba..b"],"ok":"https://ru.yummyani.me/catalog/item/aba..b","post":true}
+{"fn":"animeSiteUrl","args":["Hello Worldİstanbul"],"ok":"https://ru.yummyani.me/catalog/item/Hello Worldİstanbul","post":true}
+{"fn":"animeSiteUrl","args":["straßea.b.c"],"ok":"https://ru.yummyani.me/catalog/item/straßea.b.c","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣ{name} has {count} items"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣ{name} has {count} items","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mix\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mix\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["aa:b:c"],"ok":"https://ru.yummyani.me/catalog/item/aa:b:c","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00key_name-1"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00key_name-1","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣline1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣline1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["HELLO﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/HELLO﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["a:b:ca:b:c"],"ok":"https://ru.yummyani.me/catalog/item/a:b:ca:b:c","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストab"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストab","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.path{name} has {count} items"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.path{name} has {count} items","post":true}
+{"fn":"animeSiteUrl","args":["İstanbulemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"https://ru.yummyani.me/catalog/item/İstanbulemoji \ud83d\udc4d\ud83c\udffd mix","post":true}
+{"fn":"animeSiteUrl","args":["trailing.HELLO"],"ok":"https://ru.yummyani.me/catalog/item/trailing.HELLO","post":true}
+{"fn":"animeSiteUrl","args":["a..bΣΊΣΥΦΟΣ"],"ok":"https://ru.yummyani.me/catalog/item/a..bΣΊΣΥΦΟΣ","post":true}
+{"fn":"animeSiteUrl","args":["a./x/**/*.json"],"ok":"https://ru.yummyani.me/catalog/item/a./x/**/*.json","post":true}
+{"fn":"animeSiteUrl","args":[".leading  padded  "],"ok":"https://ru.yummyani.me/catalog/item/.leading  padded","post":true}
+{"fn":"animeSiteUrl","args":["﻿bom  padded  "],"ok":"https://ru.yummyani.me/catalog/item/﻿bom  padded","post":true}
+{"fn":"animeSiteUrl","args":["ns:key.pathkey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/ns:key.pathkey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["tab\tseparatedhello world"],"ok":"https://ru.yummyani.me/catalog/item/tab\tseparatedhello world","post":true}
+{"fn":"animeSiteUrl","args":["a:b:cünïcödé"],"ok":"https://ru.yummyani.me/catalog/item/a:b:cünïcödé","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00straße"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00straße","post":true}
+{"fn":"animeSiteUrl","args":["İstanbultrailing."],"ok":"https://ru.yummyani.me/catalog/item/İstanbultrailing.","post":true}
+{"fn":"animeSiteUrl","args":["tab\tseparatedΣΊΣΥΦΟΣ"],"ok":"https://ru.yummyani.me/catalog/item/tab\tseparatedΣΊΣΥΦΟΣ","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00HELLO"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00HELLO","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mix﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mix﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["  padded  Hello World"],"ok":"https://ru.yummyani.me/catalog/item/padded  Hello World","post":true}
+{"fn":"animeSiteUrl","args":["tab\tseparated﻿bom"],"ok":"https://ru.yummyani.me/catalog/item/tab\tseparated﻿bom","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.tsΣΊΣΥΦΟΣ"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.tsΣΊΣΥΦΟΣ","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mix./x/**/*.json"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mix./x/**/*.json","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b\ud83d\ude00cns:key.path"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b\ud83d\ude00cns:key.path","post":true}
+{"fn":"animeSiteUrl","args":["ΣΊΣΥΦΟΣhello world"],"ok":"https://ru.yummyani.me/catalog/item/ΣΊΣΥΦΟΣhello world","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00  padded  "],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00  padded","post":true}
+{"fn":"animeSiteUrl","args":[".leadinga\ud83d\ude00b\ud83d\ude00c"],"ok":"https://ru.yummyani.me/catalog/item/.leadinga\ud83d\ude00b\ud83d\ude00c","post":true}
+{"fn":"animeSiteUrl","args":["hello worldsrc/a/b.ts"],"ok":"https://ru.yummyani.me/catalog/item/hello worldsrc/a/b.ts","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\ude00İstanbul"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\ude00İstanbul","post":true}
+{"fn":"animeSiteUrl","args":["a..bstraße"],"ok":"https://ru.yummyani.me/catalog/item/a..bstraße","post":true}
+{"fn":"animeSiteUrl","args":["İstanbul日本語のテキスト"],"ok":"https://ru.yummyani.me/catalog/item/İstanbul日本語のテキスト","post":true}
+{"fn":"animeSiteUrl","args":["emoji \ud83d\udc4d\ud83c\udffd mixstraße"],"ok":"https://ru.yummyani.me/catalog/item/emoji \ud83d\udc4d\ud83c\udffd mixstraße","post":true}
+{"fn":"animeSiteUrl","args":["trailing.key_name-1"],"ok":"https://ru.yummyani.me/catalog/item/trailing.key_name-1","post":true}
+{"fn":"animeSiteUrl","args":["abcline1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/abcline1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["{name} has {count} items\ud83d\ude00"],"ok":"https://ru.yummyani.me/catalog/item/{name} has {count} items\ud83d\ude00","post":true}
+{"fn":"animeSiteUrl","args":["straßeline1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/straßeline1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["hello world:"],"ok":"https://ru.yummyani.me/catalog/item/hello world:","post":true}
+{"fn":"animeSiteUrl","args":["﻿bomİstanbul"],"ok":"https://ru.yummyani.me/catalog/item/﻿bomİstanbul","post":true}
+{"fn":"animeSiteUrl","args":["  padded  ΣΊΣΥΦΟΣ"],"ok":"https://ru.yummyani.me/catalog/item/padded  ΣΊΣΥΦΟΣ","post":true}
+{"fn":"animeSiteUrl","args":["HELLOab"],"ok":"https://ru.yummyani.me/catalog/item/HELLOab","post":true}
+{"fn":"animeSiteUrl","args":["key_name-1line1\nline2"],"ok":"https://ru.yummyani.me/catalog/item/key_name-1line1\nline2","post":true}
+{"fn":"animeSiteUrl","args":["aba"],"ok":"https://ru.yummyani.me/catalog/item/aba","post":true}
+{"fn":"animeSiteUrl","args":["日本語のテキストa"],"ok":"https://ru.yummyani.me/catalog/item/日本語のテキストa","post":true}
+{"fn":"animeSiteUrl","args":["key_name-1İstanbul"],"ok":"https://ru.yummyani.me/catalog/item/key_name-1İstanbul","post":true}
+{"fn":"animeSiteUrl","args":["Hello Worldkey_name-1"],"ok":"https://ru.yummyani.me/catalog/item/Hello Worldkey_name-1","post":true}
+{"fn":"animeSiteUrl","args":["src/a/b.tsa.b.c"],"ok":"https://ru.yummyani.me/catalog/item/src/a/b.tsa.b.c","post":true}
+{"fn":"animeSiteUrl","args":["héllo wörld"],"ok":"https://ru.yummyani.me/catalog/item/héllo wörld","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\udc4d\ud83c\udffd thumbs","post":true}
+{"fn":"animeSiteUrl","args":["日本語"],"ok":"https://ru.yummyani.me/catalog/item/日本語","post":true}
+{"fn":"animeSiteUrl","args":["ılık ırmak"],"ok":"https://ru.yummyani.me/catalog/item/ılık ırmak","post":true}
+{"fn":"animeSiteUrl","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":"https://ru.yummyani.me/catalog/item/\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family","post":true}
+{"fn":"animeSiteUrl","args":["a b"],"ok":"https://ru.yummyani.me/catalog/item/a b","post":true}
+{"fn":"animeSiteUrl","args":["a\ud83d\ude00b"],"ok":"https://ru.yummyani.me/catalog/item/a\ud83d\ude00b","post":true}
+{"fn":"animeSiteUrl","args":["a²b x½ y①"],"ok":"https://ru.yummyani.me/catalog/item/a²b x½ y①","post":true}
+{"fn":"animeSiteUrl","args":["aⅠb Ⅻ"],"ok":"https://ru.yummyani.me/catalog/item/aⅠb Ⅻ","post":true}
+{"fn":"animeSiteUrl","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":"https://ru.yummyani.me/catalog/item/a\ud801\udc00b \ud835\udc00bc","post":true}
+{"fn":"animeSiteUrl","args":["कि ٣٤"],"ok":"https://ru.yummyani.me/catalog/item/कि ٣٤","post":true}

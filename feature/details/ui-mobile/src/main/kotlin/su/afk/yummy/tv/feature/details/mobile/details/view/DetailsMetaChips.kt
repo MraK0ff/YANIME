@@ -4,56 +4,57 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
-import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
+import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.feature.details.mobile.details.utils.formatViews
-import java.util.Locale
+import su.afk.yummy.tv.feature.details.mobile.details.utils.yanime.formatAiredCount
+import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
 
+/**
+ * Метаданные тайтла одной строкой чипов: год, тип, статус, число серий и средняя длительность.
+ * Отдельные чипы вместо двух сложенных «пилюль» — меньше визуального шума в шапке.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DetailsMetaChips(details: AnimeDetails) {
-    val seasonLabel = when (details.season) {
-        1 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_winter)
-        2 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_spring)
-        3 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_summer)
-        4 -> stringResource(su.afk.yummy.tv.feature.details.presentation.R.string.details_season_autumn)
-        else -> null
+internal fun DetailsMetaChips(
+    details: AnimeDetails,
+    averageEpisodeDurationMinutes: Int? = null,
+    availableEpisodeLabels: List<String> = emptyList(),
+    alignmentStyle: Int = 0,
+    chipStyle: Int = 0,
+) {
+    val chips = buildList {
+        details.year?.let { add(it.toString()) }
+        details.type?.takeIf { it.isNotBlank() }?.let(::add)
+        details.status?.takeIf { it.isNotBlank() }?.let { add(it.replaceFirstChar(Char::uppercase)) }
+        details.episodes?.formatAiredCount(details.status, availableEpisodeLabels)?.let(::add)
+        averageEpisodeDurationMinutes?.let { minutes ->
+            add(stringResource(DetailsR.string.details_episode_average_duration, minutes))
+        }
     }
-    val status = details.status?.takeIf { it.isNotBlank() }
-    val metadata = buildList {
-        if (seasonLabel != null && details.year != null) add(seasonLabel + " " + details.year)
-        else details.year?.let { add(it.toString()) }
-        details.type?.takeIf { it.isNotBlank() }?.lowercase(Locale.getDefault())?.let(::add)
-    }.joinToString(" · ")
-    if (metadata.isBlank() && status == null && details.views == null) return
+    if (chips.isEmpty()) return
 
+    val seasonalAccent = rememberSeasonalAccent()
+    val horizontalAlignment = when (alignmentStyle) {
+        1 -> Alignment.Start
+        else -> Alignment.CenterHorizontally
+    }
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(YummySpacing.Small, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(YummySpacing.Small),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, horizontalAlignment),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (metadata.isNotBlank()) {
-            DetailsChip(label = metadata)
-        }
-        status?.let { value ->
+        chips.forEach { label ->
             DetailsChip(
-                label = value.lowercase(Locale.getDefault()),
-                textColor = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary else null,
-                backgroundColor = if (!value.isReleasedAnimeStatus()) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else null,
-            )
-        }
-        details.views?.takeIf { it > 0 }?.let { views ->
-            DetailsChip(
-                label = views.formatViews(),
-                icon = Icons.Filled.Visibility,
+                label = label,
+                style = chipStyle,
+                textColor = seasonalAccent?.textColorForSurface(),
+                backgroundColor = seasonalAccent?.container?.copy(alpha = 0.18f),
             )
         }
     }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -36,6 +37,7 @@ import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.catalog.usecase.GetRandomAnimeUseCase
+import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
@@ -57,6 +59,7 @@ import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.details.model.DubbingOption
 import su.afk.yummy.tv.feature.details.details.model.DubbingPickerState
+import su.afk.yummy.tv.feature.details.details.model.ReleaseHistoryEntry
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
 import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
@@ -67,12 +70,12 @@ import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrlAt
 import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrls
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
-import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 import su.afk.yummy.tv.feature.details.utils.fullscreenUrl
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
 import su.afk.yummy.tv.feature.details.utils.withStars
 import su.afk.yummy.tv.feature.player.PlayerVideoSource
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
+import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 
 @HiltViewModel(assistedFactory = DetailsViewModel.Factory::class)
 class DetailsViewModel @AssistedInject internal constructor(
@@ -97,6 +100,7 @@ class DetailsViewModel @AssistedInject internal constructor(
     private val sourceStars: SourceStarsHandler,
     private val extrasHandler: DetailsExtrasHandler,
     private val getRandomAnime: GetRandomAnimeUseCase,
+    private val getAnimeSchedule: GetAnimeScheduleUseCase,
     private val analytics: DetailsAnalytics,
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore,
     private val episodePushSettingsStore: EpisodePushSettingsStore,
@@ -146,6 +150,9 @@ class DetailsViewModel @AssistedInject internal constructor(
             episodePushSettingsStore.enabled,
         ) { shown, enabled -> !shown && enabled }
             .onEach { available -> setState { copy(episodePushPromptAvailable = available) } }
+            .launchIn(viewModelScope)
+        appLifecycleSettingsStore.continueDubbingHintDismissed
+            .onEach { dismissed -> setState { copy(showContinueDubbingHint = !dismissed) } }
             .launchIn(viewModelScope)
         appLifecycleSettingsStore.detailsSectionsHintDismissed
             .onEach { dismissed -> setState { copy(showSectionsHint = !dismissed) } }
@@ -261,6 +268,13 @@ class DetailsViewModel @AssistedInject internal constructor(
                 load()
             }
 
+            is DetailsState.Event.WatchLongClicked -> {
+                val videos = (currentState.videosState as? VideosUiState.Content)?.videos
+                videos?.firstOrNull { it.episode == event.episode }?.let {
+                    showDubbingPicker(it, openedByLongPress = true)
+                }
+            }
+
             DetailsState.Event.WatchSelected -> {
                 analytics.eventDetailsWatchSelected(animeId, animeName = currentState.details?.title)
                 onWatchSelected()
@@ -321,8 +335,54 @@ class DetailsViewModel @AssistedInject internal constructor(
             is DetailsState.Event.DirectorSelected ->
                 nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, event.id))
 
-            DetailsState.Event.EpisodesSelected ->
-                nav.navigate(detailsNavigator.getEpisodesDest(animeId))
+            is DetailsState.Event.EpisodesSelected ->
+                nav.navigate(
+                    detailsNavigator.getEpisodesDest(
+                        animeId = animeId,
+                        focusEpisode = event.focusEpisode,
+                    ),
+                )
+
+            DetailsState.Event.ReleaseHistorySelected -> {
+                if (currentState.releaseHistory == null && !currentState.isReleaseHistoryLoading) {
+                    setState { copy(showReleaseHistory = true, isReleaseHistoryLoading = true) }
+                    viewModelScope.launch {
+                        val entries = runCatching {
+                            getAnimeSchedule()
+                                .flatMap { it.items }
+                                .firstOrNull { it.animeId == animeId }
+                                ?.videoReleases.orEmpty()
+                                .sortedWith(
+                                    compareBy(
+                                        { it.episodeNumber },
+                                        { it.firstVideoAtSeconds },
+                                        { it.dubbing },
+                                        { it.playerName },
+                                    ),
+                                )
+                                .map {
+                                    ReleaseHistoryEntry(
+                                        episodeNumber = it.episodeNumber,
+                                        releasedAtEpochSeconds = it.firstVideoAtSeconds,
+                                        dubbing = it.dubbing,
+                                        playerName = it.playerName,
+                                    )
+                                }
+                        }.getOrDefault(emptyList())
+                        setState {
+                            copy(
+                                releaseHistory = entries.toImmutableList(),
+                                isReleaseHistoryLoading = false,
+                            )
+                        }
+                    }
+                } else {
+                    setState { copy(showReleaseHistory = true) }
+                }
+            }
+
+            DetailsState.Event.ReleaseHistoryDismissed ->
+                setState { copy(showReleaseHistory = false) }
 
             DetailsState.Event.TrailersSelected ->
                 nav.navigate(detailsNavigator.getTrailersDest(animeId))
@@ -670,27 +730,45 @@ class DetailsViewModel @AssistedInject internal constructor(
 
     private suspend fun loadVideos(loadSubscriptionsAfter: Boolean = false) {
         setState { copy(videosState = VideosUiState.Loading) }
-        videoHandler.load(
-            animeId = animeId,
-            pendingSubscriptionStates = subscriptionHandler.pendingSubscriptionStates(animeId),
-        ).fold(
-            onSuccess = { result ->
+        // Базовая выдача Yani приходит первой и сразу показывает серии/длительность; модули-источники
+        // доливаются второй эмиссией. Автозапуск и подписки ждут финальный список — как экран серий.
+        var latest: DetailsVideosResult? = null
+        runSuspendCatching {
+            videoHandler.observe(
+                animeId = animeId,
+                pendingSubscriptionStates = subscriptionHandler.pendingSubscriptionStates(animeId),
+            ) { result ->
+                latest = result
                 setVideos(result)
-                if (loadSubscriptionsAfter || (currentState.showSubscriptionsPicker && currentState.isSubscriptionsLoading)) {
-                    loadSubscriptions()
-                }
-                if (currentState.isWatchLaunchPending) {
-                    openInitialVideo(result.videos)
+            }
+        }.fold(
+            onSuccess = {
+                val result = latest
+                if (result != null) {
+                    if (loadSubscriptionsAfter || (currentState.showSubscriptionsPicker && currentState.isSubscriptionsLoading)) {
+                        loadSubscriptions()
+                    }
+                    if (currentState.isWatchLaunchPending) {
+                        openInitialVideo(result.videos)
+                    }
                 }
             },
             onFailure = {
-                setState {
-                    copy(
-                        videosState = VideosUiState.Error(UiText.Failure(it)),
-                        watchProgress = DetailsWatchProgressIndex.Empty,
-                        isWatchLaunchPending = false,
-                        isSubscriptionsLoading = false,
-                    )
+                // Первая эмиссия уже могла показать базовые видео: поздний сбой модулей-источников
+                // не должен стирать их с экрана. Отложенный запуск плеера при этом не теряем.
+                val result = latest
+                if (result != null && currentState.isWatchLaunchPending) {
+                    openInitialVideo(result.videos)
+                }
+                if (currentState.videosState !is VideosUiState.Content) {
+                    setState {
+                        copy(
+                            videosState = VideosUiState.Error(UiText.Failure(it)),
+                            watchProgress = DetailsWatchProgressIndex.Empty,
+                            isWatchLaunchPending = false,
+                            isSubscriptionsLoading = false,
+                        )
+                    }
                 }
             },
         )
@@ -814,7 +892,14 @@ class DetailsViewModel @AssistedInject internal constructor(
         ) {
             is DetailsWatchTarget.Continue -> {
                 setState { copy(isWatchLaunchPending = false) }
-                navigateToPlayer(target.video)
+                // «Продолжить · Серия N» ведёт не в плеер напрямую, а на экран серий
+                // с фокусом/прокруткой к нужной серии — как «Смотреть» на мобильной деталке.
+                nav.navigate(
+                    detailsNavigator.getEpisodesDest(
+                        animeId = animeId,
+                        focusEpisode = target.video.episode,
+                    ),
+                )
             }
 
             is DetailsWatchTarget.Initial -> {
@@ -897,7 +982,7 @@ class DetailsViewModel @AssistedInject internal constructor(
         }
     }
 
-    private fun showDubbingPicker(video: AnimeVideo) {
+    private fun showDubbingPicker(video: AnimeVideo, openedByLongPress: Boolean = false) {
         val allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: return
         val episode = video.episode
         val options = allVideos.episodeDubbingItems(episode).mapNotNull { item ->
@@ -912,11 +997,16 @@ class DetailsViewModel @AssistedInject internal constructor(
         }
         setState {
             copy(
+                showContinueDubbingHint = showContinueDubbingHint && !openedByLongPress,
                 pendingDubbingSelection = DubbingPickerState(
+                    openedByLongPress = openedByLongPress,
                     episode = episode,
                     options = options.toImmutableList(),
                 ).withStars(starredDubbings),
             )
+        }
+        if (openedByLongPress) {
+            viewModelScope.launch { appLifecycleSettingsStore.dismissContinueDubbingHint() }
         }
     }
 

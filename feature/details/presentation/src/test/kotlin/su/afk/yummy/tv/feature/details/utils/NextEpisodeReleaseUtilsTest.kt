@@ -27,6 +27,14 @@ class NextEpisodeReleaseUtilsTest {
     }
 
     @Test
+    fun `next episode countdown is suppressed when video is already available`() {
+        assertEquals(true, episodes(aired = 10, count = 12).nextEpisodeAlreadyAvailable(listOf("1", "2", "11")))
+        assertEquals(false, episodes(aired = 10, count = 12).nextEpisodeAlreadyAvailable(listOf("1", "2", "10")))
+        assertEquals(false, episodes(aired = null, count = 12).nextEpisodeAlreadyAvailable(listOf("11")))
+        assertEquals(true, episodes(aired = null, count = 12).nextEpisodeAlreadyAvailable(listOf("12")))
+    }
+
+    @Test
     fun `near release is formatted as weekday and time`() {
         // 2026-10-16T15:00:00Z — пятница, 18:00 по Москве; до выхода меньше суток.
         val release = 1_792_162_800L

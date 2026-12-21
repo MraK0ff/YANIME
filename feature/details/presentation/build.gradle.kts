@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
     implementation(project(":core:deeplink:api"))
     api(project(":feature:details:domain"))
 
@@ -31,6 +32,7 @@ dependencies {
     implementation(project(":feature:library:domain"))
     implementation(project(":feature:player:api"))
     implementation(project(":feature:reviews:api"))
+    implementation(project(":feature:schedule:domain"))
     implementation(project(":feature:player:domain"))
     implementation(project(":feature:video-download:api"))
     implementation(project(":feature:video-download:domain"))

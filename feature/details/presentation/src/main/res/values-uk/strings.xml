@@ -33,6 +33,7 @@
     <string name="details_watch_not_found">Відео не знайдено</string>
     <string name="details_loading_episodes">Завантажуємо серії…</string>
     <string name="details_continue_episode">Продовжити · Серія %1$s</string>
+    <string name="details_continue_dubbing_hint">Щоб обрати озвучення, утримуйте кнопку</string>
     <string name="details_mobile_add_library">До списку</string>
     <string name="details_add_favorite">Улюблене</string>
         <string name="details_mobile_sections">Розділи</string>
@@ -56,6 +57,10 @@
     <string name="details_mobile_more">Докладніше…</string>
     <string name="details_mobile_less">Згорнути</string>
     <string name="details_full_details">Деталі</string>
+    <string name="details_release_history">Історія виходу</string>
+    <string name="details_release_history_episode">Серія %1$d</string>
+    <string name="details_release_history_empty">Даних про вихід серій поки немає</string>
+    <string name="details_release_history_episode_hint">Дати виходу за озвучками та балансерами</string>
     <string name="details_trailers">Трейлери</string>
     <string name="details_similar">Схоже</string>
     <string name="details_viewing_order">Порядок</string>
@@ -80,6 +85,8 @@
     <string name="details_library_list_dropped">Кинуто</string>
     <string name="details_subscriptions_loading">Завантажуємо підписки…</string>
     <string name="details_subscriptions_empty">Озвучення не знайдено</string>
+    <string name="details_subscriptions_selected_count">%1$d з %2$d</string>
+    <string name="details_subscriptions_group_progress">%1$d/%2$d</string>
     <string name="details_mobile_subscription_meta">%1$s · серій: %2$d</string>
     <string name="details_subscription_subscribe">Підписатися</string>
     <string name="details_subscription_unsubscribe">Відписатися</string>
@@ -167,7 +174,7 @@
     <string name="details_count_millions">%1$sмлн</string>
     <string name="details_mobile_screenshot">Скриншот</string>
     <string name="details_trailer_number">Трейлер %1$d</string>
-    
+    <string name="details_mobile_other_titles">Інші назви</string>
     <string name="details_mobile_title_copied">Назву скопійовано</string>
     <string name="details_mobile_studios">Студії</string>
     <string name="details_full_genres">Жанри</string>
@@ -237,12 +244,7 @@
     <string name="details_full_rating_yani">Yani %1$s</string>
     <string name="details_rate_value">Оцінити %1$d</string>
     <string name="details_rating_not_set">Ви ще не оцінювали цей тайтл</string>
-    <string name="details_season_winter">Зима</string>
-    <string name="details_season_spring">Весна</string>
-    <string name="details_season_summer">Літо</string>
-    <string name="details_season_autumn">Осінь</string>
-    
-    <string name="details_rating_votes_short">%1$s оцінок</string>
+    <string name="details_rating_votes_short">%1$s оцінок користувачів</string>
                         <string name="details_collections_title">Колекції з цим тайтлом</string>
     <string name="details_collections_empty">Колекції не знайдено</string>
     <string name="details_viewing_order_title">Порядок перегляду</string>
@@ -253,9 +255,9 @@
     <string name="details_unmark_episodes_up_to_watched">Прибрати позначку в цієї й усіх попередніх</string>
     <string name="details_trailer_player_error">Не вдалося відтворити трейлер</string>
     <string name="details_trailer_open_external">Відкрити у зовнішньому плеєрі</string>
-    
-    
-    
+    <string name="details_mobile_titles_japanese">Японська</string>
+    <string name="details_mobile_titles_english">Англійська</string>
+    <string name="details_mobile_titles_alternative">Альтернативна</string>
     <string name="details_mobile_episodes_hint">Обрати серію та озвучення</string>
     <string name="details_mobile_subscriptions_hint">Сповіщення про нові серії</string>
     <string name="details_mobile_subscriptions_locked_hint">Увійдіть, щоб підписатися</string>
@@ -271,32 +273,14 @@
     <string name="details_onboarding_episodes_text">Усі серії з позначками перегляду. Тут же можна обрати озвучення для конкретної серії.</string>
     <string name="details_onboarding_subscriptions_title">Сповіщення про серії</string>
     <string name="details_onboarding_subscriptions_text">Підпишіться на озвучення, щоб дізнаватися про вихід нової серії.</string>
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    <string name="details_next_episode_release_with_countdown">Серія %1$d вийде %2$s · %3$s</string>
-    <string name="details_next_episode_release_unnumbered_with_countdown">Наступна серія вийде %1$s · %2$s</string>
-    <string name="details_original_title">Оригінальна назва: %1$s</string>
-    <string name="details_mobile_other_titles">Альтернативні назви</string>
+
+    <string name="details_episode_duration_minutes">%1$d хв/сер</string>
+    <string name="details_mobile_titles_latin">Латиниця</string>
+    <string name="details_mobile_titles_romaji">Ромадзі</string>
     <string name="details_mobile_titles_russian">Російська</string>
     <string name="details_mobile_titles_ukrainian">Українська</string>
-    <string name="details_mobile_titles_english">Англійська</string>
-    <string name="details_mobile_titles_romaji">Ромадзі</string>
-    <string name="details_mobile_titles_japanese">Японська</string>
-    <string name="details_mobile_titles_latin">Латиниця</string>
-    <string name="details_mobile_titles_alternative">Інші</string>
     <string name="details_episode_average_duration">%1$d хв/еп</string>
+    <string name="details_original_title">Оригінальна назва: %1$s</string>
+    <string name="details_next_episode_release_with_countdown">Серія %1$d вийде %2$s · %3$s</string>
+    <string name="details_next_episode_release_unnumbered_with_countdown">Наступна серія вийде %1$s · %2$s</string>
 </resources>

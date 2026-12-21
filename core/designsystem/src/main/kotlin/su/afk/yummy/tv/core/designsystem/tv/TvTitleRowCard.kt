@@ -79,7 +79,6 @@ fun TvTitleRowCard(
                 modifier = Modifier
                     .width(PosterWidth)
                     .fillMaxHeight()
-                    .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode())
                     .background(MaterialTheme.colorScheme.surfaceContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -87,7 +86,9 @@ fun TvTitleRowCard(
                     models = posterUrls,
                     contentDescription = title,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .seasonalCardDecor(animeId ?: posterUrls.firstOrNull().hashCode()),
                 )
                 if (posterUrls.isEmpty()) {
                     Text(

@@ -37,7 +37,9 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.keepVide
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerBrightnessPercentKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerAutoBrightnessEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerGestureTutorialDismissedKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.movyEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.nextEpisodeSwitchDelaySecondsKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.openSubtitlesLanguageKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.pictureInPictureEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerBufferProfileKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerControlsAutoHideSecondsKey
@@ -84,6 +86,17 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
             .coerceIn(MIN_AUTO_SKIP_DELAY_SECONDS, MAX_AUTO_SKIP_DELAY_SECONDS)
     }
 
+    private val lastMovyServerKey = stringPreferencesKey("last_movy_server")
+    override val lastMovyServer = store.data.map { it[lastMovyServerKey] }.distinctUntilChanged()
+
+    override suspend fun setLastMovyServer(server: String) {
+        store.edit { it[lastMovyServerKey] = server }
+    }
+
+    override val movyEnabled: Flow<Boolean> = store.boolean(movyEnabledKey, true)
+
+    override suspend fun setMovyEnabled(enabled: Boolean) = store.setBoolean(movyEnabledKey, enabled)
+
     override val showOpeningOnTimeline: Flow<Boolean> =
         store.boolean(showOpeningOnTimelineKey, false)
 
@@ -106,6 +119,10 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
 
     override val playerDiagnosticsOverlayEnabled: Flow<Boolean> =
         store.boolean(playerDiagnosticsOverlayEnabledKey, false)
+
+    override val openSubtitlesLanguage: Flow<String> = store.data.map { prefs ->
+        prefs[openSubtitlesLanguageKey]?.trim().orEmpty().ifBlank { PlayerSettingsStore.DEFAULT_OPEN_SUBTITLES_LANGUAGE }
+    }.distinctUntilChanged()
 
     override val holdToConfirmEnabled: Flow<Boolean> =
         store.boolean(holdToConfirmEnabledKey, true)
@@ -382,6 +399,11 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
             prefs[subtitleOffsetKey] = settings.offset
                 .coerceIn(MIN_SUBTITLE_OFFSET_PERCENT, MAX_SUBTITLE_OFFSET_PERCENT)
         }
+    }
+
+    override suspend fun setOpenSubtitlesLanguage(language: String) {
+        val normalized = language.trim().lowercase()
+        store.edit { prefs -> prefs[openSubtitlesLanguageKey] = normalized }
     }
 
     override suspend fun setAnime4kDubbing(animeId: Int, dubbing: String) {

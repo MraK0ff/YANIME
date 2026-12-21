@@ -28,14 +28,25 @@ private const val STILL_HASH_LENGTH = 20
 fun extractStillHash(mirrorUrl: String): String? =
     STILL_MIRROR_URL.find(mirrorUrl)?.groupValues?.get(1)?.lowercase()
 
+private val STILL_HASH_HEX = "0123456789abcdef".toCharArray()
+
+// MessageDigest не thread-safe, а getInstance на каждый вызов ходит в provider lookup.
+private val STILL_HASH_DIGEST = ThreadLocal.withInitial { MessageDigest.getInstance("SHA-1") }
+
 /**
  * Вычисляет 20-символьный SHA-1 hex-хэш из пути кадра TMDB (`/abc.jpg` или `https://image.tmdb.org/t/p/w300/abc.jpg`),
  * совпадающий с `ImageKeys.stillHash` на сервере.
  */
 fun stillHashFromTmdbUrl(tmdbUrlOrPath: String): String? {
     val path = TMDB_STILL_PATH.find(tmdbUrlOrPath.trim())?.groupValues?.get(1) ?: return null
-    val digest = MessageDigest.getInstance("SHA-1").digest(path.toByteArray(Charsets.UTF_8))
-    return digest.joinToString("") { "%02x".format(it) }.take(STILL_HASH_LENGTH)
+    // Нужны только первые 20 hex-символов — это ровно 10 байт дайджеста.
+    val digest = STILL_HASH_DIGEST.get().digest(path.toByteArray(Charsets.UTF_8))
+    return buildString(STILL_HASH_LENGTH) {
+        for (i in 0 until STILL_HASH_LENGTH / 2) {
+            val v = digest[i].toInt() and 0xFF
+            append(STILL_HASH_HEX[v shr 4]).append(STILL_HASH_HEX[v and 0xF])
+        }
+    }
 }
 
 /** Это ссылка на кадр серии через S3/CDN-зеркало (`.../still/<shard>/<hash>.avif`). */

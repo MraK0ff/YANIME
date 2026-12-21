@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Notifications
@@ -37,5 +38,6 @@ fun DetailsButtonAction.icon(): ImageVector = when (this) {
     DetailsButtonAction.REVIEWS -> Icons.Filled.RateReview
     DetailsButtonAction.BLOGGER_VIDEOS -> Icons.Filled.VideoCameraFront
     DetailsButtonAction.SCREENSHOTS -> Icons.Filled.PhotoLibrary
+    DetailsButtonAction.RELEASE_HISTORY -> Icons.Filled.History
     DetailsButtonAction.RANDOM_ANIME -> Icons.Filled.Casino
 }

@@ -69,12 +69,7 @@ fun mergeEpisodeProgress(
 private fun newerOf(a: AnimeWatchProgress, b: AnimeWatchProgress): AnimeWatchProgress {
     val newer = if (b.updatedAt > a.updatedAt) b else a
     val older = if (newer === b) a else b
-    val isMirror = isServerMirrorOfExtraSource(
-        localEpisodeUrl = older.episodeUrl,
-        localPositionMs = older.positionMs,
-        serverEpisodeUrl = newer.episodeUrl,
-        serverPositionMs = newer.positionMs,
-    )
+    val isMirror = isServerMirrorOfExtraSource(older.episodeUrl, older.positionMs, newer.episodeUrl, newer.positionMs)
     return if (isMirror) older.copy(updatedAt = newer.updatedAt) else newer
 }
 

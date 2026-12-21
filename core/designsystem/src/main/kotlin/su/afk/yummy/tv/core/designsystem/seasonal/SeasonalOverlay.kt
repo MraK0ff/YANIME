@@ -10,7 +10,7 @@ fun SeasonalOverlay(modifier: Modifier = Modifier) {
     val theme = rememberSeasonalTheme()
     if (theme == SeasonalTheme.NONE || !rememberSeasonalOverlayEnabled()) return
     when (theme) {
-        SeasonalTheme.NEW_YEAR -> Snowfall(modifier)
+        SeasonalTheme.CHRISTMAS, SeasonalTheme.NEW_YEAR -> Snowfall(modifier)
         SeasonalTheme.HALLOWEEN -> GhostDrift(modifier)
         SeasonalTheme.NONE -> Unit
     }

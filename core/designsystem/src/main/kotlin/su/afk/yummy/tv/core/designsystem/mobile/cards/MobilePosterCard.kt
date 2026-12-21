@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.designsystem.mobile.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +46,8 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryFavoriteAnimeIds
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.mobile.input.onSecondaryClick
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
+import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
@@ -63,12 +67,14 @@ fun MobilePosterCard(
     /** Kept for source compatibility; list membership is shown with status metadata, not an outline. */
     highlightSelectedList: Boolean = false,
     titleMinLines: Int = 2,
+    titleMaxLines: Int = 2,
     animeId: Int? = null,
     posterOverlay: @Composable BoxScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val seasonalAccent = rememberSeasonalAccent()
     Card(
         modifier = modifier,
         shape = YummyShapeTokens.Card,
@@ -103,11 +109,11 @@ fun MobilePosterCard(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = seasonalAccent?.content ?: MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .background(
-                                MaterialTheme.colorScheme.primary,
+                                seasonalAccent?.container ?: MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
                             )
                             .padding(horizontal = YummySpacing.Small - 2.dp, vertical = 2.dp),
@@ -123,12 +129,30 @@ fun MobilePosterCard(
                     )
                 }
                 val listStatus = animeId?.let { LocalLibraryListStatuses.current[it] }
+                // Плашка занимает нижнюю кромку постера, поэтому нижние оверлеи (год, «любимое») поднимаем над ней.
                 Box(
                     Modifier
                         .matchParentSize()
                         .padding(bottom = if (listStatus != null) ListStatusBadgeHeight else 0.dp),
                 ) {
                     posterOverlay()
+                    if (animeId?.let { it in LocalLibraryFavoriteAnimeIds.current } == true) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(YummySpacing.XSmall)
+                                .size(28.dp)
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                contentDescription = null,
+                                tint = YummySemanticColors.StatusFavorite,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
                 }
                 listStatus?.let { status ->
                     ListStatusBadge(
@@ -146,19 +170,11 @@ fun MobilePosterCard(
                         text = title,
                         modifier = Modifier.weight(1f),
                         minLines = titleMinLines,
-                        maxLines = 2,
+                        maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                         style = currentMobilePosterTitleStyle(),
                         fontWeight = currentMobilePosterTitleWeight(),
                     )
-                    if (animeId?.let { it in LocalLibraryFavoriteAnimeIds.current } == true) {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = null,
-                            tint = YummySemanticColors.StatusFavorite,
-                            modifier = Modifier.padding(start = 4.dp).size(16.dp),
-                        )
-                    }
                 }
                 if (!subtitle.isNullOrBlank()) {
                     Spacer(Modifier.height(YummySpacing.XSmall))
@@ -179,7 +195,7 @@ fun MobilePosterCard(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = seasonalAccent?.textColorForSurface() ?: MaterialTheme.colorScheme.primary,
                     )
                 }
             }

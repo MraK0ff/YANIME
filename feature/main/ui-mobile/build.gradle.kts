@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":core:navigation"))
     implementation(project(":core:utils"))
     implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
     implementation(project(":feature:account:api"))
     implementation(project(":feature:bloggers:api"))
     implementation(project(":feature:collection:api"))

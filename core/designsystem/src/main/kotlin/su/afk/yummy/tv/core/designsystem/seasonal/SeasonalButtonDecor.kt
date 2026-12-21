@@ -9,7 +9,7 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 
 /**
  * Накладка на главную кнопку: на Хэллоуин — паутина в углу, паук, изредка спускающийся на нити;
- * на Новый год — снежная шапка. Рисуется поверх кнопки.
+ * на Рождество и Новый год — снежная шапка. Рисуется поверх кнопки.
  */
 @Composable
 fun Modifier.seasonalButtonDecor(): Modifier {

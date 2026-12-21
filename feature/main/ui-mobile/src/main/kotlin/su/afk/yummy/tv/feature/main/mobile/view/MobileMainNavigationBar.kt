@@ -110,6 +110,17 @@ internal fun <T> MobileMainNavigationBar(
         .onSizeChanged { measuredSize ->
             val destinationCount = orderedItems.size
             if (destinationCount > 0 && measuredSize.width > 0) {
+                if (isClassic) {
+                    val slotCount = destinationCount + if (searchFabEnabled) 1 else 0
+                    val anchors = DraggableAnchors {
+                        orderedItems.indices.forEach { index ->
+                            (index at (measuredSize.width.toFloat() *
+                                (index + 0.5f) / slotCount.coerceAtLeast(1)))
+                        }
+                    }
+                    dragState.updateAnchors(anchors)
+                    return@onSizeChanged
+                }
                 val innerWidth = with(density) {
                     measuredSize.width.toDp() - 12.dp - 2.dp * (destinationCount - 1)
                 }.coerceAtLeast(1.dp).let { with(density) { it.toPx() } }
@@ -360,7 +371,7 @@ internal fun <T> MobileMainNavigationBar(
                     if (actionEnabled) {
                         FloatingActionButton(
                             onClick = onAction,
-                            modifier = Modifier.size(56.dp),
+                            modifier = Modifier.size(56.dp).testTag("main_navigation_fab"),
                             shape = CircleShape,
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

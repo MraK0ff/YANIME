@@ -205,7 +205,7 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
 - **Background notifications:** new-episode notifications are scheduled locally, while notification actions can be queued offline and synchronized later.
 - **Multi-account:** several YummyAnime accounts with switching and data isolation; messages update in real time over WebSocket with a REST fallback.
 - **Custom mobile navigation:** reorder or hide tabs, choose between classic / pill / floating bar styles, pick a tab-switch animation, hide the header on scroll, and switch destinations with a swipe gesture.
-- **Seasonal decorations:** Halloween and New Year themes dress up the UI — garlands, snowfall, themed launcher icons, avatar wreaths, and accent colors that adapt to the active tab and bar style.
+- **Seasonal decorations:** Halloween and New Year themes dress up the UI — garlands, snowfall, avatar frames, and accent colors that adapt to the active tab and bar style.
 - **Material 3 Expressive:** shared mobile and TV components follow the updated design system.
 
 ## Downloads and offline

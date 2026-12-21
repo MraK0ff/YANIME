@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# Only the newest workflow run in this workflow may remain active, across all branches.
-# A new push or manual run cancels every older in-progress run.
+# Keep runs isolated per branch so pushes to main cannot cancel feature-branch CI.
+# A new run only supersedes an older run for the same branch.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -209,6 +209,24 @@ jobs:
             exit 1
           fi
           printf 'yummytv.apiBaseUrl=%s\n' "$API_BASE_URL" >> local.properties
+
+      # Секреты Varioqub/AppMetrica: без них отключаются S3-зеркало availability
+      # (балансеры/озвучки), зеркала постеров и прочие remote-флаги.
+      - name: Configure analytics and remote config secrets
+        env:
+          VARIOQUB_CLIENT_ID: ${{ secrets.YUMMI_TV_VARIOQUB_CLIENT_ID }}
+          APPMETRICA_API_KEY: ${{ secrets.YUMMI_TV_APPMETRICA_API_KEY }}
+          S3_MIRROR_BASE_URL: ${{ vars.YUMMI_TV_S3_MIRROR_BASE_URL }}
+          S3_MIRROR_TOKEN: ${{ secrets.YUMMI_TV_S3_MIRROR_TOKEN }}
+          S3_MIRROR_HEADER_NAME: ${{ vars.YUMMI_TV_S3_MIRROR_HEADER_NAME }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$VARIOQUB_CLIENT_ID" ]]; then printf 'yummytv.varioqubClientId=%s\n' "$VARIOQUB_CLIENT_ID" >> local.properties; fi
+          if [[ -n "$APPMETRICA_API_KEY" ]]; then printf 'yummytv.appmetricaApiKey=%s\n' "$APPMETRICA_API_KEY" >> local.properties; fi
+          if [[ -n "$S3_MIRROR_BASE_URL" ]]; then printf 'yummytv.s3MirrorBaseUrl=%s\n' "$S3_MIRROR_BASE_URL" >> local.properties; fi
+          if [[ -n "$S3_MIRROR_TOKEN" ]]; then printf 'yummytv.s3MirrorToken=%s\n' "$S3_MIRROR_TOKEN" >> local.properties; fi
+          if [[ -n "$S3_MIRROR_HEADER_NAME" ]]; then printf 'yummytv.s3MirrorHeaderName=%s\n' "$S3_MIRROR_HEADER_NAME" >> local.properties; fi
 
       # assembleReleaseDebug compiles Kotlin and runs the required code generation.
       - name: Build debug APK

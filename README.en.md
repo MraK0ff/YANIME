@@ -197,11 +197,15 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
 
 ### YANIME-specific improvements
 
-- **Expressive player UI:** refined glass-style mobile controls, configurable on-screen clock and episode end time, a wavy timeline, and frame previews while seeking.
-- **Smarter episode tracking:** new episodes are matched against selected library lists; late uploads of already available episodes do not create false new-release entries.
+- **Expressive player UI:** refined glass-style mobile controls, configurable on-screen clock and episode end time, a wavy timeline with frame previews and a 10-second seek step, and direct remote Play/Pause handling.
+- **Voice-over balancers everywhere:** the balancer picker works on both mobile and TV, including per-track balancer selection.
+- **External playback:** opening video from other apps shows a clean player screen without technical titles or false quality labels.
+- **Smarter episode tracking:** new episodes are matched against selected library lists; late uploads of already available episodes do not create false new-release entries. "Continue · Episode N" opens the episode list focused on the right episode instead of starting playback immediately.
 - **Schedule controls:** filter releases by library membership, hide watched episodes, and see favorite status.
 - **Background notifications:** new-episode notifications are scheduled locally, while notification actions can be queued offline and synchronized later.
-- **Custom mobile navigation:** reorder or hide tabs, use the floating navigation capsule, and switch destinations with a swipe gesture.
+- **Multi-account:** several YummyAnime accounts with switching and data isolation; messages update in real time over WebSocket with a REST fallback.
+- **Custom mobile navigation:** reorder or hide tabs, choose between classic / pill / floating bar styles, pick a tab-switch animation, hide the header on scroll, and switch destinations with a swipe gesture.
+- **Seasonal decorations:** Halloween and New Year themes dress up the UI — garlands, snowfall, themed launcher icons, avatar wreaths, and accent colors that adapt to the active tab and bar style.
 - **Material 3 Expressive:** shared mobile and TV components follow the updated design system.
 
 ## Downloads and offline
@@ -214,8 +218,11 @@ The built-in player is based on **Media3 / ExoPlayer** and supports:
 
 - quality, voice-over, and balancer selection (Kodik, Aksor, Alloha, CVH, VK, Rutube, Sibnet,
   Zedfilm, Aniboom, Anistar, Amedia, AniLibria, AniDub, AiLiberty, Studio MIR, Sameband, AnimeVost, Animebesst, Ashdi,
-  Fenix, Dream Cast, 4K);
+  Fenix, Dream Cast, Collaps, Movy, AnimeON, Mikai, 4K);
 - playback speed, scale and zoom, and automatic opening/ending skip;
+- video quality enhancement with shaders (Anime4K);
+- external subtitles via OpenSubtitles;
+- "Filler/Recap" episode marks from Tenrai;
 - previous/next episode navigation and auto-play of the next episode;
 - mobile gestures (brightness, volume, seeking, zoom) and mouse control on TV;
 - Picture-in-Picture, local file playback, and a rating suggestion after watching.

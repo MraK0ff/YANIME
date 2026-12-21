@@ -283,6 +283,10 @@ if (sourceEnabled("animevost") && sourceEnabled("availability")) {
     include(":source:animevost:data")
 }
 
+if (sourceEnabled("movy") && sourceEnabled("availability")) {
+    include(":source:movy:data")
+}
+
 if (sourceEnabled("mikai") && sourceEnabled("availability") && sourceEnabled("ashdi") &&
     sourceEnabled("fenix") && sourceEnabled("moon")
 ) {
@@ -317,6 +321,15 @@ if (sourceEnabled("amedia") && sourceEnabled("availability")) {
 if (sourceEnabled("anilibria") && sourceEnabled("availability")) {
     include(":source:anilibria:domain")
     include(":source:anilibria:data")
+}
+
+if (sourceEnabled("collaps") && sourceEnabled("availability")) {
+    include(":source:collaps:domain")
+    include(":source:collaps:data")
+}
+if (sourceEnabled("zetflix") && sourceEnabled("availability")) {
+    include(":source:zetflix:domain")
+    include(":source:zetflix:data")
 }
 
 // Экстракторы iframe-балансеров yani (контракт и общая часть — :feature:player:extractor).
@@ -364,4 +377,8 @@ if (externalEnabled("tenrai")) {
 
 if (externalEnabled("s3mirror")) {
     include(":external:s3mirror")
+}
+
+if (externalEnabled("opensubtitles")) {
+    include(":external:opensubtitles")
 }

@@ -87,6 +87,9 @@ jobs:
 
           for path in paths:
               name = PurePosixPath(path).name
+              if path == "docs/changelog/yanime.json":
+                  run_build = True
+                  break
               if path in docs_only_files or path.startswith(docs_only_roots):
                   continue
               if path.startswith(build_roots) or path in build_files:

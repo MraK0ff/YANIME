@@ -142,8 +142,6 @@ internal fun BoxScope.TvPlayerPanelsHost(
         onExitDown = { onExitPanelDown(PanelReturnFocusTarget.Quality) },
     )
 
-    val dubbingPrefix = stringResource(R.string.player_dubbing_title)
-    val balancerPrefix = stringResource(R.string.player_balancer_name_prefix)
     // Как на Android: балансеры показаны только для активной озвучки, а не единым общим списком.
     val activeDubbingPanelIndex = playback.currentDubbingIndex
         .coerceIn(0, playback.dubbingNames.lastIndex.coerceAtLeast(0))

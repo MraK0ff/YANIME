@@ -60,7 +60,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toPx
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
@@ -88,7 +87,7 @@ internal fun <T> MobileMainNavigationBar(
     val density = LocalDensity.current
     // У капсулы контентные слоты уже на 6 dp уже самой панели: якоря свайпа считаем
     // по видимым центрам вкладок, чтобы пилюля точно следовала за пальцем.
-    val contentInsetPx = if (isClassic) 0f else with(density) { 6.dp.toPx() }
+    val contentInsetPx = if (isClassic) 0f else 6.dp.value * density.density
     // Если экран не является вкладкой (например, CATALOG), ставим drag state в центр:
     // это не выбирает вкладку, но позволяет свайпать в обе стороны.
     val selectedItemIndex = orderedItems.indexOfFirst { it.destination == selectedDestination }
@@ -119,11 +118,11 @@ internal fun <T> MobileMainNavigationBar(
             val destinationCount = orderedItems.size
             if (destinationCount > 0 && measuredSize.width > 0) {
                 val innerWidth = (measuredSize.width - contentInsetPx * 2f).coerceAtLeast(1f)
-                val minimumOtherSlot = with(density) { 32.dp.toPx() }
+                val minimumOtherSlot = 32.dp.value * density.density
                 val selectedWidth = if (!hasSelectedDestination) {
                     innerWidth / destinationCount
                 } else if (destinationCount == 1) innerWidth else {
-                    (selectedLabelWidthPx + with(density) { 38.dp.toPx() })
+                    (selectedLabelWidthPx + 38.dp.value * density.density)
                         .coerceAtMost((innerWidth - minimumOtherSlot * (destinationCount - 1)).coerceAtLeast(1f))
                 }
                 val otherWidth = if (destinationCount == 1) 0f
@@ -347,13 +346,13 @@ private fun <T> MobilePillNavigationBarContent(
         softWrap = false,
     ).size.width.toFloat()
     val innerWidthPx = (barWidthPx - contentInsetPx * 2f).coerceAtLeast(1f)
-    val minimumOtherSlotPx = with(density) { 32.dp.toPx() }
+    val minimumOtherSlotPx = 32.dp.value * density.density
     val selectedSlotWidthPx = if (!hasSelectedDestination) {
         innerWidthPx / orderedItems.size.coerceAtLeast(1)
     } else if (orderedItems.size <= 1) {
         innerWidthPx
     } else {
-        (selectedLabelWidthPx + with(density) { 38.dp.toPx() })
+        (selectedLabelWidthPx + 38.dp.value * density.density)
             .coerceAtMost((innerWidthPx - minimumOtherSlotPx * (orderedItems.size - 1)).coerceAtLeast(1f))
     }
     val selectedSlotWidth = with(density) { selectedSlotWidthPx.toDp() }

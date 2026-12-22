@@ -161,8 +161,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
     // Две независимые группы: список озвучек и балансеры выбранной озвучки.
     TvPlayerSelectionPanel(
         visible = dubbingOrBalancerPanelOpen &&
-            pendingDubbingBalancerIndex == null &&
-            panels.isOpen(TvPlayerPanel.Dubbing),
+            pendingDubbingBalancerIndex == null,
         title = stringResource(R.string.player_dubbing_title),
         items = dubbingItems,
         selectedIndex = playback.currentDubbingIndex,
@@ -200,8 +199,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
 
     TvPlayerSelectionPanel(
         visible = dubbingOrBalancerPanelOpen &&
-            pendingDubbingBalancerIndex == null &&
-            panels.isOpen(TvPlayerPanel.Balancer),
+            pendingDubbingBalancerIndex == null,
         title = stringResource(R.string.player_balancer_name_prefix),
         items = activeDubbingBalancerNames,
         selectedIndex = selectedBalancerItemIndex,

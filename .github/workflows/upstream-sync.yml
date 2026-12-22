@@ -65,7 +65,7 @@ jobs:
             echo "Upstream не содержит новых коммитов."
           else
             echo "Новых коммитов upstream: $ahead"
-            git log --oneline "$FORK_BRANCH..upstream/$UPSTREAM_BRANCH" | head -20
+            git log --oneline "$FORK_BRANCH..upstream/$UPSTREAM_BRANCH" | sed -n '1,20p'
           fi
 
       - name: Dry run

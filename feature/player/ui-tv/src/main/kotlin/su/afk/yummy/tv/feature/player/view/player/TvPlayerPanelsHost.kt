@@ -153,84 +153,86 @@ internal fun BoxScope.TvPlayerPanelsHost(
         playback.dubbingBalancerIndices.getOrNull(activeDubbingPanelIndex).orEmpty()
     val activeDubbingBalancerExternal =
         playback.dubbingBalancerExternal.getOrNull(activeDubbingPanelIndex).orEmpty()
-    val combinedTrackItems = playback.dubbingNames.map { "$dubbingPrefix · ${it.dubbingDisplayName()}" } +
-        activeDubbingBalancerNames.map { "$balancerPrefix · $it" }
-    val dubbingCount = playback.dubbingNames.size
-    val activeBalancerItemIndex =
-        activeDubbingBalancerGraphIndices.indexOf(playback.selectedBalancerGraphIndex)
-    val combinedTrackSelectedIndex = if (
-        panels.isOpen(TvPlayerPanel.Balancer) && activeBalancerItemIndex >= 0
-    ) {
-        dubbingCount + activeBalancerItemIndex
-    } else {
-        playback.currentDubbingIndex.coerceIn(0, combinedTrackItems.lastIndex.coerceAtLeast(0))
-    }
+    val dubbingItems = playback.dubbingNames.map { it.dubbingDisplayName() }
+    val selectedBalancerItemIndex = activeDubbingBalancerGraphIndices
+        .indexOf(playback.selectedBalancerGraphIndex)
+        .coerceAtLeast(0)
+
+    // Две независимые группы: список озвучек и балансеры выбранной озвучки.
     TvPlayerSelectionPanel(
-        visible = dubbingOrBalancerPanelOpen && pendingDubbingBalancerIndex == null,
-        title = stringResource(R.string.player_dubbing_title) + " · " + balancerPrefix,
-        items = combinedTrackItems,
-        selectedIndex = combinedTrackSelectedIndex,
-        selectedFocusRequester = if (panels.isOpen(TvPlayerPanel.Balancer)) focus.selectedBalancer else focus.selectedDubbing,
-        enabledItems = playback.dubbingAvailability + List(activeDubbingBalancerNames.size) { true },
+        visible = dubbingOrBalancerPanelOpen &&
+            pendingDubbingBalancerIndex == null &&
+            panels.isOpen(TvPlayerPanel.Dubbing),
+        title = stringResource(R.string.player_dubbing_title),
+        items = dubbingItems,
+        selectedIndex = playback.currentDubbingIndex,
+        selectedFocusRequester = focus.selectedDubbing,
+        requestFocusWhenVisible = panels.isOpen(TvPlayerPanel.Dubbing),
+        enabledItems = playback.dubbingAvailability,
         accentLabel = true,
-        logoFor = { label ->
-            if (label.startsWith("$dubbingPrefix · ")) {
-                dubbingLogoRes(label.removePrefix("$dubbingPrefix · "))
-            } else {
-                balancerLogoRes(label.removePrefix("$balancerPrefix · "))
-            }
-        },
-        logoFallbackFor = { label ->
-            if (label.startsWith("$dubbingPrefix · ")) Icons.Filled.Mic else balancerFallbackIcon(label.removePrefix("$balancerPrefix · "))
-        },
+        logoFor = { label -> dubbingLogoRes(label) },
+        logoFallbackIcon = Icons.Filled.Mic,
         itemMetaContent = { index, contentColor ->
-            if (index < dubbingCount) {
-                TvDubbingMetaRow(
-                    views = playback.dubbingViews.getOrElse(index) { 0 }.formatCompactCount(),
-                    episodeCount = playback.dubbingEpisodeCounts.getOrElse(index) { 0 },
-                    sourceNames = playback.dubbingSourceNames.getOrElse(index) { "" },
-                    contentColor = contentColor,
-                )
-            } else {
-                val balancerIndex = index - dubbingCount
-                Text(
-                    text = stringResource(
-                        if (activeDubbingBalancerExternal.getOrElse(balancerIndex) { false }) {
-                            R.string.player_balancer_external_meta
-                        } else {
-                            R.string.player_balancer_meta
-                        },
-                    ),
-                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = contentColor.copy(alpha = 0.62f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            TvDubbingMetaRow(
+                views = playback.dubbingViews.getOrElse(index) { 0 }.formatCompactCount(),
+                episodeCount = playback.dubbingEpisodeCounts.getOrElse(index) { 0 },
+                sourceNames = playback.dubbingSourceNames.getOrElse(index) { "" },
+                contentColor = contentColor,
+            )
         },
         modifier = Modifier
             .align(Alignment.BottomStart)
             .padding(start = 48.dp, bottom = 72.dp),
         onItemSelected = { index ->
-            if (index < dubbingCount) {
-                if (index == playback.currentDubbingIndex) {
-                    onDubbingSelected(index)
-                } else {
-                    val graphIndices = playback.dubbingBalancerIndices.getOrNull(index).orEmpty()
-                    when (graphIndices.size) {
-                        0 -> onDubbingSelected(index)
-                        1 -> onDubbingBalancerSelected(index, graphIndices.single())
-                        else -> pendingDubbingBalancerIndex = index
-                    }
-                }
+            if (index == playback.currentDubbingIndex) {
+                onDubbingSelected(index)
             } else {
-                activeDubbingBalancerGraphIndices.getOrNull(index - dubbingCount)
-                    ?.let { onDubbingBalancerSelected(activeDubbingPanelIndex, it) }
+                val graphIndices = playback.dubbingBalancerIndices.getOrNull(index).orEmpty()
+                when (graphIndices.size) {
+                    0 -> onDubbingSelected(index)
+                    1 -> onDubbingBalancerSelected(index, graphIndices.single())
+                    else -> pendingDubbingBalancerIndex = index
+                }
             }
         },
-        onExitDown = {
-            onExitPanelDown(if (panels.isOpen(TvPlayerPanel.Balancer)) PanelReturnFocusTarget.Balancer else PanelReturnFocusTarget.Dubbing)
+        onExitDown = { onExitPanelDown(PanelReturnFocusTarget.Dubbing) },
+    )
+
+    TvPlayerSelectionPanel(
+        visible = dubbingOrBalancerPanelOpen &&
+            pendingDubbingBalancerIndex == null &&
+            panels.isOpen(TvPlayerPanel.Balancer),
+        title = stringResource(R.string.player_balancer_name_prefix),
+        items = activeDubbingBalancerNames,
+        selectedIndex = selectedBalancerItemIndex,
+        selectedFocusRequester = focus.selectedBalancer,
+        requestFocusWhenVisible = panels.isOpen(TvPlayerPanel.Balancer),
+        accentLabel = true,
+        logoFor = { label -> balancerLogoRes(label) },
+        logoFallbackFor = { label -> balancerFallbackIcon(label) },
+        itemMetaContent = { index, contentColor ->
+            Text(
+                text = stringResource(
+                    if (activeDubbingBalancerExternal.getOrElse(index) { false }) {
+                        R.string.player_balancer_external_meta
+                    } else {
+                        R.string.player_balancer_meta
+                    },
+                ),
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                color = contentColor.copy(alpha = 0.62f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         },
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(end = 48.dp, bottom = 72.dp),
+        onItemSelected = { index ->
+            activeDubbingBalancerGraphIndices.getOrNull(index)
+                ?.let { onDubbingBalancerSelected(activeDubbingPanelIndex, it) }
+        },
+        onExitDown = { onExitPanelDown(PanelReturnFocusTarget.Balancer) },
     )
 
     // Выбор балансера для другой озвучки: при >1 доступном балансере открываем отдельную

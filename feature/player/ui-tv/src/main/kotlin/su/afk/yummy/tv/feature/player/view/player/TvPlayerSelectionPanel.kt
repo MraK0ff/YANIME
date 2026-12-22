@@ -91,6 +91,8 @@ internal fun TvPlayerSelectionPanel(
         }
     },
     onExitDown: (() -> Unit)? = null,
+    /** Avoid stealing focus from a simultaneously visible sibling panel. */
+    requestFocusWhenVisible: Boolean = true,
     /** Пункты со звездой (параллельно [items]); переключается долгим нажатием на пункт. */
     starredItems: List<Boolean> = emptyList(),
     onItemStarToggled: ((index: Int) -> Unit)? = null,
@@ -108,8 +110,8 @@ internal fun TvPlayerSelectionPanel(
         val scrollIndex = selectedIndex.coerceIn(0, items.lastIndex.coerceAtLeast(0))
         ScrollToTopOnChange(order = items.toList(), state = listState)
 
-        LaunchedEffect(visible, items.size, scrollIndex) {
-            if (visible && items.isNotEmpty()) {
+        LaunchedEffect(visible, items.size, scrollIndex, requestFocusWhenVisible) {
+            if (visible && requestFocusWhenVisible && items.isNotEmpty()) {
                 listState.scrollToItem(scrollIndex)
                 // Дожидаемся композиции целевого элемента и переводим на него фокус.
                 withFrameNanos { }

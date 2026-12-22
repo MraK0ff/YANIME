@@ -83,6 +83,9 @@ internal fun TvPlayerEpisodeRow(
 ) {
     // Серии отдельной кнопки не имеют: «вниз» с ряда кнопок раскрывает ленту серий. Фокус-группа с
     // restorer'ом нужна, чтобы после закрытия ленты фокус вернулся на кнопку, с которой её открыли.
+    val isAutoQuality = currentQualityLabel.isBlank() ||
+        currentQualityLabel.equals("auto", ignoreCase = true)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -144,7 +147,7 @@ internal fun TvPlayerEpisodeRow(
             ) { color ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Буква перед качеством: это выбор адаптации, а не пользователя.
-                    if (adaptiveQuality) {
+                    if (adaptiveQuality && !isAutoQuality) {
                         Text(
                             text = stringResource(R.string.player_adaptive_quality_badge),
                             style = MaterialTheme.typography.labelLarge,
@@ -154,7 +157,7 @@ internal fun TvPlayerEpisodeRow(
                         )
                     }
                     Text(
-                        text = currentQualityLabel,
+                        text = if (isAutoQuality) "Auto" else currentQualityLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = color,
                         maxLines = 1,

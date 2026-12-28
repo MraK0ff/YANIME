@@ -75,11 +75,11 @@ import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hero
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_my_new_episodes
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_new_releases
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_new_titles
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_blogger_videos
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_quick_actions
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_recommendations
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_english
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_russian
-import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_system
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_ukrainian
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_mobile
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_tv
@@ -126,6 +126,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quali
 import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_720
 import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_best
 import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_fallback_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_christmas
 import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_halloween
 import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_new_year
 import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_off_season
@@ -172,6 +173,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_video_enhancement_sha
 fun SeasonalTheme.enabledHint(): String = stringResource(
     when (this) {
         SeasonalTheme.HALLOWEEN -> Res.string.settings_seasonal_decorations_halloween
+        SeasonalTheme.CHRISTMAS -> Res.string.settings_seasonal_decorations_christmas
         SeasonalTheme.NEW_YEAR -> Res.string.settings_seasonal_decorations_new_year
         SeasonalTheme.NONE -> Res.string.settings_seasonal_decorations_off_season
     },
@@ -382,7 +384,6 @@ val videoQualitySliderEntries: List<PreferredVideoQuality> = listOf(
 @Composable
 fun AppInterfaceLanguage.label(): String = stringResource(
     when (this) {
-        AppInterfaceLanguage.SYSTEM -> Res.string.settings_interface_language_system
         AppInterfaceLanguage.RUSSIAN -> Res.string.settings_interface_language_russian
         AppInterfaceLanguage.ENGLISH -> Res.string.settings_interface_language_english
         AppInterfaceLanguage.UKRAINIAN -> Res.string.settings_interface_language_ukrainian
@@ -532,6 +533,7 @@ fun HomeBlockKind.label(): String = stringResource(
         HomeBlockKind.RECOMMENDATIONS -> Res.string.settings_home_block_recommendations
         HomeBlockKind.ANNOUNCEMENTS -> Res.string.settings_home_block_announcements
         HomeBlockKind.COLLECTIONS -> Res.string.settings_home_block_collections
+        HomeBlockKind.BLOGGER_VIDEOS -> Res.string.settings_home_block_blogger_videos
         HomeBlockKind.QUICK_ACTIONS -> Res.string.settings_home_block_quick_actions
     },
 )

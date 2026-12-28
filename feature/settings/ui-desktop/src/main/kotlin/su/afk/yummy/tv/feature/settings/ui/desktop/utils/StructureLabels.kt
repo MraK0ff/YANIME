@@ -16,6 +16,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_details_section_simil
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_universe
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_video
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_announcements
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_blogger_videos
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_collections
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_continue_watching
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hero
@@ -42,6 +43,7 @@ internal fun homeBlockLabel(kind: HomeBlockKind): StringResource = when (kind) {
     HomeBlockKind.RECOMMENDATIONS -> Res.string.settings_home_block_recommendations
     HomeBlockKind.ANNOUNCEMENTS -> Res.string.settings_home_block_announcements
     HomeBlockKind.COLLECTIONS -> Res.string.settings_home_block_collections
+    HomeBlockKind.BLOGGER_VIDEOS -> Res.string.settings_home_block_blogger_videos
     HomeBlockKind.QUICK_ACTIONS -> Res.string.settings_home_block_quick_actions
 }
 

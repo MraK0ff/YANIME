@@ -218,6 +218,7 @@ private fun SidebarAccountHeader(
         }
     ) {
         SeasonalTheme.HALLOWEEN -> "🎃"
+        SeasonalTheme.CHRISTMAS -> "🎄"
         SeasonalTheme.NEW_YEAR -> "❄"
         SeasonalTheme.NONE -> null
     }

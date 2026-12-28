@@ -72,6 +72,7 @@ val featureDetailsCommonDataModule = module {
             animeStorage = get(),
             settingsStore = get(),
             documentCache = get(),
+            analyticsTracker = get(),
             extraVideoRepositories = getAll<ExtraVideoRepository>().toSet(),
             detailsRepository = get(),
             detailsScope = get<CoroutineScope>(named("IoApplicationScope")),

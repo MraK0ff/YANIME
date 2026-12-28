@@ -18,6 +18,7 @@ object PersistedLogTags {
     const val CVH_EXTRACTOR = "CvhExtractor"
     const val TORRENT = "Torrent"
     const val VIDEO_EXPORT = "VideoExport"
+    const val EXTRA_VIDEOS = "YANIME-ExtraVideos"
 
     val persisted: Set<String> = setOf(
         TORRENT,
@@ -29,5 +30,6 @@ object PersistedLogTags {
         PLAYER_EXTRACTOR,
         ALLOHA_EXTRACTOR,
         CVH_EXTRACTOR,
+        EXTRA_VIDEOS,
     )
 }

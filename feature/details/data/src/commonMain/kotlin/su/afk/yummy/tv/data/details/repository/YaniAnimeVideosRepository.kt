@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
@@ -46,13 +48,14 @@ private const val EXTRA_VIDEOS_TTL_MS = 5 * 60 * 1000L
 // Extra sources may need several sequential catalog requests; 8s cancelled valid AniStar lookups.
 private const val EXTRA_VIDEOS_TIMEOUT_MS = 45_000L
 private const val EXTRA_VIDEOS_CACHE_NAMESPACE = "extra-videos"
-private const val EXTRA_VIDEOS_LOG_TAG = "YANIME-ExtraVideos"
+private const val EXTRA_VIDEOS_LOG_TAG = PersistedLogTags.EXTRA_VIDEOS
 
 internal class YaniAnimeVideosRepository(
     private val api: YaniAnimeApi,
     private val animeStorage: AnimeStorage,
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
+    private val analyticsTracker: AnalyticsTracker,
     private val extraVideoRepositories: Set<ExtraVideoRepository>,
     private val detailsRepository: AnimeDetailsRepository,
     private val detailsScope: CoroutineScope,
@@ -199,26 +202,22 @@ internal class YaniAnimeVideosRepository(
                         // request itself lives in detailsScope and is deliberately not cancelled.
                         throw error
                     } catch (error: Exception) {
-                        android.util.Log.w(
-                            EXTRA_VIDEOS_LOG_TAG,
-                            "source=${repository.sourceId} animeId=$animeId failed",
-                            error,
-                        )
+                        analyticsTracker.log(EXTRA_VIDEOS_LOG_TAG, error) {
+                            "source=${repository.sourceId} animeId=$animeId failed"
+                        }
                         emptyList()
                     }
                     val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
                     if (timedOut) {
-                        android.util.Log.w(
-                            EXTRA_VIDEOS_LOG_TAG,
+                        analyticsTracker.log(EXTRA_VIDEOS_LOG_TAG) {
                             "source=${repository.sourceId} animeId=$animeId wait timed out after " +
-                                "${EXTRA_VIDEOS_TIMEOUT_MS}ms; shared request remains active",
-                        )
+                                "${EXTRA_VIDEOS_TIMEOUT_MS}ms; shared request remains active"
+                        }
                     } else {
-                        android.util.Log.i(
-                            EXTRA_VIDEOS_LOG_TAG,
+                        analyticsTracker.log(EXTRA_VIDEOS_LOG_TAG) {
                             "source=${repository.sourceId} animeId=$animeId completed " +
-                                "videos=${videos.size} elapsedMs=$elapsedMs",
-                        )
+                                "videos=${videos.size} elapsedMs=$elapsedMs"
+                        }
                     }
                     repository to videos
                 }

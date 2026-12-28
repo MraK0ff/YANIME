@@ -17,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Before
 import org.junit.Test
+import su.afk.yummy.tv.core.analytics.api.NoOpAnalyticsTracker
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.AccountStorage
@@ -67,6 +68,7 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
         animeStorage = animeStorage,
         settingsStore = settingsStore,
         documentCache = passThroughDocumentCache(),
+        analyticsTracker = NoOpAnalyticsTracker,
         extraVideoRepositories = extraVideoRepositories,
         detailsRepository = testDetailsRepository(
             api = api,

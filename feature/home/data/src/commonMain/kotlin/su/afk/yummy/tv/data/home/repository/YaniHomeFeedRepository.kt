@@ -3,6 +3,7 @@ package su.afk.yummy.tv.data.home.repository
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow

@@ -494,4 +494,11 @@
     <string name="settings_torrent_sort_title_hint">По алфавиту</string>
     <string name="settings_watch_next_enabled">Синхронизируется с TV Home</string>
     <string name="settings_movy_hint">Английская озвучка и субтитры через Vidy</string>
+    <string name="settings_update_check">Проверить обновления</string>
+    <string name="settings_update_hint">Поиск новой версии приложения</string>
+    <string name="settings_update_checking">Проверяем…</string>
+    <string name="settings_update_current">Установлена последняя версия</string>
+    <string name="settings_update_failed">Не удалось проверить обновления</string>
+    <string name="settings_details_sections_reset">Сбросить разделы карточки</string>
+    <string name="settings_structure_title">Расположение и порядок</string>
 </resources>

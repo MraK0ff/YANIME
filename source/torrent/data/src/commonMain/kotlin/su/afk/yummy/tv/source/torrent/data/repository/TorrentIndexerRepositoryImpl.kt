@@ -84,18 +84,18 @@ internal class TorrentIndexerRepositoryImpl(
         query: String,
         episode: String?,
     ): Result<List<TorrentResult>> {
-        val startedAt = SystemClock.elapsedRealtime()
+        val startedAt = currentEpochMillis()
         return runCatching { provider.search(query, episode) }
             .onSuccess { found ->
                 analyticsTracker.log(LOG_TAG) {
                     "Search provider=${provider.id} ok results=${found.size} queryLength=${query.length} " +
-                        "tookMs=${SystemClock.elapsedRealtime() - startedAt}"
+                        "tookMs=${currentEpochMillis() - startedAt}"
                 }
             }
             .onFailure { error ->
                 analyticsTracker.log(LOG_TAG) {
                     "Search provider=${provider.id} failed ${error.logSummary()} " +
-                        "tookMs=${SystemClock.elapsedRealtime() - startedAt}"
+                        "tookMs=${currentEpochMillis() - startedAt}"
                 }
             }
     }

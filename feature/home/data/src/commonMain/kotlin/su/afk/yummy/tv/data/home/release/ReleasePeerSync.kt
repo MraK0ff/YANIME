@@ -4,8 +4,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.nio.charset.StandardCharsets
-import java.security.MessageDigest
 
 /**
  * Versioned, transport-neutral envelope for exchanging public release metadata between devices.
@@ -63,7 +61,7 @@ object ReleaseSyncCodec {
                 events = stableEvents,
             ),
         )
-        val bytes = canonical.toByteArray(StandardCharsets.UTF_8)
+        val bytes = canonical.encodeToByteArray()
         return bytes.takeIf { it.size <= MAX_PACKET_BYTES }
     }
 
@@ -72,7 +70,7 @@ object ReleaseSyncCodec {
             return ReleasePacketDecodeResult.Invalid(ReleasePacketDecodeResult.Reason.TOO_LARGE)
         }
         val packet = try {
-            json.decodeFromString<ReleaseSyncPacket>(bytes.toString(StandardCharsets.UTF_8))
+            json.decodeFromString<ReleaseSyncPacket>(bytes.decodeToString())
         } catch (_: Exception) {
             return ReleasePacketDecodeResult.Invalid(ReleasePacketDecodeResult.Reason.MALFORMED)
         }
@@ -113,19 +111,14 @@ object ReleaseSyncCodec {
             event.animeId, event.seasonId, event.episodeNumber,
             event.voiceoverId, event.videoSourceId, event.sourceItemId,
         )
-        return MessageDigest.isEqual(
-            expected.toByteArray(StandardCharsets.US_ASCII),
-            event.eventId.toByteArray(StandardCharsets.US_ASCII),
-        )
+        return expected == event.eventId
     }
 
     private fun packetId(events: List<ReleaseEvent>): String {
         // Include publication timestamps and descriptive metadata, not only stable IDs:
         // a peer must not be able to alter a date while keeping the same packet fingerprint.
         val canonical = json.encodeToString(events)
-        return MessageDigest.getInstance("SHA-256")
-            .digest(canonical.toByteArray(StandardCharsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
+        return Sha256.hex(canonical)
     }
 }
 

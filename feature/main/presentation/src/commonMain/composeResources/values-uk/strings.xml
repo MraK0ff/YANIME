@@ -31,4 +31,11 @@
     <string name="main_header_search_hint">Пошук аніме</string>
     <string name="main_header_settings">Налаштування</string>
     <string name="main_tab_downloads">Завантаження</string>
+    <string name="main_app_token_limit_title">Досягнуто ліміт застосунків</string>
+    <string name="main_app_token_limit_message">Не вдалося автоматично створити персональний застосунок YummyAnime — досягнуто ліміт застосунків на акаунті. Перевірте список застосунків на https://yummyid.me/apps або вкажіть токен вручну в Налаштування → API.</string>
+    <string name="main_app_token_limit_ok">Зрозуміло</string>
+    <string name="main_guest_auth_prompt_title">Увійдіть в акаунт</string>
+    <string name="main_guest_auth_prompt_message">У неавторизованих користувачів є спільний ліміт запитів до API. Увійдіть в акаунт YummyAnime — застосунок автоматично створить персональний токен для стабільної роботи.</string>
+    <string name="main_guest_auth_prompt_sign_in">Увійти</string>
+    <string name="main_guest_auth_prompt_later">Пізніше</string>
 </resources>

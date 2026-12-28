@@ -6,6 +6,7 @@ import org.koin.dsl.module
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.data.home.network.YaniHomeApi
+import su.afk.yummy.tv.data.home.release.ReleaseHistoryStore
 import su.afk.yummy.tv.data.home.repository.YaniHomeFeedRepository
 import su.afk.yummy.tv.data.home.repository.YaniRemoteContinueWatchingRepository
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
@@ -27,8 +28,11 @@ internal fun featureHomeCommonDataModule(title: Scope.() -> (HomeFeedSectionType
             watchProgressStore = get(),
             animeStorage = get(),
             analyticsTracker = get(),
+            scheduleRepository = get(),
+            releaseHistoryStore = get(),
         )
     }
+    single { ReleaseHistoryStore(get()) }
     single<RemoteContinueWatchingRepository> {
         YaniRemoteContinueWatchingRepository(
             api = get(),

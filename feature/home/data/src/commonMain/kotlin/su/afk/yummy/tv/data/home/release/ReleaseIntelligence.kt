@@ -7,9 +7,6 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
-import java.nio.charset.StandardCharsets
-import java.security.MessageDigest
-import java.util.Locale
 import kotlin.math.sqrt
 
 /**
@@ -92,10 +89,8 @@ data class ReleaseEvent(
             item: String,
         ): String {
             val canonical = listOf(anime, season, episode, voiceover, source, item)
-                .joinToString(separator = "\u001f") { it.trim().lowercase(Locale.ROOT) }
-            return MessageDigest.getInstance("SHA-256")
-                .digest(canonical.toByteArray(StandardCharsets.UTF_8))
-                .joinToString("") { "%02x".format(it) }
+                .joinToString(separator = "\u001f") { it.trim().lowercase() }
+            return Sha256.hex(canonical)
         }
     }
 }
@@ -150,7 +145,7 @@ class ReleaseHistoryStore(
             .sortedWith(
                 compareBy<ReleaseStreamInsight> {
                     it.prediction.expectedAtEpochMs ?: Long.MAX_VALUE
-                }.thenBy { it.voiceoverName.lowercase(Locale.ROOT) }
+                }.thenBy { it.voiceoverName.lowercase() }
             )
 
     /** Returns the number of genuinely new release events inserted. */
@@ -203,10 +198,7 @@ class ReleaseHistoryStore(
             event.videoSourceId,
             event.sourceItemId,
         )
-        return MessageDigest.isEqual(
-            expectedId.toByteArray(StandardCharsets.US_ASCII),
-            event.eventId.toByteArray(StandardCharsets.US_ASCII),
-        )
+        return expectedId == event.eventId
     }
 
     private suspend fun readLedger(): ReleaseLedger {

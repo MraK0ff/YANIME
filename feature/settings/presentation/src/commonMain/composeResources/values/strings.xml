@@ -498,4 +498,11 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_watch_next_enabled">Synced with TV Home</string>
     <string name="settings_movy_label" translatable="false">Movy</string>
     <string name="settings_movy_hint">English dub and subtitles via Vidy</string>
+    <string name="settings_update_check">Check for updates</string>
+    <string name="settings_update_hint">Check for a newer version</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_current">The latest version is installed</string>
+    <string name="settings_update_failed">Could not check for updates</string>
+    <string name="settings_details_sections_reset">Reset details sections</string>
+    <string name="settings_structure_title">Layout and order</string>
 </resources>

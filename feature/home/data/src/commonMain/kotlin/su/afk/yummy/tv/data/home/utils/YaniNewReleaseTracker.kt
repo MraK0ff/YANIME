@@ -158,7 +158,7 @@ internal fun String?.toRegularEpisodeNumber(): Int? {
     val fraction = match.groupValues[2]
     // «12,000» — целая серия, «12,5» — нет.
     if (fraction.any { it != '0' }) return null
-    return whole.toIntOrNull()?.takeIf { it > 0 }
+    return whole.takeIf { it <= Int.MAX_VALUE }?.toInt()?.takeIf { it > 0 }
 }
 
 private val REGULAR_EPISODE_PATTERN = Regex(

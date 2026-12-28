@@ -16,9 +16,18 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -36,6 +45,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.GlobalToastOverlay
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusRequester
@@ -44,6 +56,7 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileNavigationLayout
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalOverlay
 import su.afk.yummy.tv.feature.main.mobile.model.MobileMenuItem
+import su.afk.yummy.tv.feature.main.presentation.R
 
 /**
  * Root mobile layout. The page draws edge-to-edge and the navigation is overlaid rather than
@@ -107,11 +120,15 @@ internal fun <T> MobileMainScaffold(
         suiteType != NavigationSuiteType.ShortNavigationBarCompact &&
         suiteType != NavigationSuiteType.ShortNavigationBarMedium
     val isVisible = if (isRail) showRail else showBottomBar
+    // FLOATING-стиль — капсула поверх контента; классический — обычный/«пилюля» бар.
+    val isFloatingBar = isVisible && !isRail && !classicBottomBar
     val layout = when {
         !isVisible -> MobileNavigationLayout.Hidden
         isRail -> MobileNavigationLayout.Rail
+        isFloatingBar -> MobileNavigationLayout.FloatingBottomBar
         else -> MobileNavigationLayout.BottomBar
     }
+    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val navigationSurface = MaterialTheme.colorScheme.surfaceContainerHigh
 
     LaunchedEffect(selectedDestination, headerExpandedByDefault, keepHeaderVisible) {
@@ -242,7 +259,7 @@ internal fun <T> MobileMainScaffold(
             }
 
             AnimatedVisibility(
-                visible = isVisible,
+                visible = isVisible && !(isFloatingBar && isImeVisible),
                 modifier = Modifier.align(
                     if (isRail) Alignment.CenterStart else Alignment.BottomCenter,
                 ),
@@ -265,18 +282,60 @@ internal fun <T> MobileMainScaffold(
                         onDestinationSelected = onDestinationSelected,
                     )
                 } else {
-                    MobileMainNavigationBar(
-                        selectedDestination = selectedDestination,
-                        menuItems = menuItems,
-                        containerColor = navigationSurface,
-                        upFocusRequester = bottomBarUpFocusRequester,
-                        classicStyle = classicBottomBar,
-                        searchFabEnabled = searchFabEnabled,
-                        catalogFabEnabled = catalogFabEnabled,
-                        onSearchSelected = onSearchSelected,
-                        onCatalogRandomSelected = onCatalogRandomSelected,
-                        onDestinationSelected = onDestinationSelected,
-                    )
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        if (isFloatingBar) {
+                            MobileFloatingNavigationBar(
+                                selectedDestination = selectedDestination,
+                                menuItems = menuItems,
+                                upFocusRequester = bottomBarUpFocusRequester,
+                                onDestinationSelected = onDestinationSelected,
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                            )
+                            if (searchFabEnabled) {
+                                val fabIcon = if (catalogFabEnabled) Icons.Default.Shuffle else Icons.Default.Search
+                                val fabDescription = stringResource(
+                                    if (catalogFabEnabled) {
+                                        R.string.main_header_random_anime
+                                    } else {
+                                        R.string.main_header_search
+                                    },
+                                )
+                                FloatingActionButton(
+                                    onClick = if (catalogFabEnabled) onCatalogRandomSelected else onSearchSelected,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .navigationBarsPadding()
+                                        .padding(
+                                            end = 16.dp,
+                                            bottom = MobileBottomBarDefaults.BarHeight + 8.dp,
+                                        )
+                                        .testTag("main_navigation_fab"),
+                                    shape = CircleShape,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ) {
+                                    Icon(
+                                        fabIcon,
+                                        contentDescription = fabDescription,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                            }
+                        } else {
+                            MobileMainNavigationBar(
+                                selectedDestination = selectedDestination,
+                                menuItems = menuItems,
+                                containerColor = navigationSurface,
+                                upFocusRequester = bottomBarUpFocusRequester,
+                                classicStyle = classicBottomBar,
+                                searchFabEnabled = searchFabEnabled,
+                                catalogFabEnabled = catalogFabEnabled,
+                                onSearchSelected = onSearchSelected,
+                                onCatalogRandomSelected = onCatalogRandomSelected,
+                                onDestinationSelected = onDestinationSelected,
+                            )
+                        }
+                    }
                 }
             }
             if (showSeasonalOverlay) SeasonalOverlay()

@@ -25,7 +25,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.feature.main.mobile.model.MobileMenuItem
 
 class MobileFloatingNavigationBarTest {
@@ -41,10 +40,16 @@ class MobileFloatingNavigationBarTest {
             ScreenPreviewTheme {
                 MobileMainScaffold(
                     selectedDestination = 2,
-                    navigationBarStyle = MobileNavigationBarStyle.FLOATING,
                     menuItems = items,
                     showBottomBar = true,
                     showRail = false,
+                    showHeader = false,
+                    headerAvatarUrl = "",
+                    unreadNotificationsCount = 0,
+                    onSearchSelected = {},
+                    onNotificationsSelected = {},
+                    onSettingsSelected = {},
+                    onProfileSelected = {},
                     onDestinationSelected = {},
                     toastMessage = null,
                     showSeasonalOverlay = false,

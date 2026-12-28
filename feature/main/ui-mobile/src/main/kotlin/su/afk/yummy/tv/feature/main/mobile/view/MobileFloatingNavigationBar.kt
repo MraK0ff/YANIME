@@ -182,5 +182,5 @@ internal fun floatingNavigationWidths(available: Dp, count: Int, longestLabel: D
     return FloatingNavigationWidths(selected, (available - selected) / (count - 1))
 }
 
-// Иконка/аватар до 26 dp, отступы по 8 dp и 6 dp между иконкой и подписью.
-private val FloatingItemContentWidth = 48.dp
+// Иконка/аватар 32 dp (BadgedBox), отступы по 8 dp и 6 dp между иконкой и подписью.
+private val FloatingItemContentWidth = 54.dp

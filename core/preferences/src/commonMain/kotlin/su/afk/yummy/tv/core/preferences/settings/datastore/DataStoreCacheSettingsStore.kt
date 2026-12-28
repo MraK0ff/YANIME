@@ -7,12 +7,11 @@ import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import su.afk.yummy.tv.core.preferences.settings.CacheSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.previewCacheSizeKey
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
 
 
 internal class DataStoreCacheSettingsStore(
     private val store: SettingsDataStore,
-    @IoApplicationScope scope: CoroutineScope,
+    scope: CoroutineScope,
 ) : CacheSettingsStore {
 
     @Volatile

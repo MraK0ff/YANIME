@@ -30,6 +30,7 @@ import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryListStatusesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryFavoriteAnimeIdsUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadsUseCase
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 import su.afk.yummy.tv.feature.main.handler.MainUpdateCheckResult
 import su.afk.yummy.tv.feature.main.model.AppTokenSessionSnapshot

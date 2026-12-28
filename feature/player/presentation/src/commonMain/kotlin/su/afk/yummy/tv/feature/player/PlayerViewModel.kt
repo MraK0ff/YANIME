@@ -401,7 +401,9 @@ class PlayerViewModel internal constructor(
                 ) {
                     return
                 }
-                if (activeSourceBehavior()?.onPlaybackError(event) == true) return
+                // Retrying the identical stream cannot make an unsupported decoder format playable.
+                val decoderError = event.errorCode.isDecoderErrorCode()
+                if (!decoderError && activeSourceBehavior()?.onPlaybackError(event) == true) return
                 // Тихие ретраи исчерпаны (или offline) — сейчас юзеру показывается окно
                 // «повторить/сменить». Логируем именно здесь, а не на каждую ошибку плеера,
                 // чтобы не репортить транзиентные сбои, которые сами починились ретраем.
@@ -463,9 +465,9 @@ class PlayerViewModel internal constructor(
                         )
                 }
                 // Понижение качества видео не починит сбой AudioTrack на устройстве.
-                val fallbackQuality = if (event.errorCode.isAudioOutputErrorCode()) null else qualityFallbackTarget()
+                val fallbackQuality = if (event.errorCode.isAudioOutputErrorCode()) null else qualityFallbackTarget(allowNextLower = decoderError)
                 if (fallbackQuality != null) {
-                    // После исчерпания тихих ретраев пробуем ближайшее качество ниже один раз за серию.
+                    // При ошибке декодера сразу пробуем ближайшее доступное качество ниже.
                     setState { copy(qualityFallbackEpisode = activeEpisode(currentState)) }
                     setEffect(
                         PlayerState.Effect.ShowToast(
@@ -902,9 +904,9 @@ class PlayerViewModel internal constructor(
      * Ближайшее качество ниже текущего после ошибки потока. Не повторяем шаг для этой серии,
      * не вмешиваемся в офлайн-воспроизведение и не пытаемся менять качество без сети.
      */
-    private fun qualityFallbackTarget(): String? {
+    private fun qualityFallbackTarget(allowNextLower: Boolean = false): String? {
         val state = currentState
-        if (state.isOfflinePlayback || state.qualityFallbackEpisode == activeEpisode(state)) return null
+        if (state.isOfflinePlayback || (!allowNextLower && state.qualityFallbackEpisode == activeEpisode(state))) return null
         if (connectivity.isOffline.value) return null
         return lowerQualityLabel(streamQualities(state).keys, activeQuality(state))
     }

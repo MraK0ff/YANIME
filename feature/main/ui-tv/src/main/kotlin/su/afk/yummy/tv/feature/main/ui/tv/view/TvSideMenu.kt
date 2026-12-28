@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.main.ui.tv.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.feature.main.ui.tv.utils.tvSideMenuMetrics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.verticalScroll

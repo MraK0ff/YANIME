@@ -131,7 +131,7 @@ internal fun SettingsTvAboutContent(
         label = stringResource(Res.string.settings_feedback_label),
         hint = repositoryUrl,
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
-        onClick = { context.openExternalUri(repositoryIssuesUrl) },
+        onClick = { context.openExternalUri(repositoryUrl) },
     )
     SettingsDivider()
     AboutRow(

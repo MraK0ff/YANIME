@@ -40,6 +40,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
 import su.afk.yummy.tv.feature.settings.resources.settings_tab_theme
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_title
 import su.afk.yummy.tv.core.designsystem.theme.previewColor
+import su.afk.yummy.tv.core.designsystem.theme.previewColors
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.availableAppThemes
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint

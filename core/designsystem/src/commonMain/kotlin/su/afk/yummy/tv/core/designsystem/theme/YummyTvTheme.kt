@@ -11,6 +11,9 @@ expect val isDynamicColorSupported: Boolean
 expect fun AppTheme.previewColor(): Color
 
 @Composable
+expect fun AppTheme.previewColors(): List<Color>
+
+@Composable
 expect fun YummyTvTheme(
     appTheme: AppTheme = AppTheme.WARM_AMBER,
     backgroundStyle: BackgroundStyle = BackgroundStyle.DARK,

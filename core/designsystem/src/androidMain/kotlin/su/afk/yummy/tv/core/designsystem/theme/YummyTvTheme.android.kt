@@ -134,3 +134,25 @@ actual fun AppTheme.previewColor(): Color {
         else -> accentColor(darkSurface)
     }
 }
+
+/**
+ * Четыре опорных цвета темы для превью в списке выбора: primary, secondary, tertiary
+ * и primaryContainer итоговой цветовой схемы.
+ */
+@Composable
+actual fun AppTheme.previewColors(): List<Color> {
+    val darkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val context = LocalContext.current
+    val scheme = when {
+        this == AppTheme.DYNAMIC && isDynamicColorSupported ->
+            if (darkSurface) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
+        else -> toColorScheme(darkTheme = darkSurface)
+    }
+    return listOf(
+        scheme.primary,
+        scheme.secondary,
+        scheme.tertiary,
+        scheme.primaryContainer,
+    )
+}

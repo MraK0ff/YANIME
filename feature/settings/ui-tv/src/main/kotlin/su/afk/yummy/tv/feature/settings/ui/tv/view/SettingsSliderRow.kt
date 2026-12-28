@@ -34,7 +34,6 @@ import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
 import kotlin.math.roundToInt
-import su.afk.yummy.tv.feature.settings.common.utils.highlightNumbers
 
 /**
  * Строка настройки с непрерывным числовым значением: фокус + стрелки влево/вправо меняют value.
@@ -50,6 +49,8 @@ internal fun SettingsSliderRow(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     stepSize: Int = 1,
+    /** Пояснение под названием; без него строка остаётся только с названием и значением. */
+    hint: String? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -103,6 +104,13 @@ internal fun SettingsSliderRow(
             )
             Text(
                 text = valueText.highlightNumbers(MaterialTheme.colorScheme.primary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (hint != null) {
+            Text(
+                text = hint,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

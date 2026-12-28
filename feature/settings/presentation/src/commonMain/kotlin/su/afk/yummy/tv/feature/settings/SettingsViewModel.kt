@@ -224,6 +224,10 @@ class SettingsViewModel internal constructor(
                 setState { copy(tvPlayerControlsTutorialDismissed = dismissed) }
             }
             .launchIn(viewModelScope)
+        appLifecycleSettingsStore.onboardingToursSeen
+            .map { tours -> tours.isNotEmpty() }
+            .onEach { available -> setState { copy(onboardingResetAvailable = available) } }
+            .launchIn(viewModelScope)
         // Запасной режим хранения сессии показываем в "О приложении": пользователю со сломанным
         // Keystore на кастомной прошивке иначе нечего сообщить в поддержку.
         yaniAuthPreferences.storageMode
@@ -540,6 +544,12 @@ class SettingsViewModel internal constructor(
 
             SettingsState.Event.TvPlayerControlsTutorialReset -> viewModelScope.launch {
                 analytics.eventTvPlayerControlsTutorialReset()
+                settingsStore.resetTvPlayerControlsTutorial()
+            }
+
+            SettingsState.Event.OnboardingReset -> viewModelScope.launch {
+                appLifecycleSettingsStore.resetOnboarding()
+                settingsStore.resetMobilePlayerGestureTutorial()
                 settingsStore.resetTvPlayerControlsTutorial()
             }
 

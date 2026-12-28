@@ -17,6 +17,18 @@ actual fun AppTheme.previewColor(): Color {
 }
 
 @Composable
+actual fun AppTheme.previewColors(): List<Color> {
+    val darkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val scheme = toColorScheme(darkTheme = darkSurface)
+    return listOf(
+        scheme.primary,
+        scheme.secondary,
+        scheme.tertiary,
+        scheme.primaryContainer,
+    )
+}
+
+@Composable
 actual fun YummyTvTheme(
     appTheme: AppTheme,
     backgroundStyle: BackgroundStyle,

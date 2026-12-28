@@ -19,6 +19,9 @@ description: Choose, write, run, and diagnose the appropriate YANIME unit, modul
 - Add regression coverage for a fixed bug when the behavior is testable.
 
 ## Commands
+
+Агентам ЗАПРЕЩЕНО запускать Gradle (правило AGENTS.md §5): команды ниже — справка для пользователя/CI. Агент пишет тесты и статически проверяет их, а в отчёте перечисляет, что должен прогнать пользователь.
+
 ```bash
 # Common unit-test task for Android modules
 ./gradlew testDebugUnitTest

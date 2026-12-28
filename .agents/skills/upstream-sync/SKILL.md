@@ -25,7 +25,7 @@ description: Safely inspect, prepare, or resolve a merge of Helandy/YummyTV upst
 3. Run the documented preflight/fetch/sync scripts; do not improvise a direct merge.
 4. Review every conflict. For hotspot files, inspect both upstream and fork history and port compatible fixes manually.
 5. Preserve workflow differences documented for YANIME; do not restore upstream workflows blindly.
-6. Run `scripts/upstream/validate.sh`, relevant unit tests and the YANIME CI.
+6. Run `scripts/upstream/validate.sh`, relevant unit tests and the YANIME CI — только если это не требует запуска Gradle; Gradle-проверки выполняет пользователь (AGENTS.md §5).
 7. Regenerate the upstream change inventory with `python3 scripts/upstream/inventory.py`.
 8. Review the report and complete diff; create a PR for human review.
 

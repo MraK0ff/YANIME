@@ -20,9 +20,10 @@ description: Prepare a YANIME version, beta or stable release candidate by check
 6. Confirm no secrets or signing credentials are committed.
 
 ## Validation
-- Run `./gradlew :app:lintDebug --stacktrace`.
-- Run relevant unit tests.
-- Run `./gradlew :app:assembleReleaseDebug --stacktrace` for the CI optimized-build check when available.
+Агентам ЗАПРЕЩЕНО запускать Gradle (правило AGENTS.md §5): проверки выполняет пользователь/CI, агент фиксирует их статус по факту, не запуская сборку сам.
+- `./gradlew :app:lintDebug --stacktrace`.
+- Relevant unit tests.
+- `./gradlew :app:assembleReleaseDebug --stacktrace` for the CI optimized-build check when available.
 - Check the actual GitHub Actions result; a started workflow is not a pass.
 - Understand that releaseDebug is debug-signed and is not a production-signed release artifact.
 

@@ -12,5 +12,5 @@ val featurePlayersetupPresentationModule = module {
             settingsHandler = get(),
             settingsNavigator = get(),
         ) }
-    factory { PlayerSetupSettingsHandler(store = get(), accountStore = get()) }
+    factory { PlayerSetupSettingsHandler(store = get(), accountStore = get(), appearanceStore = get(), interfaceLanguagePreferences = get()) }
 }

@@ -163,7 +163,7 @@ compose.desktop {
         mainClass = "su.afk.yummy.tv.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Exe, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
-            packageName = "YummyTV"
+            packageName = "YANIME"
             packageVersion = providers.gradleProperty("yummytv.versionName").get()
                 .substringBefore('-').split('.').take(3).plus("0").take(3).joinToString(".")
             modules("java.desktop", "java.net.http", "java.prefs", "jdk.crypto.ec", "jdk.httpserver", "jdk.unsupported")

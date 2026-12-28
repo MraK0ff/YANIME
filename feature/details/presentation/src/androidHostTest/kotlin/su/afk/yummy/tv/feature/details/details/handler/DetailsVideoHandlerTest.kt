@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
@@ -20,6 +21,7 @@ class DetailsVideoHandlerTest : BaseUnitTest() {
     private val getAnimeVideos: GetAnimeVideosUseCase = mockk()
     private val getCachedAnimeVideos: GetCachedAnimeVideosUseCase = mockk()
     private val refreshAnimeVideos: RefreshAnimeVideosUseCase = mockk()
+    private val observeAnimeVideos: ObserveAnimeVideosUseCase = mockk()
 
     private val ep1Popular = video(id = 1, episode = "1", dubbing = "Popular", views = 100)
     private val ep2Popular = video(id = 2, episode = "2", dubbing = "Popular", views = 100)
@@ -96,7 +98,7 @@ class DetailsVideoHandlerTest : BaseUnitTest() {
         views = views,
     )
 
-    private fun createHandler() = createDetailsVideoHandler(getAnimeVideos, getCachedAnimeVideos, refreshAnimeVideos)
+    private fun createHandler() = createDetailsVideoHandler(getAnimeVideos, getCachedAnimeVideos, refreshAnimeVideos, observeAnimeVideos)
 
     private companion object {
         const val ANIME_ID = 42

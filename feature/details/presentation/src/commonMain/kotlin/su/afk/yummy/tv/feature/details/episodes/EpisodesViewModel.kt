@@ -117,7 +117,7 @@ class EpisodesViewModel internal constructor(
 ) : BaseViewModel<EpisodesState.State, EpisodesState.Event, EpisodesState.Effect>() {
 
     fun interface Factory {
-        fun create(animeId: Int, pendingEpisode: String?, focusEpisode: String? = null): EpisodesViewModel
+        fun create(animeId: Int, pendingEpisode: String?, focusEpisode: String?): EpisodesViewModel
     }
 
     private val watchFilterSavedStateKey = "episodes.watchFilter.$animeId"

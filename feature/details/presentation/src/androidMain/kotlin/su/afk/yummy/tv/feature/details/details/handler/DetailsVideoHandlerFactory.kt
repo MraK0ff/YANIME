@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.details.details.handler
 
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.feature.details.mapper.toPlayerVideoSource
@@ -10,10 +11,12 @@ internal fun createDetailsVideoHandler(
     getAnimeVideos: GetAnimeVideosUseCase,
     getCachedAnimeVideos: GetCachedAnimeVideosUseCase,
     refreshAnimeVideos: RefreshAnimeVideosUseCase,
+    observeAnimeVideos: ObserveAnimeVideosUseCase,
 ): DetailsVideoHandler = DetailsVideoHandler(
     getAnimeVideos = getAnimeVideos,
     getCachedAnimeVideos = getCachedAnimeVideos,
     refreshAnimeVideos = refreshAnimeVideos,
+    observeAnimeVideos = observeAnimeVideos,
     resumeVideo = { id, videos, progress ->
         val target = resolveDetailsContinueTarget(animeId = id, videos = videos, watchProgress = progress)
         target?.let { videos.firstOrNull { video -> video.toPlayerVideoSource() == it.video } }

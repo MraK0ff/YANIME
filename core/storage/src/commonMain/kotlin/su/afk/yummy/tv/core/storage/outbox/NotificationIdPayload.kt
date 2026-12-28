@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.core.storage.outbox.yanime
+package su.afk.yummy.tv.core.storage.outbox
 
 data class NotificationIdPayload(val notificationId: Int) {
     fun encode(): String = notificationId.toString()

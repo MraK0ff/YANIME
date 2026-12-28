@@ -79,6 +79,7 @@ val featureDetailsCommonPresentationModule = module {
             getAnimeVideos = get(),
             getCachedAnimeVideos = get(),
             refreshAnimeVideos = get(),
+            observeAnimeVideos = get(),
             resumeVideo = resolver::resolve,
         )
     }
@@ -105,6 +106,7 @@ val featureDetailsCommonPresentationModule = module {
                 sourceStars = get(),
                 extrasHandler = get(),
                 getRandomAnime = get(),
+                getAnimeSchedule = get(),
                 analytics = get(),
                 appLifecycleSettingsStore = get(),
                 episodePushSettingsStore = get(),

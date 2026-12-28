@@ -48,7 +48,7 @@ internal fun DetailsMinimalTabContent(
             DetailsMinimalTab.EPISODES -> {
                 val vm = appViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
                     key = "minimal-episodes-$animeId",
-                    creationCallback = { it.create(animeId, null) },
+                    creationCallback = { it.create(animeId, null, null) },
                 )
                 ScreenNavigator(vm) { s, e, ev -> EpisodesTvScreen(s, e, embedded = true, onEvent = ev) }
             }

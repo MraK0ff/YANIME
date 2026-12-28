@@ -17,6 +17,10 @@ val featureMainDataModule = module {
             setAnimeRating = get(),
             deleteAnimeRating = get(),
             voteReview = get(),
+            markNotificationRead = get(),
+            markAllNotificationsRead = get(),
+            deleteNotification = get(),
+            deleteAllNotifications = get(),
         )
     }
     single<PendingMutationFlusher> { get<PendingMutationFlushRunner>() }

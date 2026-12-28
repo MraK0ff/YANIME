@@ -45,8 +45,6 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
 import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
-import su.afk.yummy.tv.feature.videodownload.mobile.utils.formatDiskSize
-import su.afk.yummy.tv.feature.videodownload.mobile.utils.visibleProgress
 import su.afk.yummy.tv.feature.videodownload.model.VideoDownloadGroup
 import su.afk.yummy.tv.feature.videodownload.resources.Res
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_actions

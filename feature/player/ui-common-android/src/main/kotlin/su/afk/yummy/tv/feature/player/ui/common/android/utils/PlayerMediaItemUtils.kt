@@ -14,8 +14,6 @@ import su.afk.yummy.tv.feature.player.ui.common.android.service.PlayerMediaItemC
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.selectedAllohaSubtitle
-import su.afk.yummy.tv.feature.player.common.playerUseRotatingHlsCacheKeys
-import su.afk.yummy.tv.feature.player.common.playerSilentReconnectEnabled
 
 @Composable
 fun playerMediaItemMeta(ui: PlayerPlaybackUiState): PlayerMediaItemMeta {

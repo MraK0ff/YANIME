@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberAnimationsEnabled
 import su.afk.yummy.tv.core.designsystem.theme.YummyMotion
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
-import su.afk.yummy.tv.feature.player.common.utils.SEEK_SCRUB_COMMIT_DEBOUNCE_MS
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.SEEK_SCRUB_COMMIT_DEBOUNCE_MS
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Нижний блок контролов: кнопка пропуска, прогресс и ряд эпизода/настроек. */

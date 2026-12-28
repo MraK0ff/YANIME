@@ -29,7 +29,6 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.playbackStateName
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.toMbpsText
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.toSecondsText
 import su.afk.yummy.tv.feature.player.presentation.R
-import su.afk.yummy.tv.feature.player.common.utils.playbackStateName
 
 private const val TICK_MS = 1000L
 

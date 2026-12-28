@@ -2,7 +2,7 @@ package su.afk.yummy.tv.feature.player.common.service.yanime
 
 import android.os.Bundle
 import androidx.media3.session.MediaController
-import su.afk.yummy.tv.feature.player.common.service.PlayerSessionCommands
+import su.afk.yummy.tv.feature.player.ui.common.android.service.PlayerSessionCommands
 
 /** Requests ExoPlayer's optimized frame-preview mode for the duration of a timeline drag. */
 fun MediaController.setTimelineScrubbingMode(enabled: Boolean) {

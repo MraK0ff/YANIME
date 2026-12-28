@@ -46,7 +46,7 @@ import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.openingRange
 import su.afk.yummy.tv.feature.player.ui.common.android.view.bufferedTrackOverlay
-import su.afk.yummy.tv.feature.player.common.utils.TV_SLIDER_SCRUB_STEP_MS
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.TV_SLIDER_SCRUB_STEP_MS
 
 @Composable
 internal fun TvPlayerProgressRow(

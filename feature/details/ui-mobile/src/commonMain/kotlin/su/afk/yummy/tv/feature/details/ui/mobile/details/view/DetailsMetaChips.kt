@@ -13,7 +13,7 @@ import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalAccent
 import su.afk.yummy.tv.core.designsystem.seasonal.textColorForSurface
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.formatViews
-import su.afk.yummy.tv.feature.details.mobile.details.utils.yanime.formatAiredCount
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.yanime.formatAiredCount
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_episode_average_duration
 

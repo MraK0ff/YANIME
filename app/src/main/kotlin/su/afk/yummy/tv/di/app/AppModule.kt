@@ -69,6 +69,8 @@ val appModule = module {
             episodePushSettingsStore = get(),
             getProfileNotifications = get(),
             resolveNotificationAnimeId = get(),
+            getVideoSubscriptions = get(),
+            getAnimeVideos = get(),
             notificationService = get(),
             widgetRefresher = get(),
         )
@@ -78,6 +80,7 @@ val appModule = module {
         CoilImageLoaderInstaller(
             context = get(),
             okHttpClient = get(),
+            settingsStore = get(),
             interfaceModePreferences = get(),
             episodeThumbnailResolver = get(),
             kodikThumbnailCacheIO = get(),

@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.home.mobile.view
+package su.afk.yummy.tv.feature.home.ui.mobile.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

@@ -82,9 +82,9 @@ import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
 import su.afk.yummy.tv.feature.details.resources.details_similar
 import su.afk.yummy.tv.feature.details.resources.details_trailers
 import su.afk.yummy.tv.feature.details.resources.details_viewing_order
-import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.model.TitleScript
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
+import su.afk.yummy.tv.feature.details.resources.details_original_title
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной
  * деталки — и содержимое выбранной вкладки. Фокус ходит по вертикали: кнопки → вкладки → содержимое.
@@ -379,7 +379,7 @@ private fun MinimalHero(
             val originalTitle = groupedTitles.firstOrNull { it.first == TitleScript.English }?.second?.firstOrNull()
                 ?: groupedTitles.firstOrNull { it.first == TitleScript.Japanese }?.second?.firstOrNull()
             val originalTitleText = originalTitle?.let {
-                stringResource(R.string.details_original_title, it)
+                stringResource(Res.string.details_original_title, it)
             }
             if (originalTitleText != null) {
                 Row(

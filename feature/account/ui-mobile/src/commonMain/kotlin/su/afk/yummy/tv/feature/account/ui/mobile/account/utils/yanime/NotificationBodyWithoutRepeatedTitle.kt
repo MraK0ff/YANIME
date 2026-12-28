@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.account.mobile.account.utils.yanime
+package su.afk.yummy.tv.feature.account.ui.mobile.account.utils.yanime
 
 /**
  * Removes an anime subject repeated in the body when the title already names that subject.

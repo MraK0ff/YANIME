@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.details.mobile.details.utils.yanime
+package su.afk.yummy.tv.feature.details.ui.mobile.details.utils.yanime
 
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource

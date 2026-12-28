@@ -6,17 +6,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.theme.YummyShapeTokens
-import su.afk.yummy.tv.feature.schedule.presentation.R
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_favorite
 
 @Composable
 internal fun FavoriteScheduleBadge() {
     Text(
-        text = "♥ " + stringResource(R.string.schedule_favorite),
+        text = "♥ " + stringResource(Res.string.schedule_favorite),
         color = YummySemanticColors.StatusFavorite,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold,

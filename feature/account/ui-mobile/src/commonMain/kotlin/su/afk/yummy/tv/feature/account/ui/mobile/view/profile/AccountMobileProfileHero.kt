@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,14 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.components.rememberCachedImageRequest
@@ -51,6 +45,7 @@ import su.afk.yummy.tv.core.designsystem.seasonal.ChristmasTree
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import androidx.compose.ui.platform.LocalDensity
 
 /**
  * Шапка профиля: баннер (или градиент, если баннера нет), аватар с обводкой,
@@ -78,24 +73,7 @@ internal fun AccountMobileProfileHero(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainer
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val view = LocalView.current
-    val displayCutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        view.rootWindowInsets?.displayCutout
-    } else null
-    // Use the platform cutout data directly: the Compose version in this project
-    // does not expose WindowInsets.displayCutout.
-    val cutoutTop = with(density) { (displayCutout?.safeInsetTop ?: 0).toDp() }
-    // Read the current cutout geometry on every inset-driven recomposition. Some punch-hole
-    // displays report a top safe inset but no left/right safe inset, so use bounding rectangles
-    // to distinguish a side camera from a centered notch.
-    val hasTopSideCutout = view.width > 0 && cutoutTop > 0.dp && displayCutout?.boundingRects?.any { bounds ->
-        val centerX = bounds.centerX()
-        centerX < view.width * 0.35f || centerX > view.width * 0.65f
-    } == true
-    val centerTopActions = configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT &&
-        hasTopSideCutout
+    val centerTopActions = isProfileHeroTopActionsCentered()
     var avatarOpened by remember { mutableStateOf(false) }
     if (avatarOpened && avatarUrl.isNotBlank()) {
         AccountMobileAvatarViewer(avatarUrl = avatarUrl, onDismiss = { avatarOpened = false })

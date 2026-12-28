@@ -55,7 +55,6 @@ import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
-import su.afk.yummy.tv.feature.collection.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable

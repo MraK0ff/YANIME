@@ -97,6 +97,7 @@ import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsWatchRestart
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
+import su.afk.yummy.tv.feature.details.resources.details_release_history
 
 @Composable
 internal fun DetailsButtonBar(
@@ -221,7 +222,7 @@ internal fun DetailsButtonBar(
         ),
         ButtonData(
             DetailsButtonAction.RELEASE_HISTORY,
-            stringResource(R.string.details_release_history),
+            stringResource(Res.string.details_release_history),
             Icons.Filled.History,
             ButtonStyle.Normal,
             onReleaseHistorySelected,

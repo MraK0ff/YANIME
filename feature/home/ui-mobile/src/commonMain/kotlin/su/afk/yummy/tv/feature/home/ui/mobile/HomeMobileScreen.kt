@@ -86,7 +86,7 @@ import su.afk.yummy.tv.feature.home.resources.home_mobile_recommendation_undo
 import su.afk.yummy.tv.feature.home.resources.home_mobile_reviews
 import su.afk.yummy.tv.feature.home.resources.home_mobile_schedule
 import su.afk.yummy.tv.feature.home.resources.home_season_title
-import su.afk.yummy.tv.feature.home.mobile.view.HomeNewEpisodeActionsSheet
+import su.afk.yummy.tv.feature.home.ui.mobile.view.HomeNewEpisodeActionsSheet
 import su.afk.yummy.tv.feature.home.utils.hasInitialContent
 import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
 import su.afk.yummy.tv.feature.home.utils.toSectionType

@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.schedule.mobile.view
+package su.afk.yummy.tv.feature.schedule.ui.mobile.view
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps

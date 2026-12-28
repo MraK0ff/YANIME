@@ -47,7 +47,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.GlobalToastOverlay
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusRequester
@@ -57,7 +57,9 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileNavigationLayout
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.feature.main.ui.mobile.model.MobileMenuItem
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalOverlay
-import su.afk.yummy.tv.feature.main.presentation.R
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_header_random_anime
+import su.afk.yummy.tv.feature.main.resources.main_header_search
 
 /**
  * Root mobile layout. The page draws edge-to-edge and the navigation is overlaid rather than
@@ -298,9 +300,9 @@ internal actual fun <T> MobileMainScaffold(
                                 val fabIcon = if (catalogFabEnabled) Icons.Default.Shuffle else Icons.Default.Search
                                 val fabDescription = stringResource(
                                     if (catalogFabEnabled) {
-                                        R.string.main_header_random_anime
+                                        Res.string.main_header_random_anime
                                     } else {
-                                        R.string.main_header_search
+                                        Res.string.main_header_search
                                     },
                                 )
                                 FloatingActionButton(

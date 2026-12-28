@@ -21,6 +21,7 @@ import su.afk.yummy.tv.feature.details.resources.details_kinopoisk_rating
 import su.afk.yummy.tv.feature.details.resources.details_mal_rating
 import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating
 import su.afk.yummy.tv.feature.details.ui.tv.utils.formatViews
+import androidx.compose.ui.Modifier
 
 @Composable
 internal fun FullRatingRow(details: AnimeDetails) {

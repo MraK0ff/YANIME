@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.settings.mobile.view.yanime
+package su.afk.yummy.tv.feature.settings.ui.mobile.view.yanime
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

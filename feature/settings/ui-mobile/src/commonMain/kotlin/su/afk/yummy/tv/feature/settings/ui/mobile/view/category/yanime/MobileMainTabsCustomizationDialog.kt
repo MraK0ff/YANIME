@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.settings.mobile.view.category.yanime
+package su.afk.yummy.tv.feature.settings.ui.mobile.view.category.yanime
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

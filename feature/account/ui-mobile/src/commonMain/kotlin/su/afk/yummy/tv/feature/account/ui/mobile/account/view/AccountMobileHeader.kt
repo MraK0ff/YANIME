@@ -42,7 +42,6 @@ internal fun AccountMobileHeader(
         nickname = nickname,
         showChristmasTree = true,
         modifier = modifier,
-        showChristmasTree = true,
         topExtra = topExtra,
         topActions = {
             LocalOpenAccountChooser.current?.let { openChooser ->

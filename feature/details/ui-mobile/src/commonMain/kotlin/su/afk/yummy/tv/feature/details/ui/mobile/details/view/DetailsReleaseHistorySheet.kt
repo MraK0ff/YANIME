@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.details.mobile.details.view
+package su.afk.yummy.tv.feature.details.ui.mobile.details.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

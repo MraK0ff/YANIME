@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.schedule.mobile.view.yanime
+package su.afk.yummy.tv.feature.schedule.ui.mobile.view.yanime
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons

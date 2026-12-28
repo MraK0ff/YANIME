@@ -21,6 +21,7 @@ kotlin {
             implementation(libs.desktopFoundation)
             implementation(libs.desktopMaterial)
             implementation(libs.compose.material.icons.core)
+            implementation(libs.compose.material.icons.extended)
             implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.coil.compose)

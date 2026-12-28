@@ -40,7 +40,7 @@ import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePickerOpti
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
-import su.afk.yummy.tv.feature.settings.mobile.view.yanime.PalettePreview
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.yanime.PalettePreview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

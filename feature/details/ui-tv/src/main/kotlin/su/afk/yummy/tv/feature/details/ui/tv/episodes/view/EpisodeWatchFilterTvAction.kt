@@ -13,9 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_all
+import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_unwatched
+import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_watched
 
 @Composable
 internal fun EpisodeWatchFilterTvAction(
@@ -42,8 +46,8 @@ internal fun EpisodeWatchFilterTvAction(
     }
 }
 
-private fun EpisodeWatchFilter.labelRes(): Int = when (this) {
-    EpisodeWatchFilter.All -> R.string.details_episodes_filter_all
-    EpisodeWatchFilter.Unwatched -> R.string.details_episodes_filter_unwatched
-    EpisodeWatchFilter.Watched -> R.string.details_episodes_filter_watched
+private fun EpisodeWatchFilter.labelRes(): StringResource = when (this) {
+    EpisodeWatchFilter.All -> Res.string.details_episodes_filter_all
+    EpisodeWatchFilter.Unwatched -> Res.string.details_episodes_filter_unwatched
+    EpisodeWatchFilter.Watched -> Res.string.details_episodes_filter_watched
 }

@@ -31,7 +31,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -41,7 +41,10 @@ import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedDateTimeSeconds
 import su.afk.yummy.tv.feature.details.details.model.ReleaseHistoryEntry
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_release_history
+import su.afk.yummy.tv.feature.details.resources.details_release_history_empty
+import su.afk.yummy.tv.feature.details.resources.details_release_history_episode
 
 /** Диалог «История выхода»: каждая серия в каждой озвучке и на каждом балансере. */
 @Composable
@@ -75,7 +78,7 @@ internal fun ReleaseHistoryDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.details_release_history),
+                    text = stringResource(Res.string.details_release_history),
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White,
                 )
@@ -90,7 +93,7 @@ internal fun ReleaseHistoryDialog(
                     }
 
                     entries.isEmpty() -> Text(
-                        text = stringResource(R.string.details_release_history_empty),
+                        text = stringResource(Res.string.details_release_history_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.White.copy(alpha = 0.7f),
                     )
@@ -117,7 +120,7 @@ internal fun ReleaseHistoryDialog(
 
 @Composable
 private fun ReleaseHistoryRow(entry: ReleaseHistoryEntry) {
-    val episodeLabel = stringResource(R.string.details_release_history_episode, entry.episodeNumber)
+    val episodeLabel = stringResource(Res.string.details_release_history_episode, entry.episodeNumber)
     val sources = listOf(entry.dubbing, entry.playerName).filter { it.isNotBlank() }
     Row(
         modifier = Modifier.fillMaxWidth(),

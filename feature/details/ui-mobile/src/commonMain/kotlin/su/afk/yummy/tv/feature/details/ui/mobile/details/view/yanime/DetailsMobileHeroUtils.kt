@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.details.mobile.details.view.yanime
+package su.afk.yummy.tv.feature.details.ui.mobile.details.view.yanime
 
 /** Converts source age classifications into the compact label used by the app. */
 internal fun String.toAgeRatingLabel(): String = when (trim().uppercase()) {

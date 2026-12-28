@@ -11,7 +11,6 @@ import su.afk.yummy.tv.domain.account.model.UserSocialCounts
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.account.model.UserWatchTypeStat
 import su.afk.yummy.tv.domain.account.model.ratingsByValue
-import su.afk.yummy.tv.feature.account.presentation.R
 import java.util.Locale
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedDateTimeSeconds
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedShortDateSeconds

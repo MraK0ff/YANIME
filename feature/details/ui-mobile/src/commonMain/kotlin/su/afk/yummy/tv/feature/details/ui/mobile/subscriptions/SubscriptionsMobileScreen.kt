@@ -42,6 +42,8 @@ import su.afk.yummy.tv.feature.details.resources.details_subscriptions
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions_selected_count
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsState
+import su.afk.yummy.tv.feature.details.ui.mobile.subscriptions.view.SubscriptionGroupHeader
+import su.afk.yummy.tv.feature.details.utils.groupSubscriptionsByPlayer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

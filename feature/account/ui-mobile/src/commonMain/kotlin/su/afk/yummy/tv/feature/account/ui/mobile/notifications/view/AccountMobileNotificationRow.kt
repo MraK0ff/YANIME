@@ -50,6 +50,8 @@ import su.afk.yummy.tv.feature.account.resources.account_notification_collapse
 import su.afk.yummy.tv.feature.account.resources.account_notification_expand
 import su.afk.yummy.tv.feature.account.resources.account_open
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.formatDate
+import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.yanime.notificationBodyWithoutRepeatedTitle
 
 @Composable
 internal fun AccountMobileNotificationRow(

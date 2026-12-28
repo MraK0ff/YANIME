@@ -7,6 +7,7 @@ kotlin {
     android {
         namespace = "su.afk.yummy.tv.feature.playersetup.presentation"
         androidResources.enable = true
+        withHostTest {}
     }
     sourceSets {
         commonMain.dependencies {

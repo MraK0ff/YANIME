@@ -5,6 +5,7 @@ plugins {
 kotlin {
     android {
         namespace = "su.afk.yummy.tv.feature.main.ui.mobile"
+        withHostTest {}
     }
 
     sourceSets {

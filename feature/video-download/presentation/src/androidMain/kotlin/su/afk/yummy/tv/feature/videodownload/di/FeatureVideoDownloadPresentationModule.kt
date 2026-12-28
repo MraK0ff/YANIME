@@ -40,6 +40,7 @@ val featureVideoDownloadPresentationModule = module {
             clearVideoExportError = get(),
             clearVideoDownloadError = get(),
             checkExportedFileExists = get(),
+            observeWatchLater = get(),
             episodeFlagsHandler = get(),
         )
     }

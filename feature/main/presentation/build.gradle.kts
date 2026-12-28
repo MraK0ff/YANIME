@@ -23,6 +23,7 @@ kotlin {
             implementation(project(":feature:update:domain"))
             implementation(project(":feature:account:domain"))
             implementation(project(":feature:library:domain"))
+            implementation(project(":feature:video-download:domain"))
             implementation(libs.koinCore)
             implementation(project(":core:navigation"))
             implementation(project(":core:preferences"))

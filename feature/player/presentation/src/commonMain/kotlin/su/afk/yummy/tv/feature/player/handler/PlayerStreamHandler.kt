@@ -56,8 +56,6 @@ internal class PlayerStreamHandler(
 
     suspend fun rememberServer(server: String) = settingsStore.setLastMovyServer(server)
 
-    suspend fun rememberServer(server: String) = settingsStore.setLastMovyServer(server)
-
     /** Забывает закэшированный поток источника: его ссылки ведут на отказавший узел CDN. */
     fun invalidateCache(iframeUrl: String) = invalidatePlayerStreamCache(iframeUrl)
 

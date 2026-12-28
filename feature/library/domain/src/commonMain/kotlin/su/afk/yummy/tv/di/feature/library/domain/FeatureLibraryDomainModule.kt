@@ -8,6 +8,7 @@ import su.afk.yummy.tv.domain.library.usecase.ImportAnimeListUseCase
 import su.afk.yummy.tv.domain.library.usecase.LoadRemoteLibrarySnapshotUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveAnimeLibraryStateUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryAnimeIdsUseCase
+import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryFavoriteAnimeIdsUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryListStatusesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
@@ -36,6 +37,7 @@ val featureLibraryDomainModule = module {
     factory { LoadRemoteLibrarySnapshotUseCase(getAllUserAnimeLists = get()) }
     factory { ObserveAnimeLibraryStateUseCase(repository = get()) }
     factory { ObserveLibraryAnimeIdsUseCase(repository = get()) }
+    factory { ObserveLibraryFavoriteAnimeIdsUseCase(repository = get()) }
     factory { ObserveLibraryItemsUseCase(repository = get()) }
     factory { ObserveLibraryListStatusesUseCase(repository = get()) }
     factory { ObserveLibraryUserRatingsUseCase(repository = get()) }

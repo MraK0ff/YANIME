@@ -100,7 +100,8 @@ internal class PlayerOfflineSourceLoader(
         title: String,
         headers: Map<String, String> = emptyMap(),
     ): PlayerState.State {
-        val remote = Uri.parse(uri).scheme?.lowercase() in setOf("http", "https")
+        val remote = uri.startsWith("http://", ignoreCase = true) ||
+            uri.startsWith("https://", ignoreCase = true)
         return state.copy(
         animeTitle = title.takeIf(String::isNotBlank)
             ?: strings.getString(Res.string.player_local_file_title),

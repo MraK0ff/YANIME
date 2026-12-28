@@ -115,7 +115,12 @@ val featureAccountPresentationModule = module {
             deleteAllNotificationsUseCase = get(),
         )
     }
-    factory { AccountNotificationMutationHandler(notificationHandler = get()) }
+    factory {
+        AccountNotificationMutationHandler(
+            notificationHandler = get(),
+            pendingMutationQueue = get(),
+        )
+    }
     factory { AccountSessionHandler(authHandler = get()) }
     factory {
         AccountChooserViewModel(

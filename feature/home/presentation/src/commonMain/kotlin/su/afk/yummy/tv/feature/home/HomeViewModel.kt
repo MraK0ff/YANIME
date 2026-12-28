@@ -95,6 +95,7 @@ import su.afk.yummy.tv.feature.home.resources.home_recommendation_hidden
 import su.afk.yummy.tv.feature.home.resources.home_refresh_error
 import su.afk.yummy.tv.feature.home.resources.home_remote_continue_progress_toast
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
+import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
 import su.afk.yummy.tv.feature.home.yanime.seriesIdOrNull
 import su.afk.yummy.tv.feature.home.yanime.toWholeEpisodeNumberOrNull
@@ -187,8 +188,8 @@ class HomeViewModel internal constructor(
     init {
         analytics.eventScreenOpened()
         combine(
-            settingsStore.mobileHeaderEnabled,
-            settingsStore.mobileSearchFabEnabled,
+            appearance.mobileHeaderEnabled,
+            appearance.mobileSearchFabEnabled,
         ) { headerEnabled, fabEnabled ->
             !headerEnabled && !fabEnabled
         }

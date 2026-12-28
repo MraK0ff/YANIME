@@ -13,7 +13,7 @@ val featureSchedulePresentationModule = module {
         ScheduleDeepLinkResolver(
             navManager = get(),
             scheduleNavigator = get(),
-            interfaceModePreferences = get(),
+            deviceTypeDetector = get(),
         )
     }
     factory { ScheduleNavigator() }

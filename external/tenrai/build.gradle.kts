@@ -1,22 +1,24 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.domain")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.external.tenrai"
-}
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:common"))
+            implementation(project(":core:model"))
+            implementation(project(":core:network:transport"))
+            implementation(project(":feature:details:domain"))
 
-dependencies {
-    implementation(project(":core:model"))
-    implementation(project(":core:network"))
-    implementation(project(":feature:details:domain"))
-
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.ktor.client.core)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.ktor.client.core)
+        }
+        jvmTest.dependencies {
+            implementation(project(":core:testing"))
+            implementation(libs.bundles.unit.test)
+        }
+    }
 }

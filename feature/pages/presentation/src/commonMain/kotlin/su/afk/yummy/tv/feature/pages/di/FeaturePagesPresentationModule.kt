@@ -1,0 +1,12 @@
+package su.afk.yummy.tv.feature.pages.di
+
+import org.koin.dsl.module
+import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
+import su.afk.yummy.tv.feature.pages.SitePagesViewModel
+import su.afk.yummy.tv.feature.pages.navigator.SitePagesNavigator
+
+val featurePagesPresentationModule = module {
+    factory { SitePagesViewModel(errorHandler = get(), retryStorage = get(), nav = get(), getSitePage = get()) }
+    factory { SitePagesNavigator() }
+    single<ISitePagesNavigator> { get<SitePagesNavigator>() }
+}

@@ -38,11 +38,13 @@ include(":baselineprofile")
 include(":core:navigation")
 include(":core:analytics")
 include(":core:utils")
+include(":core:thumbnail")
 include(":core:designsystem")
 include(":core:network")
 include(":core:preferences")
 include(":core:preferences:api")
 include(":core:storage")
+include(":core:storage:api")
 include(":core:featuretoggle")
 include(":core:tv")
 include(":core:tv:api")
@@ -50,24 +52,28 @@ include(":core:deeplink")
 include(":core:deeplink:api")
 include(":core:model")
 include(":core:common")
+include(":core:platform-actions")
+include(":core:paging")
 include(":core:testing")
 include(":core:error")
 include(":core:error:api")
 include(":core:mvi")
 
 include(":feature:main:api")
+include(":feature:main:data")
 include(":feature:main:presentation")
 include(":feature:main:ui-tv")
 include(":feature:main:ui-mobile")
 
 include(":feature:commonScreen:api")
-include(":feature:commonScreen:presenter")
+include(":feature:commonScreen:presentation")
 
 include(":feature:home:api")
 include(":feature:catalog:api")
 include(":feature:library:api")
 include(":feature:details:api")
 include(":feature:player:api")
+include(":feature:settings:domain")
 include(":feature:settings:api")
 include(":feature:playersetup:api")
 
@@ -87,6 +93,7 @@ include(":feature:comments:api")
 include(":feature:comments:domain")
 include(":feature:comments:data")
 include(":feature:comments:presentation")
+include(":feature:comments:ui-common-android")
 include(":feature:comments:ui-mobile")
 include(":feature:comments:ui-tv")
 
@@ -127,13 +134,15 @@ include(":feature:catalog:android")
 include(":feature:player:domain")
 include(":feature:player:data")
 include(":feature:player:extractor")
+include(":feature:player:extractor-testing")
 include(":feature:player:presentation")
 include(":feature:player:ui-common")
+include(":feature:player:ui-common-android")
 include(":feature:player:ui-tv")
 include(":feature:player:ui-mobile")
 
 include(":feature:settings:presentation")
-include(":feature:settings:ui-common")
+include(":feature:settings:ui-common-android")
 include(":feature:settings:ui-tv")
 include(":feature:settings:ui-mobile")
 
@@ -182,7 +191,7 @@ include(":feature:account:domain")
 include(":feature:account:data")
 include(":feature:account:api")
 include(":feature:account:presentation")
-include(":feature:account:ui-common")
+include(":feature:account:ui-common-android")
 include(":feature:account:ui-tv")
 include(":feature:account:ui-mobile")
 
@@ -204,7 +213,7 @@ include(":feature:update:api")
 include(":feature:update:domain")
 include(":feature:update:data")
 include(":feature:update:presentation")
-include(":feature:update:ui")
+include(":feature:update:ui-common-android")
 
 // Переключатели в gradle.properties: yummytv.source.enabled (все source/*) и yummytv.source.<имя> (один модуль).
 // Выключенный модуль не подключается к сборке; зависящие от него модули выключаются следом.
@@ -283,6 +292,10 @@ if (sourceEnabled("animevost") && sourceEnabled("availability")) {
     include(":source:animevost:data")
 }
 
+if (sourceEnabled("movy") && sourceEnabled("availability")) {
+    include(":source:movy:data")
+}
+
 if (sourceEnabled("mikai") && sourceEnabled("availability") && sourceEnabled("ashdi") &&
     sourceEnabled("fenix") && sourceEnabled("moon")
 ) {
@@ -319,6 +332,15 @@ if (sourceEnabled("anilibria") && sourceEnabled("availability")) {
     include(":source:anilibria:data")
 }
 
+if (sourceEnabled("collaps") && sourceEnabled("availability")) {
+    include(":source:collaps:domain")
+    include(":source:collaps:data")
+}
+if (sourceEnabled("zetflix") && sourceEnabled("availability")) {
+    include(":source:zetflix:domain")
+    include(":source:zetflix:data")
+}
+
 // Экстракторы iframe-балансеров yani (контракт и общая часть — :feature:player:extractor).
 // Нет каталога или false — ссылка такого балансера получает PlayerStreamResolveResult.Unsupported.
 if (sourceEnabled("kodik")) {
@@ -329,7 +351,7 @@ if (sourceEnabled("alloha")) {
     include(":source:alloha:data")
 }
 
-if (sourceEnabled("cvh")) {
+if (sourceEnabled("cvh") && sourceEnabled("availability")) {
     include(":source:cvh:data")
 }
 
@@ -353,6 +375,10 @@ if (sourceEnabled("zedfilm")) {
     include(":source:zedfilm:data")
 }
 
+if (sourceEnabled("yummyplayer")) {
+    include(":source:yummyplayer:data")
+}
+
 // Внешние сервисы не-видео (external/*): yummytv.external.<имя> в gradle.properties. Нет каталога или false — модуль не подключается.
 fun externalEnabled(name: String): Boolean =
     providers.gradleProperty("yummytv.external.$name").orNull != "false" &&
@@ -365,3 +391,41 @@ if (externalEnabled("tenrai")) {
 if (externalEnabled("s3mirror")) {
     include(":external:s3mirror")
 }
+
+if (externalEnabled("opensubtitles")) {
+    include(":external:opensubtitles")
+}
+
+include(":desktopApp")
+include(":iosShared")
+include(":core:network:transport", ":source:dreamerscast:parser")
+
+include(":core:koin-compose")
+
+// Desktop
+include(":core:designsystem-theme")
+include(":core:designsystem-desktop")
+include(":feature:player:desktop-engine")
+include(":feature:account:ui-desktop")
+include(":feature:video-download:ui-desktop")
+include(":feature:settings:ui-desktop")
+include(":feature:catalog:ui-desktop")
+include(":feature:library:ui-desktop")
+include(":feature:schedule:ui-desktop")
+include(":feature:details:ui-desktop")
+include(":feature:player:ui-desktop")
+include(":feature:community:ui-desktop")
+include(":feature:home:ui-desktop")
+include(":feature:main:ui-desktop")
+include(":feature:settings:data")
+include(":feature:bloggers:ui-desktop")
+include(":feature:collection:ui-desktop")
+include(":feature:faq:ui-desktop")
+include(":feature:glossary:ui-desktop")
+include(":feature:messages:ui-desktop")
+include(":feature:posts:ui-desktop")
+include(":feature:reviews:ui-desktop")
+include(":feature:pages:ui-desktop")
+include(":feature:update:ui-desktop")
+include(":feature:watch-later:ui-desktop")
+include(":feature:comments:ui-desktop")

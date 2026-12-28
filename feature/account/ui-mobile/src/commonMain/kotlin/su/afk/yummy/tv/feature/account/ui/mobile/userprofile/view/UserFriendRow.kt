@@ -1,0 +1,90 @@
+package su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.theme.YummySpacing
+import coil3.compose.AsyncImage
+import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
+import su.afk.yummy.tv.domain.account.model.UserFriend
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.isOnlineAt
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.lastOnlineLabel
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileOnlineDot
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_unknown_user
+/** Друг в профиле: аватар с точкой статуса (зелёная/красная), ник и последний визит. */
+@Composable
+internal fun UserFriendRow(item: UserFriend, nowEpochSeconds: Long, onClick: () -> Unit) {
+    val isOnline = item.lastOnlineSeconds.isOnlineAt(nowEpochSeconds)
+    val lastOnline = item.lastOnlineSeconds.lastOnlineLabel(item.sex, nowEpochSeconds)
+    AccountMobileSurfacePanel(
+        modifier = Modifier
+            .padding(horizontal = YummySpacing.Large)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(YummySpacing.Small),
+        ) {
+            Box {
+                AsyncImage(
+                    model = item.avatarUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(YummySpacing.TouchTarget - 4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                )
+                if (item.lastOnlineSeconds > 0L) {
+                    AccountMobileOnlineDot(
+                        isOnline = isOnline,
+                        size = YummySpacing.Medium + 2.dp,
+                        ring = YummySpacing.XSmall / 2,
+                        ringColor = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    )
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(YummySpacing.XSmall / 2)) {
+                Text(
+                    text = item.nickname.ifBlank { stringResource(Res.string.account_unknown_user) },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (lastOnline != null) {
+                    Text(
+                        text = lastOnline,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isOnline) {
+                            YummySemanticColors.UserOnline
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}

@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.lifecycle.LifecycleOwner
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -15,10 +14,7 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.core.utils.coroutines.di.DefaultApplicationScope
 import su.afk.yummy.tv.core.utils.system.ProcessLifecycleCoordinator
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Единственная точка управления launcher aliases. Сезонный баннер имеет приоритет над
@@ -27,15 +23,25 @@ import javax.inject.Singleton
  *
  * Некоторые TV Launcher кешируют баннеры и могут обновить их не сразу после смены компонента.
  */
-@Singleton
-class SeasonalAppIconSwitcher @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class SeasonalAppIconSwitcher(
+    private val context: Context,
     private val settingsStore: SettingsStore,
     private val appClock: AppClock,
-    @DefaultApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    private val getComponentState: (String) -> Int = { aliasName ->
+        context.packageManager.getComponentEnabledSetting(ComponentName(context, aliasName))
+    },
+    private val setComponentState: (String, Int) -> Unit = { aliasName, state ->
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context, aliasName),
+            state,
+            PackageManager.DONT_KILL_APP,
+        )
+    },
 ) : ProcessLifecycleCoordinator() {
 
-    private data class Selection(
+    internal data class Selection(
         val seasonalTheme: SeasonalTheme,
         val appTheme: AppTheme,
     )
@@ -68,45 +74,37 @@ class SeasonalAppIconSwitcher @Inject constructor(
         desiredSelection?.let(::apply)
     }
 
-    private fun apply(selection: Selection) {
+    /** Тестовый/ручной вход: сезонная тема поверх стандартной (graphite) темы приложения. */
+    internal fun apply(theme: SeasonalTheme) = apply(Selection(theme, AppTheme.GRAPHITE))
+
+    internal fun apply(selection: Selection) {
         val targetAlias = when (selection.seasonalTheme) {
             SeasonalTheme.HALLOWEEN -> HALLOWEEN_ALIAS
             SeasonalTheme.NEW_YEAR -> NEW_YEAR_ALIAS
-            SeasonalTheme.NONE -> selection.appTheme.toLauncherAlias()
+            // Отдельной рождественской иконки нет — используем тему приложения.
+            SeasonalTheme.NONE, SeasonalTheme.CHRISTMAS -> selection.appTheme.toLauncherAlias()
         }
-        val packageManager = context.packageManager
-        val target = component(targetAlias)
 
         // Сначала включаем новую точку входа. Так при смене alias приложение не остаётся
         // без активного launcher-компонента даже на короткое время.
-        if (!isEnabled(packageManager, targetAlias)) {
-            packageManager.setComponentEnabledSetting(
-                target,
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP,
-            )
+        if (!isEnabled(targetAlias)) {
+            setComponentState(targetAlias, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
         }
 
         ALL_ALIASES.forEach { alias ->
-            if (alias == targetAlias || !isEnabled(packageManager, alias)) return@forEach
-            packageManager.setComponentEnabledSetting(
-                component(alias),
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP,
-            )
+            if (alias == targetAlias || !isEnabled(alias)) return@forEach
+            setComponentState(alias, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
         }
     }
 
-    private fun isEnabled(packageManager: PackageManager, alias: String): Boolean {
-        return when (packageManager.getComponentEnabledSetting(component(alias))) {
+    private fun isEnabled(alias: String): Boolean {
+        return when (getComponentState(alias)) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
             PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> alias == DEFAULT_ALIAS
             else -> false
         }
     }
-
-    private fun component(alias: String) = ComponentName(context, alias)
 
     private fun AppTheme.toLauncherAlias(): String = when (this) {
         AppTheme.WARM_AMBER, AppTheme.DYNAMIC -> WARM_AMBER_ALIAS

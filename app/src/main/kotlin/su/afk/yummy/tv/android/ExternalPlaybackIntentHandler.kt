@@ -11,15 +11,13 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_ORIGIN_REFERER_POLICY_HEADER
-import javax.inject.Inject
-
 /**
  * Converts Android external-media intents into the YANIME player destination.
  *
  * External HTTP streams are not local files: preserve their request headers and keep normal
  * network playback semantics. Their Referer is derived from each requested URL's own origin.
  */
-class ExternalPlaybackIntentHandler @Inject constructor() {
+class ExternalPlaybackIntentHandler {
 
     fun handle(
         context: Context,

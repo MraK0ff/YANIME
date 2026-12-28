@@ -17,42 +17,33 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import dagger.hilt.android.AndroidEntryPoint
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.designsystem.focus.LocalTvKeyActivationDispatcher
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
-import su.afk.yummy.tv.feature.account.chooser.TvAccountChooserHost
+import su.afk.yummy.tv.feature.account.ui.tv.chooser.TvAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler
-import su.afk.yummy.tv.feature.main.TvMainGraph
-import javax.inject.Inject
+import su.afk.yummy.tv.feature.main.ui.tv.TvMainGraph
 
-@AndroidEntryPoint
 class TvActivity : ComponentActivity() {
 
     private val tvKeyActivationDispatcher by lazy(LazyThreadSafetyMode.NONE) {
         AndroidTvKeyActivationDispatcher()
     }
 
-    @Inject
-    lateinit var mainGraph: TvMainGraph
+    val mainGraph: TvMainGraph by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var deepLinkHandler: DeepLinkHandler
+    val deepLinkHandler: DeepLinkHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var searchIntentHandler: SystemSearchIntentHandler
+    val searchIntentHandler: SystemSearchIntentHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var tvIntegration: ITvIntegration
+    val tvIntegration: ITvIntegration by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var navigationManager: INavigationManager
+    val navigationManager: INavigationManager by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var externalPlaybackIntentHandler: ExternalPlaybackIntentHandler
+    val externalPlaybackIntentHandler: ExternalPlaybackIntentHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     private var graphReady = false
     private var pendingIntent: Intent? = null

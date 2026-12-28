@@ -4,18 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import dagger.hilt.android.AndroidEntryPoint
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.preferences.device.DeviceTypeDetector
+import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
-import javax.inject.Inject
 
 /**
  * Единая точка входа для обычного launcher, Android TV launcher и диплинков.
@@ -23,14 +20,11 @@ import javax.inject.Inject
  * При первом запуске предлагает выбрать интерфейс. После выбора всегда направляет исходный
  * Intent в [MobileActivity] или [TvActivity], не полагаясь на тип устройства из Configuration.
  */
-@AndroidEntryPoint
+
 class InterfaceRouterActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var deviceTypeDetector: DeviceTypeDetector
-
-    @Inject
-    lateinit var interfaceModePreferences: AppInterfaceModePreferences
+    private val deviceTypeDetector: DeviceTypeDetector by lazy { org.koin.core.context.GlobalContext.get().get() }
+    private val interfaceModePreferences: AppInterfaceModePreferences by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))

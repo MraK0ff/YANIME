@@ -18,8 +18,11 @@ Anime4K — https://github.com/bloc97/Anime4K
   Copyright (c) 2019-2021 bloc97. MIT License.
   Video enhancement shaders in the player: Restore CNN S ("Upscale" mode) and
   Deblur DoG ("Sharpen" mode). The full MIT text ships with the shader in
-  feature/player/ui-common/src/main/assets/video-enhancement/Anime4K_Restore_CNN_S.glsl.
+  feature/player/ui-common-android/src/main/assets/video-enhancement/Anime4K_Restore_CNN_S.glsl.
 
 Animeko — https://github.com/open-ani/animeko
   GNU AGPLv3. The Media3 GlEffect adaptation of the Anime4K Restore passes
   (Anime4kRestoreGlEffect and the restore_pass_N.frag templates) is based on it.
+
+libVLC (VLC media player) — https://www.videolan.org/vlc/libvlc.html
+  GNU LGPLv2.1 or later. Dynamically loaded/bundled as the Desktop video playback engine.

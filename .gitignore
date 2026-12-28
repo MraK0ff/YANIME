@@ -42,3 +42,6 @@ node_modules/
 
 # Бинарники resvg для локальной генерации иконок (icon-variants/tools)
 icon-variants/tools/
+
+# Скачиваемые бинарники libVLC для упаковки Desktop-дистрибутивов
+/desktopApp/vlc-resources/

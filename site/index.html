@@ -1,246 +1,416 @@
 <!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>YANIME - Android TV клиент для YummyAnime</title>
-    <meta
-            name="description"
-            content="YANIME - неофициальный Android TV клиент для просмотра аниме с YummyAnime на большом экране."
-    >
-    <meta name="theme-color" content="#0f1318">
-    <link rel="icon" href="assets/brand/app-icon.svg">
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111011">
+  <meta name="description" content="YANIME — неофициальный клиент YummyAnime для Android, Android TV и iOS. Актуальные сборки из официального GitHub Releases.">
+  <meta property="og:title" content="YANIME — своё аниме, свой экран">
+  <meta property="og:description" content="Неофициальный клиент YummyAnime для Android, Android TV и iOS.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/MraK0ff/YANIME/main/site/cover.png">
+  <title>YANIME — своё аниме, свой экран</title>
+  <link rel="icon" href="assets/brand/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site-config.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-<header class="site-header" aria-label="Навигация YANIME">
-    <a class="brand" href="#top" aria-label="YANIME home">
-        <img src="assets/brand/app-icon.svg" width="36" height="36" alt="">
+  <a class="skip-link" href="#main" data-i18n="skip">Перейти к содержимому</a>
+  <header class="header">
+    <div class="header-inner wrap">
+      <a class="brand" href="#top" aria-label="YANIME — наверх">
+        <img src="assets/brand/app-icon.png" width="40" height="40" alt="">
         <span>YANIME</span>
-    </a>
-    <nav class="nav-links" aria-label="Основная навигация">
-        <a href="#features">Возможности</a>
-        <a href="#screenshots">Скриншоты</a>
-        <a href="#download">Загрузка</a>
-    </nav>
-</header>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#screenshots" data-i18n="nav.interface">Интерфейс</a><a href="#features" data-i18n="nav.features">Возможности</a><a href="#install" data-i18n="nav.install">Установка</a><a href="#support" data-i18n="nav.support">Помощь</a>
+      </nav>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Выбор языка">
+          <button class="lang-btn is-active" type="button" data-lang-btn="ru" aria-pressed="true">RU</button>
+          <button class="lang-btn" type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="header-download" href="#install"><span class="header-download-label" data-i18n="header.download">Скачать</span> <span class="header-download-arrow" aria-hidden="true">↘</span></a>
+      </div>
+    </div>
+  </header>
 
-<main id="top">
-    <section class="hero-section">
-        <div class="hero-copy">
-            <p class="eyebrow">Неофициальный Android TV клиент</p>
-            <h1>Смотри YummyAnime на телевизоре без браузера и курсора.</h1>
-            <p class="hero-text">
-                YANIME переносит каталог, подборки, продолжение просмотра и гибкий
-                видеоплеер в нативный интерфейс, рассчитанный на большой экран и пульт.
-            </p>
-            <div class="hero-actions" aria-label="Ссылки проекта">
-                <a class="button button-primary" href="https://github.com/MraK0ff/YANIME/releases">
-                    Скачать APK
-                </a>
-                <a class="button button-secondary" href="https://github.com/MraK0ff/YANIME">
-                    GitHub
-                </a>
+  <main id="main">
+    <section class="hero wrap" id="top">
+      <div class="hero-copy">
+        <p class="overline"><span class="live-dot"></span> <span data-i18n="hero.overline">НЕОФИЦИАЛЬНЫЙ КЛИЕНТ YUMMYANIME</span></p>
+        <h1><span data-i18n="hero.title1">Своё аниме.</span><br><span class="hero-accent" data-i18n="hero.title2">Свой экран.</span></h1>
+        <p class="hero-description" data-i18n="hero.desc">Большие истории заслуживают большого экрана. Смотри любимые тайтлы на Android, Android TV или iPhone — с интерфейсом, созданным для тебя.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#install">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-i18n="hero.cta">Скачать приложение</span>
+          </a>
+          <a class="button button-ghost" href="#screenshots"><span data-i18n="hero.explore">Посмотреть приложение</span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="download-meta"><span class="status-indicator"></span><span data-release-status aria-live="polite">Проверяем последнюю версию…</span><span class="meta-divider"></span><span>Android · Android TV · iOS</span></div>
+        <noscript><p class="small-note">Без JavaScript кнопка откроет страницу последнего официального релиза.</p></noscript>
+      </div>
+      <div class="hero-art" aria-label="Интерфейс приложения на телевизоре">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="tv-shell">
+          <div class="tv-top"><span></span><span></span><span></span><span class="tv-caption" data-i18n="hero.tvCaption">YUMMYTV / ГЛАВНАЯ</span></div>
+          <button class="hero-tv-trigger" type="button" data-open-lightbox="tv" data-open-index="0" aria-label="Открыть скриншот главного экрана YANIME на весь экран">
+            <img src="screenshots/tv/home.webp" width="1920" height="1080" alt="Главный экран YANIME на телевизоре">
+            <span class="zoom-pill" aria-hidden="true">⤢</span>
+          </button>
+        </div>
+        <div class="float-label float-one"><span class="float-icon">▶</span><span><strong data-i18n="hero.float1Title">Продолжить просмотр</strong><small data-i18n="hero.float1Sub">Всё на своём месте</small></span></div>
+        <div class="float-label float-two"><span class="pulse-mark">✦</span><span data-i18n="hero.float2">Истории ждут</span></div>
+        <div class="hero-caption" data-i18n="hero.caption">ПРИЛОЖЕНИЕ ДЛЯ БОЛЬШИХ И МАЛЕНЬКИХ ЭКРАНОВ</div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="wrap ticker-inner"><span>ANDROID</span><span>✦</span><span>ANDROID TV</span><span>✦</span><span>IOS</span><span>✦</span><span>ANIME4K</span><span>✦</span><span data-i18n="ticker.offline">ОФЛАЙН</span><span>✦</span><span data-i18n="ticker.watch">СМОТРИ ПО-СВОЕМУ</span></div></div>
+
+    <section class="section showcase" id="screenshots"><div class="wrap">
+      <div class="section-heading showcase-heading">
+        <div>
+          <p class="overline muted" data-i18n="showcase.overline">ИНТЕРФЕЙС</p>
+          <h2><span data-i18n="showcase.title1">Один мир.</span><br><em data-i18n="showcase.title2">Разные экраны.</em></h2>
+        </div>
+        <div class="platform-tabs" role="tablist" aria-label="Выбор платформы">
+          <button class="platform-tab is-active" type="button" role="tab" id="tab-mobile" aria-selected="true" aria-controls="panel-mobile" data-platform-tab="mobile">Android</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-tv" aria-selected="false" aria-controls="panel-tv" data-platform-tab="tv">Android TV</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-ios" aria-selected="false" aria-controls="panel-ios" data-platform-tab="ios">iOS</button>
+        </div>
+      </div>
+
+      <div class="showcase-slider" data-showcase-stage data-platform="mobile">
+        <div class="slider-row">
+          <button class="slider-arrow" type="button" data-stage-prev aria-label="Предыдущий экран">‹</button>
+
+          <div class="stage-viewport" data-stage-viewport>
+            <div class="tv-slide" data-tv-stage hidden>
+              <button class="stage-img-trigger" type="button" data-stage-zoom aria-label="Открыть скриншот на весь экран">
+                <img data-tv-img src="screenshots/tv/home.webp" width="1920" height="1080" alt="Главная — Android TV">
+              </button>
             </div>
-            <dl class="hero-stats" aria-label="Ключевые особенности">
-                <div>
-                    <dt>TV-first</dt>
-                    <dd>Навигация пультом</dd>
-                </div>
-                <div>
-                    <dt>Быстро</dt>
-                    <dd>Каталог и поиск</dd>
-                </div>
-                <div>
-                    <dt>Гибко</dt>
-                    <dd>Качество и озвучка</dd>
-                </div>
-            </dl>
-        </div>
 
-        <div class="hero-visual" aria-label="Скриншоты YANIME">
-            <figure class="screen-frame screen-frame-left">
-                <img
-                        src="screenshots/tv/details.webp"
-                        width="1920"
-                        height="1080"
-                        alt="Страница тайтла в YANIME"
-                >
-            </figure>
-            <figure class="screen-frame screen-frame-main">
-                <img
-                        src="screenshots/tv/home.webp"
-                        width="1920"
-                        height="1080"
-                        alt="Главная страница YANIME"
-                >
-            </figure>
-            <figure class="screen-frame screen-frame-right">
-                <img
-                        src="screenshots/tv/player.webp"
-                        width="1920"
-                        height="1080"
-                        alt="Плеер YANIME"
-                >
-            </figure>
-        </div>
-    </section>
-
-    <section class="feature-band" id="features">
-        <div class="section-heading">
-            <p class="eyebrow">Для просмотра с дивана</p>
-            <h2>Все нужное рядом.</h2>
-        </div>
-        <div class="feature-grid">
-            <article class="feature-card">
-                <h3>Интерфейс для TV</h3>
-                <p>Крупные состояния фокуса, понятные ряды и управление D-pad без мыши.</p>
-            </article>
-            <article class="feature-card">
-                <h3>Каталог и поиск</h3>
-                <p>Ищи тайтлы, открывай подборки и переходи к сериям прямо с телевизора.</p>
-            </article>
-            <article class="feature-card">
-                <h3>Продолжение просмотра</h3>
-                <p>Возвращайся к последним эпизодам и быстро открывай нужную серию.</p>
-            </article>
-            <article class="feature-card">
-                <h3>Удобный плеер</h3>
-                <p>Выбирай качество, озвучку и видеобалансер, не покидая TV-интерфейс.</p>
-            </article>
-        </div>
-    </section>
-
-    <section class="showcase-section" id="screenshots">
-        <div class="section-heading">
-            <p class="eyebrow">Экраны приложения</p>
-            <h2>TV и mobile интерфейсы для разных сценариев просмотра.</h2>
-        </div>
-
-        <div class="screenshot-group">
-            <h3>TV</h3>
-            <div class="screenshot-grid">
-                <figure>
-                    <img src="screenshots/tv/home.webp" width="1920" height="1080"
-                         alt="Главная страница TV">
-                    <figcaption>Главная</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/tv/details.webp" width="1920" height="1080"
-                         alt="Страница тайтла TV">
-                    <figcaption>Тайтл</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/tv/top.webp" width="1920" height="1080" alt="Топ TV">
-                    <figcaption>Топ</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/tv/episodes.webp" width="1920" height="1080"
-                         alt="Список серий TV">
-                    <figcaption>Серии</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/tv/balancers.webp" width="1920" height="1080"
-                         alt="Выбор балансера TV">
-                    <figcaption>Балансеры</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/tv/viewing-order.webp" width="1920" height="1080"
-                         alt="Порядок просмотра TV">
-                    <figcaption>Порядок</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/tv/player.webp" width="1920" height="1080"
-                         alt="Видеоплеер TV">
-                    <figcaption>Плеер</figcaption>
-                </figure>
+            <div class="mobile-stage-deck" data-mobile-stage>
+              <button class="phone-peek phone-peek-prev" type="button" data-stage-prev aria-label="Предыдущий экран">
+                <img data-peek-prev-img src="screenshots/mobile/profile.webp" width="1080" height="2364" loading="lazy" decoding="async" alt="">
+              </button>
+              <div class="phone-slide" data-phone-frame>
+                <button class="stage-img-trigger" type="button" data-stage-zoom aria-label="Открыть скриншот на весь экран">
+                  <img data-mobile-img src="screenshots/mobile/home.webp" width="1080" height="2364" alt="Главная — Android">
+                </button>
+              </div>
+              <button class="phone-peek phone-peek-next" type="button" data-stage-next aria-label="Следующий экран">
+                <img data-peek-next-img src="screenshots/mobile/details.webp" width="1080" height="2364" loading="lazy" decoding="async" alt="">
+              </button>
             </div>
+          </div>
+
+          <button class="slider-arrow" type="button" data-stage-next aria-label="Следующий экран">›</button>
         </div>
 
-        <div class="screenshot-group">
-            <h3>Mobile</h3>
-            <div class="screenshot-grid screenshot-grid-mobile">
-                <figure>
-                    <img src="screenshots/mobile/home.webp" width="1080" height="2405"
-                         alt="Главная страница mobile">
-                    <figcaption>Главная</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/details.webp" width="1080" height="2405"
-                         alt="Страница тайтла mobile">
-                    <figcaption>Тайтл</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/top.webp" width="1080" height="2405"
-                         alt="Топ mobile">
-                    <figcaption>Топ</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/library.webp" width="1080" height="2405"
-                         alt="Библиотека mobile">
-                    <figcaption>Библиотека</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/episodes.webp" width="1080" height="2405"
-                         alt="Список серий mobile">
-                    <figcaption>Серии</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/downloads.webp" width="1080" height="2405"
-                         alt="Загрузки серий mobile">
-                    <figcaption>Загрузки</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/profile.webp" width="1080" height="2405"
-                         alt="Профиль mobile">
-                    <figcaption>Профиль</figcaption>
-                </figure>
-                <figure>
-                    <img src="screenshots/mobile/balancers.webp" width="1080" height="2405"
-                         alt="Выбор балансера mobile">
-                    <figcaption>Балансеры</figcaption>
-                </figure>
-                <figure class="screenshot-wide">
-                    <img src="screenshots/mobile/player.webp" width="2424" height="1089"
-                         alt="Видеоплеер mobile">
-                    <figcaption>Плеер</figcaption>
-                </figure>
-            </div>
-        </div>
-    </section>
-
-    <section class="download-band" id="download">
-        <div class="download-copy">
-            <p class="eyebrow">Установи приложение</p>
-            <h2>Скачай последний APK из GitHub Releases.</h2>
-            <p>
-                Передай APK на телевизор или Android TV приставку, открой файл и разреши
-                установку из выбранного источника, если Android попросит подтверждение.
-            </p>
-        </div>
-        <div class="download-actions">
-            <a class="button button-primary" href="https://github.com/MraK0ff/YANIME/releases">
-                Скачать APK
-            </a>
-            <a class="button button-secondary" href="https://github.com/MraK0ff/YANIME/issues">
-                Сообщить о проблеме
-            </a>
-        </div>
-    </section>
-
-    <section class="disclaimer-section" aria-labelledby="disclaimer-title">
-        <h2 id="disclaimer-title">Неофициальный клиент</h2>
-        <p>
-            YANIME не хранит и не распространяет контент. Приложение зависит от
-            доступности YummyAnime и сторонних видеобалансеров.
+        <p class="slider-caption">
+          <strong data-stage-title>Главная</strong>
+          <span class="caption-sep" aria-hidden="true">·</span>
+          <span data-stage-desc>Аниме сезона, «Продолжить просмотр» и новые серии из твоих списков.</span>
         </p>
-    </section>
-</main>
 
-<footer class="site-footer">
-    <span>YANIME</span>
-    <a href="https://github.com/MraK0ff/YANIME">GitHub</a>
-    <a href="https://github.com/MraK0ff/YANIME/releases">Releases</a>
-</footer>
+        <div class="slider-footer">
+          <button class="slider-arrow-sm" type="button" data-stage-prev aria-label="Предыдущий экран">‹</button>
+
+          <div class="slider-dots" id="panel-tv" role="tabpanel" aria-labelledby="tab-tv" data-platform-panel="tv" hidden>
+            <button class="slider-dot is-active" type="button" aria-current="true" aria-label="Главная" title="Главная" data-src="screenshots/tv/home.webp" data-width="1920" data-height="1080" data-title="Главная" data-desc="Подборки, новинки сезона и быстрый возврат к просмотру прямо с главного экрана."></button>
+            <button class="slider-dot" type="button" aria-label="Страница тайтла" title="Страница тайтла" data-src="screenshots/tv/details.webp" data-width="1920" data-height="1080" data-title="Страница тайтла" data-desc="Описание, рейтинги, жанры, статус выхода и быстрый запуск серии."></button>
+            <button class="slider-dot" type="button" aria-label="Серии" title="Серии" data-src="screenshots/tv/episodes.webp" data-width="1920" data-height="1080" data-title="Серии" data-desc="Удобный выбор серии и озвучки с отображением прогресса просмотра."></button>
+            <button class="slider-dot" type="button" aria-label="Плеер" title="Плеер" data-src="screenshots/tv/player.webp" data-width="1920" data-height="1080" data-title="Плеер" data-desc="Встроенный плеер с управлением с пульта, выбором качества и озвучки."></button>
+            <button class="slider-dot" type="button" aria-label="Каталог" title="Каталог" data-src="screenshots/tv/catalog.webp" data-width="1920" data-height="1080" data-title="Каталог" data-desc="Поиск и фильтры по жанрам, годам и статусам, адаптированные под D-pad."></button>
+            <button class="slider-dot" type="button" aria-label="Библиотека" title="Библиотека" data-src="screenshots/tv/library.webp" data-width="1920" data-height="1080" data-title="Библиотека" data-desc="Списки «Смотрю», «В планах», «Просмотрено» и история в одном месте."></button>
+            <button class="slider-dot" type="button" aria-label="Коллекции" title="Коллекции" data-src="screenshots/tv/collections.webp" data-width="1920" data-height="1080" data-title="Коллекции" data-desc="Тематические подборки и списки от сообщества на большом экране."></button>
+            <button class="slider-dot" type="button" aria-label="Расписание" title="Расписание" data-src="screenshots/tv/schedule.webp" data-width="1920" data-height="1080" data-title="Расписание" data-desc="Календарь выхода новых серий онгоингов по дням недели."></button>
+            <button class="slider-dot" type="button" aria-label="Порядок просмотра" title="Порядок просмотра" data-src="screenshots/tv/viewing-order.webp" data-width="1920" data-height="1080" data-title="Порядок просмотра" data-desc="Все сезоны, фильмы и OVA франшизы в правильной хронологии."></button>
+          </div>
+
+          <div class="slider-dots" id="panel-mobile" role="tabpanel" aria-labelledby="tab-mobile" data-platform-panel="mobile">
+            <button class="slider-dot is-active" type="button" aria-current="true" aria-label="Главная" title="Главная" data-src="screenshots/mobile/home.webp" data-width="1080" data-height="2364" data-title="Главная" data-desc="Аниме сезона, «Продолжить просмотр» и новые серии из твоих списков."></button>
+            <button class="slider-dot" type="button" aria-label="Страница тайтла" title="Страница тайтла" data-src="screenshots/mobile/details.webp" data-width="1080" data-height="2364" data-title="Страница тайтла" data-desc="Постер, рейтинги, быстрые действия со списками и переход к просмотру."></button>
+            <button class="slider-dot" type="button" aria-label="Информация о тайтле" title="Информация о тайтле" data-src="screenshots/mobile/title-info.webp" data-width="1080" data-height="2364" data-title="Информация о тайтле" data-desc="Подробные сведения о релизе, студии, тегах и связанных частях."></button>
+            <button class="slider-dot" type="button" aria-label="Озвучки" title="Озвучки" data-src="screenshots/mobile/voices.webp" data-width="1080" data-height="2364" data-title="Озвучки" data-desc="Выбор студии озвучки, субтитров и конкретной серии в пару нажатий."></button>
+            <button class="slider-dot" type="button" aria-label="Плеер" title="Плеер" data-orientation="landscape" data-src="screenshots/mobile/player.webp" data-width="2364" data-height="1080" data-title="Плеер" data-desc="Полноэкранный плеер с жестами, быстрой перемоткой и Picture-in-Picture."></button>
+            <button class="slider-dot" type="button" aria-label="Настройки плеера" title="Настройки плеера" data-src="screenshots/mobile/player-settings.webp" data-width="1080" data-height="2364" data-title="Настройки плеера" data-desc="Гибкая настройка качества, скорости, пропуска опенингов и жестов."></button>
+            <button class="slider-dot" type="button" aria-label="Каталог" title="Каталог" data-src="screenshots/mobile/catalog.webp" data-width="1080" data-height="2364" data-title="Каталог" data-desc="Быстрый поиск по всей базе с фильтрами и сортировкой."></button>
+            <button class="slider-dot" type="button" aria-label="Сообщество" title="Сообщество" data-src="screenshots/mobile/community.webp" data-width="1080" data-height="2364" data-title="Сообщество" data-desc="Комментарии, отзывы, новости и обсуждения прямо в приложении."></button>
+            <button class="slider-dot" type="button" aria-label="Загрузки" title="Загрузки" data-src="screenshots/mobile/downloads.webp" data-width="1080" data-height="2364" data-title="Загрузки" data-desc="Скачивание серий на устройство для просмотра без интернета."></button>
+            <button class="slider-dot" type="button" aria-label="Профиль" title="Профиль" data-src="screenshots/mobile/profile.webp" data-width="1080" data-height="2364" data-title="Профиль" data-desc="Статистика, списки, друзья и синхронизация с аккаунтом YummyAnime."></button>
+          </div>
+
+          <div class="slider-dots" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios" data-platform-panel="ios" hidden>
+            <button class="slider-dot is-active" type="button" aria-current="true" aria-label="Главная" title="Главная" data-src="screenshots/mobile/home.webp" data-width="1080" data-height="2364" data-title="Главная" data-desc="Аниме сезона, «Продолжить просмотр» и новые серии из твоих списков."></button>
+            <button class="slider-dot" type="button" aria-label="Страница тайтла" title="Страница тайтла" data-src="screenshots/mobile/details.webp" data-width="1080" data-height="2364" data-title="Страница тайтла" data-desc="Постер, рейтинги, быстрые действия со списками и переход к просмотру."></button>
+            <button class="slider-dot" type="button" aria-label="Информация о тайтле" title="Информация о тайтле" data-src="screenshots/mobile/title-info.webp" data-width="1080" data-height="2364" data-title="Информация о тайтле" data-desc="Подробные сведения о релизе, студии, тегах и связанных частях."></button>
+            <button class="slider-dot" type="button" aria-label="Озвучки" title="Озвучки" data-src="screenshots/mobile/voices.webp" data-width="1080" data-height="2364" data-title="Озвучки" data-desc="Выбор студии озвучки, субтитров и конкретной серии в пару нажатий."></button>
+            <button class="slider-dot" type="button" aria-label="Плеер" title="Плеер" data-orientation="landscape" data-src="screenshots/mobile/player.webp" data-width="2364" data-height="1080" data-title="Плеер" data-desc="Полноэкранный плеер с жестами, быстрой перемоткой и Picture-in-Picture."></button>
+            <button class="slider-dot" type="button" aria-label="Настройки плеера" title="Настройки плеера" data-src="screenshots/mobile/player-settings.webp" data-width="1080" data-height="2364" data-title="Настройки плеера" data-desc="Гибкая настройка качества, скорости, пропуска опенингов и жестов."></button>
+            <button class="slider-dot" type="button" aria-label="Каталог" title="Каталог" data-src="screenshots/mobile/catalog.webp" data-width="1080" data-height="2364" data-title="Каталог" data-desc="Быстрый поиск по всей базе с фильтрами и сортировкой."></button>
+            <button class="slider-dot" type="button" aria-label="Сообщество" title="Сообщество" data-src="screenshots/mobile/community.webp" data-width="1080" data-height="2364" data-title="Сообщество" data-desc="Комментарии, отзывы, новости и обсуждения прямо в приложении."></button>
+            <button class="slider-dot" type="button" aria-label="Загрузки" title="Загрузки" data-src="screenshots/mobile/downloads.webp" data-width="1080" data-height="2364" data-title="Загрузки" data-desc="Скачивание серий на устройство для просмотра без интернета."></button>
+            <button class="slider-dot" type="button" aria-label="Профиль" title="Профиль" data-src="screenshots/mobile/profile.webp" data-width="1080" data-height="2364" data-title="Профиль" data-desc="Статистика, списки, друзья и синхронизация с аккаунтом YummyAnime."></button>
+          </div>
+
+          <button class="slider-arrow-sm" type="button" data-stage-next aria-label="Следующий экран">›</button>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="section features wrap" id="features">
+      <div class="section-heading"><div><p class="overline muted" data-i18n="features.overline">ВОЗМОЖНОСТИ</p><h2><span data-i18n="features.title1">Всё, что нужно</span><br><em data-i18n="features.title2">для хорошей истории.</em></h2></div><p data-i18n="features.subtitle">Меньше лишних действий — больше времени на то, что действительно интересно.</p></div>
+      <div class="features-grid">
+        <article class="feature-card"><div class="feature-icon">⌘</div><h3 data-i18n="f1.title">Android, Android TV и iOS</h3><p data-i18n="f1.desc">Отдельный интерфейс под пульт, D-pad и сенсорные экраны Android и iPhone, плюс каналы Android TV Home и Watch Next.</p></article>
+        <article class="feature-card"><div class="feature-icon">▷</div><h3 data-i18n="f2.title">Плеер и 25+ балансеров</h3><p data-i18n="f2.desc">Встроенный Media3 / ExoPlayer: выбор озвучки и качества вплоть до 4K, жесты, Picture-in-Picture и автопропуск опенингов.</p></article>
+        <article class="feature-card"><div class="feature-icon">✦</div><h3 data-i18n="f3.title">Anime4K и субтитры</h3><p data-i18n="f3.desc">Шейдеры Anime4K для чёткой картинки, внешние субтитры из OpenSubtitles и пометки «Филлер / Рекап» из Tenrai.</p></article>
+        <article class="feature-card"><div class="feature-icon">↓</div><h3 data-i18n="f4.title">Офлайн и экспорт в MP4</h3><p data-i18n="f4.desc">Скачивай серии на телефон для просмотра без сети, управляй очередью в менеджере загрузок и открывай локальные файлы.</p></article>
+        <article class="feature-card"><div class="feature-icon">◈</div><h3 data-i18n="f5.title">Библиотека и подписки</h3><p data-i18n="f5.desc">Синхронизация с аккаунтом YummyAnime, списки просмотра, таймер до следующей серии и подписки на нужные озвучки.</p></article>
+        <article class="feature-card"><div class="feature-icon">⌕</div><h3 data-i18n="f6.title">Умный каталог и хронология</h3><p data-i18n="f6.desc">Фильтры по жанрам, годам, студиям и режиссёрам, порядок просмотра франшиз, топы и расписание онгоингов.</p></article>
+        <article class="feature-card"><div class="feature-icon">◎</div><h3 data-i18n="f7.title">Сообщество внутри</h3><p data-i18n="f7.desc">Комментарии со скрытием спойлеров, отзывы, новости, видео блогеров, профили друзей и личные сообщения.</p></article>
+        <article class="feature-card"><div class="feature-icon">◐</div><h3 data-i18n="f8.title">Настройка под себя</h3><p data-i18n="f8.desc">Тёмная и светлая темы, размер карточек, качество постеров, масштаб видео и встроенные обновления с GitHub.</p></article>
+      </div>
+    </section>
+
+    <section class="section install wrap" id="install" data-install-section>
+      <div class="download-panel"><div><p class="overline" data-i18n="dl.overline">ВСЁ ГОТОВО?</p><h2><span data-i18n="dl.title1">Начни свою</span><br><em data-i18n="dl.title2">следующую историю.</em></h2><p data-i18n="dl.sub">Один APK для Android и Android TV · также доступно для iOS (IPA на GitHub Releases).</p></div><div class="download-panel-action"><a class="button button-dark" data-download href="https://github.com/MraK0ff/YANIME/releases/latest"><span data-i18n="dl.cta">Скачать для Android</span> <span aria-hidden="true">↘</span></a><a class="button button-ios" data-download-ios href="https://github.com/MraK0ff/YANIME/releases/latest"><span data-i18n="dl.ctaIos">Скачать для iOS</span> <span aria-hidden="true">↘</span></a><span data-release-status>Проверяем последнюю версию…</span><a class="official-link" href="https://github.com/MraK0ff/YANIME/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="dl.verify">Проверить релиз на GitHub ↗</a></div></div>
+
+      <div class="section-heading install-heading">
+        <div>
+          <p class="overline muted" data-i18n="install.overline">УСТАНОВКА</p>
+          <h2><span data-i18n="install.title1">Несколько шагов —</span><br><em data-i18n="install.title2">и можно смотреть.</em></h2>
+        </div>
+        <div class="platform-tabs" role="tablist" aria-label="Платформа для установки">
+          <button class="platform-tab is-active" type="button" role="tab" id="install-tab-android" aria-selected="true" aria-controls="install-panel-android" data-install-tab="android">Android / TV</button>
+          <button class="platform-tab" type="button" role="tab" id="install-tab-ios" aria-selected="false" aria-controls="install-panel-ios" data-install-tab="ios">iOS</button>
+        </div>
+      </div>
+
+      <div id="install-panel-android" role="tabpanel" aria-labelledby="install-tab-android" data-install-panel="android">
+        <div class="ios-guide" id="install-android" data-guide-tabs>
+          <div class="ios-guide-head">
+            <div>
+              <p class="overline muted" data-i18n="androidGuide.overline">УСТАНОВКА НА ANDROID</p>
+              <h3 data-i18n="androidGuide.title">Как установить на Android и Android TV</h3>
+              <p class="ios-guide-lead" data-i18n="androidGuide.lead">Один общий файл YANIME-*.apk для смартфонов, планшетов, Android TV и ТВ-приставок (Android 7.0+).</p>
+            </div>
+            <div class="ios-guide-controls">
+              <span class="chip">ANDROID 7.0+</span>
+              <div class="platform-tabs" role="tablist" aria-label="Способ установки на Android">
+                <button class="platform-tab is-active" type="button" role="tab" id="android-tab-tv" aria-selected="true" aria-controls="android-panel-tv" data-guide-tab="tv">Android TV</button>
+                <button class="platform-tab" type="button" role="tab" id="android-tab-phone" aria-selected="false" aria-controls="android-panel-phone" data-guide-tab="phone" data-i18n="androidGuide.tabPhone">Смартфон</button>
+                <button class="platform-tab" type="button" role="tab" id="android-tab-usb" aria-selected="false" aria-controls="android-panel-usb" data-guide-tab="usb" data-i18n="androidGuide.tabUsb">USB / браузер</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-guide-grid">
+            <div class="ios-guide-methods">
+              <div class="ios-method-panel" id="android-panel-tv" role="tabpanel" aria-labelledby="android-tab-tv" data-guide-panel="tv">
+                <p class="ios-method-badge" data-i18n="androidGuide.tvBadge">Рекомендуется для ТВ · передача по Wi-Fi через LocalSend</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="androidGuide.tv1a">Установи</span> <a href="https://localsend.org/" target="_blank" rel="noopener noreferrer">LocalSend ↗</a> <span data-i18n="androidGuide.tv1b">на телефон или компьютер и на Android TV.</span></li>
+                  <li data-i18n="androidGuide.tv2">Подключи оба устройства к одной Wi-Fi сети.</li>
+                  <li data-i18n="androidGuide.tv3">Скачай YANIME-*.apk из GitHub Releases и отправь его на телевизор через LocalSend.</li>
+                  <li data-i18n="androidGuide.tv4">Открой полученный APK на TV и разреши установку из этого источника, если Android попросит подтверждение.</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="android-panel-phone" role="tabpanel" aria-labelledby="android-tab-phone" data-guide-panel="phone" hidden>
+                <p class="ios-method-badge" data-i18n="androidGuide.phoneBadge">Прямая установка · смартфон или планшет на Android 7.0+</p>
+                <ol class="ios-steps">
+                  <li data-i18n="androidGuide.phone1">Скачай последний YANIME-*.apk по кнопке выше или из GitHub Releases.</li>
+                  <li data-i18n="androidGuide.phone2">Открой скачанный файл в «Файлах» или в загрузках браузера.</li>
+                  <li data-i18n="androidGuide.phone3">Если Android попросит подтверждение, разреши установку из этого источника и нажми «Установить».</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="android-panel-usb" role="tabpanel" aria-labelledby="android-tab-usb" data-guide-panel="usb" hidden>
+                <p class="ios-method-badge" data-i18n="androidGuide.usbBadge">Без второго устройства · флешка или браузер на приставке</p>
+                <ol class="ios-steps">
+                  <li data-i18n="androidGuide.usb1">Скачай YANIME-*.apk на USB-флешку или напрямую через браузер / Downloader на приставке.</li>
+                  <li data-i18n="androidGuide.usb2">Открой файл через любой файловый менеджер на Android TV.</li>
+                  <li data-i18n="androidGuide.usb3">Разреши установку из этого приложения и подтверди установку YANIME.</li>
+                </ol>
+              </div>
+            </div>
+
+            <aside class="ios-first-launch">
+              <p class="overline" data-i18n="androidGuide.asideOverline">ПОЛЕЗНО ЗНАТЬ</p>
+              <h4 data-i18n="androidGuide.asideTitle">Первый запуск и обновления</h4>
+              <p class="ios-first-sub" data-i18n="androidGuide.asideSub">Установка занимает меньше минуты и не требует сторонних магазинов:</p>
+              <ol class="ios-first-steps">
+                <li>
+                  <strong data-i18n="androidGuide.aside1Title">Неизвестные источники</strong>
+                  <span data-i18n="androidGuide.aside1Desc">При первом запуске APK Android попросит разрешить установку из браузера, LocalSend или файлового менеджера.</span>
+                </li>
+                <li>
+                  <strong data-i18n="androidGuide.aside2Title">Встроенные обновления</strong>
+                  <span data-i18n="androidGuide.aside2Desc">Приложение само проверяет новые релизы на GitHub — переустанавливать вручную каждый раз не нужно.</span>
+                </li>
+              </ol>
+              <p class="ios-cert-note" data-i18n="androidGuide.note">Один APK подходит сразу для телефона и для Android TV — интерфейс подстраивается автоматически.</p>
+              <a class="official-link" href="https://github.com/MraK0ff/YANIME/blob/main/docs/android-install.md" target="_blank" rel="noopener noreferrer" data-i18n="androidGuide.fullDoc">Подробная инструкция на GitHub ↗</a>
+            </aside>
+          </div>
+
+          <div class="ios-faq">
+            <details class="ios-faq-item">
+              <summary data-i18n="androidGuide.faq1Q">Android блокирует установку APK — что делать?</summary>
+              <p data-i18n="androidGuide.faq1A">В системном диалоге нажми «Настройки» и включи разрешение на установку из неизвестных источников для браузера, LocalSend или файлового менеджера.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="androidGuide.faq2Q">Подойдёт ли APK для Google TV, Mi Box и Nvidia Shield?</summary>
+              <p data-i18n="androidGuide.faq2A">Да, один общий файл работает на любых устройствах с Android 7.0+ и Android TV / Google TV.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="androidGuide.faq3Q">Как обновиться без потери данных?</summary>
+              <p data-i18n="androidGuide.faq3A">Обновись прямо внутри приложения или установи новый YANIME-*.apk поверх текущей версии — настройки, аккаунт и история просмотра сохранятся.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div id="install-panel-ios" role="tabpanel" aria-labelledby="install-tab-ios" data-install-panel="ios" hidden>
+        <div class="ios-guide" id="install-ios" data-guide-tabs>
+          <div class="ios-guide-head">
+            <div>
+              <p class="overline muted" data-i18n="iosGuide.overline">УСТАНОВКА НА IOS</p>
+              <h3 data-i18n="iosGuide.title">Как установить на iPhone и iPad</h3>
+              <p class="ios-guide-lead" data-i18n="iosGuide.lead">Приложение распространяется как неподписанный файл .ipa (вне App Store) для iOS 16.0+. Платный аккаунт разработчика Apple не нужен.</p>
+            </div>
+            <div class="ios-guide-controls">
+              <span class="chip">IOS 16.0+</span>
+              <div class="platform-tabs" role="tablist" aria-label="Способ установки на iOS">
+                <button class="platform-tab is-active" type="button" role="tab" id="ios-tab-sidestore" aria-selected="true" aria-controls="ios-panel-sidestore" data-guide-tab="sidestore">SideStore</button>
+                <button class="platform-tab" type="button" role="tab" id="ios-tab-sideloadly" aria-selected="false" aria-controls="ios-panel-sideloadly" data-guide-tab="sideloadly">Sideloadly</button>
+                <button class="platform-tab" type="button" role="tab" id="ios-tab-altstore" aria-selected="false" aria-controls="ios-panel-altstore" data-guide-tab="altstore">AltStore</button>
+                <button class="platform-tab" type="button" role="tab" id="ios-tab-trollstore" aria-selected="false" aria-controls="ios-panel-trollstore" data-guide-tab="trollstore">TrollStore</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-guide-grid">
+            <div class="ios-guide-methods">
+              <div class="ios-method-panel" id="ios-panel-sidestore" role="tabpanel" aria-labelledby="ios-tab-sidestore" data-guide-panel="sidestore">
+                <p class="ios-method-badge" data-i18n="iosGuide.sidestoreBadge">Рекомендуется · ПК нужен 1 раз, продление на iPhone по Wi-Fi</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="iosGuide.sidestore1a">Установи SideStore по официальной инструкции на</span> <a href="https://sidestore.io/" target="_blank" rel="noopener noreferrer">sidestore.io ↗</a> <span data-i18n="iosGuide.sidestore1b">(компьютер нужен только один раз для первичной настройки и файла pairing).</span></li>
+                  <li data-i18n="iosGuide.sidestore2">Скачай файл YANIME-*.ipa прямо в приложение «Файлы» на iPhone.</li>
+                  <li data-i18n="iosGuide.sidestore3">Открой SideStore → My Apps → «+» и выбери скачанный YANIME-*.ipa.</li>
+                  <li data-i18n="iosGuide.sidestore4">Раз в 7 дней открывай SideStore с включённым VPN-профилем и нажимай Refresh All — ПК больше не нужен.</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="ios-panel-sideloadly" role="tabpanel" aria-labelledby="ios-tab-sideloadly" data-guide-panel="sideloadly" hidden>
+                <p class="ios-method-badge" data-i18n="iosGuide.sideloadlyBadge">Самый простой · через Windows или macOS</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="iosGuide.sideloadly1a">Скачай YANIME-*.ipa и установи</span> <a href="https://sideloadly.io/" target="_blank" rel="noopener noreferrer">Sideloadly ↗</a> <span data-i18n="iosGuide.sideloadly1b">на Windows или macOS (на Windows также понадобятся iTunes и iCloud не из Microsoft Store).</span></li>
+                  <li data-i18n="iosGuide.sideloadly2">Подключи iPhone или iPad к компьютеру по кабелю и нажми «Доверять» на экране устройства.</li>
+                  <li data-i18n="iosGuide.sideloadly3">Перетащи YANIME-*.ipa в окно Sideloadly, введи свой обычный бесплатный Apple ID и нажми Start.</li>
+                  <li data-i18n="iosGuide.sideloadly4">Дождись статуса Done — иконка YANIME появится на экране «Домой».</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="ios-panel-altstore" role="tabpanel" aria-labelledby="ios-tab-altstore" data-guide-panel="altstore" hidden>
+                <p class="ios-method-badge" data-i18n="iosGuide.altstoreBadge">Если уже пользуешься AltStore · автообновление по Wi-Fi с ПК</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="iosGuide.altstore1a">Установи AltServer на компьютер и AltStore на iPhone по инструкции с</span> <a href="https://altstore.io/" target="_blank" rel="noopener noreferrer">altstore.io ↗</a>.</li>
+                  <li data-i18n="iosGuide.altstore2">Скачай файл YANIME-*.ipa на iPhone.</li>
+                  <li data-i18n="iosGuide.altstore3">Открой AltStore → My Apps → «+» и выбери скачанный YANIME-*.ipa.</li>
+                  <li data-i18n="iosGuide.altstore4">Когда iPhone и ПК в одной Wi-Fi сети, AltStore автоматически продлит 7-дневную подпись.</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="ios-panel-trollstore" role="tabpanel" aria-labelledby="ios-tab-trollstore" data-guide-panel="trollstore" hidden>
+                <p class="ios-method-badge" data-i18n="iosGuide.trollstoreBadge">Навсегда, без Apple ID · только для iOS 14.0–16.6.1 и 17.0</p>
+                <ol class="ios-steps">
+                  <li data-i18n="iosGuide.trollstore1">Скачай файл YANIME-*.ipa на устройство с уже установленным TrollStore.</li>
+                  <li data-i18n="iosGuide.trollstore2">Открой файл через «Поделиться → TrollStore» или нажми «+» внутри TrollStore.</li>
+                  <li data-i18n="iosGuide.trollstore3">Приложение установится навсегда — переподпись каждые 7 дней и Режим разработчика не требуются.</li>
+                </ol>
+              </div>
+            </div>
+
+            <aside class="ios-first-launch">
+              <p class="overline" data-i18n="iosGuide.firstOverline">ПОСЛЕ УСТАНОВКИ</p>
+              <h4 data-i18n="iosGuide.firstTitle">Первый запуск на iPhone</h4>
+              <p class="ios-first-sub" data-i18n="iosGuide.firstSub">Для SideStore, Sideloadly и AltStore выполни два шага в Настройках:</p>
+              <ol class="ios-first-steps">
+                <li>
+                  <strong data-i18n="iosGuide.first1Title">Довериться сертификату</strong>
+                  <span data-i18n="iosGuide.first1Desc">Настройки → Основные → VPN и управление устройством → выбери свой Apple ID → Доверять.</span>
+                </li>
+                <li>
+                  <strong data-i18n="iosGuide.first2Title">Включить Режим разработчика</strong>
+                  <span data-i18n="iosGuide.first2Desc">Настройки → Конфиденциальность и безопасность → Режим разработчика → включи и перезагрузи iPhone.</span>
+                </li>
+              </ol>
+              <p class="ios-cert-note" data-i18n="iosGuide.certNote">Есть свой .p12-сертификат? IPA также можно подписать через Feather или ESign.</p>
+              <a class="official-link" href="https://github.com/MraK0ff/YANIME/blob/main/docs/ios-install.md" target="_blank" rel="noopener noreferrer" data-i18n="iosGuide.fullDoc">Подробная инструкция на GitHub ↗</a>
+            </aside>
+          </div>
+
+          <div class="ios-faq">
+            <details class="ios-faq-item">
+              <summary data-i18n="iosGuide.faq1Q">Приложение перестало открываться через 7 дней — что делать?</summary>
+              <p data-i18n="iosGuide.faq1A">Истёк срок бесплатной подписи Apple. Просто продли или переустанови .ipa поверх текущей версии (Refresh в SideStore/AltStore или Start в Sideloadly с тем же Apple ID). Удалять приложение не нужно — все настройки и история просмотра сохранятся.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="iosGuide.faq2Q">Ошибка «Maximum number of installed apps reached»</summary>
+              <p data-i18n="iosGuide.faq2A">Бесплатный Apple ID позволяет держать одновременно до 3 sideload-приложений (сам SideStore или AltStore считается одним из трёх). Удали или отключи одно из других сторонних приложений.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="iosGuide.faq3Q">Как обновиться на новую версию YANIME?</summary>
+              <p data-i18n="iosGuide.faq3A">Скачай новый YANIME-*.ipa и установи его тем же способом и под тем же Apple ID поверх существующего приложения — данные не пропадут.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section support wrap" id="support"><div class="section-heading"><div><p class="overline muted" data-i18n="support.overline">ПОДДЕРЖКА</p><h2><span data-i18n="support.title1">Что-то пошло</span><br><em data-i18n="support.title2">не по сценарию?</em></h2></div><p data-i18n="support.subtitle">Расскажи о проблеме — это помогает делать YANIME лучше.</p></div>
+      <div class="support-grid"><div class="support-copy"><span class="support-symbol">✳</span><h3 data-i18n="support.foundTitle">Нашёл ошибку?</h3><p data-i18n="support.foundDesc">Опиши, что произошло, и добавь шаги для повторения. Сообщение попадёт в публичные GitHub Issues проекта.</p><p class="privacy-note" data-i18n="support.privacy">Не указывай пароли, токены, личные переписки и другие конфиденциальные данные.</p><a href="https://github.com/MraK0ff/YANIME/issues" target="_blank" rel="noopener noreferrer" data-i18n="support.openIssues">Посмотреть открытые обращения ↗</a></div>
+      <div class="report-card"><div class="report-head"><div><p class="overline muted" data-i18n="report.overline">СВЯЗЬ С ПРОЕКТОМ</p><h3 data-i18n="report.title">Сообщить об ошибке</h3></div><span class="report-indicator" aria-hidden="true"></span></div>
+        <p id="report-availability" class="form-message" aria-live="polite" data-i18n="report.unavailable">Обращения принимаются напрямую в GitHub Issues проекта.</p>
+        <form id="report-form" hidden>
+          <label><span data-i18n="report.fieldTitle">Кратко о проблеме</span><input name="title" required minlength="8" maxlength="120" placeholder="Например: не открывается каталог" data-i18n-placeholder="report.phTitle"></label>
+          <div class="form-row"><label><span data-i18n="report.fieldDevice">Устройство</span><select name="platform" required><option value="" data-i18n="report.optDefault">Выбери устройство</option><option data-i18n="report.optTv">Android TV / приставка</option><option data-i18n="report.optMobile">Android / телефон</option><option data-i18n="report.optIos">iOS / iPhone</option><option data-i18n="report.optOther">Другое</option></select></label><label><span data-i18n="report.fieldVersion">Версия приложения</span><input name="version" maxlength="40" placeholder="Например, 1.33" data-i18n-placeholder="report.phVersion"></label></div>
+          <label><span data-i18n="report.fieldDesc">Что произошло?</span><textarea name="description" required minlength="20" maxlength="4000" rows="5" placeholder="Опиши проблему и шаги, чтобы её повторить" data-i18n-placeholder="report.phDesc"></textarea></label>
+          <label class="honeypot" aria-hidden="true">Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label>
+          <p class="form-note" data-i18n="report.note">Отправляя форму, ты публикуешь текст в открытом доступе на GitHub.</p>
+          <button class="button button-primary submit-button" type="submit"><span data-i18n="report.submit">Отправить сообщение</span> <span aria-hidden="true">↗</span></button>
+          <p id="report-result" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <a class="report-fallback" href="https://github.com/MraK0ff/YANIME/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="report.fallback">Или создать обращение на GitHub ↗</a>
+      </div></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="#top"><img src="assets/brand/app-icon.png" width="36" height="36" alt=""><span>YANIME</span></a><p><span data-i18n="footer.line1">Неофициальный клиент YummyAnime.</span><br><span data-i18n="footer.line2">Приложение не хранит и не распространяет контент.</span></p></div><div class="footer-links"><a href="https://github.com/MraK0ff/YANIME">GitHub ↗</a><a href="https://github.com/MraK0ff/YANIME/releases/latest" data-i18n="footer.releases">Релизы ↗</a><a href="https://t.me/etozhesandy_dev" data-i18n="footer.community">Сообщество ↗</a></div><span class="footer-end" data-i18n="footer.end">СДЕЛАНО ДЛЯ ТВОИХ ИСТОРИЙ ✦</span></div></footer>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Просмотр скриншота">
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <div class="lightbox-meta">
+          <span class="chip" data-lightbox-chip>ANDROID</span>
+          <strong data-lightbox-title>Главная</strong>
+          <span class="lightbox-counter" data-lightbox-counter>01 / 10</span>
+        </div>
+        <button class="stage-btn lightbox-close" type="button" data-lightbox-close aria-label="Закрыть просмотр">✕</button>
+      </div>
+      <div class="lightbox-body" data-lightbox-body>
+        <button class="stage-btn lightbox-nav lightbox-prev" type="button" data-lightbox-prev aria-label="Предыдущий экран">←</button>
+        <figure class="lightbox-figure">
+          <img data-lightbox-img src="screenshots/mobile/home.webp" width="1080" height="2364" alt="">
+          <figcaption data-lightbox-desc></figcaption>
+        </figure>
+        <button class="stage-btn lightbox-nav lightbox-next" type="button" data-lightbox-next aria-label="Следующий экран">→</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

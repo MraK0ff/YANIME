@@ -426,6 +426,7 @@ class SettingsState {
 
         /** Пользователь открыл «Что нового»: загрузить историю релизов, если её ещё нет. */
         data object ReleaseNotesRequested : Event
+        data object MoreReleaseNotesRequested : Event
 
         /** Пользователь хочет передать дамп логов приложения (Share). */
         data object ShareLogsClicked : Event

@@ -34,6 +34,8 @@ import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.feature.playersetup.PlayerSetupState
 import su.afk.yummy.tv.feature.playersetup.presentation.R
+import su.afk.yummy.tv.feature.playersetup.tv.utils.yanime.next
+import su.afk.yummy.tv.feature.playersetup.tv.utils.yanime.setupLabel
 import su.afk.yummy.tv.feature.playersetup.ui.tv.utils.next
 import su.afk.yummy.tv.feature.playersetup.ui.tv.utils.setupLabel
 import su.afk.yummy.tv.feature.playersetup.ui.tv.view.PlayerSetupTvButton

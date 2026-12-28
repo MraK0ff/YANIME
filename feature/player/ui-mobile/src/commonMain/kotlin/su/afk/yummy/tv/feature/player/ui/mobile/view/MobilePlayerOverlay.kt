@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyPlayerLoadingIndicator
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
+import su.afk.yummy.tv.feature.player.ui.common.android.model.StepSeekDirection
 
 @Composable
 internal fun MobilePlayerOverlay(

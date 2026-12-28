@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.feature.player.view.player
+package su.afk.yummy.tv.feature.player.ui.tv.view.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

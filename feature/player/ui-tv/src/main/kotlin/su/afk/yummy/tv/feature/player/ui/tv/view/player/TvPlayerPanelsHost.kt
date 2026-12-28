@@ -33,7 +33,8 @@ import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerPanelsState
 import su.afk.yummy.tv.feature.player.presentation.R
-import su.afk.yummy.tv.feature.player.utils.speedLabel
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.formatCompactCount
+import su.afk.yummy.tv.feature.player.ui.tv.utils.speedLabel
 
 /** Панели качества, озвучки, субтитров, балансера, Alloha и настроек плеера. */
 @Composable

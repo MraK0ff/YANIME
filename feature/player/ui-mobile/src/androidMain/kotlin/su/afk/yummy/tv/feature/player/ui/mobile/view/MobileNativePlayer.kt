@@ -51,10 +51,13 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.utils.cast.CastSupport
+import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.model.settings.PlayerTimeDisplaySettings
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.common.service.yanime.setTimelineScrubbingMode
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerBlackBackdrop
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerBufferingIndicator
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerDecoderCapabilityEffect
@@ -132,6 +135,7 @@ import su.afk.yummy.tv.feature.player.ui.mobile.view.yanime.MobilePlayerBackButt
 import su.afk.yummy.tv.feature.player.ui.mobile.view.yanime.MobilePlayerLockButton
 import su.afk.yummy.tv.feature.player.ui.mobile.view.MobilePlayerTimeOverlay
 import su.afk.yummy.tv.feature.player.ui.mobile.view.mobilePlayerControlButtonSize
+import su.afk.yummy.tv.feature.player.ui.mobile.view.yanime.playerQualityButtonLabel
 
 /** Высота горизонтальной ленты серий: карточка 16:9 шириной 150dp, подпись и отступ. */
 private val EPISODES_STRIP_HEIGHT = 128.dp

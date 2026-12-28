@@ -36,7 +36,7 @@ import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.tv.utils.withoutDubbingTitlePrefix
-import su.afk.yummy.tv.feature.player.utils.speedLabel
+import su.afk.yummy.tv.feature.player.ui.tv.utils.speedLabel
 
 @Composable
 internal fun TvPlayerEpisodeRow(

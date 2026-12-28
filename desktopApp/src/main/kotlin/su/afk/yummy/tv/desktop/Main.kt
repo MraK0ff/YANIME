@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
 import su.afk.yummy.tv.core.designsystem.desktop.tray_exit
 import su.afk.yummy.tv.core.designsystem.desktop.tray_mode
 import su.afk.yummy.tv.core.designsystem.desktop.tray_show
@@ -43,6 +42,8 @@ import java.awt.image.BufferedImage
 import java.util.Locale
 import java.util.prefs.Preferences
 import javax.imageio.ImageIO
+
+private const val APP_NAME = "YANIME"
 
 fun main(args: Array<String>) = application {
     var visible by remember { mutableStateOf(true) }
@@ -136,7 +137,7 @@ fun main(args: Array<String>) = application {
                     )
                     add(java.awt.MenuItem(quit).apply { addActionListener { exitApplication() } })
                 }
-                val item = TrayIcon(icon, "YummyTV", popup).apply {
+                val item = TrayIcon(icon, APP_NAME, popup).apply {
                     isImageAutoSize = true
                     addActionListener { visible = true }
                 }
@@ -149,7 +150,7 @@ fun main(args: Array<String>) = application {
     var previousPlacement by remember { mutableStateOf(WindowPlacement.Floating) }
     Window(visible = visible, onCloseRequest = {
         if (tray != null && prefs.getBoolean("stayInTray", false)) visible = false else exitApplication()
-    }, title = stringResource(Res.string.desktop_brand), state = state) {
+    }, title = APP_NAME, state = state) {
         DisposableEffect(window) {
             window.minimumSize = Dimension(540, 460)
             val listener = object : java.awt.event.WindowAdapter() {
@@ -169,7 +170,7 @@ fun main(args: Array<String>) = application {
             koin = graph.koin,
             links = links,
             notifyEpisode = { message ->
-                tray?.displayMessage("YummyTV", message, TrayIcon.MessageType.INFO)
+                tray?.displayMessage(APP_NAME, message, TrayIcon.MessageType.INFO)
             },
             onFullscreenChanged = { fullscreen ->
                 if (fullscreen) {

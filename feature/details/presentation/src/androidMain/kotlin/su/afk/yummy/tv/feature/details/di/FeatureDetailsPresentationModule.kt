@@ -67,7 +67,7 @@ val featureDetailsPresentationModule = module {
         )
     }
     factory<DetailsPlayback> { get<DetailsPlayerNavigationHandler>().playback(get()) }
-    factory {
+    factory { (savedStateHandle: SavedStateHandle) ->
         val nav = get<INavigationManager>()
         val videoDownloadNavigator = get<IVideoDownloadNavigator>()
         val playerNavigationHandler = get<DetailsPlayerNavigationHandler>()
@@ -77,7 +77,7 @@ val featureDetailsPresentationModule = module {
                 animeId = animeId,
                 pendingEpisode = pendingEpisode,
                 focusEpisode = focusEpisode,
-                savedStateHandle = get<SavedStateHandle>(),
+                savedStateHandle = savedStateHandle,
                 scrollTarget = pendingEpisode,
                 errorHandler = get(),
                 retryStorage = get(),

@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
 import su.afk.yummy.tv.core.designsystem.desktop.tray_exit
 import su.afk.yummy.tv.core.designsystem.desktop.tray_mode
 import su.afk.yummy.tv.core.designsystem.desktop.tray_show
@@ -35,14 +34,20 @@ import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
 import java.awt.Dimension
+import java.awt.Frame
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
 import java.awt.SystemTray
 import java.awt.TrayIcon
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import java.awt.image.BufferedImage
 import java.util.Locale
 import java.util.prefs.Preferences
 import javax.imageio.ImageIO
+import javax.swing.Timer
+
+private const val APP_NAME = "YANIME"
 
 fun main(args: Array<String>) = application {
     var visible by remember { mutableStateOf(true) }
@@ -63,15 +68,13 @@ fun main(args: Array<String>) = application {
     val bounds = remember {
         Rectangle(prefs.getInt("x", 0), prefs.getInt("y", 0), prefs.getInt("w", 1160), prefs.getInt("h", 780))
     }
-    val position = remember {
-        val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
-        if (prefs.get("x", null) != null && screens.any { it.defaultConfiguration.bounds.contains(bounds.x, bounds.y) }) {
-            WindowPosition(bounds.x.dp, bounds.y.dp)
-        } else {
-            WindowPosition.PlatformDefault
-        }
+    val screens = remember {
+        GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }
     }
-    val state = rememberWindowState(position = position, width = bounds.width.dp, height = bounds.height.dp)
+    val restoredBounds = remember { restoreWindowBounds(bounds, screens, prefs.get("x", null) != null) }
+    val position = restoredBounds?.let { WindowPosition(it.x.dp, it.y.dp) } ?: WindowPosition.PlatformDefault
+    val initialBounds = restoredBounds ?: Rectangle(0, 0, DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT)
+    val state = rememberWindowState(position = position, width = initialBounds.width.dp, height = initialBounds.height.dp)
     val graph = remember {
         koinApplication {
             allowOverride(false)
@@ -136,7 +139,7 @@ fun main(args: Array<String>) = application {
                     )
                     add(java.awt.MenuItem(quit).apply { addActionListener { exitApplication() } })
                 }
-                val item = TrayIcon(icon, "YummyTV", popup).apply {
+                val item = TrayIcon(icon, APP_NAME, popup).apply {
                     isImageAutoSize = true
                     addActionListener { visible = true }
                 }
@@ -149,27 +152,40 @@ fun main(args: Array<String>) = application {
     var previousPlacement by remember { mutableStateOf(WindowPlacement.Floating) }
     Window(visible = visible, onCloseRequest = {
         if (tray != null && prefs.getBoolean("stayInTray", false)) visible = false else exitApplication()
-    }, title = stringResource(Res.string.desktop_brand), state = state) {
+    }, title = APP_NAME, state = state) {
         DisposableEffect(window) {
             window.minimumSize = Dimension(540, 460)
-            val listener = object : java.awt.event.WindowAdapter() {
-                override fun windowClosing(event: java.awt.event.WindowEvent) {
-                    if (state.placement != WindowPlacement.Floating) return
-                    val rect = event.window.bounds
-                    prefs.putInt("x", rect.x)
-                    prefs.putInt("y", rect.y)
-                    prefs.putInt("w", rect.width)
-                    prefs.putInt("h", rect.height)
-                }
+            fun saveBounds() {
+                if (state.placement != WindowPlacement.Floating || window.extendedState != Frame.NORMAL) return
+                val rect = window.bounds
+                if (restoreWindowBounds(rect, screens, hasSavedPosition = true) == null) return
+                prefs.putInt("x", rect.x)
+                prefs.putInt("y", rect.y)
+                prefs.putInt("w", rect.width)
+                prefs.putInt("h", rect.height)
             }
-            window.addWindowListener(listener)
-            onDispose { window.removeWindowListener(listener) }
+            val timer = Timer(350) { saveBounds() }.apply { isRepeats = false }
+            val componentListener = object : ComponentAdapter() {
+                override fun componentMoved(event: ComponentEvent) { timer.restart() }
+                override fun componentResized(event: ComponentEvent) { timer.restart() }
+            }
+            val windowListener = object : java.awt.event.WindowAdapter() {
+                override fun windowClosing(event: java.awt.event.WindowEvent) { saveBounds() }
+            }
+            window.addComponentListener(componentListener)
+            window.addWindowListener(windowListener)
+            onDispose {
+                timer.stop()
+                saveBounds()
+                window.removeComponentListener(componentListener)
+                window.removeWindowListener(windowListener)
+            }
         }
         DesktopScreen(
             koin = graph.koin,
             links = links,
             notifyEpisode = { message ->
-                tray?.displayMessage("YummyTV", message, TrayIcon.MessageType.INFO)
+                tray?.displayMessage(APP_NAME, message, TrayIcon.MessageType.INFO)
             },
             onFullscreenChanged = { fullscreen ->
                 if (fullscreen) {
